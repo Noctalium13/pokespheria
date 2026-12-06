@@ -162,5 +162,7 @@
 
 | PS-037a | Utilisateur / 2026-12-02 | Oracle privé et intégration régionale | CI à vérifier | Volume 150 Go, 15 PNG et 15 WebP, SHA256 et décodage confirmés par utilisateur, Nginx/Tailscale HTTPS testé PC/mobile, catalogue créé et dépendance montage configurée. Adresse locale configurable, secours local après erreur ou 2,5 s, tests simulés. Validation navigateur réelle, visuelle, sauvegarde indépendante et test panne montage restent ouverts. Dev Center accès non confirmé. |
 
+| PS-041 | Utilisateur / 2026-12-06 (historique ChatGPT du 27/11) | Règlement d’origine, échéance Banque Pokémon et événements par glitch | prévisualisation à valider | Compte à rebours Banque (26/02/2027 04 h Paris) avec Pokémon à régler et chemins vers HOME ; 5 règles d’origine ajoutées (lignée, reproduction, dons, refus Console virtuelle/GO/Let’s Go/remakes/clonés, glitch) ; fiches Deoxys RFVF, Mew Émeraude « À vérifier », Celebi Cristal liste C. Test `node tests/reglement-banque-glitch.cjs` réussi, rendu mobile contrôlé localement ; aucun workflow modifié. Suite : validation graphique PC/mobile par l’utilisateur avant toute intégration. |
+
 ## Reprise suivante
 Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éventuels journaux existants et réconcilier les statuts. Comparer les rendus aux maquettes validées, vérifier cartes et navigation, corriger les anomalies et enregistrer les preuves. Ne pas inventer de pourcentage de progression. Ne pas annoncer de synchronisation Dev Center avant vérification effective.
