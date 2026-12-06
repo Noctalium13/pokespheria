@@ -10,14 +10,16 @@ assert.equal(state(null,Date.parse('2027-02-26T03:00:00Z')).closed,true,'fermé 
 assert.equal(state(null,Date.parse('2026-12-06T17:00:00Z')).days,81);
 // Affichage, avec un DOM minimal.
 const node=()=>({children:[],dataset:{},style:{},textContent:'',append(...c){this.children.push(...c)}});
-const el=node();const text=n=>n.textContent+n.children.map(text).join(' ');
-const render=new Function('$','document','bankCountdownState','var bankCounts=null;'+grab('renderBankCountdown')+';return renderBankCountdown')(()=>el,{createElement:node},state);
+const el=node(),timers=[];const text=n=>n.textContent+n.children.map(text).join(' ');
+const render=new Function('$','document','bankCountdownState','setInterval','var bankCounts=null,bankTimer=null;'+grab('renderBankCountdown')+';return renderBankCountdown')(()=>el,{createElement:node},state,(f,ms)=>{timers.push(ms);return 1});
 render({warn:3,bad:1,partial:0});
 assert.match(text(el),/Banque Pokémon : fermeture le 26 février 2027 à 04 h/);
+render();assert.deepEqual(timers,[60000],'une seule minuterie, lancée au premier affichage');
 assert.match(text(el),/3 à vérifier, 1 non conforme à régler/);
 assert.match(text(el),/Console virtuelle mène à HOME, et le règlement la refuse/);
 assert.match(source,/<div id="bankCountdown" class="notice" role="status"><\/div>/);
 assert.match(source,/renderBankCountdown\(counts\);\$\('count'\)/,'mis à jour à chaque rendu');
+assert.doesNotMatch(source,/^setInterval\(\(\)=>renderBankCountdown/m,'aucune minuterie au chargement du script (tests sans navigateur)');
 // 2. Règlement : les règles d’origine absentes jusqu’ici sont écrites.
 for(const r of [/Magnéti est lui aussi capturé en génération 4/,/Refusés : Console virtuelle, Pokémon GO, Pokémon Let’s Go/,/Glitch : admis seulement s’il débloque, sur la vraie console, un événement officiel/,/Les générations 1 et 2 ne mémorisent pas la Ball/,/La reproduction est aussi permise pour obtenir une Poké Ball/])assert.match(source,r);
 // 3. Déblocages par glitch : Deoxys (Rouge Feu et Vert Feuille), Mew (Émeraude), Celebi (Cristal), jamais présentés comme officiels.
