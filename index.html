@@ -1009,14 +1009,14 @@ function acquisitionEvidence(n,game,rows,form=0){
  return out;
 }
 // Règlement d’origine (27/11/2026) : tout envoyer dans HOME avant la fermeture de la Banque Pokémon, après avoir terminé les évolutions.
-var bankCounts=null;// var : render() peut s’exécuter avant cette ligne au chargement
+var bankCounts=null,bankTimer=null;// var : render() peut s’exécuter avant cette ligne au chargement
 function bankCountdownState(counts,now=Date.now()){
  const left=Date.parse('2027-02-26T03:00:00Z')-now,todo={warn:counts?.warn||0,bad:counts?.bad||0,partial:counts?.partial||0};
  if(left<=0)return {closed:true,days:0,hours:0,todo};
  return {closed:false,days:Math.floor(left/86400000),hours:Math.floor(left%86400000/3600000),todo};
 }
 function renderBankCountdown(counts){
- const el=$('bankCountdown');if(!el)return;if(counts)bankCounts=counts;const st=bankCountdownState(bankCounts);el.textContent='';
+ const el=$('bankCountdown');if(!el)return;if(!bankTimer)bankTimer=setInterval(()=>renderBankCountdown(),60000);if(counts)bankCounts=counts;const st=bankCountdownState(bankCounts);el.textContent='';
  const head=document.createElement('strong');
  if(st.closed){head.textContent='Banque Pokémon fermée depuis le 26 février 2027 : les Pokémon des générations 3 à 7 et de la Console virtuelle ne peuvent plus rejoindre HOME par voie officielle.';el.append(head);el.dataset.bank='closed';return}
  head.textContent='⏳ Banque Pokémon : fermeture le 26 février 2027 à 04 h (heure de Paris), dans '+st.days+' jour'+(st.days>1?'s':'')+' et '+st.hours+' h.';el.append(head);el.dataset.bank='open';
@@ -1027,7 +1027,6 @@ function renderBankCountdown(counts){
  for(const t of ['Génération 3 (cartouche GBA) → Parc des Amis (génération 4) → Poké Fret (génération 5) → Poké Transfert → Banque Pokémon → HOME','Génération 4 → Poké Fret (génération 5) → Poké Transfert → Banque Pokémon → HOME','Génération 5 → Poké Transfert → Banque Pokémon → HOME','Générations 6 et 7 (3DS) → Banque Pokémon → HOME','Générations 1 et 2 : seule la Console virtuelle mène à HOME, et le règlement la refuse ; les cartouches Game Boy n’ont aucun chemin.','Sans Banque Pokémon ni Poké Transfert déjà téléchargés sur la 3DS, il n’existe plus de chemin officiel : ces logiciels ne s’obtiennent plus depuis la fermeture de l’eShop 3DS. Une méthode non officielle (3DS modifiée) n’est pas un transfert officiel et son acceptation par HOME n’est pas garantie.']){const li=document.createElement('li');li.textContent=t;ul.append(li)}
  d.append(sum,ul);el.append(p,d);
 }
-setInterval(()=>renderBankCountdown(),60000);
 function transferGuide(game,now=Date.now()){
  // Official French Pokémon Support announcement, updated 2026-08-18, checked 2026-11-29.
  const bankEnd=Date.parse('2027-02-26T03:00:00Z');
