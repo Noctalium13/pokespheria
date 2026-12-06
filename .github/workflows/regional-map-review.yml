@@ -1,0 +1,32 @@
+name: Regional map source review
+on:
+  push:
+    branches: [explorateur-refonte-v2]
+    paths: ['.github/workflows/regional-map-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/explorateur-refonte-v2'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve source catalog and usage policies
+        run: |
+          mkdir -p review
+          curl --fail --location --retry 3 'https://bulbapedia.bulbagarden.net/wiki/Region' -o review/regions.html
+          curl --fail --location --retry 3 'https://archives.bulbagarden.net/wiki/Category:Maps_by_region' -o review/maps.html
+          python - <<'PY'
+          import re, html, pathlib
+          urls=set()
+          for p in pathlib.Path('review').glob('*.html'):
+              for u in re.findall(r'href="([^"]+)"',p.read_text()):
+                  if 'File:' in u or 'Copyright' in u or 'Licens' in u:
+                      urls.add(html.unescape(u))
+          pathlib.Path('review/candidates.txt').write_text('\n'.join(sorted(urls)))
+          print(f'{len(urls)} candidate links')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regional-map-source-review
+          path: review/

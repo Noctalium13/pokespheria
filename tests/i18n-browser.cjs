@@ -15,7 +15,8 @@ assert.equal(await page.locator('#physicalGames').textContent(),label);
 assert.equal(await page.evaluate(()=>window.livingDexLanguage()),lang);
 assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.physical.v1')),before);
 }
-await page.locator('#physicalClose').click();
+// Since the redesign, modules use the navigation menu (tcg-browser.js hides the old back button): go home as that button did.
+await page.evaluate(()=>navigateModule(''));await page.locator('#homeMenu summary').waitFor();
 await page.locator('#homeMenu summary').click();
 await page.locator('#languageOpen').click();
 await page.locator('#languageChoices button[lang="en"]').click();

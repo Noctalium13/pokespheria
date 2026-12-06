@@ -1,0 +1,42 @@
+name: French cover source diagnostics
+on:
+  push:
+    branches: [explorateur-refonte-v2]
+    paths: ['.github/workflows/cover-source-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source responses
+        run: |
+          mkdir -p diagnostics
+          python - <<'PY'
+          import urllib.request, urllib.parse, json
+          sources = {
+            'pokepedia': 'https://www.pokepedia.fr/api.php?' + urllib.parse.urlencode({'action':'query','generator':'search','gsrnamespace':6,'gsrlimit':30,'gsrsearch':'Jaquette Pokémon Rouge','prop':'imageinfo','iiprop':'url','format':'json'}),
+            'libretro': 'https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Game_Boy/contents/Named_Boxarts',
+            'pokemondb': 'https://img.pokemondb.net/boxes/red.jpg'
+          }
+          report = {}
+          for name,url in sources.items():
+            try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'PokeSpheria source diagnostics/1.0'}),timeout=25) as r:
+                body=r.read()
+                report[name]={'status':r.status,'content_type':r.headers.get('Content-Type'),'bytes':len(body)}
+                if 'json' in r.headers.get('Content-Type',''):
+                  data=json.loads(body)
+                  if name=='libretro':
+                    data=[x for x in data if 'Pokemon' in x.get('name','') or 'Pokémon' in x.get('name','')]
+                  with open('diagnostics/'+name+'.json','w') as f: json.dump(data,f,ensure_ascii=False,indent=2)
+            except Exception as e:
+              report[name]={'error':str(e)}
+          with open('diagnostics/status.json','w') as f: json.dump(report,f,indent=2)
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cover-source-diagnostics
+          path: diagnostics/

@@ -1,0 +1,170 @@
+# PokéSpheria — instructions de reprise IA
+
+## Règles permanentes
+- Développer une étape complète, regrouper code, tests et journal dans un commit, puis vérifier un workflow de validation ; corriger si nécessaire. Ne pas déclarer 100 % en présence de blocages. Les workflows automatiques existants restent inchangés jusqu’à audit de leurs déclencheurs.
+- Travailler sur explorateur-refonte-v2 pour la refonte; ne pas intégrer main ni publier la version finale avant validation graphique explicite sur aperçu PC/mobile.
+- Préserver les données utilisateur, identifiants historiques, sauvegardes Supabase, règles de collection et modules existants. Ne jamais modifier les données de production pour tester.
+- Vérifier les commits, tests, résultats CI et déploiement réel; un commit seul ne valide pas une tâche.
+- Journaliser chaque demande, initiative, correction et décision avec identifiant, date, origine, statut, preuve et prochaine action. Consulter Dev Center avant de travailler si accessible; ne pas contourner Cloudflare Access. Au début de chaque conversation de développement, consulter le protocole docs/github-sync.md du dépôt privé Dev Center avec le connecteur GitHub autorisé et sélectionner PokéSpheria. Lire le contexte, déclarer la tâche réellement commencée et vérifier son reçu. Si une sous-étape manque, utiliser create_and_report sous le parent existant avec un identifiant stable. Consigner les décisions et les blocages sur le canal privé. Après un conflit, relire la dernière activité avant de réessayer.
+
+## Conservation permanente des ressources graphiques
+- Conserver les fichiers originaux autorisés et leurs dérivés optimisés, pas seulement les URL, pour toutes les images (cartes, plans, Pokémon, jaquettes, TCG, objets, logos, illustrations et maquettes).
+- Inventorier chemin stable, provenance, droits, langue/version, date, SHA-256, statut de validation et lien original/dérivé. Ne pas écraser les originaux validés.
+- Git pour les ressources légères autorisées; envisager Supabase Storage pour les volumes importants avec sauvegarde indépendante et contrôle de restauration. Ne pas publier de fichiers dont les droits ne sont pas établis; conserver uniquement les métadonnées si la copie n'est pas autorisée.
+- Vérifier les références locales et les fichiers manquants en CI; conserver les chemins historiques tant qu'une migration testée n'est pas disponible. Ne pas considérer une URL ou un cache navigateur comme une sauvegarde.
+
+## Journal de reprise — 2026-12-01
+| ID | Origine | Sujet | Statut | Preuve / prochaine action |
+|---|---|---|---|---|
+| PS-001 | Utilisateur | Reprendre la refonte et les fonctionnalités restantes | ouvert | Branche explorateur-refonte-v2 vérifiée, base 013c092720615510188386309bb1e0772bd28c76 |
+| PS-002 | Utilisateur | Maquettes PC/mobile, clair/sombre, navigation progressive, identité cosmique PokéSpheria | validation finale requise | Vérifier le rendu réel, cartes régionales et jaquettes localisées; présenter les aperçus |
+| PS-003 | Correction antérieure | Régression synchronisation collections | à vérifier | 013c092 ajoute le test au workflow global; résultat CI non confirmé |
+| PS-004 | Initiative IA | Journal de reprise Git versionné pour future synchronisation | provisoire | Ce fichier; adapter au contrat Dev Center dès disponibilité, sans écraser un journal existant |
+| PS-005 | Blocage | Consultation Dev Center | bloqué | https://dev-center.romstation84.workers.dev redirige vers Cloudflare Access; aucun accès authentifié dans cette session |
+| PS-006 | Utilisateur | Déploiement final | en attente | Audits réussis, aperçu validé, intégration et contrôle du déploiement requis |
+| PS-007 | Correction IA | Tests visuels stricts : jaquettes Gen 1 et chargement des lieux | commit créé, CI à vérifier | af157bda5a0795a355686a6e6711c2fdf7062def ; les avertissements deviennent des échecs explicites |
+| PS-008 | Contrôle IA | Conditions de publication existantes | constaté dans le workflow | main, approbation graphique et droits des illustrations requis ; ne pas modifier ces garde-fous |
+| PS-009 | Audit IA | Illustrations régionales WebP | anomalie constatée | Les dix chemins assets/explorer/regions/{region}.webp renvoient 404 via GitHub Contents; Kanto dispose d'un fallback prévu dans index.html. Vérifier les ressources et fournir les illustrations validées avant publication. |
+| PS-010 | Audit IA | Dresseurs et objets par lieu | incomplet | index.html affiche explicitement des données non intégrées et des liens Poképédia; intégrer des données versionnées par jeu et lieu, avec sources et tests. |
+| PS-011 | Audit IA | Bannières régionales distinctes | incomplet | Kanto dispose d'un SVG dédié; les autres régions utilisent des paysages vectoriels génériques intégrés au CSS. Ne pas les présenter comme des cartes précises. |
+| PS-012 | Utilisateur | Conservation durable de toutes les ressources graphiques | inventaire initial intégré, CI à vérifier | Inventaire, récupération autorisée des originaux, dérivés, stockage et sauvegarde, contrôle CI et restauration à vérifier. |
+| PS-013 | Initiative IA | Inventaire SHA-256 des images et rapport CI | code enregistré, exécution non confirmée | 028b3a9 et e6f87a5 ; mode strict disponible mais non activé tant que les ressources manquantes ne sont pas restaurées. Le rapport ne constitue pas une sauvegarde. |
+| PS-014 | Initiative IA | Inventaire initial des sources externes | document créé, récupération non réalisée | 9077b0f ; docs/image-sources.md ; compléter les références dynamiques et droits par fichier avant copie. |
+| PS-015 | Initiative IA | Archivage local des originaux autorisés par SHA-256 | code et tests intégrés, exécution à confirmer | 7a681b8, 408db62, de451e1 ; destination indépendante du dépôt, déduplication et manifeste. Aucun téléchargement, stockage distant ni restauration réelle effectués. |
+| PS-016 | Initiative IA | Restauration vérifiée des originaux | code et test aller-retour intégrés, CI non confirmée | f3d52cb, bf04b6b ; contrôle manifeste et empreintes, refus écrasement, mode vérification seule. Aucune restauration réelle. |
+| PS-017 | Initiative IA | Récupération HTTPS des originaux autorisés | script créé, tests et récupération à faire | 508ef71 ; manifeste avec URL exacte, archive_authorized=true, rights_evidence, sha256 et path. Aucun fichier externe approuvé ni téléchargé. |
+| PS-018 | Audit IA | Ressources Kanto existantes | deux SVG lus, PNG détecté mais lecture binaire impossible | assets/explorer/banner-kanto.svg (edcbfb16d551c3d0daf4cddf7acec5c63676ee4f), assets/explorer/popular-kanto.svg (58bed8c1ba12568cdf15dc0260238aac456b453e), assets/kanto-illustration.png (erreur UTF-8 sur signature PNG). Sauvegarde indépendante et droits à vérifier. |
+| PS-019 | Audit IA | Logo et paysage local | références retrouvées | assets/pokespheria-logo.png (d596a5c2d7265556f397062798f1fe4541613159, contenu non retourné), assets/explorer/landscape-mountains.svg (f7d089eb21027e5c095c9643a2264c8fc01591e4, contenu lu). Les cinq chemins statiques index.html sont contrôlés, pas les références dynamiques. |
+
+| PS-020 | GitHub Actions | Exécution 46751459266 contrôlée | CI validée, ressources manquantes | 9 jobs réussis, deploy skipped sur branche ; tests archivage 1/1 ; inventaire 7 images, 15 images régionales manquantes, 0 fichier vide ; 16 captures et pré-audit visuel OK. Restaurer les images autorisées et vérifier les droits avant publication. |
+
+| PS-021 | Explorateur | Repli décoratif local pour les illustrations régionales absentes | Implémenté, CI à vérifier | c0430e0 ; conserve Kanto validé, paysage générique explicitement étiqueté, aucun changement des cartes précises ni des sauvegardes. Les 15 illustrations spécifiques restent à fournir. |
+
+| PS-022 | Tests visuels | Repli régional Gen 2 sur PC/mobile clair/sombre | Validé | b38131f : timeout de navigation ; 5c9a86b : contexte indépendant ; runs 46756140396 et 46756140385 réussis. Dev Center traité dans une autre conversation, journal local maintenu. |
+
+| PS-023 | Utilisateur | 15 illustrations reçues et autorisation de redistribution confirmée | intégration en attente | Archives originales et WebP disponibles dans la conversation ; autorisation déclarée le 01/12/2026, justificatifs non examinés. |
+
+| PS-024 | Utilisateur | Import des 15 WebP dans GitHub | présence vérifiée | Arbre Git : 15/15 fichiers non vides sous assets/explorer/regions ; HEAD observé 1110a769 ; CI 46761637335 en attente lors du contrôle. Vérifier rendu, empreintes et sauvegarde indépendante. |
+
+| PS-025 | Correction IA | Référence Kanto WebP et isolation du cache dans le test de secours | CI validée | e0d8e18 et dda5c1c ; runs 46764077408 et 46764077432 réussis ; validation humaine et sauvegarde indépendante restantes. |
+
+| PS-026 | CI | Inventaire strict des 15 WebP | validé | 212ea9e ; runs 46764459493 et 46764459318 réussis. |
+| PS-027 | CI | Décodage Chromium des 15 illustrations | validé | 042bfa4 ; runs 46764946746 et 46764946714 réussis. Contrôle navigation par jeu et validation humaine encore nécessaires. |
+
+| PS-028 | Utilisateur | Rappel : pérenniser toutes les images de PokéSpheria, pas seulement les régions | exigence permanente, réalisation partielle | Inventorier Pokémon/formes/shiny, cartes géographiques, jaquettes localisées, objets, TCG/Pocket/Live, logos, icônes, bannières et maquettes. Copier les ressources autorisées, privilégier les références locales, conserver originaux et dérivés avec provenance et SHA-256, sauvegarde indépendante et test de restauration. Signaler les droits non établis et les dépendances externes restantes. |
+
+| PS-029 | Utilisateur | Confirmation de la sauvegarde de toutes les images | confirmé | Périmètre exhaustif actuel et futur ; condition de finalisation. Autorisation utilisateur de mettre en œuvre l'archivage, sans présumer des droits de tiers. |
+
+| PS-030 | Audit | Inventaire externe d3d617d validé par run 46765945993 ; artefact 15550692118 analysé | validé | 21 images locales, 15 régions présentes, zéro fichier vide, 104995 références candidates dont 103763 assets.tcgdex.net et 1197 images.pokemontcg.io. Dédupliquer, résoudre les URL dynamiques, vérifier droits et dimensionner stockage avant archivage. |
+
+| PS-031 | IA / 2026-12-02 | Normalisation conservatrice des URL | code intégré, CI à vérifier | 3ff9af8 ; préserver chemin, requête, fragment, port et provenance. |
+| PS-032 | IA / 2026-12-02 | Regroupement des références normalisées | code intégré, mesure à vérifier | 3ff9af8 ; rapport schema_version 2, références originales conservées ; déduplication binaire SHA-256 et résolution dynamique restantes. |
+
+| PS-032a | IA / 2026-12-02 | Tests de normalisation et doublons locaux SHA-256 | code intégré, CI à vérifier | 05621bc ; tests exécutés au lancement de l’inventaire, estimation des octets redondants, aucune suppression. |
+
+| PS-032b | CI / 2026-12-02 | Validation inventaire normalisé | validé | run 46803802933, 9 jobs réussis, deploy skipped ; 104995 références avant/après, 0 fusion, 0 doublon local, 21 images, 0 manquante régionale, 0 vide. |
+| PS-033 | IA / 2026-12-02 | Classification des références par domaine et extension | code intégré, CI à vérifier | 1a54280 ; distingue candidats à extension explicite et autres, sans téléchargement ni présomption de droits ; résolution dynamique restante. |
+
+| PS-033a | CI / 2026-12-02 | Classification mesurée | validé | run 46804048737 ; 2192 extensions explicites, 102803 autres dont 102768 TCGdex. |
+| PS-033b | IA / 2026-12-02 | Familles candidates TCGdex par langue et chemin | code intégré, CI à vérifier | 1d71ed4 ; convention low/high observée dans build-tcg-multilingual-overlay.cjs ; aucune fusion binaire ni disponibilité présumée. |
+
+| PS-033c | CI / 2026-12-02 | Mesure des familles TCGdex | validé | run 46804331433 ; 103590 familles et références observées, 173 références TCGdex hors regroupement. |
+| PS-033d | IA / 2026-12-02 | Plan de résolution low/high WebP | code intégré, CI à vérifier | 9abe3e3 ; candidats uniquement, disponibilité et droits non vérifiés, test de séparation des langues. |
+
+| PS-033e | CI / 2026-12-02 | Validation du plan candidat | validé | runs 46804577599 et 46804577166 réussis ; disponibilité distante non vérifiée. |
+| PS-033f | IA / 2026-12-02 | Inventaire des références TCGdex résiduelles | code intégré, CI à vérifier | c47151a ; liste exhaustive dans artefact, 20 exemples dans logs ; aucune URL inventée. |
+
+| PS-033g | CI / 2026-12-02 | Audit des 173 références résiduelles | validé | run 46804838119 ; exemples de préfixes dynamiques et symboles universels d’extensions. |
+| PS-033h | IA / 2026-12-02 | Classification des résidus TCGdex | code intégré, CI à vérifier | 70af3f5 ; symboles/logos, préfixes et revue manuelle séparés ; aucun téléchargement. |
+
+| PS-033i | CI / 2026-12-02 | Classification TCGdex résiduelle validée | validé | run 46806621086 ; 169 graphiques, 4 préfixes, 0 revue manuelle ; disponibilité et résolution réelle restantes. |
+| PS-034 | IA / 2026-12-02 | Registre des droits par source | partiel | 7a5849c ; docs/image-sources.md ; métadonnées seules pour droits non vérifiés, preuves externes à collecter. |
+
+| PS-035 | IA / 2026-12-02 | Dimensionnement prévisionnel | partiel | 9b9a02c ; 18,65 à 72,51 Go primaires pour 103590 familles selon hypothèses ; copie indépendante double le volume ; mesures et droits à confirmer. |
+
+| PS-034a | IA / 2026-12-02 | Preuves documentaires fournisseurs | partiel | 32dd28c et docs/image-sources.md ; TCGdex, PokeAPI, Poképédia, Pokémon Assistance et Bulbagarden ; pas de licence générale des illustrations. |
+
+| PS-036a / PS-038a | IA / 2026-12-02 | Test de restauration des 15 WebP réels | code intégré, CI à vérifier | f165c53 ; archive temporaire hors dépôt, restauration et comparaison SHA-256 ; ni originaux haute résolution ni sauvegarde durable confirmés. |
+
+| PS-038b | CI / 2026-12-02 | Restauration des 15 WebP validée | validé pour test temporaire | run 46808905376, image-inventory success, 2 tests OK, 15 empreintes conformes ; stockage durable et originaux restent à établir. |
+
+| PS-036b | Utilisateur / 2026-12-02 | Originaux régionaux reçus | intégrité validée | ImagesRegions.zip : 15 PNG, 39659736 octets décompressés, CRC et décodage OK, 15 SHA-256 distincts ; SHA-256 ZIP 94edff8904035fde7ab29971cd69302947f15e6ee1e835d0e2115f3b41434109 ; manifeste généré hors dépôt ; correspondance visuelle et stockage indépendant à valider ; droits tiers non établis. |
+
+| PS-038c | IA / 2026-12-02 | Restauration PNG utilisateur | validé temporairement | ZIP SHA-256 conforme au manifeste, CRC OK, extraction réelle 15/15, 39659736 octets, SHA-256 de chaque PNG conforme ; lecture binaire WebP via connecteur fetch_file échoue UnicodeDecodeError ; comparaison et stockage durable restent ouverts. |
+
+| PS-036c / PS-038d | IA / 2026-12-02 | Lot accéléré : comparaison privée et procédure de sauvegarde | partiel | 99035b0 ; contrôles de cardinalité et taille ajoutés ; manifeste compatible ; accès binaire GitHub et réseau local bloqués ; comparaison réelle et copie indépendante non confirmées. |
+
+| PS-033j | IA / 2026-12-02 | Couverture exhaustive des références observées | CI à vérifier | Contrôle de partition sans chevauchement, tests de classification, distinction disponibilité distante ; résolution effective des préfixes et autres sources encore ouverte. |
+
+| PS-033k | CI / 2026-12-02 | Couverture validée | classification complète | 46812691116 : 104995 références, 9 jobs réussis, deploy skipped ; disponibilité distante non vérifiée. |
+
+| PS-CI-01 | Utilisateur / 2026-12-02 | Réduire les workflows redondants | CI à vérifier | Explorer readiness manuel uniquement ; contrôle des images déjà intégré au workflow global, inventaire strict ajouté aux dépendances du pré-déploiement ; garde-fous de publication conservés. |
+
+| PS-CI-02 | CI / 2026-12-02 | Workflow unique | validé | 46815011697 success, af555ea ; un seul run observé. |
+
+| PS-034b | IA / 2026-12-02 | Décisions complémentaires par fournisseur | CI à vérifier | docs/image-sources.md ; Libretro, PokémonDB, Pokémon TCG, Scrydex, Pocket classés métadonnées uniquement ; autorisations individuelles et conditions Scrydex non établies. |
+
+| PS-TCG-API-2027 | IA / 2026-12-02 | Arrêt annoncé Pokémon TCG API au 01/03/2027 | ouvert | docs.pokemontcg.io et README PokemonTCG/pokemon-tcg-data ; inventorier dépendances et préparer migration compatible, impact CDN non confirmé. |
+
+## Politique active — usage personnel privé (validation utilisateur du 2026-12-02)
+
+- Distinguer copie personnelle et redistribution publique. L'absence de licence de redistribution ne bloque pas à elle seule une copie privée licite (CPI L122-5, 2°). Ne pas présumer que l'exception couvre une base électronique entière, une extraction substantielle ou des conditions contractuelles restrictives.
+- Pour chaque source, vérifier provenance licite, conditions d'accès et d'extraction, limites de débit et droits sur les bases. Classer : copie privée admissible, à vérifier, interdite ; séparément : redistribution autorisée, à vérifier, interdite. Ne pas contourner les restrictions. Les décisions historiques de métadonnées seules restent applicables aux sources non évaluées pour la copie privée.
+- Stockage cible : espace privé authentifié, isolé par propriétaire, sans URL publique permanente ; sauvegarde indépendante, SHA-256, originaux et dérivés. Aucun fichier tiers nouveau dans Git public, artefact CI public ou cache partagé. Ne pas provisionner de stockage payant sans accord.
+- PS-034 : évaluer la copie privée par source ; reporter les vérifications exclusivement liées à la redistribution publique. PS-035 : dimensionner le stockage privé ; PS-036 : archiver les ressources admissibles ; PS-037 : priorité locale privée avec fallback ; PS-038 : sauvegarde/restauration ; PS-039 : Dev Center ; PS-040 : validation privée PC/mobile. La publication publique demeure une étape distincte, avec garde-fous existants inchangés.
+- L'accès réellement privé de l'application et du stockage doit être vérifié avant tout transfert. Aucun téléchargement massif avant évaluation des conditions d'extraction.
+
+| PS-034c | Utilisateur / 2026-12-02 | Orientation usage personnel privé approuvée | politique intégrée, CI à vérifier | Séparation copie privée / redistribution, stockage privé cible, conditions d'extraction à vérifier ; aucune mise en ligne publique ni dépense autorisée. |
+
+| PS-034d | CI / 2026-12-02 | Politique privée validée techniquement | validé | 46816778882 success ; aucune autorisation individuelle déduite. |
+
+| PS-035a | IA / 2026-12-02 | Dimensionnement automatisé | CI à vérifier | Scénarios bas/central/haut, octets locaux mesurés, enveloppe autres références, deux copies et marge 20 % ; mesures distantes et coût réel restent ouverts. |
+
+| PS-035b | CI / 2026-12-02 | Dimensionnement validé | validé pour scénarios | 46817046123 ; 9 jobs OK, deploy skipped ; central 37685109339 octets, deux copies 75370218678 ; mesures distantes ouvertes. |
+
+| PS-036d | IA / 2026-12-02 | Manifestes privés et contrôles préalables | CI à vérifier | archive-images.py et tests ; distinction copie personnelle/redistribution, compatibilité historique ; aucun transfert ni stockage distant. |
+
+| PS-036e | CI / 2026-12-02 | Manifestes privés validés | validé | run 46819237962 success, a87c4b7. |
+
+| PS-035c / PS-036f | IA / 2026-12-02 | Audit stockage Supabase | constaté, architecture proposée | Projet actif, Free 1 Go, zéro bucket ; Pro 100 Go selon documentation ; plafond pilote proposé 500 Mo, deux buckets privés et tests RLS ; aucune dépense ni mutation distante. |
+
+| PS-036g | IA / 2026-12-02 | Configuration RLS privée reproductible | code préparé, non appliqué | supabase/image-storage-policies.sql ; garde restrictive et lecture propriétaire ; création API/Dashboard préalable, tests réels nécessaires ; run 46844313822 précédent validé. |
+
+| PS-036h | IA / 2026-12-02 | Provisionnement privé Supabase | installé, contrôle catalogue réussi | migration pokespheria_private_image_storage ; 2 buckets privés, RLS active, 5 politiques ; tests HTTP et transfert restant ; aucun coût engagé. |
+
+| PS-036i | IA / 2026-12-02 | Sonde HTTP lecture privée | script préparé, non exécuté | scripts/test-private-storage.mjs ; objet PNG synthétique dans chaque bucket, deux JWT distincts, clé publique et chemin via environnement ; lecture propriétaire, refus autre/anon/public ; tests écriture et intégrité restent ouverts. CI précédent 46845603823 success. |
+
+| PS-036j | IA / 2026-12-02 | Sonde intégrité et refus de création | préparé, non exécuté | SHA256 du PNG lu, tentatives POST isolées sans upsert, refus 401/403 exigé ; si écriture inattendue inspecter et nettoyer objet synthétique ; update/delete et tests réels ouverts ; CI 46845895937 success. |
+
+| PS-036k | IA / 2026-12-02 | Sonde modification et suppression | préparée, non exécutée | PUT et DELETE sur fixture synthétique exclusivement ; suppression filtrée vide acceptée, lecture propriétaire et SHA256 après chaque tentative ; CI précédent 46846659602 success ; accès HTTP réel et identifiants de test nécessaires. |
+
+| PS-036l | IA / 2026-12-02 | Validation CI de la sonde Storage | CI à vérifier | Syntaxe Node 22 et cinq tests négatifs sans réseau ni secrets ; tests HTTP réels bloqués par absence de fixture et JWT de test ; run 46847006028 success. |
+
+| PS-036m | IA / 2026-12-02 | Précontrôle hors ligne des originaux régionaux | code préparé, CI à vérifier | scripts/preflight-regional-import.py : 15 régions exactes, ZIP SHA256, noms, tailles, signature PNG, doublons, plafond pilote 500 Mo pour originaux seuls ; aucune validation juridique, visuelle ou distante déduite ; CI précédent 46847304083 success. |
+
+| PS-036n | IA / 2026-12-02 | Planification hors ligne des objets | CI à vérifier | Déduplication par bucket/propriétaire/SHA256, limites individuelles, quota pilote cumulé à partir d'une mesure fournie, tests synthétiques ; aucune mesure distante ni preuve SHA des objets existants, aucun transfert. CI 46860289854 success. |
+
+| PS-036o | IA / 2026-12-02 | Primitive de transfert vérifié | CI à vérifier | Adaptateur abstrait create-only, contrôle SHA256 avant/après, réutilisation uniquement si contenu conforme, arrêt sur corruption ; tests mémoire, aucun adaptateur HTTP actif, verrou et quota distant requis ; CI 46860775803 success. |
+
+| PS-036p | IA / 2026-12-02 | Mesure distante et garde quota | mesure effectuée, CI à vérifier | Catalogue Supabase : deux buckets privés, 0 objets, 0 octets, 0 tailles inconnues ; validation snapshot 5 min, refus public/inconnu, tests synthétiques ; mesure non équivalente à facturation, verrou import et HTTP restent ouverts ; CI 46861091232 success. |
+
+| PS-036q | IA / 2026-12-02 | Verrou exclusif local | CI à vérifier | Création atomique O_EXCL, libération même sur exception, tests concurrence locale ; verrou résiduel après crash à inspecter manuellement ; ne protège pas plusieurs machines, import distant toujours désactivé ; CI 46862057616 success. |
+
+| PS-036r | IA / 2026-12-02 | Orchestration préparatoire hors ligne | CI à vérifier | Précontrôle ZIP, verrou local, plan quota et déduplication assemblés ; exécution explicitement désactivée, originaux seuls ; test de libération sur échec ; adaptateur distant et tests accès restent ouverts. |
+
+| PS-036s | IA / 2026-12-02 | Construction des requêtes Storage privées | CI à vérifier | GET authentifié, POST create-only x-upsert false, validation hôte HTTPS et chemins/MIME, tests hors ligne ; aucun envoi réseau ni secret enregistré ; CI 46867643015 success. |
+
+| PS-036t | IA / 2026-12-02 | Assemblage HTTP et intégrité | CI à vérifier | Transport injecté uniquement, GET/POST/GET, SHA256, refus erreurs et redirections, tests simulés ; aucun transport réseau actif, quota/verrou/autorisations restent prérequis ; CI 46868149983 success. |
+
+| PS-036u | IA / 2026-12-02 | Transport HTTPS borné et simulation intégrée | CI à vérifier | Refus redirections, délai 30 s, limite réponse, simulation GET/POST/GET et déduplication ; aucun point d'entrée réel, orchestration quota/verrou et validation accès restent ouverts ; CI 46869001586 success, 9 jobs, deploy skipped. |
+
+| PS-036v | IA / 2026-12-02 | Répétition intégrée hors ligne | CI à vérifier | ZIP synthétique 15 régions, verrou, quota, plan, simulation SHA256 ; test dépassement quota ; signatures PNG synthétiques non décodables, aucune connexion distante ni import réel ; originaux seuls. |
+
+| PS-037a | Utilisateur / 2026-12-02 | Oracle privé et intégration régionale | CI à vérifier | Volume 150 Go, 15 PNG et 15 WebP, SHA256 et décodage confirmés par utilisateur, Nginx/Tailscale HTTPS testé PC/mobile, catalogue créé et dépendance montage configurée. Adresse locale configurable, secours local après erreur ou 2,5 s, tests simulés. Validation navigateur réelle, visuelle, sauvegarde indépendante et test panne montage restent ouverts. Dev Center accès non confirmé. |
+
+| PS-041 | Utilisateur / 2026-12-06 (historique ChatGPT du 27/11) | Règlement d’origine, échéance Banque Pokémon et événements par glitch | validé par l’utilisateur (2026-12-06) | Compte à rebours Banque (26/02/2027 04 h Paris) avec Pokémon à régler et chemins vers HOME ; 5 règles d’origine ajoutées (lignée, reproduction, dons, refus Console virtuelle/GO/Let’s Go/remakes/clonés, glitch) ; fiches Deoxys RFVF, Mew Émeraude « À vérifier », Celebi Cristal liste C. Test `node tests/reglement-banque-glitch.cjs` réussi, rendu mobile contrôlé localement ; aucun workflow modifié. PR #8 fusionnée dans explorateur-refonte-v2 (b2eec15) après correction de la minuterie (verify-acquisition), « 00 - Vérification PokéSpheria » verte avant et après fusion ; rendu validé par l’utilisateur sur aperçu. Suite : intégration dans main avec la validation finale de la refonte (PS-002, PS-006). |
+
+| PS-042 | Utilisateur / 2026-12-06 | Intégration de la refonte dans main | PR vers main en cours | Demandé après validation graphique sur aperçu. Tests « Internationalization checks » (déclenchés seulement par les PR vers main) corrigés : découpe du test de synchronisation de langue limitée à sa fonction, retour à l’accueil par la navigation de la refonte. Mise en ligne toujours conditionnée par POKESPHERIA_GRAPHIC_APPROVED et POKESPHERIA_ART_RIGHTS_CLEARED. |
+
+## Reprise suivante
+Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éventuels journaux existants et réconcilier les statuts. Comparer les rendus aux maquettes validées, vérifier cartes et navigation, corriger les anomalies et enregistrer les preuves. Ne pas inventer de pourcentage de progression. Ne pas annoncer de synchronisation Dev Center avant vérification effective.

@@ -1,0 +1,37 @@
+name: French cover availability gate
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [explorateur-refonte-v2]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run containing rapport-jaquettes
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rapport-jaquettes
+          run-id: ${{ inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify actual catalog availability
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          report = next(pathlib.Path('.').rglob('jaquettes.json'))
+          rows = json.loads(report.read_text())
+          available = sum(bool(r.get('url')) for r in rows)
+          summary = f'Available covers: {available}/{len(rows)}'
+          print(summary)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(summary + '\n')
+          if not rows or not available:
+              raise SystemExit('No available covers; graphical release not ready')
+          PY

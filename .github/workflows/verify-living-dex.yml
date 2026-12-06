@@ -5,6 +5,7 @@ on:
       - main
       - phase-8
       - refonte-explorateur
+      - explorateur-refonte-v2
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +13,154 @@ concurrency:
   group: living-dex-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  image-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/test-private-storage.mjs
+      - run: node --test tests/private-storage-guard.test.mjs
+      - run: node --test tests/regional-oracle.test.cjs
+      - run: python3 -m py_compile scripts/preflight-regional-import.py
+      - run: python3 scripts/test-regional-import-plan.py
+      - run: python3 scripts/test-verified-image-transfer.py
+      - run: python3 scripts/test-storage-quota-snapshot.py
+      - run: python3 scripts/test-image-import-lock.py
+      - run: python3 scripts/test-regional-import-prepare.py
+      - run: python3 scripts/test-private-storage-requests.py
+      - run: python3 scripts/test-verified-storage-http.py
+      - run: python3 scripts/test-storage-integration.py
+      - run: python3 scripts/test-regional-import-rehearsal.py
+      - run: python3 scripts/test-archive-images.py
+      - run: python3 scripts/audit-images.py --strict
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-inventory
+          path: image-inventory.json
+          if-no-files-found: error
+  collection-sync-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/collection-sync-regression.cjs
+  explorer-visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Captures PC et téléphone
+        run: |
+          python3 -m http.server 8765 &
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {chromium} from 'playwright';
+          fs.mkdirSync('visual-checks',{recursive:true});
+          const browser=await chromium.launch();
+          const artworkPage=await browser.newPage({serviceWorkers:'block'});
+          await artworkPage.goto('http://localhost:8765/index.html');
+          const artworkResults=await artworkPage.evaluate(async()=>{
+            const regions='kanto johto hoenn sinnoh unys kalos alola galar hisui paldea septi-iles isolarmure couronneige septentria terra-dome'.split(' ');
+            return Promise.all(regions.map(async region=>{
+              const img=new Image();
+              img.src='assets/explorer/regions/'+region+'.webp';
+              try{await img.decode();return {region,width:img.naturalWidth,height:img.naturalHeight,loaded:true}}catch{return {region,loaded:false}}
+            }));
+          });
+          fs.writeFileSync('visual-checks/regional-artwork.json',JSON.stringify(artworkResults,null,2));
+          if(artworkResults.length!==15||artworkResults.some(x=>!x.loaded||!x.width||!x.height))throw Error('Regional artwork decode failure: '+JSON.stringify(artworkResults));
+          await artworkPage.close();
+          for(const [device,width,height] of [['pc',1440,1000],['mobile',390,844]]){
+            for(const theme of ['light','dark']){
+              const page=await browser.newPage({viewport:{width,height},colorScheme:theme,isMobile:device==='mobile',hasTouch:device==='mobile'});
+              await page.addInitScript(theme=>localStorage.setItem('pokespheria.appearance',theme),theme);
+              await page.goto('http://localhost:8765/index.html#lieux');
+              await page.waitForSelector('#exploreGenChoices button');
+              await page.screenshot({path:'visual-checks/'+device+'-'+theme+'-generations.png',fullPage:true});
+              await page.locator('#exploreGenChoices button').filter({hasText:/Génération 1/}).first().click();
+              await page.waitForSelector('#exploreGameChoices button');
+              await page.waitForFunction(()=>{const cards=[...document.querySelectorAll('#exploreGameChoices .explorer-cover-art')];return cards.length>0&&cards.every(a=>a.dataset.coverState==='loaded'||a.dataset.coverState==='unavailable')},{},{timeout:60000});
+              const covers=await page.locator('#exploreGameChoices .explorer-cover').evaluateAll(cards=>cards.map(c=>{const img=c.querySelector('img');return {game:c.textContent.trim(),state:c.querySelector('.explorer-cover-art')?.dataset.coverState||'pending',loaded:!!(img?.complete&&img.naturalWidth>0&&!img.hidden&&img.getBoundingClientRect().width>0),url:img?.currentSrc||null}}));
+              fs.writeFileSync('visual-checks/'+device+'-'+theme+'-covers.json',JSON.stringify(covers,null,2));
+              console.log(device,theme,JSON.stringify(covers));
+              await page.screenshot({path:'visual-checks/'+device+'-'+theme+'-jeux.png',fullPage:true});
+              if(covers.length!==3||covers.some(c=>!c.loaded))throw Error('Missing Gen 1 covers: '+device+' '+theme+' '+JSON.stringify(covers));
+              await page.locator('#exploreGameChoices button').first().click();
+              await page.waitForFunction(()=>document.querySelector('#explorePlace')?.options.length>1,{},{timeout:90000});
+              const dashboard=await page.evaluate(()=>{const visible=id=>{const el=document.getElementById(id);return !!(el&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height&&getComputedStyle(el).visibility!=='hidden')};return {game:document.getElementById('exploreGame')?.value,locations:document.getElementById('explorePlace')?.options.length-1,brand:!!document.querySelector('.explorer-desktop-brand')?.getBoundingClientRect().width,logoLoaded:!!document.querySelector('.explorer-desktop-brand img')?.naturalWidth,map:visible('exploreRegionMaps'),mapActions:visible('explorerMapActions'),popular:visible('explorerPopular'),popularCount:document.querySelectorAll('#explorerPopularCards button').length,bottomNav:visible('explorerBottomNav'),overflow:document.documentElement.scrollWidth>innerWidth+2}});
+              console.log('Dashboard',device,theme,JSON.stringify(dashboard));
+              fs.writeFileSync('visual-checks/'+device+'-'+theme+'-dashboard.json',JSON.stringify(dashboard,null,2));
+              await page.screenshot({path:'visual-checks/'+device+'-'+theme+'-dashboard.png',fullPage:true});
+              if(dashboard.overflow)throw Error('Horizontal page overflow: '+device+' '+theme);
+              const kantoBanner=await page.locator('#exploreDialog .exploreHeader').evaluate(el=>({region:el.closest('#exploreDialog')?.dataset.region,background:getComputedStyle(el).backgroundImage}));
+              if(kantoBanner.region!=='kanto'||!kantoBanner.background.includes('banner-kanto.svg'))throw Error('Kanto banner missing: '+JSON.stringify(kantoBanner));
+              const bannerResponse=await page.request.get('http://localhost:8765/assets/explorer/banner-kanto.svg');
+              if(!bannerResponse.ok())throw Error('Kanto banner unavailable: HTTP '+bannerResponse.status());
+              if(device==='pc'){
+                if(!dashboard.brand||!dashboard.logoLoaded||!dashboard.map||!dashboard.mapActions||!dashboard.popular||dashboard.popularCount!==5||!dashboard.bottomNav)throw Error('Desktop explorer missing required sections: '+JSON.stringify(dashboard));
+                const artwork=await page.locator('#explorerPopularCards .explorer-popular-art').evaluateAll(nodes=>nodes.map(el=>({place:el.dataset.place,background:getComputedStyle(el).backgroundImage})));
+                const expected=['pallet-town','route-1','pewter-city','route-4','celadon-city'];
+                if(expected.some((place,i)=>artwork[i]?.place!==place||!artwork[i]?.background.includes('popular-kanto.svg')))throw Error('Kanto illustrated cards not applied: '+JSON.stringify(artwork));
+                const artworkResponse=await page.request.get('http://localhost:8765/assets/explorer/popular-kanto.svg');
+                if(!artworkResponse.ok())throw Error('Kanto artwork unavailable: HTTP '+artworkResponse.status());
+                const navPlacement=await page.evaluate(()=>{const n=document.getElementById('explorerBottomNav'),p=document.getElementById('explorerPopular');return {position:getComputedStyle(n).position,navTop:n.getBoundingClientRect().top,popularBottom:p.getBoundingClientRect().bottom}});
+                if(navPlacement.position==='sticky'||navPlacement.navTop<navPlacement.popularBottom)throw Error('Bottom navigation overlaps explorer content: '+JSON.stringify(navPlacement));
+              }
+              if(dashboard.locations>0){
+                if(device==='pc'){
+                  await page.locator('#explorerPopularCards .explorer-popular-card').first().click();
+                  await page.waitForFunction(()=>document.querySelector('#exploreDetailTitle')?.textContent?.includes('Bourg Palette'),{},{timeout:20000});
+                }else{
+                  await page.locator('#explorePlace').evaluate(el=>{el.selectedIndex=1;el.dispatchEvent(new Event('change',{bubbles:true}))});
+                }
+                await page.waitForSelector('#exploreTabs button',{timeout:45000});
+                await page.waitForFunction(()=>{
+                  const status=document.querySelector('#exploreStatus')?.textContent||'';
+                  return status.includes(' — Pokémon ')||status.includes('Impossible de charger toutes les rencontres');
+                },{},{timeout:90000});
+                await page.waitForFunction(()=>{
+                  const text=document.querySelector('#exploreResult')?.textContent||'';
+                  return !['Recherche du plan…','Chargement des rencontres…','Chargement des cadeaux…','Chargement de la carte régionale…'].some(value=>text.includes(value));
+                },{},{timeout:90000});
+                const pending=await page.locator('#exploreResult').evaluate(el=>['Recherche du plan…','Chargement des rencontres…','Chargement des cadeaux…','Chargement de la carte régionale…'].filter(text=>el.textContent.includes(text)));
+                if(pending.length)throw Error('Place details still loading: '+device+' '+theme+' '+pending.join(', '));
+                await page.waitForFunction(()=>{
+                  return [...document.querySelectorAll('#exploreResult img')].some(img=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0);
+                },{},{timeout:20000});
+                const imageState=await page.locator('#exploreResult').evaluate(el=>({hasFallback:!![...el.querySelectorAll('img')].find(i=>i.alt==='Illustration de Kanto sans localisation précise'),hasUnavailable:[...el.querySelectorAll('div')].some(n=>n.textContent?.trim()==='Image indisponible.')}));
+                if(imageState.hasUnavailable)throw Error('Unresolved regional image failure: '+device+' '+theme);
+                console.log('Place image',device,theme,JSON.stringify(imageState));
+                await page.screenshot({path:'visual-checks/'+device+'-'+theme+'-lieu.png',fullPage:true});
+              }
+              await page.close();
+              const fallbackPage=await browser.newPage({viewport:{width,height},colorScheme:theme,isMobile:device==='mobile',hasTouch:device==='mobile',serviceWorkers:'block'});
+              await fallbackPage.addInitScript(theme=>localStorage.setItem('pokespheria.appearance',theme),theme);
+              await fallbackPage.goto('http://localhost:8765/index.html#lieux');
+              await fallbackPage.waitForSelector('#exploreGenChoices button');
+              await fallbackPage.route('**/assets/explorer/regions/*.webp',route=>route.fulfill({status:404,body:''}));
+              await fallbackPage.locator('#exploreGenChoices button').filter({hasText:/Génération 2/}).first().click();
+              await fallbackPage.waitForSelector('#exploreGameChoices button');
+              await fallbackPage.locator('#exploreGameChoices button').first().click();
+              await fallbackPage.waitForFunction(()=>[...document.querySelectorAll('#exploreRegionMaps figure')].some(f=>!f.hidden&&f.textContent.includes('paysage décoratif')&&f.querySelector('img')?.naturalWidth>0),{},{timeout:30000});
+              await fallbackPage.screenshot({path:'visual-checks/'+device+'-'+theme+'-regional-fallback.png',fullPage:true});
+              await fallbackPage.close();
+            }
+          }
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: explorer-visual-checks
+          path: visual-checks/
   smoke:
     runs-on: ubuntu-latest
     steps:
@@ -328,9 +477,84 @@ jobs:
     uses: ./.github/workflows/verify-descriptions.yml
   evolutions:
     uses: ./.github/workflows/verify-evolutions.yml
+  predeploy-global:
+    name: Audit global avant déploiement
+    needs: [smoke, explorer-visual, acquisition, covers, descriptions, evolutions, collection-sync-regression, image-inventory]
+    if: ${{ github.ref == 'refs/heads/explorateur-refonte-v2' || github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: explorer-visual-checks
+          path: visual-checks
+      - name: Valider les 16 captures, les jaquettes et les ressources visuelles
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os, sys, xml.etree.ElementTree as ET
+          root=pathlib.Path('.')
+          checks=root/'visual-checks'
+          problems=[]
+          report=['# Audit global de pré-déploiement — PokéSpheria','',
+                  f"Commit : `{os.environ.get('GITHUB_SHA','unknown')}`",'']
+          artworks=['assets/explorer/banner-kanto.svg','assets/explorer/popular-kanto.svg',
+                    'assets/explorer/landscape-mountains.svg','assets/pokespheria-logo.png',
+                    'docs/regional-art-rights.md']
+          for name in artworks:
+              p=root/name
+              if not p.is_file() or p.stat().st_size==0: problems.append('Asset manquant : '+name)
+              elif p.suffix=='.svg':
+                  try: ET.parse(p)
+                  except ET.ParseError as exc: problems.append('SVG invalide : '+name+' — '+str(exc))
+          for device in ('pc','mobile'):
+              for theme in ('light','dark'):
+                  prefix=f'{device}-{theme}'
+                  for suffix in ('generations.png','jeux.png','dashboard.png','lieu.png','covers.json','dashboard.json'):
+                      p=checks/f'{prefix}-{suffix}'
+                      if not p.is_file() or p.stat().st_size<10:
+                          problems.append('Capture/rapport absent : '+str(p))
+                  p=checks/f'{prefix}-dashboard.json'
+                  if p.exists():
+                      try:
+                          d=json.loads(p.read_text())
+                          if d.get('game')!='red': problems.append(prefix+': version Rouge non sélectionnée')
+                          if d.get('locations',0)<40: problems.append(prefix+': données Kanto incomplètes')
+                          if not d.get('logoLoaded') or not d.get('map'): problems.append(prefix+': logo ou carte absents')
+                          if d.get('overflow'): problems.append(prefix+': débordement horizontal')
+                          if device=='pc' and not all((d.get('brand'),d.get('mapActions'),d.get('popular'),d.get('bottomNav'),d.get('popularCount')==5)):
+                              problems.append(prefix+': éléments PC manquants')
+                      except (ValueError,TypeError) as exc: problems.append(prefix+': JSON dashboard invalide '+str(exc))
+                  p=checks/f'{prefix}-covers.json'
+                  if p.exists():
+                      try:
+                          covers=json.loads(p.read_text())
+                          if len(covers)!=3 or any(not c.get('loaded') for c in covers):problems.append(prefix+': jaquettes Rouge/Bleu/Jaune non chargées')
+                      except (ValueError,TypeError) as exc: problems.append(prefix+': JSON jaquettes invalide '+str(exc))
+          report.extend(['## Contrôles techniques',f"- 16 captures attendues : {'OK' if not any('Capture/rapport' in x for x in problems) else 'ÉCHEC'}",
+                         f"- Présence des illustrations locales : {'OK' if not any('Asset ' in x or 'SVG invalide' in x for x in problems) else 'ÉCHEC'}",
+                         f"- Conformité visuelle automatisée : {'OK' if not problems else 'ÉCHEC'}",'',
+                         '## Conditions de publication',
+                         '- Approbation graphique de la maquette : requise séparément.',
+                         '- Droits des cartes et illustrations officielles : à justifier avant publication.',
+                         '- Le présent audit valide uniquement la technique, pas la conformité juridique ni la fidélité subjective aux maquettes.',''])
+          if problems: report+=['## Anomalies']+['- '+p for p in problems]
+          else:report+=['## Résultat','Contrôles techniques réussis ; **pas encore de feu vert pour la publication**.']
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('\n'.join(report)+'\n')
+          (root/'predeploy-global-report.md').write_text('\n'.join(report)+'\n')
+          print('\n'.join(report))
+          if problems: sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: predeploy-global-report
+          path: predeploy-global-report.md
+          if-no-files-found: warn
   deploy:
-    needs: [smoke, acquisition, covers, descriptions, evolutions]
-    if: github.ref == 'refs/heads/main'
+    needs: [smoke, explorer-visual, acquisition, covers, descriptions, evolutions, predeploy-global]
+    if: github.ref == 'refs/heads/main' && vars.POKESPHERIA_GRAPHIC_APPROVED == 'true' && vars.POKESPHERIA_ART_RIGHTS_CLEARED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

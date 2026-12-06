@@ -1,0 +1,29 @@
+name: Explorer release readiness
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  artwork-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check regional artwork inventory
+        shell: bash
+        run: |
+          missing=0
+          echo '### Regional artwork inventory' >> "$GITHUB_STEP_SUMMARY"
+          for region in kanto johto hoenn sinnoh unys kalos alola galar hisui paldea septi-iles septentria isolarmure couronneige terra-dome; do
+            file="assets/explorer/regions/$region.webp"
+            if [[ -s "$file" ]] && [[ "$(file -b --mime-type "$file")" == image/webp ]]; then
+              echo "- OK: $region" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- Missing or invalid: $region" >> "$GITHUB_STEP_SUMMARY"
+              missing=$((missing+1))
+            fi
+          done
+          echo "Missing or invalid: $missing / 15" >> "$GITHUB_STEP_SUMMARY"
+          if (( missing > 0 )); then
+            echo "::warning::$missing regional images missing or invalid; not ready for graphical approval"
+          fi
+          echo 'Publication rights and manual graphical approval remain separate requirements.' >> "$GITHUB_STEP_SUMMARY"
