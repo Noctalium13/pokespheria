@@ -6,7 +6,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,
 const rows=[];let id=0,form='',checked=0,processed=0;
 const add=(severity,category,detail)=>rows.push({id,form,severity,category,detail:String(detail)});
 page.on('pageerror',e=>add('error','javascript',e.message));
-await page.goto('http://127.0.0.1:8765/');
+// The Dex lives behind the PokéSpheria landing page since 2026-11-30 (e7d4ce1): open its route directly.
+await page.goto('http://127.0.0.1:8765/#dex');
 await page.waitForSelector('#list .entry');
 async function check(){
  checked++;
