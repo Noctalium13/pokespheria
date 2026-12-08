@@ -51,5 +51,6 @@ test('the private image server setting is reachable everywhere: mobile region vi
  const narrow=html.match(/@media\(max-width:999px\)\{([^}]*\}){3}/);assert.ok(narrow,'narrow-screen rule present');
  assert.match(narrow[0],/#explorerMapActions\{display:block/);assert.match(narrow[0],/button:not\(\.regional-server-btn\)\{display:none\}/);
  const browser=fs.readFileSync('tcg-browser.js','utf8');
- assert.match(browser,/tcg-image-server/);assert.match(browser,/globalThis\.configureRegionalServer\(\)/);assert.match(browser,/LivingDexTCGCatalog\.privateServer\(\)/);
+ assert.match(browser,/tcg-image-server/);assert.match(browser,/globalThis\.configureRegionalServer\(\{reload:false\}\)/,'the card screens have no URL route: saving must not reload back to the home page');assert.match(browser,/addEventListener\('pokespheria:regional-server'/);
+ assert.match(html,/options&&options\.reload===false\)\{window\.dispatchEvent\(new CustomEvent\('pokespheria:regional-server'/);assert.match(browser,/LivingDexTCGCatalog\.privateServer\(\)/);
 });
