@@ -69,7 +69,9 @@ Conserver ImagesRegions.zip et ImagesRegions.manifest.json ensemble sur deux sup
 ### Risque PS-TCG-API-2027
 Inventorier les usages des 1197 références images.pokemontcg.io observées, vérifier si leur hébergement est affecté par la fermeture API (non confirmé), préparer une alternative compatible avec les identifiants existants, sans modification de collections. Vérifier conditions et coûts avant migration. Échéance cible avant le 1er mars 2027.
 
-La classification documentaire des fournisseurs est complète au niveau des décisions conservatrices, pas au niveau des autorisations individuelles. Aucun téléchargement, réhébergement ou changement de source effectué. Scrydex reste à vérifier directement.
+Constat du 07/12/2026 : docs.pokemontcg.io indique que l'API est dépréciée et que les clés existantes fonctionnent jusqu'au 1er mars 2027 ; rien n'est dit sur le CDN images.pokemontcg.io. Le successeur Scrydex est payant (29 $/mois au minimum). Le site n'appelle plus l'API ; il référence 1197 images de cartes du CDN.
+
+Copie privée du 08/12/2026 (accord utilisateur, politique d'usage personnel privé ci-dessous) : 1145 images copiées sur Oracle dans `/srv/pokespheria/originals/tcg/pokemontcg-cdn/<set>/<fichier>`, publiées pour le serveur privé dans `optimized/tcg/pokemontcg-cdn/` (adresse `/images/tcg/pokemontcg-cdn/…` sur le serveur Tailscale) ; archive `downloads/pokemontcg-cdn.zip`. Contrôles : 1145 fichiers, empreintes SHA-256 identiques au téléchargement (`manifests/tcg/pokemontcg-cdn.sha256`), décodage complet 1145/1145. 52 images haute résolution étaient déjà absentes du CDN (HTTP 404, liste dans `manifests/tcg/pokemontcg-cdn-404.txt`). Le site charge une carte depuis la copie privée quand le serveur privé est configuré et répond (`setCardImage` dans `tcg-catalog.js`), sinon depuis l'adresse publique. Aucun fichier n'est ajouté au dépôt ni rendu public.
 
 ## Politique active — usage personnel privé (validation utilisateur du 2026-12-02)
 

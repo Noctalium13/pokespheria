@@ -104,7 +104,7 @@
 
 | PS-034b | IA / 2026-12-02 | Décisions complémentaires par fournisseur | CI à vérifier | docs/image-sources.md ; Libretro, PokémonDB, Pokémon TCG, Scrydex, Pocket classés métadonnées uniquement ; autorisations individuelles et conditions Scrydex non établies. |
 
-| PS-TCG-API-2027 | IA / 2026-12-02 | Arrêt annoncé Pokémon TCG API au 01/03/2027 | ouvert | docs.pokemontcg.io et README PokemonTCG/pokemon-tcg-data ; inventorier dépendances et préparer migration compatible, impact CDN non confirmé. |
+| PS-TCG-API-2027 | IA / 2026-12-02 | Arrêt annoncé Pokémon TCG API au 01/03/2027 | en cours | API dépréciée, clés valides jusqu'au 01/03/2027, CDN sans garantie. 08/12 : 1145 images copiées sur Oracle (SHA-256 et décodage vérifiés, 52 absentes du CDN), chargées depuis le serveur privé avec secours public (`setCardImage`). Reste : essai réel sur PC et mobile via Tailscale. Voir docs/image-sources.md. |
 
 ## Politique active — usage personnel privé (validation utilisateur du 2026-12-02)
 
