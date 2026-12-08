@@ -43,3 +43,13 @@ test('unreachable server (off Tailscale): every card goes straight to the public
  const {catalog}=load(BASE,{reachable:false});
  for(const u of ['https://images.pokemontcg.io/base4/102.png','https://images.pokemontcg.io/sm35/1_hires.png']){const i=img();await catalog.setCardImage(i,u);assert.equal(i.src,u)}
 });
+test('the private image server setting is reachable everywhere: mobile region view and the card screens',()=>{
+ const {catalog}=load(BASE);assert.equal(catalog.privateServer(),BASE);
+ assert.equal(load('https://evil.example').catalog.privateServer(),'');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/class="regional-server-btn" onclick="configureRegionalServer\(\)"/);
+ const narrow=html.match(/@media\(max-width:999px\)\{([^}]*\}){3}/);assert.ok(narrow,'narrow-screen rule present');
+ assert.match(narrow[0],/#explorerMapActions\{display:block/);assert.match(narrow[0],/button:not\(\.regional-server-btn\)\{display:none\}/);
+ const browser=fs.readFileSync('tcg-browser.js','utf8');
+ assert.match(browser,/tcg-image-server/);assert.match(browser,/globalThis\.configureRegionalServer\(\)/);assert.match(browser,/LivingDexTCGCatalog\.privateServer\(\)/);
+});
