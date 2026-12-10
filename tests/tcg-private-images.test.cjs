@@ -67,3 +67,21 @@ test('TCGdex low.webp pictures in French and English map to the Oracle copy (opt
  a.onerror();assert.equal(a.src,'https://assets.tcgdex.net/fr/ex/ex6/79/low.webp','not copied: public address');
  a.onerror();assert.equal(a.placeholder,true);
 });
+test('Limitless pictures (cards with no other source) map to optimized/tcg/limitless and are never loaded from Limitless',async()=>{
+ const {catalog}=load(BASE);
+ for(const f of ['MEP/MEP_001_R_FR_LG.png','30C/30C_CC1_R_EN_LG.png','30C/30C_B_R_FR_LG.png','SVE/SVE_024_R_EN_LG.png'])
+  assert.equal(catalog.privateCopy('https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/'+f),BASE+'/images/tcg/limitless/'+f,f);
+ for(const f of ['MEP/SVP_001_R_FR_LG.png','MEP/MEP_001_R_FR_SM.png','MEP/MEP_001_R_DE_LG.png','MEP/MEP_001_R_FR_LG.png?x=1','../MEP/MEP_001_R_FR_LG.png'])
+  assert.equal(catalog.privateCopy('https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/'+f),null,f);
+ // Reachable server: the private copy; on error the placeholder, never Limitless.
+ const a=img();a.onerror=()=>{a.placeholder=true};
+ await catalog.setCardImage(a,'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_001_R_FR_LG.png');
+ assert.equal(a.src,BASE+'/images/tcg/limitless/MEP/MEP_001_R_FR_LG.png');a.onerror();
+ assert.equal(a.placeholder,true);assert.equal(a.src,BASE+'/images/tcg/limitless/MEP/MEP_001_R_FR_LG.png','no request to Limitless');
+ // No private server, or an unreachable one: the placeholder, and no request at all.
+ for(const [server,opts] of [['',{}],[BASE,{reachable:false}]]){
+  const {catalog:c2}=load(server,opts);const b=img();b.onerror=()=>{b.placeholder=true};
+  await c2.setCardImage(b,'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_001_R_FR_LG.png');await null;
+  assert.equal(b.src,'');assert.equal(b.placeholder,true,server||'no server');
+ }
+});

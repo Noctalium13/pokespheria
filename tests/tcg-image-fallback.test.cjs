@@ -27,3 +27,19 @@ test('the page says when a picture is English',()=>{
  assert.match(b,/if\(c\.imageFallback\)detail\.append\(make\('p','Image en anglais : aucune illustration disponible dans cette langue\.'\)\)/);
  assert.match(fs.readFileSync('index.html','utf8'),/match\?\.image&&match\.imageLanguage==='fr'/,'Pocket still requires a French picture');
 });
+// Cards with no picture anywhere else: data/tcg-private-image-overlay.json (Limitless pictures copied to Oracle, pokemontcg.io Unown).
+test('the private overlay gives a picture to cards that had none, in the card language first, and wins over a TCGdex 404',async()=>{
+ const C=load(),find=async(set,lang,id)=>(await C.cards(set,lang,'physical')).cards.find(c=>c.id===id);
+ const mepFr=await find('mep','fr','mep-001');
+ assert.deepEqual([mepFr.image,mepFr.imageLanguage,mepFr.imageFallback],['https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_001_R_FR_LG.png','fr',undefined]);
+ const mepEn=await find('mep','en','mep-001');assert.equal(mepEn.image,'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_001_R_EN_LG.png');
+ const unownFr=await find('exu','fr','exu-!');
+ assert.deepEqual([unownFr.image,unownFr.imageLanguage,unownFr.imageFallback],['https://images.pokemontcg.io/ex10/!_hires.png','en',true],'English picture, marked');
+ const mew=await find('30th','fr','30th-B');assert.equal(mew.image,'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/30C/30C_B_R_FR_LG.png','TCGdex has no file for it (404)');
+ const overlay=JSON.parse(fs.readFileSync('data/tcg-private-image-overlay.json','utf8'));
+ for(const [set,cards] of Object.entries(overlay.sets))for(const [id,byLang] of Object.entries(cards))for(const [lang,url] of Object.entries(byLang)){
+  assert.ok(['fr','en'].includes(lang),set+' '+id);
+  assert.match(url,/^https:\/\/(limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\/[A-Z0-9]+\/[A-Za-z0-9_]+_(EN|FR)_LG\.png|images\.pokemontcg\.io\/ex10\/[A-Za-z!]+_hires\.png)$/,url);
+  if(url.includes('limitless'))assert.equal(url.includes('_'+lang.toUpperCase()+'_LG'),true,'picture language = card language: '+url);
+ }
+});
