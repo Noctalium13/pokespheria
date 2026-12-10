@@ -6,7 +6,7 @@
   "limitless-en": 222,
   "limitless-fr": 218,
   "pokemontcg-en": 28,
-  "manuel-fr": 3
+  "manuel-fr": 30
  },
  "sets": {
   "30th": {
@@ -994,14 +994,95 @@
    }
   },
   "tk-bw-e": {
+   "tk-bw-e-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-1-fr.webp"
+   },
+   "tk-bw-e-2": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-2-fr.webp"
+   },
+   "tk-bw-e-3": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-3-fr.webp"
+   },
    "tk-bw-e-4": {
     "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-4-fr.webp"
+   },
+   "tk-bw-e-5": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-5-fr.webp"
+   },
+   "tk-bw-e-6": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-6-fr.webp"
+   },
+   "tk-bw-e-7": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-7-fr.webp"
+   },
+   "tk-bw-e-8": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-8-fr.webp"
+   },
+   "tk-bw-e-9": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-9-fr.webp"
+   },
+   "tk-bw-e-10": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-10-fr.webp"
+   },
+   "tk-bw-e-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-11-fr.webp"
+   },
+   "tk-bw-e-12": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-12-fr.webp"
+   },
+   "tk-bw-e-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-13-fr.webp"
+   },
+   "tk-bw-e-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-14-fr.webp"
+   },
+   "tk-bw-e-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-15-fr.webp"
+   },
+   "tk-bw-e-16": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-16-fr.webp"
+   },
+   "tk-bw-e-17": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-17-fr.webp"
+   },
+   "tk-bw-e-18": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-18-fr.webp"
+   },
+   "tk-bw-e-19": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-19-fr.webp"
+   },
+   "tk-bw-e-20": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-20-fr.webp"
    },
    "tk-bw-e-21": {
     "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-21-fr.webp"
    },
+   "tk-bw-e-22": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-22-fr.webp"
+   },
+   "tk-bw-e-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-23-fr.webp"
+   },
    "tk-bw-e-24": {
     "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-24-fr.webp"
+   },
+   "tk-bw-e-25": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-25-fr.webp"
+   },
+   "tk-bw-e-26": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-26-fr.webp"
+   },
+   "tk-bw-e-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-27-fr.webp"
+   },
+   "tk-bw-e-28": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-28-fr.webp"
+   },
+   "tk-bw-e-29": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-29-fr.webp"
+   },
+   "tk-bw-e-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-30-fr.webp"
    }
   }
  }
