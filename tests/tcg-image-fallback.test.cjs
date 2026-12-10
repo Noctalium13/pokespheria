@@ -89,3 +89,11 @@ test('a picture downloaded by hand wins over the origin card picture',async()=>{
  const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
  for(const n of ['4','21','24']){const c=kit.find(x=>x.id==='tk-bw-e-'+n);assert.equal(c.image,M+'tk-bw-e-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}
 });
+test('Pocket fallback pictures use the TCGdex card picture address ({base}/low.webp), not {base}.png which answers 404',()=>{
+ const h=fs.readFileSync('index.html','utf8');
+ assert.match(h,/apply\('https:\/\/assets\.tcgdex\.net\/'\+actual\+'\/tcgp\/'\+id\+'\/low\.webp',actual\)/);
+ assert.match(h,/apply\(d\.image\+'\/low\.webp',actual\)/);
+ assert.doesNotMatch(h,/'\/tcgp\/'\+id\+'\.png'|apply\(d\.image\+'\.png'/);
+ assert.match(h,/function pocketDexSet\(set\)\{return set==='PROMO-A'\?'P-A':set\}/,'PROMO-A is P-A on TCGdex');
+ for(const k of ["encodeURIComponent(pocketDexSet(c.set))+'/'","api.cards(pocketDexSet(c.set),lang,'pocket')","encodeURIComponent(pocketDexSet(c.set)+'-'","d.set?.id!==pocketDexSet(c.set)"])assert.ok(h.includes(k),k);
+});

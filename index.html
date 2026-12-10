@@ -1346,9 +1346,11 @@ async function syncPocket(uid){
 }
 function schedulePocketSync(){if(cloudUser){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudSyncNow,500)}}
 const pocketDetailCache=new Map();
+// The Pocket database names the first promo set PROMO-A; TCGdex (pictures, card data) and the catalogue name it P-A.
+function pocketDexSet(set){return set==='PROMO-A'?'P-A':set}
 async function pocketMetadata(c,lang){
  const key=lang+':'+pocketKey(c);if(pocketDetailCache.has(key))return pocketDetailCache.get(key);
- const promise=fetch('https://api.tcgdex.net/v2/'+lang+'/cards/'+encodeURIComponent(c.set+'-'+String(c.number).padStart(3,'0'))).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(String(d.localId).replace(/^0+/,'')!==String(c.number).replace(/^0+/,'')||d.set?.id!==c.set)throw Error('Card mismatch');return d}).catch(e=>{pocketDetailCache.delete(key);throw e});pocketDetailCache.set(key,promise);return promise;
+ const promise=fetch('https://api.tcgdex.net/v2/'+lang+'/cards/'+encodeURIComponent(pocketDexSet(c.set)+'-'+String(c.number).padStart(3,'0'))).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(String(d.localId).replace(/^0+/,'')!==String(c.number).replace(/^0+/,'')||d.set?.id!==pocketDexSet(c.set))throw Error('Card mismatch');return d}).catch(e=>{pocketDetailCache.delete(key);throw e});pocketDetailCache.set(key,promise);return promise;
 }
 function pocketDetailText(i){
  const messages={fr:['Chargement des caractéristiques…','Caractéristiques indisponibles','Attaques et talents indisponibles','Illustration indisponible'],en:['Loading details…','Details unavailable','Attacks and abilities unavailable','Artwork unavailable'],es:['Cargando características…','Características no disponibles','Ataques y habilidades no disponibles','Imagen no disponible'],de:['Details werden geladen…','Details nicht verfügbar','Attacken und Fähigkeiten nicht verfügbar','Bild nicht verfügbar'],it:['Caricamento caratteristiche…','Caratteristiche non disponibili','Attacchi e abilità non disponibili','Immagine non disponibile'],pt:['Carregando características…','Características indisponíveis','Ataques e habilidades indisponíveis','Imagem indisponível'],pl:['Wczytywanie szczegółów…','Szczegóły niedostępne','Ataki i zdolności niedostępne','Ilustracja niedostępna'],ja:['詳細読込中…','詳細情報なし','ワザと特性の情報なし','画像なし'],ko:['상세 정보 로딩 중…','상세 정보 없음','공격 및 특성 정보 없음','이미지 없음'],zh:['載入詳細資料中…','詳細資料無法取得','招式與特性無法取得','圖片無法取得']};
@@ -1363,14 +1365,14 @@ async function pocketMetadataFallback(c,lang){
 }
 function pocketArtwork(img,c){
  const lang=dexLanguage(),supported=['fr','en','de','es','it','pt','ja','ko','zh'].includes(lang)?lang:'fr';
- const id=encodeURIComponent(c.set)+'/'+String(c.number).padStart(3,'0');
+ const id=encodeURIComponent(pocketDexSet(c.set))+'/'+String(c.number).padStart(3,'0');
  const candidates=[...new Set([supported,'fr','en'])];let i=0;
  function apply(url,actual){img.dataset.coverLanguage=actual;img.dataset.cardUrl=url;img.title=actual===lang?c.name:c.name+' ['+actual.toUpperCase()+']';img.alt=img.title;img.src=url}
- function next(){if(i<candidates.length){const actual=candidates[i++];apply('https://assets.tcgdex.net/'+actual+'/tcgp/'+id+'.png',actual)}else{img.onerror=null;pocketMetadataFallback(c,lang).then(d=>{if(typeof d.image!=='string'||!d.image.startsWith('https://assets.tcgdex.net/'))throw Error('Image unavailable');const actual=d.image.split('/')[3]||'unknown';img.onerror=()=>{img.onerror=null;img.removeAttribute('src');img.alt=c.name+' — '+pocketDetailText(3)};apply(d.image+'.png',actual)}).catch(()=>{img.removeAttribute('src');img.alt=c.name+' — '+pocketDetailText(3)})}}
+ function next(){if(i<candidates.length){const actual=candidates[i++];apply('https://assets.tcgdex.net/'+actual+'/tcgp/'+id+'/low.webp',actual)}else{img.onerror=null;pocketMetadataFallback(c,lang).then(d=>{if(typeof d.image!=='string'||!d.image.startsWith('https://assets.tcgdex.net/'))throw Error('Image unavailable');const actual=d.image.split('/')[3]||'unknown';img.onerror=()=>{img.onerror=null;img.removeAttribute('src');img.alt=c.name+' — '+pocketDetailText(3)};apply(d.image+'/low.webp',actual)}).catch(()=>{img.removeAttribute('src');img.alt=c.name+' — '+pocketDetailText(3)})}}
  img.onerror=next;
  const api=globalThis.LivingDexTCGCatalog;
  // The catalogue's own picture first (private copy when the image server answers, pictures added by hand included), then TCGdex.
- if(api&&(lang==='fr'||lang==='en')){api.cards(c.set,lang,'pocket').then(d=>{const match=d.cards.find(x=>Number(x.localId)===Number(c.number));if(match?.image&&match.imageLanguage===lang){if(typeof api.setCardImage==='function'){img.dataset.coverLanguage=lang;img.title=c.name;img.alt=c.name;api.setCardImage(img,match.image)}else apply(match.image,lang)}else next()}).catch(()=>next());}else next();
+ if(api&&(lang==='fr'||lang==='en')){api.cards(pocketDexSet(c.set),lang,'pocket').then(d=>{const match=d.cards.find(x=>Number(x.localId)===Number(c.number));if(match?.image&&match.imageLanguage===lang){if(typeof api.setCardImage==='function'){img.dataset.coverLanguage=lang;img.title=c.name;img.alt=c.name;api.setCardImage(img,match.image)}else apply(match.image,lang)}else next()}).catch(()=>next());}else next();
 }
 function pocketKey(c){return c.set+':'+c.number}
 function pocketQuantity(c){return pocketOwned[pocketKey(c)]||0}
