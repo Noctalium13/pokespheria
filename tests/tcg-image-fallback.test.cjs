@@ -85,10 +85,12 @@ test('the physical card screen links to the temporary list of cards without a pi
  const page=fs.readFileSync('assets/outils/cartes-sans-image.html','utf8');
  for(const p of ['physical-sans-image','physical-origine','pocket-sans-image','pocket-origine','live-sans-image','live-origine'])assert.match(page,new RegExp('id="'+p+'"'),p);
  for(const c of ['physical','pocket','live'])assert.match(page,new RegExp('data-c="'+c+'"'),c);
+ for(const l of ['fr','en'])assert.match(page,new RegExp('class="lang" data-l="'+l+'"'),'language switch '+l);
+ assert.doesNotMatch(page,/<code>[^<]*-fr\.jpg<\/code><br><code>/,'one file, one language per row');
 });
 test('a picture downloaded by hand wins over the origin card picture',async()=>{
  const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
- for(let k=1;k<=30;k++){const n=String(k),c=kit.find(x=>x.id==='tk-bw-e-'+n);assert.equal(c.image,M+'tk-bw-e-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}
+ for(const set of ['tk-bw-e','tk-bw-z']){const kit=(await C.cards(set,'fr','physical')).cards;for(let k=1;k<=30;k++){const n=String(k),c=kit.find(x=>x.id===set+'-'+n);assert.equal(c.image,M+set+'-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}}
 });
 test('Pocket fallback pictures use the TCGdex card picture address ({base}/low.webp), not {base}.png which answers 404',()=>{
  const h=fs.readFileSync('index.html','utf8');
