@@ -41,7 +41,8 @@ test('the private overlay gives a picture to cards that had none, in the card la
  const overlay=JSON.parse(fs.readFileSync('data/tcg-private-image-overlay.json','utf8'));
  for(const [set,cards] of Object.entries(overlay.sets))for(const [id,byLang] of Object.entries(cards))for(const [lang,url] of Object.entries(byLang)){
   assert.ok(['fr','en'].includes(lang),set+' '+id);
-  assert.match(url,/^https:\/\/(limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\/[A-Z0-9]+\/[A-Za-z0-9_]+_(EN|FR)_LG\.png|images\.pokemontcg\.io\/ex10\/[A-Za-z!]+_hires\.png)$/,url);
+  assert.match(url,/^https:\/\/(limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\/[A-Z0-9]+\/[A-Za-z0-9_]+_(EN|FR)_LG\.png|images\.pokemontcg\.io\/ex10\/[A-Za-z!]+_hires\.png|images-manuelles\.invalid\/cartes\/[a-z0-9.-]+-(fr|en)\.(webp|png|jpe?g))$/,url);
+  if(url.includes('images-manuelles'))assert.equal(url.includes('/cartes/'+id+'-'+lang+'.'),true,'hand-made picture named after its card and language: '+url);
   if(url.includes('limitless'))assert.equal(url.includes('_'+lang.toUpperCase()+'_LG'),true,'picture language = card language: '+url);
  }
 });
@@ -79,4 +80,8 @@ test('the physical card screen links to the temporary list of cards without a pi
  assert.match(b,/if\(collection==='physical'\)\{const missingList=make\('p','Cartes sans image/);
  assert.match(b,/missingLink\.href='assets\/outils\/cartes-sans-image\.html';missingLink\.target='_blank';missingLink\.rel='noopener'/);
  assert.ok(fs.existsSync('assets/outils/cartes-sans-image.html'),'the list is served with the assets');
+});
+test('a picture downloaded by hand wins over the origin card picture',async()=>{
+ const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
+ for(const n of ['4','21','24']){const c=kit.find(x=>x.id==='tk-bw-e-'+n);assert.equal(c.image,M+'tk-bw-e-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}
 });

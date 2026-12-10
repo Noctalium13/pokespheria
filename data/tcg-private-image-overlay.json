@@ -1,11 +1,12 @@
 {
  "version": 1,
  "status": "oracle-private-copy",
- "note": "Pictures for cards with no picture on TCGdex nor in the other overlays. Limitless CDN pictures are copied once to the private Oracle server (optimized/tcg/limitless) and never loaded from Limitless; exu Unown cards use the pokemontcg.io ex10 pictures already in the private copy. Matched by card number and exact English name.",
+ "note": "Pictures for cards with no picture on TCGdex nor in the other overlays. Limitless CDN pictures are copied once to the private Oracle server (optimized/tcg/limitless) and never loaded from Limitless; exu Unown cards use the pokemontcg.io ex10 pictures already in the private copy. Matched by card number and exact English name. Pictures downloaded by hand by the user (images-manuelles.invalid/cartes/{card id}-{lang}.ext) are copied to optimized/tcg/manuel and only loaded from there.",
  "counts": {
   "limitless-en": 222,
   "limitless-fr": 218,
-  "pokemontcg-en": 28
+  "pokemontcg-en": 28,
+  "manuel-fr": 3
  },
  "sets": {
   "30th": {
@@ -990,6 +991,17 @@
    "svp-224": {
     "fr": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_224_R_FR_LG.png",
     "en": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_224_R_EN_LG.png"
+   }
+  },
+  "tk-bw-e": {
+   "tk-bw-e-4": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-4-fr.webp"
+   },
+   "tk-bw-e-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-21-fr.webp"
+   },
+   "tk-bw-e-24": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-bw-e-24-fr.webp"
    }
   }
  }
