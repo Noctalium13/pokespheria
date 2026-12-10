@@ -21,9 +21,10 @@ test('French cards without a French picture show the English one, marked; French
  assert.equal(sample[1].image,en.cards.find(c=>c.id===sample[1].id).image,'same card, English picture');
  for(const s of (await C.sets('physical','en',false)).slice(0,40)){let d;try{d=await C.cards(s.id,'en','physical')}catch{continue}for(const c of d.cards)assert.notEqual(c.imageFallback,true,'English cards never fall back')}
 });
-test('the page says when a picture is English',()=>{
+test('the page says when a picture is English or the normal-size promo picture of a Jumbo card',()=>{
  const b=fs.readFileSync('tcg-browser.js','utf8');
- assert.match(b,/if\(c\.imageFallback\)\{const note=make\('small','Image en anglais'\)/);
+ assert.match(b,/if\(c\.imageFallback\|\|c\.imageBaseCard\)\{const note=make\('small',c\.imageBaseCard\?\(c\.imageFallback\?'Format normal, en anglais':'Image au format normal'\):'Image en anglais'\)/);
+ assert.match(b,/if\(c\.imageBaseCard\)detail\.append\(make\('p','Image de la carte promo au format normal/);
  assert.match(b,/if\(c\.imageFallback\)detail\.append\(make\('p','Image en anglais : aucune illustration disponible dans cette langue\.'\)\)/);
  assert.match(fs.readFileSync('index.html','utf8'),/match\?\.image&&match\.imageLanguage==='fr'/,'Pocket still requires a French picture');
 });
@@ -42,4 +43,15 @@ test('the private overlay gives a picture to cards that had none, in the card la
   assert.match(url,/^https:\/\/(limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\/[A-Z0-9]+\/[A-Za-z0-9_]+_(EN|FR)_LG\.png|images\.pokemontcg\.io\/ex10\/[A-Za-z!]+_hires\.png)$/,url);
   if(url.includes('limitless'))assert.equal(url.includes('_'+lang.toUpperCase()+'_LG'),true,'picture language = card language: '+url);
  }
+});
+test('a Jumbo card with no picture of its own shows its promo card picture, marked, in the card language when possible',async()=>{
+ const C=load(),jumbo=(await C.cards('jumbo','fr','physical')).cards;
+ const shown=jumbo.filter(c=>c.imageBaseCard);
+ assert.ok(shown.length>=150,'nearly every French Jumbo card now has a picture: '+shown.length);
+ for(const c of shown){
+  const base=[...(await C.cards(c.baseSet,'fr','physical',true)).cards].find(x=>x.id===c.baseId)||(await C.cards(c.baseSet,'fr','physical',true)).candidates.find(x=>x.id===c.baseId);
+  assert.equal(c.image,base.image,c.id);assert.equal(c.imageLanguage,base.imageLanguage,c.id);assert.equal(c.imageFallback,!!base.imageFallback,c.id);
+ }
+ const darkrai=jumbo.find(c=>c.id==='jumbo-fr-dpp-DP24');assert.equal(darkrai.imageBaseCard,true);
+ for(const c of jumbo.filter(c=>!c.imageBaseCard))assert.equal(c.image,null,c.id+': no promo picture either, placeholder');
 });
