@@ -1,4 +1,4 @@
-// PS-TCG-API-2027: card pictures from images.pokemontcg.io load from the private Oracle copy when the private server is set,
+// PS-TCG-API-2027 and the TCGdex copy: card pictures from images.pokemontcg.io and TCGdex load from the private Oracle copy when the private server is set,
 // with the public address as fallback (unreachable server, missing copy, any other error).
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const code=fs.readFileSync('tcg-catalog.js','utf8');
@@ -17,7 +17,7 @@ test('every runtime pokemontcg.io URL maps to the Oracle copy path, other hosts 
  assert.ok(urls.size>800,'runtime data still references the public CDN');
  for(const u of urls)assert.equal(catalog.privateCopy(u),BASE+'/images/tcg/pokemontcg-cdn'+new URL(u).pathname,u);
  assert.equal(catalog.privateCopy('https://images.pokemontcg.io/ex10/!.png'),BASE+'/images/tcg/pokemontcg-cdn/ex10/!.png');
- for(const u of ['https://assets.tcgdex.net/en/base/base1/1/low.webp','http://images.pokemontcg.io/base4/102.png','https://images.pokemontcg.io/../etc/passwd','https://images.pokemontcg.io/base4/../../x.png','https://images.pokemontcg.io/base4/102.png?size=big'])
+ for(const u of ['https://example.net/en/base/base1/1/low.webp','http://images.pokemontcg.io/base4/102.png','https://images.pokemontcg.io/../etc/passwd','https://images.pokemontcg.io/base4/../../x.png','https://images.pokemontcg.io/base4/102.png?size=big'])
   assert.equal(catalog.privateCopy(u),null,u);
 });
 test('no private server, or an invalid address: the public URL is used and nothing is probed',async()=>{
@@ -36,8 +36,8 @@ test('reachable server: the Oracle copy is used, one probe per page, and an erro
  a.onerror();assert.equal(a.placeholder,true,'public address missing too: the card placeholder');
  const b=img();await catalog.setCardImage(b,'https://images.pokemontcg.io/base4/102.png');
  assert.equal(probes.length,1);assert.equal(probes[0][1].mode,'no-cors');
- const c=img();await catalog.setCardImage(c,'https://assets.tcgdex.net/fr/base/base1/1/low.webp');
- assert.equal(c.src,'https://assets.tcgdex.net/fr/base/base1/1/low.webp','other sources are untouched');
+ const c=img();await catalog.setCardImage(c,'https://assets.tcgdex.net/fr/tcgp/A1.png');
+ assert.equal(c.src,'https://assets.tcgdex.net/fr/tcgp/A1.png','pictures with no private copy are untouched');
 });
 test('unreachable server (off Tailscale): every card goes straight to the public address',async()=>{
  const {catalog}=load(BASE,{reachable:false});
@@ -53,4 +53,17 @@ test('the private image server setting is reachable everywhere: mobile region vi
  const browser=fs.readFileSync('tcg-browser.js','utf8');
  assert.match(browser,/tcg-image-server/);assert.match(browser,/globalThis\.configureRegionalServer\(\{reload:false\}\)/,'the card screens have no URL route: saving must not reload back to the home page');assert.match(browser,/addEventListener\('pokespheria:regional-server'/);
  assert.match(html,/options&&options\.reload===false\)\{window\.dispatchEvent\(new CustomEvent\('pokespheria:regional-server'/);assert.match(browser,/LivingDexTCGCatalog\.privateServer\(\)/);
+});
+test('TCGdex low.webp pictures in French and English map to the Oracle copy (optimized/tcg/tcgdex), nothing else does',async()=>{
+ const {catalog}=load(BASE);
+ for(const path of ['/fr/base/base1/1/low.webp','/en/sv/svp/179/low.webp','/fr/xy/xyp/XY45/low.webp','/en/me/30th/B/low.webp','/fr/sv/sv03.5/151/low.webp','/en/ex/ex10/!/low.webp'])
+  assert.equal(catalog.privateCopy('https://assets.tcgdex.net'+path),BASE+'/images/tcg/tcgdex'+path,path);
+ for(const u of ['https://assets.tcgdex.net/fr/base/base1/1/high.webp','https://assets.tcgdex.net/ja/base/base1/1/low.webp','https://assets.tcgdex.net/fr/base1/1/low.webp',
+  'https://assets.tcgdex.net/fr/base/base1/1/low.webp?x=1','http://assets.tcgdex.net/fr/base/base1/1/low.webp','https://assets.tcgdex.net/fr/tcgp/A1.png','https://assets.tcgdex.net.example/fr/base/base1/1/low.webp'])
+  assert.equal(catalog.privateCopy(u),null,u);
+ const a=img();a.onerror=()=>{a.placeholder=true};
+ await catalog.setCardImage(a,'https://assets.tcgdex.net/fr/ex/ex6/79/low.webp');
+ assert.equal(a.src,BASE+'/images/tcg/tcgdex/fr/ex/ex6/79/low.webp');
+ a.onerror();assert.equal(a.src,'https://assets.tcgdex.net/fr/ex/ex6/79/low.webp','not copied: public address');
+ a.onerror();assert.equal(a.placeholder,true);
 });
