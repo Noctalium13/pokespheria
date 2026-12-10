@@ -71,6 +71,6 @@ test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of 
  assert.ok(n>=40,'kit and McDonald\'s cards now show a picture: '+n);
  const arbok=(await C.cards('tk-xy-n','fr','physical')).cards.find(c=>c.id==='tk-xy-n-3');
  assert.equal(arbok.imageOriginCard,true);assert.equal(arbok.originId,'xy1-48');assert.equal(arbok.originMatch,'probable');
- const energies=(await C.cards('tk-bw-e','fr','physical')).cards.filter(c=>c.imageOriginCard&&c.originSet==='bw1');
- assert.ok(energies.length>=10,'kit basic energies show the era base set energy: '+energies.length);for(const c of energies)assert.equal(c.originMatch,'probable');
+ const energies=(await C.cards('tk-bw-e','fr','physical')).cards.filter(c=>c.imageOriginCard&&origin.sets['tk-bw-e'][c.id]?.basis==='basic-energy');
+ assert.ok(energies.length>=10,'kit basic energies show the era base set energy: '+energies.length);for(const c of energies){assert.equal(c.originSet,'bw1');assert.equal(c.originMatch,'probable')}
 });
