@@ -74,3 +74,9 @@ test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of 
  const energies=(await C.cards('tk-bw-e','fr','physical')).cards.filter(c=>c.imageOriginCard&&origin.sets['tk-bw-e'][c.id]?.basis==='basic-energy');
  assert.ok(energies.length>=10,'kit basic energies show the era base set energy: '+energies.length);for(const c of energies){assert.equal(c.originSet,'bw1');assert.equal(c.originMatch,'probable')}
 });
+test('the physical card screen links to the temporary list of cards without a picture',()=>{
+ const b=fs.readFileSync('tcg-browser.js','utf8');
+ assert.match(b,/if\(collection==='physical'\)\{const missingList=make\('p','Cartes sans image/);
+ assert.match(b,/missingLink\.href='assets\/outils\/cartes-sans-image\.html';missingLink\.target='_blank';missingLink\.rel='noopener'/);
+ assert.ok(fs.existsSync('assets/outils/cartes-sans-image.html'),'the list is served with the assets');
+});
