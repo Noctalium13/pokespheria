@@ -88,7 +88,8 @@ test('Limitless pictures (cards with no other source) map to optimized/tcg/limit
 test('pictures downloaded by hand map to optimized/tcg/manuel and are only loaded from there',async()=>{
  const {catalog}=load(BASE),M='https://images-manuelles.invalid/cartes/';
  assert.equal(catalog.privateCopy(M+'tk-bw-e-4-fr.webp'),BASE+'/images/tcg/manuel/tk-bw-e-4-fr.webp');
- for(const f of ['tk-bw-e-4.webp','tk-bw-e-4-de.webp','tk-bw-e-4-fr.gif','../tk-bw-e-4-fr.webp','Tk-bw-e-4-fr.webp','tk-bw-e-4-fr.webp?x=1'])assert.equal(catalog.privateCopy(M+f),null,f);
+ for(const f of ['tk-bw-e-4.webp','tk-bw-e-4-de.webp','tk-bw-e-4-fr.gif','../tk-bw-e-4-fr.webp','tk-bw-e-4-fr.webp?x=1'])assert.equal(catalog.privateCopy(M+f),null,f);
+ assert.equal(catalog.privateCopy(M+'B2a-001-fr.webp'),BASE+'/images/tcg/manuel/B2a-001-fr.webp','Pocket card ids keep their capitals');
  assert.equal(catalog.privateCopy('https://images-manuelles.example/cartes/tk-bw-e-4-fr.webp'),null,'other hosts never map');
  const a=img();a.onerror=()=>{a.placeholder=true};
  await catalog.setCardImage(a,M+'tk-bw-e-4-fr.webp');

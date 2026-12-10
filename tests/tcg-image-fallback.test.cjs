@@ -27,7 +27,7 @@ test('the page says when a picture is English or the normal-size promo picture o
  assert.match(b,/if\(c\.imageOriginCard\)detail\.append\(make\('p','Image de la carte d\u2019origine \('/);
  assert.match(b,/if\(c\.imageBaseCard\)detail\.append\(make\('p','Image de la carte promo au format normal/);
  assert.match(b,/if\(c\.imageFallback\)detail\.append\(make\('p','Image en anglais : aucune illustration disponible dans cette langue\.'\)\)/);
- assert.match(fs.readFileSync('index.html','utf8'),/match\?\.image&&match\.imageLanguage==='fr'/,'Pocket still requires a French picture');
+ assert.match(fs.readFileSync('index.html','utf8'),/match\?\.image&&match\.imageLanguage===lang\)/,'Pocket still requires a picture in the shown language');
 });
 // Cards with no picture anywhere else: data/tcg-private-image-overlay.json (Limitless pictures copied to Oracle, pokemontcg.io Unown).
 test('the private overlay gives a picture to cards that had none, in the card language first, and wins over a TCGdex 404',async()=>{
@@ -41,7 +41,7 @@ test('the private overlay gives a picture to cards that had none, in the card la
  const overlay=JSON.parse(fs.readFileSync('data/tcg-private-image-overlay.json','utf8'));
  for(const [set,cards] of Object.entries(overlay.sets))for(const [id,byLang] of Object.entries(cards))for(const [lang,url] of Object.entries(byLang)){
   assert.ok(['fr','en'].includes(lang),set+' '+id);
-  assert.match(url,/^https:\/\/(limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\/[A-Z0-9]+\/[A-Za-z0-9_]+_(EN|FR)_LG\.png|images\.pokemontcg\.io\/ex10\/[A-Za-z!]+_hires\.png|images-manuelles\.invalid\/cartes\/[a-z0-9.-]+-(fr|en)\.(webp|png|jpe?g))$/,url);
+  assert.match(url,/^https:\/\/(limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\/[A-Z0-9]+\/[A-Za-z0-9_]+_(EN|FR)_LG\.png|images\.pokemontcg\.io\/ex10\/[A-Za-z!]+_hires\.png|images-manuelles\.invalid\/cartes\/[A-Za-z0-9.-]+-(fr|en)\.(webp|png|jpe?g))$/,url);
   if(url.includes('images-manuelles'))assert.equal(url.includes('/cartes/'+id+'-'+lang+'.'),true,'hand-made picture named after its card and language: '+url);
   if(url.includes('limitless'))assert.equal(url.includes('_'+lang.toUpperCase()+'_LG'),true,'picture language = card language: '+url);
  }
@@ -77,9 +77,13 @@ test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of 
 });
 test('the physical card screen links to the temporary list of cards without a picture',()=>{
  const b=fs.readFileSync('tcg-browser.js','utf8');
- assert.match(b,/if\(collection==='physical'\)\{const missingList=make\('p','Cartes sans image/);
- assert.match(b,/missingLink\.href='assets\/outils\/cartes-sans-image\.html';missingLink\.target='_blank';missingLink\.rel='noopener'/);
+ assert.match(b,/\{const missingList=make\('p','Images de cartes à récupérer à la main \(cartes sans image ou avec l’image de la carte d’origine\) : '\)/);
+ assert.match(b,/missingLink\.href='assets\/outils\/cartes-sans-image\.html#'\+collection;missingLink\.target='_blank';missingLink\.rel='noopener'/);
  assert.ok(fs.existsSync('assets/outils/cartes-sans-image.html'),'the list is served with the assets');
+ assert.match(fs.readFileSync('index.html','utf8'),/<p class="tcg-missing-list">[^<]*<a href="assets\/outils\/cartes-sans-image\.html#pocket" target="_blank" rel="noopener">liste à cocher<\/a>/,'Pocket screen links its own tab');
+ const page=fs.readFileSync('assets/outils/cartes-sans-image.html','utf8');
+ for(const p of ['physical-sans-image','physical-origine','pocket-sans-image','pocket-origine','live-sans-image','live-origine'])assert.match(page,new RegExp('id="'+p+'"'),p);
+ for(const c of ['physical','pocket','live'])assert.match(page,new RegExp('data-c="'+c+'"'),c);
 });
 test('a picture downloaded by hand wins over the origin card picture',async()=>{
  const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
