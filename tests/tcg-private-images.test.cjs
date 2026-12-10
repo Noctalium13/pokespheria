@@ -100,3 +100,14 @@ test('pictures downloaded by hand map to optimized/tcg/manuel and are only loade
   assert.equal(b.src,'');assert.equal(b.placeholder,true,server||'no server');
  }
 });
+test('enlarged view: TCGdex high.webp for the clicked card, other sources unchanged, on the card sheet of every screen',()=>{
+ const {catalog}=load(BASE),T='https://assets.tcgdex.net/';
+ assert.equal(catalog.largeImage(T+'fr/sv/sv01/001/low.webp'),T+'fr/sv/sv01/001/high.webp');
+ assert.equal(catalog.largeImage(T+'en/tcgp/A1/001/low.webp'),T+'en/tcgp/A1/001/high.webp');
+ for(const u of [T+'fr/sv/sv01/001/low.webp?x=1','https://images.pokemontcg.io/base4/102_hires.png','https://images-manuelles.invalid/cartes/tk-bw-e-4-fr.webp','https://example.org/fr/sv/sv01/001/low.webp','not a url'])assert.equal(catalog.largeImage(u),u,u);
+ const a={src:'',onerror:null,referrerPolicy:'',dataset:{}};catalog.setCardImage(a,T+'fr/sv/sv01/001/low.webp');assert.equal(a.dataset.cardUrl,T+'fr/sv/sv01/001/low.webp','the sheet remembers the source address, not the private copy');
+ const fs=require('fs'),b=fs.readFileSync('tcg-browser.js','utf8'),h=fs.readFileSync('index.html','utf8');
+ assert.match(b,/LivingDexTCGCatalog\.setCardImage\(img,c\.image\);zoomable\(img\);/,'physical and Live card sheet');
+ assert.match(h,/pocketArtwork\(img,c\);const zoom=\(\)=>globalThis\.LivingDexTCGCatalog\?\.zoomCard\?\.\(img\)/,'Pocket card sheet');
+ assert.match(h,/function apply\(url,actual\)\{img\.dataset\.coverLanguage=actual;img\.dataset\.cardUrl=url;/,'Pocket remembers the source address');
+});

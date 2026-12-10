@@ -1365,7 +1365,7 @@ function pocketArtwork(img,c){
  const lang=dexLanguage(),supported=['fr','en','de','es','it','pt','ja','ko','zh'].includes(lang)?lang:'fr';
  const id=encodeURIComponent(c.set)+'/'+String(c.number).padStart(3,'0');
  const candidates=[...new Set([supported,'fr','en'])];let i=0;
- function apply(url,actual){img.dataset.coverLanguage=actual;img.title=actual===lang?c.name:c.name+' ['+actual.toUpperCase()+']';img.alt=img.title;img.src=url}
+ function apply(url,actual){img.dataset.coverLanguage=actual;img.dataset.cardUrl=url;img.title=actual===lang?c.name:c.name+' ['+actual.toUpperCase()+']';img.alt=img.title;img.src=url}
  function next(){if(i<candidates.length){const actual=candidates[i++];apply('https://assets.tcgdex.net/'+actual+'/tcgp/'+id+'.png',actual)}else{img.onerror=null;pocketMetadataFallback(c,lang).then(d=>{if(typeof d.image!=='string'||!d.image.startsWith('https://assets.tcgdex.net/'))throw Error('Image unavailable');const actual=d.image.split('/')[3]||'unknown';img.onerror=()=>{img.onerror=null;img.removeAttribute('src');img.alt=c.name+' — '+pocketDetailText(3)};apply(d.image+'.png',actual)}).catch(()=>{img.removeAttribute('src');img.alt=c.name+' — '+pocketDetailText(3)})}}
  img.onerror=next;
  const api=globalThis.LivingDexTCGCatalog;
@@ -1393,7 +1393,7 @@ function pocketExtra(){if(!pocketExtraPromise)pocketExtraPromise=fetch(pocketSou
 function showPocketDetail(c){
  const list=$('pocketList');list.replaceChildren();const back=document.createElement('button');back.textContent=ptxt("‹ Retour aux cartes");back.onclick=renderPocketCards;list.append(back);
  const h=document.createElement('h3');h.textContent=c.name+' — '+c.set+' '+String(c.number).padStart(3,'0');list.append(h);
- const img=document.createElement('img');img.alt=c.name;img.style.cssText='display:block;width:min(100%,320px);margin:12px auto';pocketArtwork(img,c);list.append(img);
+ const img=document.createElement('img');img.alt=c.name;img.style.cssText='display:block;width:min(100%,320px);margin:12px auto';pocketArtwork(img,c);const zoom=()=>globalThis.LivingDexTCGCatalog?.zoomCard?.(img);img.className='tcg-zoomable';img.tabIndex=0;img.setAttribute('role','button');img.title='Agrandir la carte';img.onclick=zoom;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};list.append(img);
  const facts=document.createElement('div');facts.className='generalCard';list.append(facts);
  const fact=(label,value)=>{if(value===undefined||value===null||value==='')return;const p=document.createElement('p');p.textContent=label+' : '+value;facts.append(p)};
  fact(ptxt("Extension"),pocketSets.find(s=>s.code===c.set)?.name[window.livingDexLanguage?.()||'fr']||c.set);fact(ptxt("Rareté"),pocketRarityLabel(c.rarity));fact(ptxt("Boosters"),c.packs?.join(' · ')||ptxt("Non renseignés"));fact(ptxt("Quantité possédée"),pocketQuantity(c));
