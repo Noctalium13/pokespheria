@@ -23,7 +23,8 @@ test('French cards without a French picture show the English one, marked; French
 });
 test('the page says when a picture is English or the normal-size promo picture of a Jumbo card',()=>{
  const b=fs.readFileSync('tcg-browser.js','utf8');
- assert.match(b,/if\(c\.imageFallback\|\|c\.imageBaseCard\)\{const note=make\('small',c\.imageBaseCard\?\(c\.imageFallback\?'Format normal, en anglais':'Image au format normal'\):'Image en anglais'\)/);
+ assert.match(b,/if\(c\.imageFallback\|\|c\.imageBaseCard\|\|c\.imageOriginCard\)\{const note=make\('small',c\.imageBaseCard\?\(c\.imageFallback\?'Format normal, en anglais':'Image au format normal'\):c\.imageOriginCard\?\(c\.imageFallback\?'Carte d\u2019origine, en anglais':'Image de la carte d\u2019origine'\):'Image en anglais'\)/);
+ assert.match(b,/if\(c\.imageOriginCard\)detail\.append\(make\('p','Image de la carte d\u2019origine \('/);
  assert.match(b,/if\(c\.imageBaseCard\)detail\.append\(make\('p','Image de la carte promo au format normal/);
  assert.match(b,/if\(c\.imageFallback\)detail\.append\(make\('p','Image en anglais : aucune illustration disponible dans cette langue\.'\)\)/);
  assert.match(fs.readFileSync('index.html','utf8'),/match\?\.image&&match\.imageLanguage==='fr'/,'Pocket still requires a French picture');
@@ -54,4 +55,20 @@ test('a Jumbo card with no picture of its own shows its promo card picture, mark
  }
  const darkrai=jumbo.find(c=>c.id==='jumbo-fr-dpp-DP24');assert.equal(darkrai.imageBaseCard,true);
  for(const c of jumbo.filter(c=>!c.imageBaseCard))assert.equal(c.image,null,c.id+': no promo picture either, placeholder');
+});
+test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of the card it reprints, marked, and its own picture wins',async()=>{
+ const C=load(),origin=JSON.parse(fs.readFileSync('data/tcg-reprint-origin.json','utf8'));
+ let n=0;const all=Object.entries(origin.sets).flatMap(([set,cards])=>Object.entries(cards).map(([id,o])=>[set,id,o]));
+ assert.equal(all.length,origin.counts.sure+origin.counts.probable);
+ for(const [set,id,o] of all){assert.ok(['sure','probable'].includes(o.match),id);assert.ok(o.set!==set||/^ecard\d$/.test(set),id+': same set only for e-Card holo prints');assert.notEqual(o.id,id);assert.ok(o.id.startsWith(o.set+'-'),id)}
+ for(const set of ['tk-xy-n','tk-hs-r','2019sm-fr','2014xy','ecard3'])for(const lang of ['fr','en']){
+  let d;try{d=await C.cards(set,lang,'physical')}catch{continue}
+  for(const c of d.cards){const o=origin.sets[set]?.[c.id];if(!c.imageOriginCard){if(o&&!c.image)assert.fail(c.id+' '+lang+': linked but no picture');continue}
+   n++;assert.equal(c.originSet,o.set);assert.equal(c.originId,o.id);assert.equal(c.originMatch,o.match);
+   const b=await C.cards(o.set,lang,'physical',true),x=[...b.cards,...b.candidates].find(y=>y.id===o.id);
+   assert.equal(c.image,x.image,c.id);assert.equal(c.imageFallback,!!x.imageFallback,c.id);}
+ }
+ assert.ok(n>=40,'kit and McDonald\'s cards now show a picture: '+n);
+ const arbok=(await C.cards('tk-xy-n','fr','physical')).cards.find(c=>c.id==='tk-xy-n-3');
+ assert.equal(arbok.imageOriginCard,true);assert.equal(arbok.originId,'xy1-48');assert.equal(arbok.originMatch,'probable');
 });
