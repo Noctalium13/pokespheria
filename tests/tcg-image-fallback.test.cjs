@@ -72,7 +72,8 @@ test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of 
  assert.ok(n>=40,'kit and McDonald\'s cards now show a picture: '+n);
  const arbok=(await C.cards('tk-xy-n','fr','physical')).cards.find(c=>c.id==='tk-xy-n-3');
  assert.equal(arbok.imageOriginCard,true);assert.equal(arbok.originId,'xy1-48');assert.equal(arbok.originMatch,'probable');
- const energies=(await C.cards('tk-bw-e','fr','physical')).cards.filter(c=>c.imageOriginCard&&origin.sets['tk-bw-e'][c.id]?.basis==='basic-energy');
+ // In English: the French kit pictures were added by hand.
+ const energies=(await C.cards('tk-bw-e','en','physical')).cards.filter(c=>c.imageOriginCard&&origin.sets['tk-bw-e'][c.id]?.basis==='basic-energy');
  assert.ok(energies.length>=10,'kit basic energies show the era base set energy: '+energies.length);for(const c of energies){assert.equal(c.originSet,'bw1');assert.equal(c.originMatch,'probable')}
 });
 test('the physical card screen links to the temporary list of cards without a picture',()=>{
@@ -87,7 +88,7 @@ test('the physical card screen links to the temporary list of cards without a pi
 });
 test('a picture downloaded by hand wins over the origin card picture',async()=>{
  const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
- for(const n of ['4','21','24']){const c=kit.find(x=>x.id==='tk-bw-e-'+n);assert.equal(c.image,M+'tk-bw-e-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}
+ for(let k=1;k<=30;k++){const n=String(k),c=kit.find(x=>x.id==='tk-bw-e-'+n);assert.equal(c.image,M+'tk-bw-e-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}
 });
 test('Pocket fallback pictures use the TCGdex card picture address ({base}/low.webp), not {base}.png which answers 404',()=>{
  const h=fs.readFileSync('index.html','utf8');
