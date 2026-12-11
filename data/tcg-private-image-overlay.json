@@ -6,7 +6,7 @@
   "limitless-en": 222,
   "limitless-fr": 218,
   "pokemontcg-en": 28,
-  "manuel-fr": 60
+  "manuel-fr": 67
  },
  "sets": {
   "30th": {
@@ -1175,6 +1175,29 @@
    },
    "tk-bw-z-30": {
     "fr": "https://images-manuelles.invalid/cartes/tk-bw-z-30-fr.webp"
+   }
+  },
+  "tk-dp-l": {
+   "tk-dp-l-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-1-fr.webp"
+   },
+   "tk-dp-l-2": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-2-fr.webp"
+   },
+   "tk-dp-l-3": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-3-fr.webp"
+   },
+   "tk-dp-l-8": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-8-fr.webp"
+   },
+   "tk-dp-l-9": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-9-fr.webp"
+   },
+   "tk-dp-l-10": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-10-fr.webp"
+   },
+   "tk-dp-l-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-11-fr.webp"
    }
   }
  }
