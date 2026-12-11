@@ -91,6 +91,7 @@ test('the physical card screen links to the temporary list of cards without a pi
 test('a picture downloaded by hand wins over the origin card picture',async()=>{
  const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
  for(const set of ['tk-bw-e','tk-bw-z']){const kit=(await C.cards(set,'fr','physical')).cards;for(let k=1;k<=30;k++){const n=String(k),c=kit.find(x=>x.id===set+'-'+n);assert.equal(c.image,M+set+'-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}}
+ {const kit=(await C.cards('tk-dp-l','fr','physical')).cards;for(const n of ['1','2','3','7','8','9','10','11']){const c=kit.find(x=>x.id==='tk-dp-l-'+n);assert.equal(c.image,M+'tk-dp-l-'+n+'-fr.'+(n==='7'?'png':'webp'),c.id);assert.equal(c.imageOriginCard,undefined,c.id);assert.equal(c.imageLanguage,'fr')}}
 });
 test('Pocket fallback pictures use the TCGdex card picture address ({base}/low.webp), not {base}.png which answers 404',()=>{
  const h=fs.readFileSync('index.html','utf8');
