@@ -6,7 +6,7 @@
   "limitless-en": 222,
   "limitless-fr": 218,
   "pokemontcg-en": 28,
-  "manuel-fr": 67
+  "manuel-fr": 68
  },
  "sets": {
   "30th": {
@@ -1186,6 +1186,9 @@
    },
    "tk-dp-l-3": {
     "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-3-fr.webp"
+   },
+   "tk-dp-l-7": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-7-fr.png"
    },
    "tk-dp-l-8": {
     "fr": "https://images-manuelles.invalid/cartes/tk-dp-l-8-fr.webp"
