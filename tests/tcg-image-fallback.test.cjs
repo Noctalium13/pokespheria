@@ -91,6 +91,7 @@ test('the physical card screen links to the temporary list of cards without a pi
 test('a picture downloaded by hand wins over the origin card picture',async()=>{
  const C=load(),M='https://images-manuelles.invalid/cartes/',kit=(await C.cards('tk-bw-e','fr','physical')).cards;
  for(const set of ['tk-bw-e','tk-bw-z','tk-hs-g','tk-hs-r']){const kit=(await C.cards(set,'fr','physical')).cards;for(let k=1;k<=30;k++){const n=String(k),c=kit.find(x=>x.id===set+'-'+n);assert.equal(c.image,M+set+'-'+n+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}}
+ {const kit=(await C.cards('tk-sm-l','fr','physical')).cards;assert.equal(kit.length,18);for(const c of kit){assert.equal(c.image,M+c.id+'-fr.png',c.id);assert.equal(c.imageOriginCard,undefined,c.id)}}
  {const kit=(await C.cards('tk-dp-m','fr','physical')).cards;for(let k=1;k<=12;k++){const c=kit.find(x=>x.id==='tk-dp-m-'+k);assert.equal(c.image,M+'tk-dp-m-'+k+'-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id)}}
  {const kit=(await C.cards('tk-dp-l','fr','physical')).cards;for(let k=1;k<=11;k++){const n=String(k),c=kit.find(x=>x.id==='tk-dp-l-'+n);assert.equal(c.image,M+'tk-dp-l-'+n+'-fr.'+(k>=4&&k<=7?'png':'webp'),c.id);assert.equal(c.imageOriginCard,undefined,c.id);assert.equal(c.imageLanguage,'fr')}}
 });
