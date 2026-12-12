@@ -6,7 +6,7 @@
   "limitless-en": 222,
   "limitless-fr": 218,
   "pokemontcg-en": 28,
-  "manuel-fr": 143
+  "manuel-fr": 161
  },
  "sets": {
   "30th": {
@@ -1432,6 +1432,62 @@
    },
    "tk-hs-r-30": {
     "fr": "https://images-manuelles.invalid/cartes/tk-hs-r-30-fr.webp"
+   }
+  },
+  "tk-sm-l": {
+   "tk-sm-l-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-1-fr.png"
+   },
+   "tk-sm-l-4": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-4-fr.png"
+   },
+   "tk-sm-l-5": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-5-fr.png"
+   },
+   "tk-sm-l-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-11-fr.png"
+   },
+   "tk-sm-l-12": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-12-fr.png"
+   },
+   "tk-sm-l-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-13-fr.png"
+   },
+   "tk-sm-l-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-14-fr.png"
+   },
+   "tk-sm-l-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-15-fr.png"
+   },
+   "tk-sm-l-16": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-16-fr.png"
+   },
+   "tk-sm-l-18": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-18-fr.png"
+   },
+   "tk-sm-l-19": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-19-fr.png"
+   },
+   "tk-sm-l-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-21-fr.png"
+   },
+   "tk-sm-l-22": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-22-fr.png"
+   },
+   "tk-sm-l-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-23-fr.png"
+   },
+   "tk-sm-l-25": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-25-fr.png"
+   },
+   "tk-sm-l-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-27-fr.png"
+   },
+   "tk-sm-l-29": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-29-fr.png"
+   },
+   "tk-sm-l-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-30-fr.png"
    }
   }
  }
