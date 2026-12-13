@@ -78,7 +78,7 @@ test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of 
 });
 test('the physical card screen links to the temporary list of cards without a picture',()=>{
  const b=fs.readFileSync('tcg-browser.js','utf8');
- assert.match(b,/\{const missingList=make\('p','Images de cartes à récupérer à la main \(cartes sans image ou avec l’image de la carte d’origine\) : '\)/);
+ assert.match(b,/\{const missingList=make\('p','Images de cartes à récupérer à la main \(cartes sans image, avec l’image de la carte d’origine ou avec un filigrane\) : '\)/);
  assert.match(b,/missingLink\.href='assets\/outils\/cartes-sans-image\.html#'\+collection;missingLink\.target='_blank';missingLink\.rel='noopener'/);
  assert.ok(fs.existsSync('assets/outils/cartes-sans-image.html'),'the list is served with the assets');
  assert.match(fs.readFileSync('index.html','utf8'),/<p class="tcg-missing-list">[^<]*<a href="assets\/outils\/cartes-sans-image\.html#pocket" target="_blank" rel="noopener">liste à cocher<\/a>/,'Pocket screen links its own tab');
@@ -86,6 +86,12 @@ test('the physical card screen links to the temporary list of cards without a pi
  for(const p of ['physical-sans-image','physical-origine','pocket-sans-image','pocket-origine','live-sans-image','live-origine'])assert.match(page,new RegExp('id="'+p+'"'),p);
  for(const c of ['physical','pocket','live'])assert.match(page,new RegExp('data-c="'+c+'"'),c);
  for(const l of ['fr','en'])assert.match(page,new RegExp('class="lang" data-l="'+l+'"'),'language switch '+l);
+ // Pictures dropped by hand with the Pokécardex watermark are listed for replacement while the site still shows them.
+ const wm=JSON.parse(fs.readFileSync('data/tcg-manual-image-watermarks.json','utf8')).fr;
+ const ov=JSON.parse(fs.readFileSync('data/tcg-private-image-overlay.json','utf8')).sets;
+ for(const id of wm)assert.match(ov[id.replace(/-[^-]+$/,'')]?.[id]?.fr||'',/^https:\/\/images-manuelles\.invalid\/cartes\//,id+': a hand-dropped picture');
+ assert.match(page,new RegExp('id="physical-filigrane"'),'watermark tab');
+ for(const id of wm)assert.ok(page.includes('physical:watermark:'+id+'@fr'),id+' listed');
  assert.doesNotMatch(page,/<code>[^<]*-fr\.jpg<\/code><br><code>/,'one file, one language per row');
 });
 test('a picture downloaded by hand wins over the origin card picture',async()=>{
