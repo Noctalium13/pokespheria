@@ -11,7 +11,7 @@
       "status": "ok"
     },
     "de": {
-      "sets": 157,
+      "sets": 166,
       "status": "ok"
     },
     "es": {
@@ -58,6 +58,15 @@
         },
         "fr": {
           "name": "Collection McDonald's 2011",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 12,
+            "official": 12
+          }
+        },
+        "de": {
+          "name": "McDonald’s Kollektion 2011",
           "logo": null,
           "symbol": null,
           "cardCount": {
@@ -263,6 +272,15 @@
             "official": 12
           }
         },
+        "de": {
+          "name": "McDonald’s Kollektion 2017",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 12,
+            "official": 12
+          }
+        },
         "it": {
           "name": "McDonald's Collection 2017",
           "logo": null,
@@ -280,6 +298,15 @@
       "localized": {
         "en": {
           "name": "McDonald's Collection 2018",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 12,
+            "official": 12
+          }
+        },
+        "de": {
+          "name": "McDonald's Kollektion 2018",
           "logo": null,
           "symbol": null,
           "cardCount": {
@@ -319,6 +346,15 @@
       "localized": {
         "en": {
           "name": "McDonald's Collection 2019",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 12,
+            "official": 12
+          }
+        },
+        "de": {
+          "name": "McDonald’s Kollektion 2019",
           "logo": null,
           "symbol": null,
           "cardCount": {
@@ -374,6 +410,15 @@
             "official": 25
           }
         },
+        "de": {
+          "name": "McDonald’s Kollektion 2021",
+          "logo": null,
+          "symbol": "https://assets.tcgdex.net/univ/mc/2021swsh/symbol",
+          "cardCount": {
+            "total": 25,
+            "official": 25
+          }
+        },
         "es": {
           "name": "Colección de McDonald's 2021",
           "logo": null,
@@ -409,6 +454,15 @@
         },
         "fr": {
           "name": "Collection McDonald's 2022",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 15,
+            "official": 15
+          }
+        },
+        "de": {
+          "name": "McDonald's Kollektion 2022",
           "logo": null,
           "symbol": null,
           "cardCount": {
@@ -458,6 +512,15 @@
             "official": 15
           }
         },
+        "de": {
+          "name": "McDonald's Kollektion 2023",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 15,
+            "official": 15
+          }
+        },
         "es": {
           "name": "Colección de McDonald's 2023",
           "logo": null,
@@ -493,6 +556,15 @@
         },
         "fr": {
           "name": "Collection McDonald's 2024",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 15,
+            "official": 15
+          }
+        },
+        "de": {
+          "name": "McDonald's Kollektion 2024",
           "logo": null,
           "symbol": null,
           "cardCount": {
@@ -621,7 +693,7 @@
           }
         },
         "it": {
-          "name": "Collzione Classica del 30°",
+          "name": "Collezione Classica del 30°",
           "logo": null,
           "symbol": null,
           "cardCount": {
@@ -3260,6 +3332,15 @@
             "official": 34
           }
         },
+        "de": {
+          "name": "Doppeltes Dilemma",
+          "logo": null,
+          "symbol": "https://assets.tcgdex.net/univ/xy/dc1/symbol",
+          "cardCount": {
+            "total": 34,
+            "official": 34
+          }
+        },
         "pt": {
           "name": "Crise Dupla",
           "logo": null,
@@ -3280,7 +3361,7 @@
           "logo": "https://assets.tcgdex.net/en/sm/det1/logo",
           "symbol": "https://assets.tcgdex.net/univ/sm/det1/symbol",
           "cardCount": {
-            "total": 19,
+            "total": 18,
             "official": 18
           }
         },
@@ -4864,7 +4945,7 @@
           "logo": null,
           "symbol": "https://assets.tcgdex.net/univ/xy/g1/symbol",
           "cardCount": {
-            "total": 83,
+            "total": 86,
             "official": 83
           }
         },
@@ -5457,6 +5538,21 @@
       "liveEligibility": "unknown"
     },
     {
+      "id": "MBG",
+      "localized": {
+        "ja": {
+          "name": "スターターセットMEGA メガゲンガーex",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 22,
+            "official": 21
+          }
+        }
+      },
+      "liveEligibility": "unknown"
+    },
+    {
       "id": "MC",
       "localized": {
         "ja": {
@@ -5959,7 +6055,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 112,
+            "total": 119,
             "official": 0
           }
         },
@@ -5968,7 +6064,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 108,
+            "total": 115,
             "official": 0
           }
         },
@@ -5977,7 +6073,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 80,
+            "total": 87,
             "official": 0
           }
         },
@@ -5986,7 +6082,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 96,
+            "total": 103,
             "official": 0
           }
         },
@@ -5995,7 +6091,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 80,
+            "total": 87,
             "official": 0
           }
         },
@@ -6004,7 +6100,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 80,
+            "total": 87,
             "official": 0
           }
         }
@@ -7144,7 +7240,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 67,
+            "total": 88,
             "official": 67
           }
         },
@@ -7945,7 +8041,7 @@
           "logo": "https://assets.tcgdex.net/en/sm/sm10/logo",
           "symbol": "https://assets.tcgdex.net/univ/sm/sm10/symbol",
           "cardCount": {
-            "total": 234,
+            "total": 235,
             "official": 214
           }
         },
@@ -8691,30 +8787,6 @@
       "liveEligibility": "unknown"
     },
     {
-      "id": "SM3+",
-      "localized": {
-        "ja": {
-          "name": "ひかる伝説",
-          "logo": null,
-          "symbol": null,
-          "cardCount": {
-            "total": 72,
-            "official": 72
-          }
-        },
-        "ko": {
-          "name": "빛나는 전설",
-          "logo": null,
-          "symbol": null,
-          "cardCount": {
-            "total": 72,
-            "official": 72
-          }
-        }
-      },
-      "liveEligibility": "unknown"
-    },
-    {
       "id": "SM3H",
       "localized": {
         "ja": {
@@ -8771,6 +8843,15 @@
           "symbol": null,
           "cardCount": {
             "total": 82,
+            "official": 72
+          }
+        },
+        "ko": {
+          "name": "빛나는 전설",
+          "logo": null,
+          "symbol": null,
+          "cardCount": {
+            "total": 72,
             "official": 72
           }
         }
@@ -11038,7 +11119,7 @@
           "logo": null,
           "symbol": null,
           "cardCount": {
-            "total": 320,
+            "total": 360,
             "official": 190
           }
         },
