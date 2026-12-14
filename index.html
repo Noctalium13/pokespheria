@@ -235,6 +235,36 @@ footer{background:var(--card);border-color:var(--line)}
 #editor .pokemonArtWrap:before{left:50%;top:50%;transform:translate(-50%,-50%)}
 #editor .sheetTabs{margin:10px 0}
 @media(max-width:600px){#editor #editArt{width:128px;height:128px}#exploreDialog .exploreHeader{padding:10px}#physicalDialog,#pocketDialog,#itemsDialog,#exploreDialog{max-width:100%}#cloudDialog,#trainerDialog,#rulesDialog{padding:16px}footer button{min-width:0;overflow-wrap:anywhere}}
+</style>
+<style id="pocket-odds-style">
+#pocketList:has(>.pocket-odds){display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+#pocketList:has(>.pocket-odds)>:is(button,h3){justify-self:start;margin:0}
+#pocketList:has(>.pocket-odds)>img{max-width:230px;margin:0 auto!important}
+#pocketList .pocket-odds{box-sizing:border-box;min-width:0;display:grid;gap:12px;padding:clamp(12px,2vw,22px);border:1px solid var(--edge);background:var(--panel);color:var(--text);border-radius:18px;font-size:15px;line-height:1.38}
+.pocket-odds :is(h4,p,fieldset){margin:0}
+.pocket-odds h4{font-size:20px;letter-spacing:-.4px}
+.pocket-odds small{display:block;color:var(--hint);font-size:13px;font-weight:500}
+.pocket-odds h4+small{margin-top:-9px}
+.pocket-odds fieldset{display:grid;gap:7px;min-width:0;border:none;padding:0}
+.pocket-odds legend{padding:0 0 6px;font-weight:700}
+.pocket-odds fieldset label{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--edge);border-radius:12px;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.pocket-odds fieldset label:has(:checked){background:color-mix(in srgb,var(--foil) 9%,var(--panel));border-color:var(--foil)}
+.pocket-odds fieldset label>span:last-child{text-align:right;white-space:nowrap}
+.pocket-odds fieldset label>span:first-of-type small,.pocket-odds a{color:var(--foil)}
+#pocketDialog .pocket-odds input[type=radio]{width:17px;height:17px;min-height:0;margin:0;padding:0;accent-color:#1476ea}
+.pocket-odds .odds-count{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:650}
+#pocketDialog .pocket-odds input[type=number]{width:95px;min-height:44px;text-align:center;padding:6px;border-radius:10px}
+.pocket-odds output{display:grid;gap:4px;padding:14px 16px;border-radius:14px;color:#fff;background:linear-gradient(115deg,#07398b,#0462cc)}
+.pocket-odds output strong{font-size:27px;line-height:1.2}
+.pocket-odds details{font-size:14px}
+.pocket-odds details p{margin:8px 0}
+.pocket-odds summary{cursor:pointer;color:var(--foil);font-weight:650}
+@media(min-width:800px){
+ #pocketList:has(>.pocket-odds){grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:24px}
+ #pocketList:has(>.pocket-odds)>:is(button,h3,.generalCard){grid-column:1/-1}
+ #pocketList:has(>.pocket-odds)>img{grid-column:1;max-width:100%;align-self:center}
+ #pocketList .pocket-odds{grid-column:2;grid-row:3}
+}
 </style><style>
 #exploreDialog #exploreGenChoices{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 2px 10px;scroll-snap-type:x proximity}
 #exploreDialog #exploreGenChoices button{flex:0 0 124px;min-height:64px;font-size:12px;scroll-snap-align:start}
@@ -1830,13 +1860,92 @@ const pocketRarityNames={C:'Commune',U:'Peu commune',R:'Rare',RR:'Double rare',A
 function pocketRarityLabel(r){return [pocketRaritySymbols[r],pocketRarityNames[r]||r].filter(Boolean).join(' ')}
 let pocketExtraPromise;
 function pocketExtra(){if(!pocketExtraPromise)pocketExtraPromise=fetch(pocketSource+'cards.extra.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{if(!Array.isArray(rows))throw Error('Invalid details');return new Map(rows.map(c=>[pocketKey(c),c]))}).catch(e=>{pocketExtraPromise=null;throw e});return pocketExtraPromise}
+function pocketPackName(value){
+ const labels={'Charizard':'Dracaufeu','Mega Blaziken':'Méga-Braségali','Mega Gyarados':'Méga-Léviator','Mega Altaria':'Méga-Altaria','Mega Mewtwo X':'Méga-Mewtwo X','Dual Fusion Mega Mewtwo X':'Méga-Mewtwo X','Dual Fusion Pikachu':'Pikachu','Eevee':'Évoli'};
+ return labels[value]||value;
+}
+let pocketOddsRequest;
+function pocketOddsData(){
+ if(!pocketOddsRequest)pocketOddsRequest=fetch('data/pocket-odds.json').then(response=>{
+  if(!response.ok)throw Error('Odds unavailable');
+  return response.json();
+ }).then(data=>{
+  if(!Array.isArray(data.packs)||!data.packs.length||!/^([a-f0-9]{40})$/.test(data.revision))throw Error('Invalid snapshot');
+  return data;
+ }).catch(error=>{pocketOddsRequest=null;throw error});
+ return pocketOddsRequest;
+}
+function pocketChance(p,n){return -Math.expm1(n*Math.log1p(-p))}
+function pocketPercent(p){
+ if(p>0&&p<0.000001)return '< 0,0001 %';
+ if(p<1&&p>0.999999)return '> 99,9999 %';
+ return p.toLocaleString('fr-FR',{style:'percent',maximumFractionDigits:4});
+}
+async function renderPocketOdds(panel,card){
+ const make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+ panel.replaceChildren(make('h4','Chances d’obtention'));
+ const status=make('p','Chargement des taux…');status.setAttribute('role','status');panel.append(status);
+ let data;
+ try{data=await pocketOddsData()}catch{
+  if(!panel.isConnected)return;
+  status.textContent='Les taux sont temporairement indisponibles.';
+  const retry=make('button','Réessayer');retry.type='button';retry.onclick=()=>renderPocketOdds(panel,card);panel.append(retry);return;
+ }
+ if(!panel.isConnected)return;
+ const packs=data.packs.filter(row=>row.set===card.set).map(row=>({...row,p:row.cards[Number(card.number)]}))
+  .filter(row=>Number.isFinite(row.p)&&row.p>0&&row.p<=1).sort((a,b)=>b.p-a.p);
+ if(!packs.length){
+  status.textContent='Aucun taux de booster documenté pour cette carte. Elle peut aussi avoir un autre mode d’obtention.';
+  return;
+ }
+ status.remove();
+ panel.append(make('small','Estimation communautaire par booster'));
+ const single=data.packs.filter(row=>row.set===card.set).length===1;
+ const name=pack=>pocketPackName(single&&card.packs?.length===1?card.packs[0]:pack.name);
+ const choices=make('fieldset');choices.append(make('legend',packs.length===1?'Booster':'Choisir un booster'));
+ const input=make('input');input.type='number';input.inputMode='numeric';input.min='1';input.max='10000';input.step='1';input.value='10';
+ const result=make('output');result.setAttribute('aria-live','polite');
+ const source=make('a','Voir les données du booster ↗');source.target='_blank';source.rel='noopener noreferrer';
+ let selected=packs[0];
+ function update(){
+  const n=input.valueAsNumber;
+  const valid=Number.isInteger(n)&&n>=1&&n<=10000;
+  input.setAttribute('aria-invalid',String(!valid));
+  result.replaceChildren();
+  if(!valid){result.textContent='Saisis un nombre entier entre 1 et 10 000.';return}
+  const probability=pocketChance(selected.p,n);
+  const pct=probability===1&&selected.p<1?'> 99,9999 %':pocketPercent(probability);
+  result.append(make('strong',pct),make('span','de chances d’obtenir au moins un exemplaire en ouvrant '+n.toLocaleString('fr-FR')+(n===1?' booster ':' boosters ')+name(selected)+'.'));
+ }
+ function select(pack){
+  selected=pack;
+  source.href='https://github.com/Vociferix/ptcgp-data/blob/'+data.revision+'/data/pull_rates/'+pack.file;
+  update();
+ }
+ const best=packs[0].p,allEqual=packs.every(row=>row.p===best);
+ for(const pack of packs){
+  const row=make('label'),radio=make('input'),title=make('span',name(pack)),figures=make('span');
+  radio.type='radio';radio.name='pocket-odds-pack';radio.checked=pack===selected;radio.value=pack.name;
+  radio.onchange=()=>select(pack);
+  if(!allEqual&&pack.p===best)title.append(make('small','Meilleur taux'));
+  figures.append(make('b',pocketPercent(pack.p)),make('small','≈ 1 sur '+(1/pack.p).toLocaleString('fr-FR',{maximumFractionDigits:pack.p>0.1?1:0})));
+  row.append(radio,title,figures);choices.append(row);
+ }
+ panel.append(choices);
+ if(packs.length>1&&allEqual)panel.append(make('small','Taux identique pour ces boosters.'));
+ const amount=make('label','Nombre de boosters');amount.className='odds-count';amount.append(input);input.oninput=update;
+ const details=make('details');
+ details.append(make('summary','Source et calcul'),make('p','Données communautaires de Vociferix / RaenonX. Les taux tiennent compte des variantes de chaque booster et supposent des tirages indépendants entre emplacements pour une même variante. Pour plusieurs boosters identiques, le calcul suppose des ouvertures indépendantes. Aucun résultat n’est garanti.'),source);
+ panel.append(amount,result,details);select(selected);
+}
 function showPocketDetail(c){
  const list=$('pocketList');list.replaceChildren();const back=document.createElement('button');back.textContent=ptxt("‹ Retour aux cartes");back.onclick=renderPocketCards;list.append(back);
  const h=document.createElement('h3');h.textContent=c.name+' — '+c.set+' '+String(c.number).padStart(3,'0');list.append(h);
  const img=document.createElement('img');img.alt=c.name;img.style.cssText='display:block;width:min(100%,320px);margin:12px auto';pocketArtwork(img,c);list.append(img);
  const facts=document.createElement('div');facts.className='generalCard';list.append(facts);
+ const odds=document.createElement('section');odds.className='pocket-odds';facts.before(odds);renderPocketOdds(odds,c);
  const fact=(label,value)=>{if(value===undefined||value===null||value==='')return;const p=document.createElement('p');p.textContent=label+' : '+value;facts.append(p)};
- fact(ptxt("Extension"),pocketSets.find(s=>s.code===c.set)?.name[window.livingDexLanguage?.()||'fr']||c.set);fact(ptxt("Rareté"),pocketRarityLabel(c.rarity));fact(ptxt("Boosters"),c.packs?.join(' · ')||ptxt("Non renseignés"));fact(ptxt("Quantité possédée"),pocketQuantity(c));
+ fact(ptxt("Extension"),pocketSets.find(s=>s.code===c.set)?.name[window.livingDexLanguage?.()||'fr']||c.set);fact(ptxt("Rareté"),pocketRarityLabel(c.rarity));fact(ptxt("Boosters"),c.packs?.map(pocketPackName).join(' · ')||ptxt("Non renseignés"));fact(ptxt("Quantité possédée"),pocketQuantity(c));
  const lang=window.livingDexLanguage?.()||'fr';
  pocketMetadataFallback(c,lang).then(d=>{if(!facts.isConnected)return;if(d.metadataLanguage!==lang){const note=document.createElement('p');note.textContent='['+d.metadataLanguage.toUpperCase()+']';facts.append(note)}for(const ability of Array.isArray(d.abilities)?d.abilities:[])fact(ability.name,ability.effect);for(const attack of Array.isArray(d.attacks)?d.attacks:[])fact(attack.name,[attack.damage,attack.effect].filter(v=>v!==undefined&&v!=='').join(' — '))}).catch(()=>{if(facts.isConnected){const p=document.createElement('p');p.textContent=pocketDetailText(2);facts.append(p)}});
  const status=document.createElement('p');status.textContent=pocketDetailText(0);facts.append(status);

@@ -194,3 +194,7 @@ Tests locaux Chromium réussis à 320, 390, 760 et 1440 px, avec repli sans imag
 
 ### PS-TCG · 2026-12-14 · Utilisateur · Logos des collections et des ères
 Trois logos français et neuf logos de série vérifiés. Wizards, EX et Autres gardent leur illustration pour éviter de présenter une extension comme une ère. Repli automatique sur les illustrations si les logos sont indisponibles. Sources et empreintes dans docs/tcg-logos.json. Tests locaux réussis sur les deux thèmes et quatre largeurs, avec et sans logos, smoke compris. Étude des taux par booster menée séparément. Aperçus à valider avant intégration.
+
+### PS-TCG · 2026-12-15 · Utilisateur · Taux et simulateur Pocket
+Visuels des logos acceptés. Fiches Pocket enrichies avec estimation communautaire pour 4 450 cartes dans 58 boosters, comparaison et simulation de 1 à 10 000 ouvertures. Méthode et limites dans docs/pocket-odds.md. Les données de collection restent inchangées. Aucun taux Pocket transposé aux deux autres jeux.
+Tests locaux réussis sur la branche et sur la base de main, Chromium de 320 à 1440 px, scénario smoke et tests de navigation Cartes. Validation visuelle et intégration à programmer. Aucun déploiement demandé.
