@@ -6,7 +6,7 @@
   "limitless-en": 222,
   "limitless-fr": 218,
   "pokemontcg-en": 28,
-  "manuel-fr": 161
+  "manuel-fr": 325
  },
  "sets": {
   "30th": {
@@ -991,6 +991,18 @@
    "svp-224": {
     "fr": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_224_R_FR_LG.png",
     "en": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_224_R_EN_LG.png"
+   },
+   "svp-190": {
+    "fr": "https://images-manuelles.invalid/cartes/svp-190-pkp-fr.webp"
+   },
+   "svp-191": {
+    "fr": "https://images-manuelles.invalid/cartes/svp-191-pkp-fr.webp"
+   },
+   "svp-192": {
+    "fr": "https://images-manuelles.invalid/cartes/svp-192-pkp-fr.webp"
+   },
+   "svp-225": {
+    "fr": "https://images-manuelles.invalid/cartes/svp-225-pkp-fr.webp"
    }
   },
   "tk-bw-e": {
@@ -1488,6 +1500,540 @@
    },
    "tk-sm-l-30": {
     "fr": "https://images-manuelles.invalid/cartes/tk-sm-l-30-fr.png"
+   }
+  },
+  "2013bw": {
+   "2013bw-1": {
+    "fr": "https://images-manuelles.invalid/cartes/2013bw-1-pkp-fr.webp"
+   },
+   "2013bw-2": {
+    "fr": "https://images-manuelles.invalid/cartes/2013bw-2-pkp-fr.webp"
+   },
+   "2013bw-3": {
+    "fr": "https://images-manuelles.invalid/cartes/2013bw-3-pkp-fr.webp"
+   },
+   "2013bw-4": {
+    "fr": "https://images-manuelles.invalid/cartes/2013bw-4-pkp-fr.webp"
+   },
+   "2013bw-6": {
+    "fr": "https://images-manuelles.invalid/cartes/2013bw-6-pkp-fr.webp"
+   },
+   "2013bw-12": {
+    "fr": "https://images-manuelles.invalid/cartes/2013bw-12-pkp-fr.webp"
+   }
+  },
+  "2014xy": {
+   "2014xy-7": {
+    "fr": "https://images-manuelles.invalid/cartes/2014xy-7-pkp-fr.webp"
+   }
+  },
+  "2018sm-fr": {
+   "2018sm-fr-3": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-3-pkp-fr.webp"
+   },
+   "2018sm-fr-4": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-4-pkp-fr.webp"
+   },
+   "2018sm-fr-8": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-8-pkp-fr.webp"
+   },
+   "2018sm-fr-9": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-9-pkp-fr.webp"
+   },
+   "2018sm-fr-13": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-13-pkp-fr.webp"
+   },
+   "2018sm-fr-15": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-15-pkp-fr.webp"
+   },
+   "2018sm-fr-18": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-18-pkp-fr.webp"
+   },
+   "2018sm-fr-21": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-21-pkp-fr.webp"
+   },
+   "2018sm-fr-24": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-24-pkp-fr.webp"
+   },
+   "2018sm-fr-27": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-27-pkp-fr.webp"
+   },
+   "2018sm-fr-30": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-30-pkp-fr.webp"
+   },
+   "2018sm-fr-32": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-32-pkp-fr.webp"
+   },
+   "2018sm-fr-34": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-34-pkp-fr.webp"
+   },
+   "2018sm-fr-36": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-36-pkp-fr.webp"
+   },
+   "2018sm-fr-37": {
+    "fr": "https://images-manuelles.invalid/cartes/2018sm-fr-37-pkp-fr.webp"
+   }
+  },
+  "2019sm-fr": {
+   "2019sm-fr-1": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-1-pkp-fr.webp"
+   },
+   "2019sm-fr-4": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-4-pkp-fr.webp"
+   },
+   "2019sm-fr-5": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-5-pkp-fr.webp"
+   },
+   "2019sm-fr-7": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-7-pkp-fr.webp"
+   },
+   "2019sm-fr-9": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-9-pkp-fr.webp"
+   },
+   "2019sm-fr-11": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-11-pkp-fr.webp"
+   },
+   "2019sm-fr-12": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-12-pkp-fr.webp"
+   },
+   "2019sm-fr-13": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-13-pkp-fr.webp"
+   },
+   "2019sm-fr-15": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-15-pkp-fr.webp"
+   },
+   "2019sm-fr-17": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-17-pkp-fr.webp"
+   },
+   "2019sm-fr-18": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-18-pkp-fr.webp"
+   },
+   "2019sm-fr-19": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-19-pkp-fr.webp"
+   },
+   "2019sm-fr-20": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-20-pkp-fr.webp"
+   },
+   "2019sm-fr-21": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-21-pkp-fr.webp"
+   },
+   "2019sm-fr-22": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-22-pkp-fr.webp"
+   },
+   "2019sm-fr-23": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-23-pkp-fr.webp"
+   },
+   "2019sm-fr-25": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-25-pkp-fr.webp"
+   },
+   "2019sm-fr-26": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-26-pkp-fr.webp"
+   },
+   "2019sm-fr-28": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-28-pkp-fr.webp"
+   },
+   "2019sm-fr-31": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-31-pkp-fr.webp"
+   },
+   "2019sm-fr-32": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-32-pkp-fr.webp"
+   },
+   "2019sm-fr-33": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-33-pkp-fr.webp"
+   },
+   "2019sm-fr-34": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-34-pkp-fr.webp"
+   },
+   "2019sm-fr-35": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-35-pkp-fr.webp"
+   },
+   "2019sm-fr-36": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-36-pkp-fr.webp"
+   },
+   "2019sm-fr-39": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-39-pkp-fr.webp"
+   },
+   "2019sm-fr-40": {
+    "fr": "https://images-manuelles.invalid/cartes/2019sm-fr-40-pkp-fr.webp"
+   }
+  },
+  "2024sv": {
+   "2024sv-8": {
+    "fr": "https://images-manuelles.invalid/cartes/2024sv-8-pkp-fr.webp"
+   },
+   "2024sv-12": {
+    "fr": "https://images-manuelles.invalid/cartes/2024sv-12-pkp-fr.webp"
+   },
+   "2024sv-13": {
+    "fr": "https://images-manuelles.invalid/cartes/2024sv-13-pkp-fr.webp"
+   }
+  },
+  "base3": {
+   "base3-1": {
+    "fr": "https://images-manuelles.invalid/cartes/base3-1-pkp-fr.webp"
+   },
+   "base3-32": {
+    "fr": "https://images-manuelles.invalid/cartes/base3-32-pkp-fr.webp"
+   }
+  },
+  "base5": {
+   "base5-63": {
+    "fr": "https://images-manuelles.invalid/cartes/base5-63-pkp-fr.webp"
+   }
+  },
+  "bw2": {
+   "bw2-93": {
+    "fr": "https://images-manuelles.invalid/cartes/bw2-93-pkp-fr.webp"
+   }
+  },
+  "ecard1": {
+   "ecard1-16": {
+    "fr": "https://images-manuelles.invalid/cartes/ecard1-16-pkp-fr.webp"
+   }
+  },
+  "hgssp": {
+   "hgssp-HGSS18": {
+    "fr": "https://images-manuelles.invalid/cartes/hgssp-HGSS18-pkp-fr.webp"
+   }
+  },
+  "pl3": {
+   "pl3-26": {
+    "fr": "https://images-manuelles.invalid/cartes/pl3-26-pkp-fr.webp"
+   }
+  },
+  "sm12": {
+   "sm12-72": {
+    "fr": "https://images-manuelles.invalid/cartes/sm12-72-pkp-fr.webp"
+   }
+  },
+  "sm5": {
+   "sm5-147": {
+    "fr": "https://images-manuelles.invalid/cartes/sm5-147-pkp-fr.webp"
+   }
+  },
+  "sv02": {
+   "sv02-108": {
+    "fr": "https://images-manuelles.invalid/cartes/sv02-108-pkp-fr.webp"
+   }
+  },
+  "sv08": {
+   "sv08-102": {
+    "fr": "https://images-manuelles.invalid/cartes/sv08-102-pkp-fr.webp"
+   }
+  },
+  "swsh11": {
+   "swsh11-188": {
+    "fr": "https://images-manuelles.invalid/cartes/swsh11-188-pkp-fr.webp"
+   }
+  },
+  "swshp": {
+   "swshp-SWSH300": {
+    "fr": "https://images-manuelles.invalid/cartes/swshp-SWSH300-pkp-fr.webp"
+   },
+   "swshp-SWSH301": {
+    "fr": "https://images-manuelles.invalid/cartes/swshp-SWSH301-pkp-fr.webp"
+   }
+  },
+  "tk-sm-r": {
+   "tk-sm-r-2": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-sm-r-2-pkp-fr.webp"
+   }
+  },
+  "tk-xy-b": {
+   "tk-xy-b-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-1-pkp-fr.webp"
+   },
+   "tk-xy-b-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-11-pkp-fr.webp"
+   },
+   "tk-xy-b-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-13-pkp-fr.webp"
+   },
+   "tk-xy-b-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-14-pkp-fr.webp"
+   },
+   "tk-xy-b-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-21-pkp-fr.webp"
+   },
+   "tk-xy-b-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-23-pkp-fr.webp"
+   },
+   "tk-xy-b-25": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-25-pkp-fr.webp"
+   },
+   "tk-xy-b-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-27-pkp-fr.webp"
+   },
+   "tk-xy-b-29": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-b-29-pkp-fr.webp"
+   }
+  },
+  "tk-xy-latia": {
+   "tk-xy-latia-7": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-7-pkp-fr.webp"
+   },
+   "tk-xy-latia-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-11-pkp-fr.webp"
+   },
+   "tk-xy-latia-12": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-12-pkp-fr.webp"
+   },
+   "tk-xy-latia-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-13-pkp-fr.webp"
+   },
+   "tk-xy-latia-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-14-pkp-fr.webp"
+   },
+   "tk-xy-latia-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-15-pkp-fr.webp"
+   },
+   "tk-xy-latia-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-23-pkp-fr.webp"
+   },
+   "tk-xy-latia-24": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-24-pkp-fr.webp"
+   },
+   "tk-xy-latia-25": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-25-pkp-fr.webp"
+   },
+   "tk-xy-latia-26": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-26-pkp-fr.webp"
+   },
+   "tk-xy-latia-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latia-30-pkp-fr.webp"
+   }
+  },
+  "tk-xy-latio": {
+   "tk-xy-latio-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-1-pkp-fr.webp"
+   },
+   "tk-xy-latio-4": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-4-pkp-fr.webp"
+   },
+   "tk-xy-latio-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-11-pkp-fr.webp"
+   },
+   "tk-xy-latio-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-14-pkp-fr.webp"
+   },
+   "tk-xy-latio-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-15-pkp-fr.webp"
+   },
+   "tk-xy-latio-19": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-19-pkp-fr.webp"
+   },
+   "tk-xy-latio-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-21-pkp-fr.webp"
+   },
+   "tk-xy-latio-22": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-22-pkp-fr.webp"
+   },
+   "tk-xy-latio-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-23-pkp-fr.webp"
+   },
+   "tk-xy-latio-24": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-24-pkp-fr.webp"
+   },
+   "tk-xy-latio-25": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-25-pkp-fr.webp"
+   },
+   "tk-xy-latio-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-27-pkp-fr.webp"
+   },
+   "tk-xy-latio-28": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-latio-28-pkp-fr.webp"
+   }
+  },
+  "tk-xy-n": {
+   "tk-xy-n-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-1-pkp-fr.webp"
+   },
+   "tk-xy-n-4": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-4-pkp-fr.webp"
+   },
+   "tk-xy-n-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-11-pkp-fr.webp"
+   },
+   "tk-xy-n-12": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-12-pkp-fr.webp"
+   },
+   "tk-xy-n-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-13-pkp-fr.webp"
+   },
+   "tk-xy-n-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-14-pkp-fr.webp"
+   },
+   "tk-xy-n-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-15-pkp-fr.webp"
+   },
+   "tk-xy-n-18": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-18-pkp-fr.webp"
+   },
+   "tk-xy-n-20": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-20-pkp-fr.webp"
+   },
+   "tk-xy-n-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-21-pkp-fr.webp"
+   },
+   "tk-xy-n-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-23-pkp-fr.webp"
+   },
+   "tk-xy-n-24": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-24-pkp-fr.webp"
+   },
+   "tk-xy-n-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-27-pkp-fr.webp"
+   },
+   "tk-xy-n-29": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-29-pkp-fr.webp"
+   },
+   "tk-xy-n-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-n-30-pkp-fr.webp"
+   }
+  },
+  "tk-xy-p": {
+   "tk-xy-p-4": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-4-pkp-fr.webp"
+   },
+   "tk-xy-p-12": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-12-pkp-fr.webp"
+   },
+   "tk-xy-p-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-14-pkp-fr.webp"
+   },
+   "tk-xy-p-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-15-pkp-fr.webp"
+   },
+   "tk-xy-p-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-21-pkp-fr.webp"
+   },
+   "tk-xy-p-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-23-pkp-fr.webp"
+   },
+   "tk-xy-p-25": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-25-pkp-fr.webp"
+   },
+   "tk-xy-p-26": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-26-pkp-fr.webp"
+   },
+   "tk-xy-p-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-p-30-pkp-fr.webp"
+   }
+  },
+  "tk-xy-su": {
+   "tk-xy-su-6": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-6-pkp-fr.webp"
+   },
+   "tk-xy-su-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-11-pkp-fr.webp"
+   },
+   "tk-xy-su-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-13-pkp-fr.webp"
+   },
+   "tk-xy-su-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-14-pkp-fr.webp"
+   },
+   "tk-xy-su-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-15-pkp-fr.webp"
+   },
+   "tk-xy-su-18": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-18-pkp-fr.webp"
+   },
+   "tk-xy-su-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-21-pkp-fr.webp"
+   },
+   "tk-xy-su-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-23-pkp-fr.webp"
+   },
+   "tk-xy-su-26": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-26-pkp-fr.webp"
+   },
+   "tk-xy-su-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-27-pkp-fr.webp"
+   },
+   "tk-xy-su-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-su-30-pkp-fr.webp"
+   }
+  },
+  "tk-xy-sy": {
+   "tk-xy-sy-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-1-pkp-fr.webp"
+   },
+   "tk-xy-sy-4": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-4-pkp-fr.webp"
+   },
+   "tk-xy-sy-11": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-11-pkp-fr.webp"
+   },
+   "tk-xy-sy-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-13-pkp-fr.webp"
+   },
+   "tk-xy-sy-16": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-16-pkp-fr.webp"
+   },
+   "tk-xy-sy-19": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-19-pkp-fr.webp"
+   },
+   "tk-xy-sy-20": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-20-pkp-fr.webp"
+   },
+   "tk-xy-sy-21": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-21-pkp-fr.webp"
+   },
+   "tk-xy-sy-22": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-22-pkp-fr.webp"
+   },
+   "tk-xy-sy-23": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-23-pkp-fr.webp"
+   },
+   "tk-xy-sy-24": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-24-pkp-fr.webp"
+   },
+   "tk-xy-sy-26": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-26-pkp-fr.webp"
+   },
+   "tk-xy-sy-27": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-27-pkp-fr.webp"
+   },
+   "tk-xy-sy-28": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-sy-28-pkp-fr.webp"
+   }
+  },
+  "tk-xy-w": {
+   "tk-xy-w-1": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-1-pkp-fr.webp"
+   },
+   "tk-xy-w-13": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-13-pkp-fr.webp"
+   },
+   "tk-xy-w-14": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-14-pkp-fr.webp"
+   },
+   "tk-xy-w-15": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-15-pkp-fr.webp"
+   },
+   "tk-xy-w-16": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-16-pkp-fr.webp"
+   },
+   "tk-xy-w-18": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-18-pkp-fr.webp"
+   },
+   "tk-xy-w-19": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-19-pkp-fr.webp"
+   },
+   "tk-xy-w-20": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-20-pkp-fr.webp"
+   },
+   "tk-xy-w-28": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-28-pkp-fr.webp"
+   },
+   "tk-xy-w-30": {
+    "fr": "https://images-manuelles.invalid/cartes/tk-xy-w-30-pkp-fr.webp"
+   }
+  },
+  "xy1": {
+   "xy1-125": {
+    "fr": "https://images-manuelles.invalid/cartes/xy1-125-pkp-fr.webp"
    }
   }
  }

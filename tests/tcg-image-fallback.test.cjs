@@ -100,6 +100,9 @@ test('a picture downloaded by hand wins over the origin card picture',async()=>{
  for(const set of ['tk-bw-e','tk-bw-z','tk-hs-g','tk-hs-r']){const kit=(await C.cards(set,'fr','physical')).cards;for(let k=1;k<=30;k++){const n=String(k),c=kit.find(x=>x.id===set+'-'+n);assert.equal(c.image,M+set+'-'+n+'-pkp-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id+': its own picture');assert.equal(c.imageLanguage,'fr');assert.ok(!c.imageFallback)}}
  {const kit=(await C.cards('tk-sm-l','fr','physical')).cards;assert.equal(kit.length,18);for(const c of kit){assert.equal(c.image,M+c.id+'-fr.png',c.id);assert.equal(c.imageOriginCard,undefined,c.id)}}
  {const kit=(await C.cards('tk-dp-m','fr','physical')).cards;for(let k=1;k<=12;k++){const c=kit.find(x=>x.id==='tk-dp-m-'+k);assert.equal(c.image,M+'tk-dp-m-'+k+'-pkp-fr.webp',c.id);assert.equal(c.imageOriginCard,undefined,c.id)}}
+ // Cards with no picture anywhere, found on Poképédia (one per set and kind: XY kits, McDonald's, old sets with a TCGdex 404, promos).
+ for(const [set,id] of [['tk-xy-n','tk-xy-n-1'],['tk-xy-p','tk-xy-p-4'],['2019sm-fr','2019sm-fr-1'],['2018sm-fr','2018sm-fr-3'],['2013bw','2013bw-1'],['2024sv','2024sv-8'],['base3','base3-1'],['sv08','sv08-102'],['svp','svp-190'],['swshp','swshp-SWSH300'],['hgssp','hgssp-HGSS18'],['xy1','xy1-125'],['tk-sm-r','tk-sm-r-2']]){
+  const c=(await C.cards(set,'fr','physical')).cards.find(x=>x.id===id);assert.equal(c.image,M+id+'-pkp-fr.webp',id);assert.equal(c.imageOriginCard,undefined,id)}
  {const kit=(await C.cards('tk-dp-l','fr','physical')).cards;for(let k=1;k<=11;k++){const n=String(k),c=kit.find(x=>x.id==='tk-dp-l-'+n);assert.equal(c.image,M+'tk-dp-l-'+n+(k>=4&&k<=7?'-fr.png':'-pkp-fr.webp'),c.id);assert.equal(c.imageOriginCard,undefined,c.id);assert.equal(c.imageLanguage,'fr')}}
 });
 test('Pocket fallback pictures use the TCGdex card picture address ({base}/low.webp), not {base}.png which answers 404',()=>{
