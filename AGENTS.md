@@ -172,3 +172,6 @@ Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éven
 
 ### PS-002 · 2026-12-14 · Reprise utilisateur « Lire »
 Aperçu uniquement. Vue PC et parcours mobile déclinés en clair et sombre, raccourci vers le réglage commun. Contrôle Chromium hors ligne avec node tests/explorer-themes.mjs sur six largeurs (320 à 1440 px), navigation, choix conservés et persistance. PREVIEW=1 ajoute les captures. Ressources distantes non vérifiées. Suite : contrôler les jaquettes et mascottes en ligne et comparer aux deux maquettes avec l’utilisateur avant publication.
+
+### PS-002 · 2026-12-14 · Suite demandée par l’utilisateur
+Aperçu des catégories de lieux. Huit illustrations vectorielles locales, compteurs par jeu, deux ou quatre colonnes et correction des suggestions hors filtre. Vérification avec node tests/explorer-categories.mjs et node tests/explorer-themes.mjs, six largeurs, clair et sombre. Le scénario Rouge/Bleu utilise des données simulées, dont un lac fictif. Vérifier les données réelles et les ressources distantes avant validation graphique. Aucune publication.
