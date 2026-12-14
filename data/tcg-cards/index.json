@@ -11,7 +11,7 @@
       "status": "ok"
     },
     "de": {
-      "sets": 157,
+      "sets": 166,
       "status": "ok"
     },
     "es": {
@@ -55,6 +55,12 @@
           "status": "matched"
         },
         "fr": {
+          "expected": 12,
+          "actual": 12,
+          "missingImages": 12,
+          "status": "matched"
+        },
+        "de": {
           "expected": 12,
           "actual": 12,
           "missingImages": 12,
@@ -204,6 +210,12 @@
           "missingImages": 12,
           "status": "matched"
         },
+        "de": {
+          "expected": 12,
+          "actual": 12,
+          "missingImages": 12,
+          "status": "matched"
+        },
         "it": {
           "expected": 12,
           "actual": 0,
@@ -217,6 +229,12 @@
       "path": "data/tcg-cards/set-32303138736d.json",
       "languages": {
         "en": {
+          "expected": 12,
+          "actual": 12,
+          "missingImages": 12,
+          "status": "matched"
+        },
+        "de": {
           "expected": 12,
           "actual": 12,
           "missingImages": 12,
@@ -247,6 +265,12 @@
       "path": "data/tcg-cards/set-32303139736d.json",
       "languages": {
         "en": {
+          "expected": 12,
+          "actual": 12,
+          "missingImages": 12,
+          "status": "matched"
+        },
+        "de": {
           "expected": 12,
           "actual": 12,
           "missingImages": 12,
@@ -288,6 +312,12 @@
           "missingImages": 25,
           "status": "matched"
         },
+        "de": {
+          "expected": 25,
+          "actual": 25,
+          "missingImages": 25,
+          "status": "matched"
+        },
         "es": {
           "expected": 25,
           "actual": 0,
@@ -313,6 +343,12 @@
           "status": "matched"
         },
         "fr": {
+          "expected": 15,
+          "actual": 15,
+          "missingImages": 15,
+          "status": "matched"
+        },
+        "de": {
           "expected": 15,
           "actual": 15,
           "missingImages": 15,
@@ -348,6 +384,12 @@
           "missingImages": 15,
           "status": "matched"
         },
+        "de": {
+          "expected": 15,
+          "actual": 15,
+          "missingImages": 15,
+          "status": "matched"
+        },
         "es": {
           "expected": 15,
           "actual": 15,
@@ -373,6 +415,12 @@
           "status": "matched"
         },
         "fr": {
+          "expected": 15,
+          "actual": 15,
+          "missingImages": 15,
+          "status": "matched"
+        },
+        "de": {
           "expected": 15,
           "actual": 15,
           "missingImages": 15,
@@ -830,9 +878,9 @@
       "languages": {
         "ja": {
           "expected": 55,
-          "actual": 0,
-          "missingImages": 0,
-          "status": "incomplete"
+          "actual": 55,
+          "missingImages": 55,
+          "status": "matched"
         }
       }
     },
@@ -1054,8 +1102,8 @@
         },
         "es": {
           "expected": 102,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 69,
+          "missingImages": 69,
           "status": "incomplete"
         },
         "it": {
@@ -1096,8 +1144,8 @@
         },
         "es": {
           "expected": 64,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 63,
+          "missingImages": 63,
           "status": "incomplete"
         },
         "it": {
@@ -1138,8 +1186,8 @@
         },
         "es": {
           "expected": 62,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 57,
+          "missingImages": 57,
           "status": "incomplete"
         },
         "it": {
@@ -2380,6 +2428,12 @@
           "missingImages": 0,
           "status": "matched"
         },
+        "de": {
+          "expected": 34,
+          "actual": 34,
+          "missingImages": 0,
+          "status": "matched"
+        },
         "pt": {
           "expected": 34,
           "actual": 34,
@@ -2393,9 +2447,9 @@
       "path": "data/tcg-cards/set-64657431.json",
       "languages": {
         "en": {
-          "expected": 19,
-          "actual": 19,
-          "missingImages": 1,
+          "expected": 18,
+          "actual": 18,
+          "missingImages": 0,
           "status": "matched"
         },
         "fr": {
@@ -2454,8 +2508,8 @@
         },
         "es": {
           "expected": 130,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 107,
+          "missingImages": 107,
           "status": "incomplete"
         },
         "it": {
@@ -2502,8 +2556,8 @@
         },
         "es": {
           "expected": 123,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 56,
+          "missingImages": 56,
           "status": "incomplete"
         },
         "it": {
@@ -2550,8 +2604,8 @@
         },
         "es": {
           "expected": 132,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 55,
+          "missingImages": 55,
           "status": "incomplete"
         },
         "it": {
@@ -2592,8 +2646,8 @@
         },
         "es": {
           "expected": 106,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 100,
+          "missingImages": 100,
           "status": "incomplete"
         },
         "it": {
@@ -2658,8 +2712,8 @@
         },
         "es": {
           "expected": 146,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 128,
+          "missingImages": 128,
           "status": "incomplete"
         },
         "it": {
@@ -2694,8 +2748,8 @@
         },
         "es": {
           "expected": 100,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 92,
+          "missingImages": 92,
           "status": "incomplete"
         },
         "it": {
@@ -2978,8 +3032,8 @@
         },
         "es": {
           "expected": 109,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 87,
+          "missingImages": 87,
           "status": "incomplete"
         },
         "it": {
@@ -3020,8 +3074,8 @@
         },
         "es": {
           "expected": 115,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 95,
+          "missingImages": 95,
           "status": "incomplete"
         },
         "it": {
@@ -3529,10 +3583,10 @@
           "status": "matched"
         },
         "es": {
-          "expected": 83,
-          "actual": 0,
+          "expected": 86,
+          "actual": 86,
           "missingImages": 0,
-          "status": "incomplete"
+          "status": "matched"
         },
         "it": {
           "expected": 83,
@@ -3976,6 +4030,18 @@
       }
     },
     {
+      "id": "MBG",
+      "path": "data/tcg-cards/set-4d4247.json",
+      "languages": {
+        "ja": {
+          "expected": 22,
+          "actual": 22,
+          "missingImages": 22,
+          "status": "matched"
+        }
+      }
+    },
+    {
       "id": "MC",
       "path": "data/tcg-cards/set-4d43.json",
       "languages": {
@@ -4328,39 +4394,39 @@
       "path": "data/tcg-cards/set-6d6570.json",
       "languages": {
         "en": {
-          "expected": 112,
-          "actual": 112,
-          "missingImages": 112,
+          "expected": 119,
+          "actual": 119,
+          "missingImages": 119,
           "status": "matched"
         },
         "fr": {
-          "expected": 108,
-          "actual": 108,
-          "missingImages": 108,
+          "expected": 115,
+          "actual": 115,
+          "missingImages": 115,
           "status": "matched"
         },
         "de": {
-          "expected": 80,
-          "actual": 80,
-          "missingImages": 80,
+          "expected": 87,
+          "actual": 87,
+          "missingImages": 87,
           "status": "matched"
         },
         "es": {
-          "expected": 96,
-          "actual": 96,
-          "missingImages": 96,
+          "expected": 103,
+          "actual": 103,
+          "missingImages": 103,
           "status": "matched"
         },
         "it": {
-          "expected": 80,
-          "actual": 80,
-          "missingImages": 80,
+          "expected": 87,
+          "actual": 87,
+          "missingImages": 87,
           "status": "matched"
         },
         "pt": {
-          "expected": 80,
-          "actual": 80,
-          "missingImages": 80,
+          "expected": 87,
+          "actual": 87,
+          "missingImages": 87,
           "status": "matched"
         }
       }
@@ -4425,8 +4491,8 @@
         },
         "es": {
           "expected": 111,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 81,
+          "missingImages": 81,
           "status": "incomplete"
         },
         "it": {
@@ -4767,8 +4833,8 @@
         },
         "es": {
           "expected": 127,
-          "actual": 0,
-          "missingImages": 0,
+          "actual": 99,
+          "missingImages": 99,
           "status": "incomplete"
         },
         "it": {
@@ -5206,10 +5272,10 @@
       "path": "data/tcg-cards/set-53313044.json",
       "languages": {
         "ja": {
-          "expected": 67,
-          "actual": 0,
+          "expected": 88,
+          "actual": 88,
           "missingImages": 0,
-          "status": "incomplete"
+          "status": "matched"
         },
         "ko": {
           "expected": 67,
@@ -5806,9 +5872,9 @@
       "path": "data/tcg-cards/set-736d3130.json",
       "languages": {
         "en": {
-          "expected": 234,
-          "actual": 234,
-          "missingImages": 0,
+          "expected": 235,
+          "actual": 235,
+          "missingImages": 1,
           "status": "matched"
         },
         "fr": {
@@ -6348,24 +6414,6 @@
       }
     },
     {
-      "id": "SM3+",
-      "path": "data/tcg-cards/set-534d332b.json",
-      "languages": {
-        "ja": {
-          "expected": 72,
-          "actual": 0,
-          "missingImages": 0,
-          "status": "incomplete"
-        },
-        "ko": {
-          "expected": 72,
-          "actual": 0,
-          "missingImages": 0,
-          "status": "incomplete"
-        }
-      }
-    },
-    {
       "id": "SM3H",
       "path": "data/tcg-cards/set-534d3348.json",
       "languages": {
@@ -6410,6 +6458,12 @@
           "actual": 82,
           "missingImages": 82,
           "status": "matched"
+        },
+        "ko": {
+          "expected": 72,
+          "actual": 0,
+          "missingImages": 0,
+          "status": "incomplete"
         }
       }
     },
@@ -8038,8 +8092,8 @@
       "path": "data/tcg-cards/set-53563461.json",
       "languages": {
         "ja": {
-          "expected": 320,
-          "actual": 320,
+          "expected": 360,
+          "actual": 360,
           "missingImages": 0,
           "status": "matched"
         },
@@ -8339,7 +8393,7 @@
         },
         "de": {
           "expected": 225,
-          "actual": 198,
+          "actual": 212,
           "missingImages": 40,
           "status": "incomplete"
         },
@@ -10751,7 +10805,7 @@
         },
         "de": {
           "expected": 211,
-          "actual": 0,
+          "actual": 199,
           "missingImages": 0,
           "status": "incomplete"
         },
