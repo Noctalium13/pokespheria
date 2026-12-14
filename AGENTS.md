@@ -168,3 +168,7 @@
 
 ## Reprise suivante
 Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éventuels journaux existants et réconcilier les statuts. Comparer les rendus aux maquettes validées, vérifier cartes et navigation, corriger les anomalies et enregistrer les preuves. Ne pas inventer de pourcentage de progression. Ne pas annoncer de synchronisation Dev Center avant vérification effective.
+
+
+### PS-002 et PS-006 · 2026-12-14 · Validation graphique et demande de déploiement par l’utilisateur
+Intégration des trois lots Lieux jusqu’à 2e7bf75 sur la base de main af06181. Les corrections TCG, Pocket et le réglage privé du serveur d’images sont conservés. Périmètre, données et limites dans docs/explorer-ps002.md. Les quatre aperçus PC et mobile ont été validés par l’utilisateur. Déploiement privé demandé, à contrôler sur le commit intégré. Les droits de diffusion publique et les protections de publication restent inchangés.

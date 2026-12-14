@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-14",
+  "task": "PS-002",
+  "publicRelease": false,
+  "review": "Aperçu privé, validation graphique et droits de diffusion à confirmer",
+  "scenes": {
+    "source": "OpenAI ImageGen, paysages originaux sans personnages",
+    "language": "zxx",
+    "original": {
+      "path": "assets/explorer/originals/scenes.png",
+      "sha256": "5c69bbf5b0c4e8977f1ef96296592ca78fc862c2ac563e6aa29f3b4a5ba594d8"
+    },
+    "optimized": {
+      "path": "assets/explorer/scenes.webp",
+      "sha256": "9ad1fb4e0ee030f690328f2a6af37ad9436b5a2c77c4f8acd3375c124f897662"
+    }
+  },
+  "covers": [
+    {
+      "game": "red",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/master/Named_Boxarts/Pokemon%20-%20Version%20Rouge%20(France)%20(SGB%20Enhanced).png",
+      "sha256": "651f9e40d612e0bc66f40f7a2e8e00a9daed7d5a43853aeb6998560c06e46fe9",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "blue",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/master/Named_Boxarts/Pokemon%20-%20Version%20Bleue%20(France)%20(SGB%20Enhanced).png",
+      "sha256": "afef24d35da68ec8e33386f609834ccc5fe93969a6ea2060b5788c4e59b8b6c9",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "yellow",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/master/Named_Boxarts/Pokemon%20-%20Version%20Jaune%20-%20Edition%20Speciale%20Pikachu%20(France)%20(CGB%2BSGB%20Enhanced).png",
+      "sha256": "43170bd743d4f7d29d964c14b18bc93a560106f23b4cfea1c9fc7662760fe37d",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "gold",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/master/Named_Boxarts/Pokemon%20-%20Version%20Or%20(France)%20(SGB%20Enhanced)%20(GB%20Compatible).png",
+      "sha256": "a582e89da77b7f13f0ffaafb90049c9a475592de64063a958720d96bd442b4eb",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "silver",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/master/Named_Boxarts/Pokemon%20-%20Version%20Argent%20(France)%20(SGB%20Enhanced)%20(GB%20Compatible).png",
+      "sha256": "bae6ff0ed70961cbf51a142ebe4a2ca90c0c89ffbb8931a782fb3fe012e069c8",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "crystal",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/master/Named_Boxarts/Pokemon%20-%20Version%20Cristal%20(France).png",
+      "sha256": "dec60aab020de42a8308b93e1e0c39836b5ed9d97cb195fa53d0effd20e141fb",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "ruby",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Version%20Rubis%20(France)%20(Rev%201).png",
+      "sha256": "37e4b88a428e18c46ba878dd274362f5998feae556d5eebe155d213fba8216b3",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "sapphire",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Version%20Saphir%20(France)%20(Rev%201).png",
+      "sha256": "029b92c1187d3639377af5281ff5d61fbae84dbc58c2f6aafd6cfefa20af4148",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "emerald",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Version%20Emeraude%20(France).png",
+      "sha256": "41fec8c992947fb8395f760f11b42ef7c950e81bf8a3fd0cc4a1d9a62775cbd1",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "firered",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Version%20Rouge%20Feu%20(France).png",
+      "sha256": "4d06d19fa60d3d2d15848a37f808e11e89c78ccaad8de41604a782e66af1705c",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "leafgreen",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Version%20Vert%20Feuille%20(France).png",
+      "sha256": "0afca5fbcb543461c4a68c06597cf96512bf8d48fb85c2c4ac8b8f0daca0f9b5",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "diamond",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Diamant%20(France)%20(Rev%205).png",
+      "sha256": "418d07674f7066cc41e2c8365bec6857f7887d4e6d8605c9784ad68900768888",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "pearl",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Perle%20(France)%20(Rev%205).png",
+      "sha256": "9df5c5e56e26f407818c3fdaa82823b984f338adcd2e97c39c47da74918bec23",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "platinum",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Platine%20(France).png",
+      "sha256": "b15d181c197dbbd8d06370a7488689520684e2bbc8b2039aca7c8f39c492e25d",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "heartgold",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Or%20HeartGold%20(France).png",
+      "sha256": "e10bd8b0beeabff7b45e0aaa195568cd695020c1a2cf49b5c18684c25bb04f55",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "soulsilver",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Argent%20SoulSilver%20(France).png",
+      "sha256": "7544b9d98ff57755762403fa7d789b56689485170113f8b33e436707f5800174",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "black",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Noire%20(France)%20(NDSi%20Enhanced).png",
+      "sha256": "3d1952a83ca38cf3fd8aeae909286f8a616fa4eeff719083eb573c4acd04d0f3",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "white",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Blanche%20(France)%20(NDSi%20Enhanced).png",
+      "sha256": "50659041d0f8f9960e30680fd86342a04aad0d1ad868e854bbdc88022fa61ff1",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "black-2",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Noire%202%20(France)%20(NDSi%20Enhanced).png",
+      "sha256": "f0f7629e85d156461cad3149dfbfb33658cf974175331a3fb71788059c8b4090",
+      "status": "Contrôle visuel, référence distante"
+    },
+    {
+      "game": "white-2",
+      "language": "fr",
+      "url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Version%20Blanche%202%20(France)%20(NDSi%20Enhanced).png",
+      "sha256": "90a597bc25540d7f16a07340c78214c69588d3bda8bd13a3c6eabcc709fd7ccd",
+      "status": "Contrôle visuel, référence distante"
+    }
+  ],
+  "mascots": [
+    {
+      "generation": 1,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+      "sha256": "759ceafdb4b8d637dfcfe673cf672bc3c472354a3b2e7e0835d9cdcacd8d195d",
+      "language": "zxx"
+    },
+    {
+      "generation": 2,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
+      "sha256": "e5742142da852da5d1289f7848c12be3a66f792e32a8cd26466dd7bf319da0e7",
+      "language": "zxx"
+    },
+    {
+      "generation": 3,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png",
+      "sha256": "a24962e9bd96fb84e69872ed7e6f1982c08b4241df60c5f64a1c0cfa7a651878",
+      "language": "zxx"
+    },
+    {
+      "generation": 4,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png",
+      "sha256": "34d234eef4714349ead88d0df85adcdb97195198f556a09e35dd7aac02d7918d",
+      "language": "zxx"
+    },
+    {
+      "generation": 5,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png",
+      "sha256": "a420e47a41e5b2b65f1ccd528cfc01e47d1c05eeef5bea7d06a7da26cd09f6fe",
+      "language": "zxx"
+    },
+    {
+      "generation": 6,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/716.png",
+      "sha256": "7f24d90ae003bbb82113be93d48ab4a961c6953a7316ca8f30b4cc5c9e2561ee",
+      "language": "zxx"
+    },
+    {
+      "generation": 7,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/791.png",
+      "sha256": "c91563dd72cde89fbe89c4308f99d61921107360e6f465a97f71c3e3e7198a0e",
+      "language": "zxx"
+    },
+    {
+      "generation": 8,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/888.png",
+      "sha256": "a8840e46fa40316df07d94e7127a8df29148646f870568a5d5a20e41c8b2d0da",
+      "language": "zxx"
+    },
+    {
+      "generation": 9,
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1007.png",
+      "sha256": "21ad2b6f5dd2f046d3613f9fa0a4c26b7f5a45d1de7abfa4067c143429d04c6a",
+      "language": "zxx"
+    }
+  ],
+  "regions": [
+    {
+      "path": "assets/explorer/regions/alola.webp",
+      "sha256": "08ae266f4579877275d4b4d69df7de2aba6191be74d135646c8a94c8bf94b150"
+    },
+    {
+      "path": "assets/explorer/regions/couronneige.webp",
+      "sha256": "3119d924bb6e802b6478c609c32562c89f41cb0e70fea37e31db9aa35bdade65"
+    },
+    {
+      "path": "assets/explorer/regions/galar.webp",
+      "sha256": "1cdec4c460a0bc5163fefcb2ea7bf86c5d3455fc89c54a914741b045b5db7caf"
+    },
+    {
+      "path": "assets/explorer/regions/hisui.webp",
+      "sha256": "d37016008f606aa21ca518a93a2ac707c9e9a23b77fb25c219fa61ce73c81e23"
+    },
+    {
+      "path": "assets/explorer/regions/hoenn.webp",
+      "sha256": "5098aee08eb80c1ac2322de23200bf97b907e140d5229fa200dca37d7a15f327"
+    },
+    {
+      "path": "assets/explorer/regions/isolarmure.webp",
+      "sha256": "08b56473691cb2a47d853655d2312dede3c444c18d45871908e8c06799268a6a"
+    },
+    {
+      "path": "assets/explorer/regions/johto.webp",
+      "sha256": "b23c4d625d55082683f0d0c8d29750dc12c8a151336d84534469a83541d83a1c"
+    },
+    {
+      "path": "assets/explorer/regions/kalos.webp",
+      "sha256": "70ac15e41514c6b4816cfe8bd93bf3ac99a6360b6692dcbba913348e65040fdb"
+    },
+    {
+      "path": "assets/explorer/regions/kanto.webp",
+      "sha256": "30552d987ffba8f74a089ab5d1ee89d5103d93a15618b51df9e80ede709b15b8"
+    },
+    {
+      "path": "assets/explorer/regions/paldea.webp",
+      "sha256": "f0113ef85514ac55ad3ce9029161605a70bf020cd9bbad26922b98bb3f5a7600"
+    },
+    {
+      "path": "assets/explorer/regions/septentria.webp",
+      "sha256": "899a4f4a08550f51bef08f06a683e43858510c4012de0e1521b6d45779e16172"
+    },
+    {
+      "path": "assets/explorer/regions/septi-iles.webp",
+      "sha256": "1233529f4adc912bb27b21623824b2e3dc05112d73a0e636a5ae305177551cd7"
+    },
+    {
+      "path": "assets/explorer/regions/sinnoh.webp",
+      "sha256": "9d6babffb050d4a1c40e8b96f475778ff354f37ddc59da1bc4ee0a3d8aa09420"
+    },
+    {
+      "path": "assets/explorer/regions/terra-dome.webp",
+      "sha256": "5a951dcc581fe9b2cf5677e4100192451ef0e7781b25c830f46adc9a4bb369f2"
+    },
+    {
+      "path": "assets/explorer/regions/unys.webp",
+      "sha256": "9573d7434bec7431c5a739631be8982b374fd3f9b8da9221746b99eb62029c9f"
+    }
+  ]
+}
