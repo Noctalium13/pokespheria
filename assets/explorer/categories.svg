@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 800" width="240" height="800" preserveAspectRatio="none">
+<title>Paysages des catégories de lieux</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3299df"/><stop offset=".62" stop-color="#c1f3fc"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#2ab8d2"/><stop offset="1" stop-color="#165599"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#abe459"/><stop offset="1" stop-color="#328650"/></linearGradient>
+ <g id="tree"><path fill="#624733" d="M-3 -18h6V0h-6z"/><path fill="#13574a" d="M0 -52L16 -17 10 -19 20 -7Q0 1 -20 -7L-10 -19 -16 -17Z"/><path fill="#258855" d="M0 -52L14 -23 6 -26 13 -15 0 -18 -16 -13 -9 -24 -15 -20Z"/><path fill="#7bc744" d="M0 -52L7 -35 0 -37 -11 -29Z"/></g>
+ <g id="grove"><use xlink:href="#tree" transform="translate(0 0) scale(.8)"/><use xlink:href="#tree" transform="translate(21 3) scale(1.15)"/><use xlink:href="#tree" transform="translate(43 4) scale(.7)"/></g>
+ <g id="scene">
+  <path fill="url(#sky)" d="M0 0h240v100H0z"/>
+  <path fill="#fff" opacity=".85" d="M9 22q6 -7 17 -6Q36 -1 49 15q12 -1 18 7zm150 -6q9 -7 14 -5 9 -15 22 0 11 -1 18 5z"/>
+  <path fill="#5893b6" d="M0 52L46 28 65 40 104 8 147 46 184 22 240 42V74H0Z"/>
+  <path fill="#e1fcff" d="M81 27L104 8 129 30 110 21 104 27 99 21Z"/>
+  <path fill="#398a85" d="M0 24Q56 30 107 53L165 38 199 43 240 22V80H0Z"/>
+  <path fill="url(#grass)" d="M0 47Q60 60 163 47T240 50V100H0Z"/>
+ </g>
+ <g id="house">
+  <path fill="#ffefc2" d="M0 0h60v29H0z"/><path fill="#bd5136" d="M-6 2L8 -18H51L66 2V7H-6Z"/>
+  <path fill="#ff8650" d="M-6 1L8 -18H51L37 1Z"/><path fill="#fffadf" d="M35 2L50 -15 65 2Z"/>
+  <path fill="#275771" d="M6 11h10v9H6zm16 0h10v9H22zm22 -10h10v4H44zm0 11h10v17H44z"/>
+  <path stroke="#87dbea" stroke-width="3" d="M6 13h10m6 0h10"/>
+ </g>
+ <g id="water"><path fill="url(#sea)" d="M0 47H240V100H0Z"/><path stroke="#abffff" stroke-width="2" d="M0 49h240M13 57h35m25 11h46m40 -13h22m13 8h46M26 75h27m82 -4h25"/></g>
+</defs>
+<g><use xlink:href="#scene"/><use xlink:href="#house" transform="translate(41 37) scale(.72)"/><use xlink:href="#grove" x="85" y="58"/><use xlink:href="#house" transform="translate(136 32) scale(1.24)"/><use xlink:href="#grove" x="1" y="72"/><use xlink:href="#tree" x="226" y="74"/></g>
+<g transform="translate(0 100)"><use xlink:href="#scene"/><path fill="#fadb87" d="M113 49Q163 51 129 63T184 100H61Q60 78 106 64T113 49"/><use xlink:href="#grove" x="6" y="57"/><use xlink:href="#grove" x="188" y="64"/><path stroke="#925533" stroke-width="5" d="M161 67V26"/><path fill="#ffe1a3" stroke="#975635" stroke-width="2" d="M142 32h40l7 6 -7 6h-40z"/></g>
+<g transform="translate(0 200)"><use xlink:href="#scene"/><path fill="#624e46" d="M11 68L38 27 96 10 151 3 202 28 234 68Z"/><path fill="#ad8c69" d="M11 68L38 27 94 13 61 39 88 32 77 63ZM83 22L151 3 202 28 146 16Z"/><path fill="#231f30" d="M82 67Q95 24 126 23Q162 22 174 67Z"/><path fill="#100f1c" d="M100 67Q116 9 157 67Z"/><use xlink:href="#grove" x="0" y="73"/><use xlink:href="#tree" x="211" y="72"/></g>
+<g transform="translate(0 300)"><use xlink:href="#scene"/><use xlink:href="#grove" x="65" y="58"/><use xlink:href="#grove" x="140" y="54"/><use xlink:href="#grove" transform="translate(4 75) scale(1.55)"/><use xlink:href="#grove" transform="translate(174 80) scale(1.65)"/><path fill="#ffe597" d="M99 100L121 51 151 100Z"/></g>
+<g transform="translate(0 400)"><use xlink:href="#scene"/><use xlink:href="#water"/><ellipse cx="130" cy="58" rx="68" ry="9" fill="#ffe19b"/><ellipse cx="132" cy="54" rx="55" ry="7" fill="#82c749"/><path stroke="#976638" stroke-width="6" fill="none" d="M130 57Q129 42 113 24"/><path fill="#137155" d="M115 23Q86 1 77 35L107 25Q91 32 100 48L115 27Q129 27 141 43Q146 22 123 20L148 16Q132 3 115 23Z"/></g>
+<g transform="translate(0 500)"><use xlink:href="#scene"/><use xlink:href="#grove" x="13" y="61"/><path fill="#476e8d" d="M68 29H190V70H68Z"/><path stroke="#a2e9ff" stroke-width="9" d="M73 40h112M73 54h112"/><path fill="#fff5db" d="M104 14H154V71H104Z"/><path stroke="#d16440" stroke-width="7" d="M62 27H196M99 13H159"/><path fill="#264154" d="M118 48h22v23h-22z"/><circle cx="129" cy="31" r="10" fill="#4783a6"/><path stroke="white" stroke-width="2" d="M129 24V31L135 33"/><use xlink:href="#grove" x="194" y="71"/></g>
+<g transform="translate(0 600)"><use xlink:href="#scene"/><use xlink:href="#water"/><path fill="#fcfff1" d="M131 10V50H99ZM135 17L159 50H135Z"/><path fill="#934934" d="M94 53H166L154 62H104Z"/><use xlink:href="#grove" x="0" y="69"/></g>
+<g transform="translate(0 700)"><use xlink:href="#scene"/><path fill="#687189" d="M46 63L71 18 105 53 131 30 154 47 176 8 214 63Z"/><path fill="#e8ffff" d="M58 42L71 18 89 39 70 31ZM164 30L176 8 192 32 176 24Z"/><use xlink:href="#grove" x="4" y="70"/><use xlink:href="#grove" x="192" y="73"/></g>
+</svg>
