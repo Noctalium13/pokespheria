@@ -30,45 +30,35 @@ const style=document.createElement('style');style.textContent=`
 .tcg-detail img{width:auto;max-height:65dvh;object-fit:contain}
 @media(max-width:600px){.tcg-body{padding-inline:10px}.tcg-grid{gap:8px}.tcg-controls{padding:8px}.tcg-controls input,.tcg-controls select,.tcg-detail input{font-size:16px}}
 `;document.head.append(style);
-// Original foil backs. All SVG fragments and palettes are local constants.
-function foilArt(i){
- const [night,sky,haze,light]=[
-  ['#032834','#037878','#54e5bd','#fff3b0'],
-  ['#1b164a','#6540aa','#ee9cf8','#fff0c1'],
-  ['#370d26','#b82b43','#ff9843','#fff1a1']
- ][i];
- const repeat=(n,draw)=>Array.from({length:n},(_,k)=>draw(k)).join('');
- const stars=repeat(74,k=>`<circle cx="${(k*173)%360}" cy="${(k*k*53+7)%310}" r="${.4+k%4*.29}" opacity="${.35+k%6*.1}"/>`);
- const sparkle=(x,y,n)=>`<path transform="translate(${x} ${y}) scale(${n})" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>`;
- const trees=repeat(30,k=>{
-  const x=k*13-6,h=20+Math.abs(14-k)*4+k*13%37;
-  return `<path transform="translate(${x} 335) scale(${h/95})" d="M0 -100L-12 -65L-6 -68L-19 -41L-11 -45L-25 -9L-4 -14V0H4V-14L25 -9L11 -45L19 -41L6 -68L12 -65Z"/>`;
- });
- const landscape=[
-  `<path fill="${sky}" d="M0 245L66 180L108 241L171 196L231 252L312 159L360 207V360H0Z"/><path fill="${light}" opacity=".72" d="M24 221L66 180L94 219L69 200L58 211L61 199ZM269 209L312 159L355 202L319 184L318 201L307 183Z"/>${trees}`,
-  `<path fill="${light}" d="M301 50a40 40 0 1 0 27 66a43 43 0 0 1-27-66"/>${repeat(15,k=>`<circle cx="${k*30-10}" cy="${245+Math.sin(k*2)*25}" r="${26+k%3*9}" fill="${haze}"/><circle cx="${k*30-10}" cy="${250+Math.sin(k*2)*25}" r="${26+k%3*9}" fill="${sky}"/>`)}`,
-  `<path fill="${light}" d="M55 0L7 110L40 95L13 182L79 59L42 72ZM352 82L282 184L319 170L273 273L356 141L320 152Z"/>${repeat(24,k=>`<rect x="${k*16}" y="${260-(k*41%89)}" width="15" height="160"/><path stroke="${haze}" stroke-dasharray="3 5" stroke-width="5" d="M${k*16+6} ${265-(k*41%89)}v84"/>`)}`
- ][i];
- const monogram=['M-13 9Q-19 -9 14 -14Q18 19 -10 12L9 -8Z','M0 -17L13 0L0 17L-13 0ZM0 -9L-6 0L0 8L6 0Z','M4 -16L-13 3H-2L-6 17L13 -5H3L9 -16Z'][i];
- const id='foil'+i;
- const rays=repeat(36,k=>`<path transform="rotate(${k*10})" d="M0 -48V-${k%3?58:70}"/>`);
- const card=`<rect x="-78" y="-109" width="156" height="218" rx="11" fill="${night}" stroke="url(#${id}rim)" stroke-width="5"/>
- <rect x="-70" y="-101" width="140" height="202" rx="6" fill="url(#${id}sky)" stroke="${light}" stroke-width="1.5"/>
- <g fill="none" stroke="${light}" opacity=".7"><path d="M-65 -74L-43 -96H43L65 -74V74L43 96H-43L-65 74Z"/><path d="M0 -95L67 0L0 95L-67 0Z"/><circle r="62"/><circle r="53"/>${rays}</g>
- <circle r="42" fill="${night}" stroke="${light}" stroke-width="2"/><path fill="url(#${id}rim)" d="M-37 -4A37 37 0 0 1 37 -4ZM-37 4A37 37 0 0 0 37 4Z"/><circle r="20" fill="${night}" stroke="${night}" stroke-width="5"/><path fill-rule="evenodd" d="${monogram}"/>
- ${sparkle(0,-81,.65)}${sparkle(0,81,.65)}${[-1,1].map(x=>sparkle(x*59,-89,.56)+sparkle(x*59,89,.56)).join('')}
- <rect x="-76" y="-107" width="152" height="214" rx="9" fill="url(#${id}shine)"/>`;
- return `<svg aria-hidden="true" viewBox="0 0 360 330" fill="${light}" class="foil-art"><defs>
- <linearGradient id="${id}sky" x2="0" y2="1"><stop stop-color="${night}"/><stop offset=".48" stop-color="${sky}"/><stop offset=".72" stop-color="${haze}"/><stop offset="1" stop-color="${night}"/></linearGradient>
- <linearGradient id="${id}rim" x2="1" y2=".6"><stop stop-color="#f8a552"/><stop offset=".26" stop-color="#fffdd5"/><stop offset=".5" stop-color="${haze}"/><stop offset=".8" stop-color="${light}"/><stop offset="1" stop-color="#cd7846"/></linearGradient>
- <linearGradient id="${id}shine" x2="1" y2=".58"><stop stop-color="#fff" stop-opacity=".02"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".36" stop-color="#fff" stop-opacity=".25"/><stop offset=".51" stop-color="#fff" stop-opacity=".03"/><stop offset=".78" stop-color="#fff" stop-opacity=".12"/><stop offset=".79" stop-color="#fff" stop-opacity="0"/></linearGradient>
- </defs><rect width="360" height="330" fill="url(#${id}sky)"/>${stars}
- <g fill="none" stroke="${light}" opacity=".42"><circle cx="180" cy="169" r="151"/><circle cx="180" cy="169" r="146" stroke-dasharray="1 6" stroke-width="3"/><ellipse cx="180" cy="169" rx="229" ry="76" transform="rotate(-27 180 169)"/></g>
- <g fill="${night}">${landscape}</g>
- <g class="foil-stack" transform="translate(180 166)"><g transform="translate(-36 15) rotate(-17) scale(.9)">${card}</g><g transform="translate(39 13) rotate(19) scale(.9)">${card}</g><g transform="rotate(-7)">${card}</g></g>
- ${sparkle(71,81,1.3)}${sparkle(282,228,1.6)}${sparkle(96,249,.7)}${sparkle(261,49,.86)}</svg>`;
+// Album covers use the same illustrations as the region selector.
+function albumMascot(number){
+ const img=document.createElement('img');
+ img.className='album-mascot';img.alt='';img.decoding='async';
+ img.onerror=()=>img.remove();
+ img.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+number+'.png';
+ return img;
 }
-
+function foilArt(i){
+ const art=document.createElement('span');art.className='foil-art';art.setAttribute('aria-hidden','true');
+ const symbol=[
+  'M0 -15C-1 -10 -11 0 -11 5A11 11 0 0 0 11 5C11 0 1 -10 0 -15',
+  'M3 -15L-11 3H-2L-6 15L12 -5H3L8 -15Z',
+  'M0 -15L6 -8V4H11V8H2V14H-2V8H-11V4H-6V-8Z'
+ ][i];
+ const rays=Array.from({length:42},(_,n)=>`<path transform="rotate(${n*360/42})" d="M-5 -230L0 -${85+n%5*14}L5 -230Z"/>`).join('');
+ art.innerHTML=`<svg viewBox="0 0 360 330" fill="currentColor">
+  <g transform="translate(180 166)" opacity=".32">${rays}</g>
+  <g transform="translate(180 166) rotate(${[-9,7,-7][i]})">
+   <rect x="-98" y="-139" width="196" height="278" rx="14" fill="var(--cover)" stroke="currentColor" stroke-width="5"/>
+   <rect x="-89" y="-130" width="178" height="260" rx="9" stroke="currentColor" fill="none" stroke-width="1.5"/>
+   <g transform="rotate(-18)" opacity=".9"><circle r="76" fill="none" stroke="currentColor" stroke-width="6"/><path d="M-69 -6A69 69 0 0 1 69 -6Z"/><circle r="24" stroke="var(--cover)" stroke-width="8"/><circle r="14" fill="var(--cover)"/></g>
+   <g transform="translate(-65 -105) scale(.8)"><circle r="22"/><path fill="var(--cover)" d="${symbol}"/></g>
+   <path d="M47 -111h32v4H47zm11 8h21v3H58zM-78 105h68v3h-68zm0 7h42v3h-42z"/>
+   <path d="M47 109l5 -7 5 7 -5 7zM59 109l5 -7 5 7 -5 7zM71 109l5 -7 5 7 -5 7z"/>
+  </g></svg>`;
+ art.append(albumMascot([382,25,888][i]));
+ return art;
+}
 function exitButton(head,label,action){
  const button=document.createElement('button');
  button.type='button';button.className='album-close';button.textContent='×';
@@ -93,7 +83,8 @@ function eraOf(id){const x=id.toLowerCase();if(/^(base|gym|neo|ecard|lc|bog|pmcg
 function artwork(id,host){const m=catalogMeta.get(id);if(!m?.logo)return;const img=make('img');img.alt=m.name||id;img.style.cssText='width:100%;max-width:260px;height:95px;object-fit:contain';img.src=m.logo.match(/\.(png|webp|jpg)$/i)?m.logo:m.logo+'.png';img.onerror=()=>img.remove();host.append(img);}
 function browse(){dialog.scrollTop=0;++token;detail.hidden=true;cards=[];candidates=[];grid.replaceChildren();candidateSection.replaceChildren();logo.replaceChildren();nav.replaceChildren();set.hidden=true;filter.hidden=true;searchRow.hidden=true;summary.textContent='';status.textContent='';search.value='';filter.value='all';const groups=[...new Set(catalogRows.map(x=>eraOf(x.id)))].sort();if(era){const back=make('button','‹ Ères');back.onclick=()=>{era='';browse()};nav.append(back);for(const x of catalogRows.filter(x=>eraOf(x.id)===era)){const b=make('button');b.className='secondary';artwork(x.id,b);b.append(make('strong',catalogMeta.get(x.id)?.name||x.id));b.onclick=()=>{dialog.scrollTop=0;set.value=x.id;nav.replaceChildren();const back=make('button','‹ Extensions');back.onclick=browse;logo.replaceChildren(back);artwork(x.id,logo);logo.append(make('h3',catalogMeta.get(x.id)?.name||x.id));filter.hidden=false;searchRow.hidden=false;loadCards()};nav.append(b);}}else for(const g of groups){
  const b=make('button'),count=catalogRows.filter(x=>eraOf(x.id)===g).length;
- b.className='era-card';b.style.setProperty('--tone',String((Number(g.slice(0,2))*43+(live?298:114))%360));
+ b.className='era-card';const mascot=[25,382,483,487,250,643,716,791,888,1007,10059,151][Number(g.slice(0,2))-1];
+ if(mascot)b.append(albumMascot(mascot));
  const tag=make('span','Ère '+g.slice(0,2));tag.className='era-tag';
  b.append(tag,make('strong',g.slice(5)),make('span',count+(count===1?' extension':' extensions')));
  b.onclick=()=>{era=g;browse()};nav.append(b);}}
@@ -192,20 +183,16 @@ const title=document.createElement('h2');title.textContent='Cartes Pokémon';hea
 const body=document.createElement('div');body.className='tcg-body';
 exitButton(head,'Fermer les collections',()=>chooser.close());
 const intro=document.createElement('div');intro.className='lobby-intro';
-intro.innerHTML='<small>✦ &nbsp; PokéSpheria &nbsp; ✦</small><h3>Mes collections</h3>';
+intro.innerHTML='<small>PokéSpheria</small><h3>Mes collections</h3>';
 body.append(intro);
-const editions=[
- ['Classeur','#032834','#a8fadd'],
- ['Booster','#1b164a','#efbbff'],
- ['Combat','#370d26','#ffce83']
-];
+const editions=['Classeur','Booster','Combat'];
 let index=0;
 for(const item of [launchers[0],{label:'TCG Pocket',button:pocket},launchers[1]]){
 if(!item?.button)continue;const b=document.createElement('button');const i=index++;
-const [edition,base,spark]=editions[i];
-b.className='foil-choice';b.style.setProperty('--base',base);b.style.setProperty('--spark',spark);
+b.className='foil-choice';
 b.setAttribute('aria-label',item.label);
-b.innerHTML=foilArt(i)+'<span class="foil-name"><small>'+edition+'</small><strong>'+item.label+'</strong><i aria-hidden="true">→</i></span>';
+b.innerHTML='<span class="foil-name"><small>'+editions[i]+'</small><strong>'+item.label+'</strong><i aria-hidden="true"></i></span>';
+b.prepend(foilArt(i));
 b.onclick=()=>{chooser.close();item.button.click()};body.append(b);}
 if(pocket)pocket.hidden=true;
 chooser.append(head,body);document.body.append(chooser);menu.append(entry);entry.onclick=()=>chooser.showModal();
@@ -377,16 +364,17 @@ const st=document.createElement('style');st.textContent='.spheria-ball-tile::bef
  const style=document.createElement('style');style.textContent=`
 /* The collection lobby, albums and Pocket share the theme preference. */
 dialog.tcg-view,#pocketDialog.modulePage{
- --paper:#f3f5fa;--panel:white;--text:#14213b;--hint:#505f75;--edge:#d4ddea;
- --foil:#146955;--deep:#063a39;--glint:#5ee8c8;
- color:var(--text);background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--glint) 13%,transparent),transparent 65%),var(--paper);
+ --paper:#f3f8ff;--panel:#fff;--text:#06265f;--hint:#355783;--edge:#b9d6ff;
+ --foil:#045dd7;--deep:#064cb8;--glint:#76cfff;--cover:#1065ea;--spark:#045dd7;
+ --field:linear-gradient(145deg,#95d8ff,#147afa 60%,#064cc7);--outline:#fff;
+ color:var(--text);background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--foil) 8%,transparent),transparent 57%),var(--paper);
  font-family:system-ui,sans-serif
 }
 dialog.tcg-view{width:100%;height:100dvh;border-radius:0;max-height:100dvh}
-dialog.tcg-view[data-album=live]{--deep:#551b30;--foil:#b22b42;--glint:#ffb267}
-dialog.tcg-view.lobby,#pocketDialog.modulePage{--deep:#241955;--foil:#6640a9;--glint:#c294ff}
 :root[data-spheria-theme=dark] :is(dialog.tcg-view,#pocketDialog.modulePage){
- --paper:#090f21;--panel:#141e34;--text:#f7f8ff;--hint:#b6c3db;--edge:#303c55;--foil:var(--glint)
+ --paper:#020306;--panel:#070c14;--text:#f1f8ff;--hint:#a0c4ef;--edge:#174882;--foil:#69bcff;
+ --deep:#001e52;--cover:#032451;--spark:#66c5ff;--outline:#60baff;
+ --field:linear-gradient(140deg,#0354bb,#001432 60%,#000)
 }
 dialog.tcg-view .tcg-head{
  padding:12px max(16px,calc((100vw - 1140px)/2));background:var(--panel);color:var(--text);border-bottom:1px solid var(--edge);gap:16px;z-index:9
@@ -400,16 +388,21 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
 .lobby-intro small{color:var(--foil)}
 .lobby-intro h3{margin:6px 0;font-size:clamp(28px,4vw,48px);letter-spacing:-.055em;line-height:1.13}
 .tcg-view button.foil-choice{
- display:block;position:relative;padding:0;isolation:isolate;border-radius:22px;border:1px solid #fff6;
- background:var(--base);text-align:left;color:white;box-shadow:0 12px 30px -14px #04092380,inset 0 0 0 3px #ffffff18;overflow:hidden;font-family:inherit
+ display:block;position:relative;padding:0;isolation:isolate;border-radius:22px;border:1px solid var(--edge);
+ background:var(--panel);text-align:left;color:var(--text);box-shadow:0 12px 30px -14px #04092380,inset 0 0 0 3px #ffffff18;overflow:hidden;font-family:inherit
 }
-.foil-choice:after{content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid #fff7c96b;border-radius:16px}
-.foil-art{display:block;width:100%;height:auto;mask-image:linear-gradient(black 80%,transparent)}
-.foil-stack{filter:drop-shadow(0 7px 8px #0006)}
+.foil-choice:after{content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid var(--edge);border-radius:16px}
+.foil-art{position:relative;display:block;width:100%;aspect-ratio:360/330;overflow:hidden;background:var(--field);color:var(--outline);mask-image:linear-gradient(black 88%,transparent)}
+.foil-art svg{width:100%;display:block}
+.album-mascot{position:absolute;object-fit:contain;pointer-events:none;filter:grayscale(1) brightness(.93) sepia(1) hue-rotate(176deg) saturate(3.1) contrast(1.1) drop-shadow(0 3px 1px #fff) drop-shadow(0 8px 8px #001c5f88)}
+.foil-art .album-mascot{width:90%;height:90%;left:5%;top:5%}
+.foil-choice:nth-of-type(2) .album-mascot{width:77%;height:77%;top:11%;left:12%}
+.foil-art:after{content:"✦";position:absolute;color:#fff;top:11%;left:11%;font-size:30px;text-shadow:0 0 10px #fff,2.4em 7em 0 #fff,8em 5.2em 0 #fff}
+.foil-choice .foil-name{padding-top:12px}
 .foil-name{display:grid;grid-template-columns:1fr 40px;align-items:center;padding:0 7% 9%;gap:5px}
 .foil-name small{grid-column:1;color:var(--spark)}
 .foil-name strong{grid-column:1;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.04em;line-height:1.1}
-.foil-name i{grid-column:2;grid-row:1/3;display:grid;place-items:center;aspect-ratio:1;border:1px solid #fff6;border-radius:50%;font:24px system-ui;color:var(--spark)}
+.foil-name i{grid-column:2;grid-row:1/3;display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--edge);border-radius:50%;font:24px system-ui;color:var(--spark)}
 .tcg-view :is(button,input,select,summary):focus-visible,#pocketDialog button:focus-visible{outline:3px solid var(--foil);outline-offset:3px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .foil-choice,.tcg-view .tcg-tile,.era-card,.foil-art{transition:transform .23s ease}
@@ -449,29 +442,29 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
 .tcg-view .tcg-grid>button.era-card,#pocketDialog #pocketList button[data-pocket-series]{
  position:relative;overflow:hidden;isolation:isolate;border-radius:16px;color:white;text-align:left;justify-items:start;
  min-height:148px;padding:18px;border:0;align-content:end;
- background:radial-gradient(circle at 92% 10%,hsl(var(--tone) 81% 66%),transparent 65%),linear-gradient(135deg,hsl(var(--tone) 66% 32%),#091327)
+ background:linear-gradient(90deg,var(--deep) 2%,transparent 100%),var(--field)
 }
-.era-card:before,#pocketList button[data-pocket-series]:before{
- content:"✦";position:absolute;right:5%;top:6%;width:35%;aspect-ratio:5/7;transform:rotate(22deg);color:#fff9;
- display:grid;place-items:center;font-size:32px;z-index:-1;
- background:repeating-radial-gradient(circle at center,transparent 0 7px,#ffffff32 8px 9px);
- border:2px solid #fffa;border-radius:9px;box-shadow:-7px 6px 0 #ffffff36,-14px 12px 0 #ffffff26;mask-image:linear-gradient(black 20%,transparent 79%)
+.era-card:before,#pocketList button[data-pocket-series]:before,.lobby-intro small:before,.lobby-intro small:after{
+ content:"";display:inline-block;width:1.6em;aspect-ratio:1;border-radius:50%;vertical-align:middle;margin:0 .7em;
+ background:radial-gradient(circle,transparent 0 13%,currentColor 14% 21%,transparent 22% 30%,#0000 31%),radial-gradient(circle,transparent 0 30%,currentColor 31% 50%,transparent 51%) top/100% 100% no-repeat;
+ mask:radial-gradient(circle,black 0 31%,transparent 32%),linear-gradient(black 46%,transparent 46% 54%,black 54%);
+ border:2px solid currentColor
 }
-.era-card .era-tag{color:#fff9dc;margin-bottom:auto}
+.era-card:before,#pocketList button[data-pocket-series]:before{position:absolute;right:-15px;top:-16px;width:154px;border-width:9px;opacity:.24;transform:rotate(-25deg);margin:0;z-index:-1}
+.era-card .album-mascot{height:94%;width:48%;right:0;top:3%;z-index:-1}
+.era-card strong{max-width:76%}
+.era-card .era-tag{color:#eaf7ff;margin-bottom:auto}
 .era-card strong{font-size:18px;line-height:1.12;text-shadow:0 1px 5px #0007}
 .era-card span:last-child{font-size:13px;font-weight:500}
 .tcg-view .tcg-grid>button.tcg-tile{box-shadow:0 5px 14px -9px #0006;border-radius:12px;gap:4px;padding:8px}
 .tcg-view .tcg-tile strong{padding-top:6px}
-.tcg-view .tcg-tile[data-owned=true]{border:2px solid #29b58f}
+.tcg-view .tcg-tile[data-owned=true]{border:2px solid var(--foil)}
 .tcg-view .tcg-grid .tcg-tile[data-owned=true] p:last-child{color:var(--foil);font-weight:bold}
 .tcg-view .tcg-body .tcg-placeholder{display:grid;place-items:center;aspect-ratio:5/7;color:var(--hint);border:1px dashed var(--edge);background:var(--paper)}
 #pocketDialog.modulePage{max-width:1160px;margin:auto;padding:16px}
 #pocketDialog #pocketList:has(>[data-pocket-series]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
-#pocketList [data-pocket-series]{--tone:259}
-#pocketList [data-pocket-series]:nth-child(2n){--tone:207}
-#pocketList [data-pocket-series]:nth-child(3n){--tone:326}
 #pocketDialog #pocketList [data-pocket-set]{border-radius:14px}
-#pocketDialog #pocketList .exploreChoices [aria-pressed=true]{color:white;background:#6845a9}
+#pocketDialog #pocketList .exploreChoices [aria-pressed=true]{color:white;background:#045dd7}
 @media(min-width:950px){
  .tcg-view .tcg-grid:has(.tcg-tile){grid-template-columns:repeat(6,minmax(0,1fr))}
  #pocketDialog #pocketList div:has(>[data-pocket-set]){grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -485,7 +478,7 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
 }
 dialog.tcg-view .tcg-head{border-left:0}
 dialog.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-color:var(--edge);background:var(--paper);color:var(--text)}
-.tcg-view .tcg-grid>button.era-card:after,#pocketDialog #pocketList button[data-pocket-series]:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 8%,#03082580);z-index:-1}
+.tcg-view .tcg-grid>button.era-card:after,#pocketDialog #pocketList button[data-pocket-series]:after{content:'';position:absolute;inset:0;background:linear-gradient(30deg,#000d28c9,transparent 75%);z-index:-1}
 .tcg-view .tcg-grid>button.era-card:focus-visible,#pocketDialog button:focus-visible{outline-offset:2px}
 .tcg-view .tcg-body .tcg-backup summary{min-height:44px;display:list-item;padding:10px 0}
 .tcg-view .tcg-backup{padding-block:0}
@@ -501,6 +494,35 @@ dialog.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-colo
 #pocketDialog .pocket-tools a,.tcg-view .tcg-backup a{color:var(--foil)}
 #pocketDialog #pocketList [data-pocket-series]{font-size:18px;text-shadow:0 1px 5px #0007}
 @media(min-width:760px) and (max-width:900px){.foil-name{grid-template-columns:1fr 30px}.foil-name strong{font-size:18px}}
+.tcg-view .foil-name i{background:var(--foil);color:var(--panel);border:none}
+.tcg-view .tcg-body :is(select,input:not([type=checkbox])),#pocketDialog input:not([type=checkbox]){background:var(--paper);border-color:var(--edge);color:var(--text)}
+.tcg-view .tcg-head .module-menu summary,#pocketDialog .module-menu summary{color:var(--foil)}
+@media(max-width:759px){
+ .foil-choice .foil-art{align-self:stretch;min-height:145px;flex-shrink:0}
+ .foil-art svg{height:100%;position:absolute;inset:0}
+ .foil-art:after{font-size:17px}
+ .tcg-view .foil-choice .foil-name{padding-left:6px}
+}
+.foil-name i{line-height:1}
+.foil-name i::before{content:"";width:26%;height:26%;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-11%) rotate(45deg)}
+.tcg-view .tcg-grid>button.era-card:after{background:linear-gradient(90deg,#0013389c 0%,#00113355 52%,transparent 80%)}
+.tcg-view .tcg-grid>button.era-card strong{max-width:65%;text-wrap:balance}
+@media(max-width:900px){
+ .tcg-view .tcg-grid>button.era-card{min-height:174px;gap:6px;align-content:end}
+ .tcg-view .tcg-grid>button.era-card .era-tag{position:absolute;top:15px;left:12px}
+ .tcg-view .tcg-grid>button.era-card strong{max-width:100%;font-size:15px}
+ .tcg-view .tcg-grid>button.era-card .album-mascot{height:56%;width:68%;right:2%;top:3%}
+ .tcg-view .tcg-grid>button.era-card:after{background:linear-gradient(transparent 35%,#000c29da 82%)}
+}
+:root[data-spheria-theme=light] :is(.tcg-view .tcg-grid>button.era-card,#pocketDialog #pocketList button[data-pocket-series]){
+ background:linear-gradient(120deg,#fff 15%,#e0efff 60%,#7dbbff);color:#082960;
+ border:1px solid var(--edge);text-shadow:none
+}
+:root[data-spheria-theme=light] .era-card strong{text-shadow:none}
+:root[data-spheria-theme=light] .era-card .era-tag{color:#0056c7}
+:root[data-spheria-theme=light] :is(.tcg-view .tcg-grid>button.era-card,#pocketDialog #pocketList button[data-pocket-series]):after{background:linear-gradient(100deg,#fff8,transparent 70%)}
+:root[data-spheria-theme=light] :is(.era-card,[data-pocket-series]):before{color:#167cff}
+:root[data-spheria-theme=light] :is(.tcg-view .tcg-body .tcg-stats,#pocketDialog.modulePage>h2){background:repeating-radial-gradient(circle at 90% 120%,transparent 0 16px,#ffffff20 17px 18px),linear-gradient(110deg,#01399d,#0570ed)}
 `;document.head.append(style);
 })();
 (()=>{

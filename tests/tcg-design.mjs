@@ -11,6 +11,8 @@ try{
   const sets=['base1','ex1','dp1','pl1','hgss1','bw1','xy1','sm1','swsh1','sv1','me1','other'].map(id=>({id,localized:{fr:{name:id==='base1'?'Set de Base':id}}}));
   await page.route('**/*',r=>{
    const url=new URL(r.request().url());
+   if(url.pathname.includes('/official-artwork/')&&theme==='light')
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"/>'});
    if(url.pathname==='/data/tcg-sets.json')return r.fulfill({json:{sets}});
    if(url.pathname.endsWith('/sets.json'))return r.fulfill({json:{A:[{code:'A1',name:{fr:'Test'},packs:['Test'],count:1}]}});
    if(url.origin==='http://localhost'&&/^\/(index.html|tcg-[\w-]+\.js|assets\/pokespheria-logo.png)$/.test(url.pathname))return r.fulfill({path:resolve('.'+url.pathname)});
@@ -31,10 +33,18 @@ try{
   await page.locator('#spheriaLanding button').filter({hasText:'Cartes Pokémon'}).click();
   await shot('Cartes','.lobby');
   assert.equal(await page.locator('.foil-choice').count(),3);
+  const palette=async selector=>{
+   const panel=await page.locator(selector).evaluate(e=>getComputedStyle(e).getPropertyValue('--panel').trim());
+   assert.equal(panel,theme==='light'?'#fff':'#070c14');
+  };
+  await palette('.lobby');
+  assert.equal(await page.locator('.foil-choice svg').count(),3);
+  await page.waitForFunction(count=>document.querySelectorAll('.foil-choice .album-mascot').length===count,theme==='light'?3:0);
   for(const [i,name] of [[0,'physical'],[2,'live']]){
    const album=page.locator('[data-album='+name+']');
    await page.locator('.foil-choice').nth(i).click();
    await album.locator('.era-card').first().waitFor();
+   await palette('[data-album='+name+']');
    await shot(name,'[data-album='+name+']');
    await album.locator('.era-card').first().click();
    await album.getByText('Set de Base',{exact:true}).filter({visible:true}).first().click();
@@ -48,6 +58,7 @@ try{
   }
   await page.locator('.foil-choice').nth(1).click();
   await page.waitForSelector('[data-pocket-series]');
+  await palette('#pocketDialog');
   await shot('Pocket','#pocketDialog');
   await page.locator('#pocketDialog .module-nav-bar button:visible').click();
   await page.locator('.lobby').waitFor();
