@@ -191,3 +191,6 @@ Tests locaux Chromium sur la branche et sur une copie de main avec les mêmes mo
 ### PS-TCG · 2026-12-14 · Utilisateur · Identité Pokémon des cartes
 Charte du module Cartes sur PC et mobile, bleu et noir en sombre, bleu et blanc en clair. Kyogre, Pikachu et Zacian sur les trois entrées. Motif Poké Ball en SVG, illustrations des ères, traitement bleu limité aux visuels de navigation. Provenance et empreintes des illustrations de prévisualisation dans docs/tcg-album-art.json. Ne pas publier les images sans droits vérifiés.
 Tests locaux Chromium réussis à 320, 390, 760 et 1440 px, avec repli sans images et scénarios de quantité, recherche, retour et sauvegarde. Test smoke local réussi sur la base de main. Prochaine action, validation graphique avant intégration.
+
+### PS-TCG · 2026-12-14 · Utilisateur · Couleurs des illustrations
+Rétablissement des couleurs naturelles des Pokémon sur les collections et les ères. Accents turquoise, jaune et rose sur les cartes d’entrée. L’interface conserve les thèmes bleu et noir, bleu et blanc. Titres des ères ajustés sur PC. Tests Chromium locaux réussis sur quatre largeurs, contrôle des filtres CSS, recherche, quantités et navigation. Smoke local réussi avec Pocket. Aperçus à valider avant publication.

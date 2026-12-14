@@ -38,6 +38,12 @@ try{
    assert.equal(panel,theme==='light'?'#fff':'#070c14');
   };
   await palette('.lobby');
+  const naturalColors=async selector=>{
+   const filters=await page.locator(selector+' .album-mascot').evaluateAll(nodes=>nodes.map(img=>getComputedStyle(img).filter));
+   if(theme==='light')assert.ok(filters.length);
+   for(const filter of filters)assert.doesNotMatch(filter,/grayscale|sepia|hue-rotate|saturate/);
+  };
+  await naturalColors('.lobby');
   assert.equal(await page.locator('.foil-choice svg').count(),3);
   await page.waitForFunction(count=>document.querySelectorAll('.foil-choice .album-mascot').length===count,theme==='light'?3:0);
   for(const [i,name] of [[0,'physical'],[2,'live']]){
@@ -45,6 +51,7 @@ try{
    await page.locator('.foil-choice').nth(i).click();
    await album.locator('.era-card').first().waitFor();
    await palette('[data-album='+name+']');
+   await naturalColors('[data-album='+name+']');
    await shot(name,'[data-album='+name+']');
    await album.locator('.era-card').first().click();
    await album.getByText('Set de Base',{exact:true}).filter({visible:true}).first().click();

@@ -50,11 +50,11 @@ function foilArt(i){
   <g transform="translate(180 166)" opacity=".32">${rays}</g>
   <g transform="translate(180 166) rotate(${[-9,7,-7][i]})">
    <rect x="-98" y="-139" width="196" height="278" rx="14" fill="var(--cover)" stroke="currentColor" stroke-width="5"/>
-   <rect x="-89" y="-130" width="178" height="260" rx="9" stroke="currentColor" fill="none" stroke-width="1.5"/>
+   <rect x="-89" y="-130" width="178" height="260" rx="9" stroke="var(--energy)" fill="none" stroke-width="3"/>
    <g transform="rotate(-18)" opacity=".9"><circle r="76" fill="none" stroke="currentColor" stroke-width="6"/><path d="M-69 -6A69 69 0 0 1 69 -6Z"/><circle r="24" stroke="var(--cover)" stroke-width="8"/><circle r="14" fill="var(--cover)"/></g>
-   <g transform="translate(-65 -105) scale(.8)"><circle r="22"/><path fill="var(--cover)" d="${symbol}"/></g>
+   <g transform="translate(-65 -105) scale(.8)"><circle r="22" fill="var(--energy)"/><path fill="var(--cover)" d="${symbol}"/></g>
    <path d="M47 -111h32v4H47zm11 8h21v3H58zM-78 105h68v3h-68zm0 7h42v3h-42z"/>
-   <path d="M47 109l5 -7 5 7 -5 7zM59 109l5 -7 5 7 -5 7zM71 109l5 -7 5 7 -5 7z"/>
+   <path fill="var(--energy)" d="M47 109l5 -7 5 7 -5 7zM59 109l5 -7 5 7 -5 7zM71 109l5 -7 5 7 -5 7z"/>
   </g></svg>`;
  art.append(albumMascot([382,25,888][i]));
  return art;
@@ -392,12 +392,15 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
  background:var(--panel);text-align:left;color:var(--text);box-shadow:0 12px 30px -14px #04092380,inset 0 0 0 3px #ffffff18;overflow:hidden;font-family:inherit
 }
 .foil-choice:after{content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid var(--edge);border-radius:16px}
-.foil-art{position:relative;display:block;width:100%;aspect-ratio:360/330;overflow:hidden;background:var(--field);color:var(--outline);mask-image:linear-gradient(black 88%,transparent)}
+.foil-art{position:relative;display:block;width:100%;aspect-ratio:360/330;overflow:hidden;background:radial-gradient(ellipse at 70% 38%,color-mix(in srgb,var(--energy) 44%,transparent),transparent 58%),var(--field);color:var(--outline);mask-image:linear-gradient(black 88%,transparent)}
+.foil-choice:nth-of-type(1){--energy:#42f1ff}
+.foil-choice:nth-of-type(2){--energy:#ffdc43}
+.foil-choice:nth-of-type(3){--energy:#ff90af}
 .foil-art svg{width:100%;display:block}
-.album-mascot{position:absolute;object-fit:contain;pointer-events:none;filter:grayscale(1) brightness(.93) sepia(1) hue-rotate(176deg) saturate(3.1) contrast(1.1) drop-shadow(0 3px 1px #fff) drop-shadow(0 8px 8px #001c5f88)}
+.album-mascot{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px #fffd) drop-shadow(0 8px 8px #001c5f88)}
 .foil-art .album-mascot{width:90%;height:90%;left:5%;top:5%}
 .foil-choice:nth-of-type(2) .album-mascot{width:77%;height:77%;top:11%;left:12%}
-.foil-art:after{content:"✦";position:absolute;color:#fff;top:11%;left:11%;font-size:30px;text-shadow:0 0 10px #fff,2.4em 7em 0 #fff,8em 5.2em 0 #fff}
+.foil-art:after{content:"✦";position:absolute;color:#fff;top:11%;left:11%;font-size:30px;text-shadow:0 0 10px #fff,2.4em 7em 0 var(--energy),8em 5.2em 0 var(--energy)}
 .foil-choice .foil-name{padding-top:12px}
 .foil-name{display:grid;grid-template-columns:1fr 40px;align-items:center;padding:0 7% 9%;gap:5px}
 .foil-name small{grid-column:1;color:var(--spark)}
@@ -499,15 +502,18 @@ dialog.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-colo
 .tcg-view .tcg-head .module-menu summary,#pocketDialog .module-menu summary{color:var(--foil)}
 @media(max-width:759px){
  .foil-choice .foil-art{align-self:stretch;min-height:145px;flex-shrink:0}
- .foil-art svg{height:100%;position:absolute;inset:0}
+ .foil-choice:nth-of-type(1){--energy:#42f1ff}
+.foil-choice:nth-of-type(2){--energy:#ffdc43}
+.foil-choice:nth-of-type(3){--energy:#ff90af}
+.foil-art svg{height:100%;position:absolute;inset:0}
  .foil-art:after{font-size:17px}
  .tcg-view .foil-choice .foil-name{padding-left:6px}
 }
 .foil-name i{line-height:1}
 .foil-name i::before{content:"";width:26%;height:26%;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-11%) rotate(45deg)}
 .tcg-view .tcg-grid>button.era-card:after{background:linear-gradient(90deg,#0013389c 0%,#00113355 52%,transparent 80%)}
-.tcg-view .tcg-grid>button.era-card strong{max-width:65%;text-wrap:balance}
-@media(max-width:900px){
+.tcg-view .tcg-grid>button.era-card strong{max-width:53%;text-wrap:balance;overflow-wrap:anywhere}
+@media(max-width:1099px){
  .tcg-view .tcg-grid>button.era-card{min-height:174px;gap:6px;align-content:end}
  .tcg-view .tcg-grid>button.era-card .era-tag{position:absolute;top:15px;left:12px}
  .tcg-view .tcg-grid>button.era-card strong{max-width:100%;font-size:15px}
