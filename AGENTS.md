@@ -168,3 +168,7 @@
 
 ## Reprise suivante
 Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éventuels journaux existants et réconcilier les statuts. Comparer les rendus aux maquettes validées, vérifier cartes et navigation, corriger les anomalies et enregistrer les preuves. Ne pas inventer de pourcentage de progression. Ne pas annoncer de synchronisation Dev Center avant vérification effective.
+
+
+### PS-002 · 2026-12-14 · Reprise utilisateur « Lire »
+Aperçu uniquement. Vue PC et parcours mobile déclinés en clair et sombre, raccourci vers le réglage commun. Contrôle Chromium hors ligne avec node tests/explorer-themes.mjs sur six largeurs (320 à 1440 px), navigation, choix conservés et persistance. PREVIEW=1 ajoute les captures. Ressources distantes non vérifiées. Suite : contrôler les jaquettes et mascottes en ligne et comparer aux deux maquettes avec l’utilisateur avant publication.
