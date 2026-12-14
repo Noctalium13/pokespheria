@@ -71,8 +71,11 @@ test('a reprint with no picture (trainer kit, McDonald\'s) shows the picture of 
    assert.equal(c.image,x.image,c.id);assert.equal(c.imageFallback,!!x.imageFallback,c.id);}
  }
  assert.ok(n>=40,'kit and McDonald\'s cards now show a picture: '+n);
- const arbok=(await C.cards('tk-xy-n','fr','physical')).cards.find(c=>c.id==='tk-xy-n-3');
+ // In English the kit card still shows the card it reprints; in French its own picture (Poképédia) wins over the reprint link.
+ const arbok=(await C.cards('tk-xy-n','en','physical')).cards.find(c=>c.id==='tk-xy-n-3');
  assert.equal(arbok.imageOriginCard,true);assert.equal(arbok.originId,'xy1-48');assert.equal(arbok.originMatch,'probable');
+ const arbokFr=(await C.cards('tk-xy-n','fr','physical')).cards.find(c=>c.id==='tk-xy-n-3');
+ assert.equal(arbokFr.image,'https://images-manuelles.invalid/cartes/tk-xy-n-3-pkp-fr.webp');assert.equal(arbokFr.imageOriginCard,undefined);
  // In English: the French kit pictures were added by hand.
  const energies=(await C.cards('tk-bw-e','en','physical')).cards.filter(c=>c.imageOriginCard&&origin.sets['tk-bw-e'][c.id]?.basis==='basic-energy');
  assert.ok(energies.length>=10,'kit basic energies show the era base set energy: '+energies.length);for(const c of energies){assert.equal(c.originSet,'bw1');assert.equal(c.originMatch,'probable')}
