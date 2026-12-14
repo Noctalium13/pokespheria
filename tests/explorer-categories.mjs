@@ -57,15 +57,22 @@ try {
   assert.equal(await tile(0).locator('.category-count').textContent(),'9');
   await tile(2).focus();
   await page.keyboard.press('Enter');
-  assert.equal(await page.locator('#exploreCategoryChoices :focus').getAttribute('aria-pressed'),'true');
+  if(mobile)assert.equal(await page.locator('#exploreCategoryChoices :focus').getAttribute('aria-pressed'),'true');
+  else{
+   assert.equal(await visible('#exploreCategoryChoices'),false);
+   assert.ok(await visible('#exploreCategoryToggle:focus'));
+   await page.click('#exploreCategoryToggle');
+   assert.equal(await tile(2).getAttribute('aria-pressed'),'true');
+  }
   assert.equal(await page.locator('#explorePlaceChoices button').count(),2);
   assert.equal(await visible('#explorerPopular'),false);
   await page.fill('#exploreSearch','route 4');
   assert.equal(await page.locator('#explorePlaceChoices button').innerText(),'Route 4');
   await page.fill('#exploreSearch','');
   await tile(0).click();
-  assert.equal(await visible('#explorerPopular'),!mobile);
+  assert.equal(await page.locator('#explorerPopular').count(),0);
   if(mobile)await page.click('#exploreSteps [data-step=game]');
+  else await page.click('#exploreGameToggle');
   await page.click('#exploreGameChoices button:nth-child(2)');
   await tile(7).waitFor();
   for(const theme of ['light','dark']){
@@ -82,6 +89,7 @@ try {
    }
   }
   for(const [i,key] of ['pallet-town','route-1','rock-tunnel','viridian-forest','seafoam-islands','pokemon-tower','test-lake','safari-zone'].entries()){
+   if(!mobile&&i>0)await page.click('#exploreCategoryToggle');
    await tile(i+1).click();
    assert.ok((await page.locator('#explorePlaceChoices button').allInnerTexts()).includes(places[key]),key);
   }

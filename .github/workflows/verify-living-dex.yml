@@ -95,7 +95,7 @@ jobs:
               if(covers.length!==3||covers.some(c=>!c.loaded))throw Error('Missing Gen 1 covers: '+device+' '+theme+' '+JSON.stringify(covers));
               await page.locator('#exploreGameChoices button').first().click();
               await page.waitForFunction(()=>document.querySelector('#explorePlace')?.options.length>1,{},{timeout:90000});
-              const dashboard=await page.evaluate(()=>{const visible=id=>{const el=document.getElementById(id);return !!(el&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height&&getComputedStyle(el).visibility!=='hidden')};return {game:document.getElementById('exploreGame')?.value,locations:document.getElementById('explorePlace')?.options.length-1,brand:!!document.querySelector('.explorer-desktop-brand')?.getBoundingClientRect().width,logoLoaded:!!document.querySelector('.explorer-desktop-brand img')?.naturalWidth,map:visible('exploreRegionMaps'),mapActions:visible('explorerMapActions'),popular:visible('explorerPopular'),popularCount:document.querySelectorAll('#explorerPopularCards button').length,bottomNav:visible('explorerBottomNav'),overflow:document.documentElement.scrollWidth>innerWidth+2}});
+              const dashboard=await page.evaluate(()=>{const visible=id=>{const el=document.getElementById(id);return !!(el&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height&&getComputedStyle(el).visibility!=='hidden')};return {game:document.getElementById('exploreGame')?.value,locations:document.getElementById('explorePlace')?.options.length-1,brand:!!document.querySelector('.explorer-desktop-brand')?.getBoundingClientRect().width,logoLoaded:!!document.querySelector('.explorer-desktop-brand img')?.naturalWidth,map:visible('exploreRegionMaps'),mapActions:visible('explorerMapActions'),popular:!!document.getElementById('explorerPopular'),filters:document.querySelectorAll('.explorer-toggle[aria-expanded]').length,bottomNav:visible('explorerBottomNav'),overflow:document.documentElement.scrollWidth>innerWidth+2}});
               console.log('Dashboard',device,theme,JSON.stringify(dashboard));
               fs.writeFileSync('visual-checks/'+device+'-'+theme+'-dashboard.json',JSON.stringify(dashboard,null,2));
               await page.screenshot({path:'visual-checks/'+device+'-'+theme+'-dashboard.png',fullPage:true});
@@ -105,18 +105,13 @@ jobs:
               const bannerResponse=await page.request.get('http://localhost:8765/assets/explorer/banner-kanto.svg');
               if(!bannerResponse.ok())throw Error('Kanto banner unavailable: HTTP '+bannerResponse.status());
               if(device==='pc'){
-                if(!dashboard.brand||!dashboard.logoLoaded||!dashboard.map||!dashboard.mapActions||!dashboard.popular||dashboard.popularCount!==5||!dashboard.bottomNav)throw Error('Desktop explorer missing required sections: '+JSON.stringify(dashboard));
-                const artwork=await page.locator('#explorerPopularCards .explorer-popular-art').evaluateAll(nodes=>nodes.map(el=>({place:el.dataset.place,background:getComputedStyle(el).backgroundImage})));
-                const expected=['pallet-town','route-1','pewter-city','route-4','celadon-city'];
-                if(expected.some((place,i)=>artwork[i]?.place!==place||!artwork[i]?.background.includes('popular-kanto.svg')))throw Error('Kanto illustrated cards not applied: '+JSON.stringify(artwork));
-                const artworkResponse=await page.request.get('http://localhost:8765/assets/explorer/popular-kanto.svg');
-                if(!artworkResponse.ok())throw Error('Kanto artwork unavailable: HTTP '+artworkResponse.status());
-                const navPlacement=await page.evaluate(()=>{const n=document.getElementById('explorerBottomNav'),p=document.getElementById('explorerPopular');return {position:getComputedStyle(n).position,navTop:n.getBoundingClientRect().top,popularBottom:p.getBoundingClientRect().bottom}});
-                if(navPlacement.position==='sticky'||navPlacement.navTop<navPlacement.popularBottom)throw Error('Bottom navigation overlaps explorer content: '+JSON.stringify(navPlacement));
+                if(!dashboard.brand||!dashboard.logoLoaded||!dashboard.map||!dashboard.mapActions||dashboard.popular||dashboard.filters!==3||!dashboard.bottomNav)throw Error('Desktop explorer missing required sections: '+JSON.stringify(dashboard));
+                const navPlacement=await page.evaluate(()=>{const n=document.getElementById('explorerBottomNav'),p=document.getElementById('explorePlaceChoices');return {position:getComputedStyle(n).position,navTop:n.getBoundingClientRect().top,placesBottom:p.getBoundingClientRect().bottom}});
+                if(navPlacement.position==='sticky'||navPlacement.navTop<navPlacement.placesBottom)throw Error('Bottom navigation overlaps explorer content: '+JSON.stringify(navPlacement));
               }
               if(dashboard.locations>0){
                 if(device==='pc'){
-                  await page.locator('#explorerPopularCards .explorer-popular-card').first().click();
+                  await page.locator('#explorePlaceChoices button[data-place$="pallet-town"]').first().click();
                   await page.waitForFunction(()=>document.querySelector('#exploreDetailTitle')?.textContent?.includes('Bourg Palette'),{},{timeout:20000});
                 }else{
                   await page.locator('#explorePlace').evaluate(el=>{el.selectedIndex=1;el.dispatchEvent(new Event('change',{bubbles:true}))});
@@ -523,7 +518,7 @@ jobs:
                           if d.get('locations',0)<40: problems.append(prefix+': données Kanto incomplètes')
                           if not d.get('logoLoaded') or not d.get('map'): problems.append(prefix+': logo ou carte absents')
                           if d.get('overflow'): problems.append(prefix+': débordement horizontal')
-                          if device=='pc' and not all((d.get('brand'),d.get('mapActions'),d.get('popular'),d.get('bottomNav'),d.get('popularCount')==5)):
+                          if device=='pc' and not all((d.get('brand'),d.get('mapActions'),d.get('popular') is False,d.get('bottomNav'),d.get('filters')==3)):
                               problems.append(prefix+': éléments PC manquants')
                       except (ValueError,TypeError) as exc: problems.append(prefix+': JSON dashboard invalide '+str(exc))
                   p=checks/f'{prefix}-covers.json'

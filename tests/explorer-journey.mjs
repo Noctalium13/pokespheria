@@ -53,6 +53,14 @@ try {
    assert.equal(await page.locator('#explorePlaceChoices button').count(),49);
    await shot('map');
    if(process.env.PREVIEW&&width===1440)await page.screenshot({path:'desktop-'+theme+'.png',fullPage:true});
+   if(width>=1000){
+    await page.click('#exploreCategoryChoices [data-category-art="2"]');
+    assert.equal(await page.locator('.explorer-toggle[aria-expanded=false]').count(),3);
+    assert.match(await page.locator('#exploreCategoryToggle').innerText(),/Routes/);
+    await shot('folded');
+    await page.click('#explorerReset');
+    assert.equal(await page.locator('#explorePlaceChoices button').count(),49);
+   }
    await page.locator('#exploreRegionMaps img').first().click();
    await page.click('.map-toolbar [aria-label="Agrandir"]');
    assert.equal(await page.locator('.map-viewport img').evaluate(i=>i.style.width),'200%');

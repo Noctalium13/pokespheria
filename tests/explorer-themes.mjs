@@ -39,7 +39,8 @@ try {
     await page.screenshot({path:width+'-'+theme+'.png'});
   }
   await page.click(gen+' button[data-region=kanto]');
-  assert.equal(await visible(gen),!mobile);
+  assert.equal(await visible(gen),false);
+  assert.equal(await page.inputValue('#exploreGame'),mobile?'':'red');
   assert.ok(await visible(games));
   await change('light');
   assert.equal(await page.inputValue('#exploreGen'),'0');
@@ -55,7 +56,22 @@ try {
   await change('light');
   if(process.env.PREVIEW && width===1440){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'PC-light.png'});}
   assert.equal(await page.inputValue('#exploreGame'),'red');
-  assert.equal(await visible(games),!mobile);
+  assert.equal(await visible(games),false);
+  if(!mobile){
+   await page.click('#exploreGameToggle');
+   assert.ok(await visible(games));
+   await page.click(games+' button:nth-child(2)');
+   assert.equal(await page.inputValue('#exploreGame'),'blue');
+   await page.click('#exploreGenToggle');
+   assert.ok(await visible(gen));
+   await page.click('#exploreGenToggle');
+   assert.equal(await visible(gen),false);
+   assert.equal(await page.inputValue('#exploreGame'),'blue');
+   await page.click('#exploreGenToggle');
+   await page.click(gen+' button[data-region=johto]');
+   assert.equal(await page.inputValue('#exploreGame'),'gold');
+   assert.ok(await visible(games));
+  }
   if(mobile){
    await page.click('#exploreSteps [data-step=game]');
    assert.ok(await visible(games));
