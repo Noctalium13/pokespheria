@@ -30,7 +30,32 @@ const style=document.createElement('style');style.textContent=`
 .tcg-detail img{width:auto;max-height:65dvh;object-fit:contain}
 @media(max-width:600px){.tcg-body{padding-inline:10px}.tcg-grid{gap:8px}.tcg-controls{padding:8px}.tcg-controls input,.tcg-controls select,.tcg-detail input{font-size:16px}}
 `;document.head.append(style);
-// Album covers use the same illustrations as the region selector.
+// French collection marks. Keep the text labels and the original artwork as fallbacks.
+const collectionMarks=[
+ "https://shop.loufoque.fr/cdn/shop/files/pokemonjcc.png?v=1756485266",
+ "https://tcgpocket.pokemon.com/_images/announcement/logos/tcgpocketlogo_fr.webp",
+ "https://www.pokepedia.fr/images/thumb/a/a4/JCC_Pok%C3%A9mon_Live_Logo.png/600px-JCC_Pok%C3%A9mon_Live_Logo.png"
+];
+// Only series with a matching mark. Jungle and EX Rubis & Saphir are individual expansions.
+const eraMarks={
+ "3": "https://assets.tcgdex.net/fr/dp/dp1/logo.webp",
+ "4": "https://assets.tcgdex.net/fr/pl/pl1/logo.webp",
+ "5": "https://assets.tcgdex.net/fr/hgss/hgss1/logo.webp",
+ "6": "https://assets.tcgdex.net/fr/bw/bw1/logo.webp",
+ "7": "https://assets.tcgdex.net/fr/xy/xy1/logo.webp",
+ "8": "https://assets.tcgdex.net/fr/sm/sm1/logo.webp",
+ "9": "https://assets.tcgdex.net/fr/swsh/swsh1/logo.webp",
+ "10": "https://assets.tcgdex.net/fr/sv/sv01/logo.webp",
+ "11": "https://assets.tcgdex.net/fr/me/me01/logo.webp"
+};
+function mark(src,fallback){
+ if(!src)return fallback();
+ const img=document.createElement('img');
+ img.className='album-mark';img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';
+ img.onerror=()=>img.replaceWith(fallback());
+ img.src=src;
+ return img;
+}
 function albumMascot(number){
  const img=document.createElement('img');
  img.className='album-mascot';img.alt='';img.decoding='async';
@@ -56,7 +81,7 @@ function foilArt(i){
    <path d="M47 -111h32v4H47zm11 8h21v3H58zM-78 105h68v3h-68zm0 7h42v3h-42z"/>
    <path fill="var(--energy)" d="M47 109l5 -7 5 7 -5 7zM59 109l5 -7 5 7 -5 7zM71 109l5 -7 5 7 -5 7z"/>
   </g></svg>`;
- art.append(albumMascot([382,25,888][i]));
+ art.append(mark(collectionMarks[i],()=>albumMascot([382,25,888][i])));
  return art;
 }
 function exitButton(head,label,action){
@@ -84,7 +109,7 @@ function artwork(id,host){const m=catalogMeta.get(id);if(!m?.logo)return;const i
 function browse(){dialog.scrollTop=0;++token;detail.hidden=true;cards=[];candidates=[];grid.replaceChildren();candidateSection.replaceChildren();logo.replaceChildren();nav.replaceChildren();set.hidden=true;filter.hidden=true;searchRow.hidden=true;summary.textContent='';status.textContent='';search.value='';filter.value='all';const groups=[...new Set(catalogRows.map(x=>eraOf(x.id)))].sort();if(era){const back=make('button','‹ Ères');back.onclick=()=>{era='';browse()};nav.append(back);for(const x of catalogRows.filter(x=>eraOf(x.id)===era)){const b=make('button');b.className='secondary';artwork(x.id,b);b.append(make('strong',catalogMeta.get(x.id)?.name||x.id));b.onclick=()=>{dialog.scrollTop=0;set.value=x.id;nav.replaceChildren();const back=make('button','‹ Extensions');back.onclick=browse;logo.replaceChildren(back);artwork(x.id,logo);logo.append(make('h3',catalogMeta.get(x.id)?.name||x.id));filter.hidden=false;searchRow.hidden=false;loadCards()};nav.append(b);}}else for(const g of groups){
  const b=make('button'),count=catalogRows.filter(x=>eraOf(x.id)===g).length;
  b.className='era-card';const mascot=[25,382,483,487,250,643,716,791,888,1007,10059,151][Number(g.slice(0,2))-1];
- if(mascot)b.append(albumMascot(mascot));
+ if(mascot)b.append(mark(eraMarks[Number(g.slice(0,2))],()=>albumMascot(mascot)));
  const tag=make('span','Ère '+g.slice(0,2));tag.className='era-tag';
  b.append(tag,make('strong',g.slice(5)),make('span',count+(count===1?' extension':' extensions')));
  b.onclick=()=>{era=g;browse()};nav.append(b);}}
@@ -398,6 +423,22 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
 .foil-choice:nth-of-type(3){--energy:#ff90af}
 .foil-art svg{width:100%;display:block}
 .album-mascot{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px #fffd) drop-shadow(0 8px 8px #001c5f88)}
+.foil-art .album-mark{position:absolute;object-fit:contain;inset:10% 12%;width:76%;height:80%;filter:drop-shadow(0 3px 4px #00154285)}
+.foil-choice:first-of-type .album-mark{clip-path:inset(20% 0 16% 0 round 6%);background:white}
+.foil-choice:nth-of-type(2) .album-mark{background:#fff;clip-path:inset(10% 0 round 6%)}
+.foil-choice:nth-of-type(3) .album-mark{width:93%;height:100%;inset:0 3.5%}
+.tcg-view .tcg-grid button.era-card .album-mark{position:absolute;right:4%;top:6%;width:48%;height:84%;object-fit:contain;filter:drop-shadow(0 1px 2px #fff9)}
+.tcg-view .tcg-grid button.era-card:has(.album-mark) strong{max-width:49%}
+@media(max-width:1099px){
+ .tcg-view .tcg-grid button.era-card .album-mark{top:17%;width:86%;height:41%;right:7%}
+ .tcg-view .tcg-grid button.era-card:has(.album-mark) strong{max-width:100%}
+}
+@media(max-width:759px){
+ .foil-choice .foil-art:has(.album-mark){mask-image:linear-gradient(90deg,black 90%,transparent)}
+ .foil-art .album-mark{width:72%;left:10%}
+ .foil-choice:nth-of-type(3) .album-mark{left:1%}
+}
+
 .foil-art .album-mascot{width:90%;height:90%;left:5%;top:5%}
 .foil-choice:nth-of-type(2) .album-mascot{width:77%;height:77%;top:11%;left:12%}
 .foil-art:after{content:"✦";position:absolute;color:#fff;top:11%;left:11%;font-size:30px;text-shadow:0 0 10px #fff,2.4em 7em 0 var(--energy),8em 5.2em 0 var(--energy)}

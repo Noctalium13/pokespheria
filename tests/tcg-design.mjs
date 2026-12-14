@@ -11,7 +11,7 @@ try{
   const sets=['base1','ex1','dp1','pl1','hgss1','bw1','xy1','sm1','swsh1','sv1','me1','other'].map(id=>({id,localized:{fr:{name:id==='base1'?'Set de Base':id}}}));
   await page.route('**/*',r=>{
    const url=new URL(r.request().url());
-   if(url.pathname.includes('/official-artwork/')&&theme==='light')
+   if((url.pathname.includes('/official-artwork/')||['assets.tcgdex.net','shop.loufoque.fr','tcgpocket.pokemon.com','www.pokepedia.fr'].includes(url.hostname))&&theme==='light')
     return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"/>'});
    if(url.pathname==='/data/tcg-sets.json')return r.fulfill({json:{sets}});
    if(url.pathname.endsWith('/sets.json'))return r.fulfill({json:{A:[{code:'A1',name:{fr:'Test'},packs:['Test'],count:1}]}});
@@ -39,17 +39,19 @@ try{
   };
   await palette('.lobby');
   const naturalColors=async selector=>{
-   const filters=await page.locator(selector+' .album-mascot').evaluateAll(nodes=>nodes.map(img=>getComputedStyle(img).filter));
+   const filters=await page.locator(selector+' :is(.album-mascot,.album-mark)').evaluateAll(nodes=>nodes.map(img=>getComputedStyle(img).filter));
    if(theme==='light')assert.ok(filters.length);
    for(const filter of filters)assert.doesNotMatch(filter,/grayscale|sepia|hue-rotate|saturate/);
   };
   await naturalColors('.lobby');
   assert.equal(await page.locator('.foil-choice svg').count(),3);
-  await page.waitForFunction(count=>document.querySelectorAll('.foil-choice .album-mascot').length===count,theme==='light'?3:0);
+  await page.waitForFunction(count=>document.querySelectorAll('.foil-choice .album-mark').length===count,theme==='light'?3:0);
   for(const [i,name] of [[0,'physical'],[2,'live']]){
    const album=page.locator('[data-album='+name+']');
    await page.locator('.foil-choice').nth(i).click();
    await album.locator('.era-card').first().waitFor();
+   await page.waitForFunction(count=>document.querySelectorAll('dialog[open] .era-card .album-mark').length===count,theme==='light'?9:0);
+   assert.equal(await album.locator('.era-card').count(),12);
    await palette('[data-album='+name+']');
    await naturalColors('[data-album='+name+']');
    await shot(name,'[data-album='+name+']');
