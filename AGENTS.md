@@ -172,3 +172,5 @@ Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éven
 
 ### PS-002 et PS-006 · 2026-12-14 · Validation graphique et demande de déploiement par l’utilisateur
 Intégration des trois lots Lieux jusqu’à 2e7bf75 sur la base de main af06181. Les corrections TCG, Pocket et le réglage privé du serveur d’images sont conservés. Périmètre, données et limites dans docs/explorer-ps002.md. Les quatre aperçus PC et mobile ont été validés par l’utilisateur. Déploiement privé demandé, à contrôler sur le commit intégré. Les droits de diffusion publique et les protections de publication restent inchangés.
+
+PS-006 · 2026-12-14 · Correction IA après intégration. Le contrôle smoke de 49279225502 identifiait la génération par son libellé complet. Séparateur rétabli dans le bouton. Scénario smoke exécuté en local avec succès, sans modifier le workflow. Vérifier la réexécution après fusion.

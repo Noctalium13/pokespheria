@@ -1909,7 +1909,7 @@ if(Number.isInteger(n)){
  const [generation,region]=o.textContent.split(' — ');
  if(region){
   const number=document.createElement('span'),name=document.createElement('span');
-  number.className='gen-number';number.textContent=generation;
+  number.className='gen-number';number.textContent=generation+' — ';
   name.className='gen-region';name.textContent=region;
   b.setAttribute('aria-label',o.textContent);b.replaceChildren(number,name);
  }
