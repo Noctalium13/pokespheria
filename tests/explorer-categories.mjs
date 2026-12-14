@@ -13,6 +13,7 @@ try {
   // Real application, no remote APIs or user data.
   await page.route('**/*',route=>{
    const url=new URL(route.request().url());
+   if(url.pathname.endsWith('/places.json'))return route.abort();
    if(existsSync('.'+url.pathname) && url.origin==='http://localhost' && /^\/(index\.html|tcg-[\w-]+\.js|assets\/[\w./-]+)$/.test(url.pathname))
     return route.fulfill({path:resolve('.'+url.pathname)});
    return route.abort();
@@ -69,7 +70,7 @@ try {
   await tile(7).waitFor();
   for(const theme of ['light','dark']){
    await change(theme);
-   await page.evaluate(()=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src='assets/explorer/categories.svg'}));
+   await page.evaluate(()=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src='assets/explorer/scenes.webp'}));
    if(process.env.PREVIEW && [390,1440].includes(width)){
     await page.locator('#exploreCategoryChoices').screenshot({path:'categories-'+width+'-'+theme+'.png'});
     if(width===390){

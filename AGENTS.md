@@ -175,3 +175,7 @@ Aperçu uniquement. Vue PC et parcours mobile déclinés en clair et sombre, rac
 
 ### PS-002 · 2026-12-14 · Suite demandée par l’utilisateur
 Aperçu des catégories de lieux. Huit illustrations vectorielles locales, compteurs par jeu, deux ou quatre colonnes et correction des suggestions hors filtre. Vérification avec node tests/explorer-categories.mjs et node tests/explorer-themes.mjs, six largeurs, clair et sombre. Le scénario Rouge/Bleu utilise des données simulées, dont un lac fictif. Vérifier les données réelles et les ressources distantes avant validation graphique. Aucune publication.
+
+### PS-002 · 2026-12-14 · Utilisateur, poursuite de la refonte des Lieux jusqu'au bout
+Parcours génération, jeu, carte, recherche et fiche intégré en aperçu clair/sombre. Vingt jaquettes françaises vérifiées, quinze cartes régionales décodées, neuf paysages originaux, index de 565 lieux pour 32 versions. Les six autres versions utilisent les sources en ligne. Procédure et limites dans docs/explorer-ps002.md.
+Tests Chromium réussis sur les six largeurs pour les trois suites Explorer, doublons contrôlés sur 38 versions. Scénario explorer-visual de verify-living-dex.yml exécuté localement avec images distantes mises en cache pour les tests. La couverture des sources en direct, les droits et la validation graphique restent à confirmer avant publication. Ne pas fusionner main.
