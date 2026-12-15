@@ -1,0 +1,1259 @@
+{
+ "generated_at": "2026-12-15",
+ "method": "Web search (~37 queries) on 2026-12-15. Direct page fetching was blocked by the session network proxy for bulbapedia.bulbagarden.net, elitefourum.com, pokebeach.com, support.pokemon.com, github-wiki-see.page (and pokepedia.fr assumed); facts from those hosts were taken from search-result snippets/summaries and are marked '[search-snippet only]'. No numbers were invented: slot counts are marked by reliability; pull rates are labelled official / observed (large published tallies, e.g. TCGplayer) / community_estimate (fan tables, Card Codex) / reconstructed (derived by subtraction or continuity). Pack sizes count game cards only; energy and code cards are listed as extra slots when they are extras.",
+ "eras": [
+  {
+   "era_id": "wotc",
+   "language": "en",
+   "applies_to_sets": "Base Set (base1), Jungle (base2), Fossil (base3), Base Set 2 (base4), Team Rocket (base5), Gym Heroes (gym1), Gym Challenge (gym2), Neo Genesis/Discovery/Revelation/Destiny (neo1-neo4). TCGdex-style ids; verify against TCGdex.",
+   "pack_size": 11,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 6,
+     "pool": "Common",
+     "notes": "Sources conflict: Bulbapedia talk page tabulates 6 Common + 1 Energy; a fan simulator describes 7 commons of which 2 are energy; Card Codex gives 6 commons + 1 energy. Use 6C+1E as default, keep configurable."
+    },
+    {
+     "slot": "energy",
+     "count": 1,
+     "pool": "Basic Energy (part of the numbered set in this era)",
+     "notes": "Count disputed (1 vs 2). See open_questions."
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo",
+     "distribution": [
+      {
+       "outcome": "Rare non-holo",
+       "probability_or_ratio": "2/3",
+       "kind": "community_estimate"
+      },
+      {
+       "outcome": "Rare Holo",
+       "probability_or_ratio": "1/3",
+       "kind": "community_estimate"
+      }
+     ],
+     "notes": "1-in-3 holo is the widely repeated fan figure (Card Codex table). Bulbapedia says early WotC sets printed approximate holo odds but exact odds were never officially published. A retailer (Walmart) listing claims 1 in 5 for Fossil foils, conflicting. Neo Revelation/Neo Destiny Shining Pokemon and Neo Destiny Shining/Dark/Light variants: slot placement not established."
+    }
+   ],
+   "first_edition": "1st Edition print runs existed for Base Set through Neo Destiny (Base, Jungle, Fossil, Team Rocket, Gym, Neo). Base Set 2, Legendary Collection, Southern Islands and e-Card sets never had 1st Edition. Base Set also has Shadowless/Unlimited prints (not researched here). French: 'Edition 1' Base Set boosters exist (FR release 18 Nov 1999), 11 cards per seller listing; no documented composition difference vs EN.",
+   "special": "Jungle EN added non-holo prints of holo rares (64 cards). Japanese Base Set composition differs (see ja entry).",
+   "sources": [
+    {
+     "title": "Bulbapedia - Booster pack (TCG) [search-snippet only; host blocked]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "From Base Set through Neo Destiny, international boosters contained 11 cards; early WotC sets gave approximate holo odds but exact odds never officially published."
+    },
+    {
+     "title": "Bulbapedia - Talk:Booster pack (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Talk:Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "Base/Jungle/Fossil: 1 Rare, 3 Uncommon, 6 Common, 1 Energy = 11."
+    },
+    {
+     "title": "Card Codex - Base Set Blister Pack pull-rate table",
+     "url": "https://cardcodex.com/pokemon/base/base-set/base-set-blister-pack-base1/",
+     "accessed": "2026-12-15",
+     "claim": "Rare Holo 1 in 3 packs (33.3%), Rare 1 in 1.5 (66.7%); 6 commons + 1 energy + 3 uncommons (fan-compiled)."
+    },
+    {
+     "title": "binxy111 Pokemon booster pack simulator - about",
+     "url": "https://binxy111.github.io/pokemon-booster-pack-simulator/pages/about.html",
+     "accessed": "2026-12-15",
+     "claim": "Base: 7 commons (2 of which energy), 3 uncommons, 1 rare (fan simulator)."
+    },
+    {
+     "title": "Pojo price guide - Base Set",
+     "url": "https://pojo.com/?p=1428",
+     "accessed": "2026-12-15",
+     "claim": "Base Set boosters have 11 random cards."
+    },
+    {
+     "title": "Walmart listing - Fossil booster",
+     "url": "https://www.walmart.com/ip/47458707",
+     "accessed": "2026-12-15",
+     "claim": "Retailer claim: foil odds 1 in every 5 packs (conflicts with 1/3)."
+    },
+    {
+     "title": "TCGplayer - Neo Destiny Booster Pack",
+     "url": "https://www.tcgplayer.com/product/138147/pokemon-neo-destiny-neo-destiny-booster-pack-unlimited-edition",
+     "accessed": "2026-12-15",
+     "claim": "Neo Destiny packs contain 11 cards."
+    },
+    {
+     "title": "PSA - Neo Revelation 1st Edition set registry article",
+     "url": "https://www.psacard.com/articles/articleview/9458/psa-set-registry-collecting-2001-poke-mon-neo-revelation-1st-edition",
+     "accessed": "2026-12-15",
+     "claim": "Neo Revelation first WotC set with Shining cards."
+    },
+    {
+     "title": "SNKRDUNK - What are First Edition Pokemon cards",
+     "url": "https://snkrdunk.com/en/magazine/2025/02/26/what-are-first-edition-pokemon-cards-and-why-are-they-valuable/",
+     "accessed": "2026-12-15",
+     "claim": "1st Edition only on first print runs Base Set through Neo Destiny."
+    },
+    {
+     "title": "Bulbapedia - 1st Edition (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/First_edition_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "1st Edition eliminated when Nintendo took over; Base Set 2/LC/Southern Islands/e-Card never 1st Ed."
+    },
+    {
+     "title": "Play-in - Booster Set de Base Edition 1 (FR)",
+     "url": "https://www.play-in.com/fr/produit/668187/booster-pokemon-set-de-base-edition-1-dracaufeu-leger-fr",
+     "accessed": "2026-12-15",
+     "claim": "French Edition 1 Base Set boosters exist; heavy/light weight classification used by collectors."
+    },
+    {
+     "title": "Pokepedia - Set de Base [search-snippet only; host blocked]",
+     "url": "https://www.pokepedia.fr/Set_de_Base",
+     "accessed": "2026-12-15",
+     "claim": "FR release 18 Nov 1999; 102 cards; Japanese composition identical except numbering."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Exact energy count per Base Set-era pack (1 vs 2) and whether energy occupies a separate slot or common slots.",
+    "Original WotC printed holo odds (wrapper/insert text) not located; 1/3 is a community estimate.",
+    "Where Shining Pokemon (Neo Revelation/Destiny) appeared (rare slot vs replacing a common) and their odds.",
+    "Whether Base Set 2 / Gym / Neo commons counts differ from Base Set."
+   ]
+  },
+  {
+   "era_id": "lc",
+   "language": "en",
+   "applies_to_sets": "Legendary Collection (2002; TCGdex id likely 'lc' - verify)",
+   "pack_size": 11,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 6,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo ('fireworks' pattern) of Common/Uncommon/Rare"
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo",
+     "distribution": []
+    }
+   ],
+   "first_edition": "None (no 1st Edition print).",
+   "special": "First English set with reverse holos in every pack ('fireworks' foil).",
+   "sources": [
+    {
+     "title": "Bulbapedia - Booster pack (TCG) [search-snippet only; host blocked]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "One reverse-holo print of a Common/Uncommon/Rare in every booster since Legendary Collection."
+    },
+    {
+     "title": "Bulbapedia - Legendary Collection (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Legendary_Collection_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "11-card packs, reverse holo per pack (fireworks pattern)."
+    },
+    {
+     "title": "PSA - Legendary Collection set registry",
+     "url": "https://www.psacard.com/articles/articleview/9582/psa-set-registry-collecting-2002-poke-mon-legendary-collection",
+     "accessed": "2026-12-15",
+     "claim": "Reverse foil fireworks pattern."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Split 6C/3U/1RH/1R from one search summary; another source says the reverse may replace a card of any rarity. Holo rare rate unknown."
+   ]
+  },
+  {
+   "era_id": "ecard",
+   "language": "en",
+   "applies_to_sets": "Expedition Base Set (ecard1), Aquapolis (ecard2), Skyridge (ecard3)",
+   "pack_size": 9,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 2,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (any rarity)",
+     "notes": "A community simulator wiki (Pepper0ni TTS sim, citing Flipside) models an Aquapolis 'premium' slot with Crystal Pokemon ~1/36 and holo rares; unverified."
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo",
+     "distribution": [
+      {
+       "outcome": "Rare Holo (Aquapolis)",
+       "probability_or_ratio": "~1 in 3.3 packs",
+       "kind": "community_estimate"
+      }
+     ],
+     "notes": "Card Codex Aquapolis table; column meaning unclear. Whether holo rares sit in the rare slot or the reverse/holo slot in e-card is not established."
+    }
+   ],
+   "first_edition": "None - English e-Card sets never had 1st Edition.",
+   "special": "e-Reader dot-code strips printed on cards (no effect on pack composition). Crystal Pokemon in Aquapolis/Skyridge.",
+   "sources": [
+    {
+     "title": "Bulbapedia - Expedition Base Set (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Expedition_Base_Set_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "Packs reduced from 11 to 9: 5 Common, 2 Uncommon, 1 Reverse Holofoil, 1 Rare or Rare Holo."
+    },
+    {
+     "title": "Pojo - US Expedition price guide",
+     "url": "https://pojo.com/priceguide/us-expedition-1.htm",
+     "accessed": "2026-12-15",
+     "claim": "Same breakdown; Expedition never issued with 1st Edition."
+    },
+    {
+     "title": "Bulbapedia - Talk:Booster pack (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Talk:Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "Aquapolis/Skyridge: 1 Rare, 2 Uncommon, 5 Common, 1 Reverse Holo = 9."
+    },
+    {
+     "title": "Card Codex - Aquapolis Booster Box",
+     "url": "https://cardcodex.com/pokemon/e-card/aquapolis/aquapolis-booster-box-ecard2/",
+     "accessed": "2026-12-15",
+     "claim": "Rare Holo ~1 in 3.3 packs; Reverse Rare ~1 in 3.4 (fan estimates)."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Exact holo-rare placement (rare slot vs holo slot) and odds per set.",
+    "Crystal Pokemon odds (1/36 claim from a single community source)."
+   ]
+  },
+  {
+   "era_id": "ex",
+   "language": "en",
+   "applies_to_sets": "EX Ruby & Sapphire (ex1) through EX Power Keepers (ex16)",
+   "pack_size": 9,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 2,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (any rarity), stamped with set logo"
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo / Rare Holo ex / Gold Star (later sets)",
+     "distribution": [
+      {
+       "outcome": "Rare Holo ex (EX Dragon)",
+       "probability_or_ratio": "~1 in 6 packs",
+       "kind": "community_estimate"
+      },
+      {
+       "outcome": "Rare Holo (EX Dragon)",
+       "probability_or_ratio": "~1 in 7.5 packs",
+       "kind": "community_estimate"
+      },
+      {
+       "outcome": "Rare Holo ex (EX Deoxys)",
+       "probability_or_ratio": "~1 in 13.5 packs",
+       "kind": "community_estimate"
+      },
+      {
+       "outcome": "Rare Holo ex (EX Holon Phantoms)",
+       "probability_or_ratio": "~1 in 36 packs",
+       "kind": "community_estimate"
+      }
+     ],
+     "notes": "ex odds vary strongly by set; use per-set values. Gold Star placement/odds not established."
+    }
+   ],
+   "first_edition": "None.",
+   "special": "Gold Star cards (from EX Team Rocket Returns). Reverse-holo stamped with set logo.",
+   "sources": [
+    {
+     "title": "Bulbapedia - Booster pack (TCG) [search-snippet only; host blocked]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "9 cards from e-Card Series through the entire EX Series; EX reverse holos carry set-logo stamp."
+    },
+    {
+     "title": "Da Card World - EX Ruby & Sapphire booster",
+     "url": "https://www.dacardworld.com/gaming/pokemon-usa-ruby-and-sapphire-booster-pack",
+     "accessed": "2026-12-15",
+     "claim": "5 commons, 2 uncommons, 1 rare, 1 foil (average contents)."
+    },
+    {
+     "title": "Card Codex - EX Dragon Booster Pack",
+     "url": "https://cardcodex.com/pokemon/ex/dragon/ex-dragon-booster-pack-ex3/",
+     "accessed": "2026-12-15",
+     "claim": "Rare Holo EX ~1/6, Rare Holo ~1/7.5, Reverse Rare Holo ~1/9.2 (estimates)."
+    },
+    {
+     "title": "Card Codex - Deoxys Booster Pack",
+     "url": "https://cardcodex.com/pokemon/ex/deoxys/deoxys-booster-pack-ex8/",
+     "accessed": "2026-12-15",
+     "claim": "Rare Holo EX ~1/13.5 (estimate)."
+    },
+    {
+     "title": "Card Codex - Holon Phantoms Booster Pack",
+     "url": "https://cardcodex.com/pokemon/ex/holon-phantoms/holon-phantoms-booster-pack-ex13/",
+     "accessed": "2026-12-15",
+     "claim": "Rare Holo EX ~1/36 (estimate)."
+    },
+    {
+     "title": "Elite Fourum - Guide to early EX Series pull rates [not fetched; host blocked]",
+     "url": "https://www.elitefourum.com/t/guide-to-early-ex-series-pull-rates/30710",
+     "accessed": "2026-12-15",
+     "claim": "Per-box counts incl. Gold Stars (community)."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Gold Star odds per set.",
+    "Whether ex cards ever appear in the reverse slot.",
+    "Non-holo vs holo rare ratio per set."
+   ]
+  },
+  {
+   "era_id": "dp",
+   "language": "en",
+   "applies_to_sets": "Diamond & Pearl (dp1) through Stormfront (dp7); Platinum series (pl1-pl4) see notes",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (any rarity); new style - foil everywhere except artwork",
+     "notes": "Platinum: Shiny 'SH' Pokemon may replace the reverse (~1/36 packs, estimate); Arceus set: Arceus cards modelled in reverse slot by community sim."
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo / Rare Holo LV.X",
+     "distribution": [
+      {
+       "outcome": "Rare Holo LV.X (Platinum, Rising Rivals)",
+       "probability_or_ratio": "~1 in 18 packs",
+       "kind": "community_estimate"
+      }
+     ]
+    }
+   ],
+   "first_edition": "None.",
+   "special": "No basic energy in packs (energy only in theme decks/promos per Bulbapedia set list).",
+   "sources": [
+    {
+     "title": "Bulbapedia - Diamond & Pearl (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Diamond_&_Pearl_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "Packs increased 9->10: 5 Common, 3 Uncommon, 1 Reverse Holofoil, 1 Rare or Rare Holo; new reverse-holo style."
+    },
+    {
+     "title": "Bulbapedia - Booster pack (TCG) [search-snippet only; host blocked]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "10 cards consistently since first DP expansion; basic energy in packs only from Sun & Moon; shiny Pokemon may replace the first reverse holo."
+    },
+    {
+     "title": "Card Codex - Platinum Booster Pack/Box",
+     "url": "https://cardcodex.com/pokemon/platinum/platinum-booster-pack-pl1/",
+     "accessed": "2026-12-15",
+     "claim": "LV.X ~1/18 packs; Reverse Shiny Rare ~1/36 (estimates)."
+    },
+    {
+     "title": "Flipside Gaming - comprehensive review of rarity part two",
+     "url": "https://flipsidegaming.com/blogs/pokemon-blog/a-comprehensive-review-of-rarity-in-the-pokemon-tcg-part-two",
+     "accessed": "2026-12-15",
+     "claim": "Platinum shinies ~1 in 36 packs."
+    },
+    {
+     "title": "Pepper0ni TTS-DeckPack packMasterScript.lua",
+     "url": "https://github.com/Pepper0ni/TTS-DeckPack/blob/main/packMasterScript.lua",
+     "accessed": "2026-12-15",
+     "claim": "Community sim: rare slot tiers LV.X/Holo/Rare; reverse slot tiers Arceus/Shiny/Reverse."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Holo vs non-holo rare ratio per DP set.",
+    "Arceus (pl4) Arceus-card odds in reverse slot."
+   ]
+  },
+  {
+   "era_id": "hgss",
+   "language": "en",
+   "applies_to_sets": "HeartGold & SoulSilver (hgss1), Unleashed (hgss2), Undaunted (hgss3), Triumphant (hgss4), Call of Legends (col1)",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common",
+     "notes": "Assumed same as DP (not directly sourced)."
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon",
+     "notes": "Assumed."
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo; Pokemon Prime may replace it",
+     "distribution": [
+      {
+       "outcome": "Pokemon Prime",
+       "probability_or_ratio": "~5 per 36-pack box (Triumphant); higher in earlier sets",
+       "kind": "community_estimate"
+      }
+     ]
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo; LEGEND (two cards) replaces rare",
+     "distribution": [
+      {
+       "outcome": "LEGEND (hgss1)",
+       "probability_or_ratio": "~1 in 12 packs",
+       "kind": "community_estimate"
+      }
+     ]
+    }
+   ],
+   "first_edition": "None.",
+   "special": "LEGEND cards are 2-card halves pulled separately; reportedly no reverse holo LEGENDs. Call of Legends contains shiny Pokemon (slot not established).",
+   "sources": [
+    {
+     "title": "pokemonwiki.com (JP wiki) - HeartGold & SoulSilver",
+     "url": "https://wiki.pokemonwiki.com/wiki/HeartGold_%26_SoulSilver",
+     "accessed": "2026-12-15",
+     "claim": "English product listed as 10 cards per pack."
+    },
+    {
+     "title": "Card Codex - HeartGold SoulSilver Booster Pack",
+     "url": "https://cardcodex.com/pokemon/heartgold-soulsilver/heartgold-soulsilver-booster-pack-hgss1/",
+     "accessed": "2026-12-15",
+     "claim": "Rare Legend ~1 in 12 packs (estimate)."
+    },
+    {
+     "title": "Elite Fourum - English Pokemon card rarity guide [not fetched]",
+     "url": "https://www.elitefourum.com/t/the-english-pokemon-card-rarity-guide/39762",
+     "accessed": "2026-12-15",
+     "claim": "Prime in reverse slot, ~5 per box in Triumphant; ~2.5 LEGEND per box (community)."
+    },
+    {
+     "title": "PokeBeach - LEGEND: HeartGold & SoulSilver Collection",
+     "url": "https://pokebeach.com/?p=6615",
+     "accessed": "2026-12-15",
+     "claim": "Prime replaced reverse holo; LEGEND not expected to get reverse holos."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Direct source for 5C/3U split in English HGSS packs.",
+    "Call of Legends shiny placement/odds."
+   ]
+  },
+  {
+   "era_id": "bw",
+   "language": "en",
+   "applies_to_sets": "Black & White (bw1) through Legendary Treasures (bw11)",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common",
+     "notes": "Card Codex BW-era tables give ~5 commons; not confirmed by a primary source."
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (any rarity)"
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo / Rare Holo EX / Full Art (Ultra) / Secret; ACE SPEC from Boundaries Crossed (bw7)",
+     "distribution": []
+    },
+    {
+     "slot": "code_card",
+     "count": 1,
+     "pool": "Pokemon TCG Online code card",
+     "notes": "Not a game card."
+    }
+   ],
+   "first_edition": "None.",
+   "special": "ACE SPEC introduced in Boundaries Crossed (4 in set; 13 across BW series). Slot for ACE SPEC not established.",
+   "sources": [
+    {
+     "title": "Bulbapedia - ACE SPEC card (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/ACE_SPEC_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "ACE SPEC first introduced in Boundaries Crossed."
+    },
+    {
+     "title": "Chaos Cards - Boundaries Crossed booster",
+     "url": "https://www.chaoscards.co.uk/prod/booster-packs-pokemon/pokemon-booster-pack-10-cards-per-pack-black-white-boundaries-crossed-x1",
+     "accessed": "2026-12-15",
+     "claim": "10 cards per pack."
+    },
+    {
+     "title": "Card Codex - Boundaries Crossed Booster Pack",
+     "url": "https://cardcodex.com/pokemon/black-white/boundaries-crossed/boundaries-crossed-booster-pack-bw7/",
+     "accessed": "2026-12-15",
+     "claim": "~5 commons, 3 uncommons per pack (estimate)."
+    },
+    {
+     "title": "Card Codex - Black and White Booster Pack",
+     "url": "https://cardcodex.com/pokemon/black-white/black-white-base/black-and-white-booster-pack-bw1/",
+     "accessed": "2026-12-15",
+     "claim": "Reverse rare holo ~1/9.3 (estimate)."
+    }
+   ],
+   "reliability": "hypothesis",
+   "open_questions": [
+    "Primary source for BW slot split.",
+    "Full Art EX / secret rare odds per set.",
+    "ACE SPEC slot (rare vs reverse) and odds."
+   ]
+  },
+  {
+   "era_id": "xy",
+   "language": "en",
+   "applies_to_sets": "XY (xy1) through Evolutions (xy12); Generations (g1) special",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common (basic energy may be part of numbered set - see open questions)"
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (any rarity)"
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo / EX (RR) / Full Art / BREAK / Secret",
+     "distribution": []
+    },
+    {
+     "slot": "code_card",
+     "count": 1,
+     "pool": "Pokemon TCG Online code card"
+    }
+   ],
+   "first_edition": "None.",
+   "special": "Pokemon-EX got the RR rarity symbol in XY.",
+   "sources": [
+    {
+     "title": "Bulbapedia - Booster pack (TCG) [search-snippet only; host blocked]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "English packs continue to contain 10 cards and 1 code card for PTCGO; energy in packs only from Sun & Moon."
+    },
+    {
+     "title": "Bulbapedia - Basic Fire Energy (XY 133) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Fire_Energy_(XY_133)",
+     "accessed": "2026-12-15",
+     "claim": "XY basic energies were numbered in the set (XY 132-140)."
+    },
+    {
+     "title": "Chaos Cards - XY Base Set booster",
+     "url": "https://www.chaoscards.co.uk/prod/booster-packs-pokemon/pokemon-sealed-booster-pack-x10-10-cards-xy-base-set",
+     "accessed": "2026-12-15",
+     "claim": "10 cards per pack."
+    }
+   ],
+   "reliability": "hypothesis",
+   "open_questions": [
+    "Whether XY packs contain a basic energy (retailers say yes; Bulbapedia says energy slot starts in SM). XY energies were numbered set cards.",
+    "Exact C/U split for XY (assumed 5/3 by continuity).",
+    "BREAK placement (reverse slot?) and odds."
+   ]
+  },
+  {
+   "era_id": "sm",
+   "language": "en",
+   "applies_to_sets": "Sun & Moon (sm1) through Cosmic Eclipse (sm12); special sets (Hidden Fates sm11.5 etc.) differ",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (any rarity); new reverse style",
+     "notes": "Hidden Fates: Shiny Vault cards come in the reverse slot (community)."
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo / GX / Full Art / Rainbow / Gold secret / Prism Star",
+     "distribution": [
+      {
+       "outcome": "Pokemon-GX (Hidden Fates)",
+       "probability_or_ratio": "~1 in 6.64",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Full Art Trainer (Hidden Fates)",
+       "probability_or_ratio": "~1 in 29.26",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Rainbow Rare (Hidden Fates)",
+       "probability_or_ratio": "~1 in 58.52",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Full Art Pokemon (Hidden Fates)",
+       "probability_or_ratio": "~1 in 68.70",
+       "kind": "observed"
+      }
+     ],
+     "notes": "Hidden Fates figures from a 1,580-pack community tally; not representative of main sets."
+    },
+    {
+     "slot": "energy",
+     "count": 1,
+     "pool": "Basic Energy (unnumbered)",
+     "notes": "Extra, not one of the 10 game cards."
+    },
+    {
+     "slot": "code_card",
+     "count": 1,
+     "pool": "PTCGO code card"
+    }
+   ],
+   "first_edition": "None.",
+   "special": "Pack total 12 items (10 + energy + code). PokeBeach headline framed it as 'reintroducing 11 cards' (game cards + energy).",
+   "sources": [
+    {
+     "title": "PokeBeach - 'Sun & Moon' Boosters Reintroducing 11 Cards Per Pack [search-snippet only]",
+     "url": "https://www.pokebeach.com/2017/01/sun-moon-booster-packs-reintroducing-11-cards-new-reverse-holo-style",
+     "accessed": "2026-12-15",
+     "claim": "5 commons, 3 uncommons, 1 reverse holo, 1 rare, PTCGO code card + Basic Energy; new reverse style."
+    },
+    {
+     "title": "Bulbapedia - Booster pack (TCG) [search-snippet only; host blocked]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Booster_pack_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "From Sun & Moon, international boosters contain one Basic Energy in addition to the 10 other cards."
+    },
+    {
+     "title": "Elite Fourum - Pull Rates in Sun & Moon - Sword & Shield Sets [not fetched]",
+     "url": "https://www.elitefourum.com/t/pull-rates-in-modern-sets/25220",
+     "accessed": "2026-12-15",
+     "claim": "Hidden Fates tallies (1,580 packs)."
+    },
+    {
+     "title": "Elite Fourum - English rarity guide (Hidden Fates Shiny Vault) [not fetched]",
+     "url": "https://www.elitefourum.com/t/the-english-pokemon-card-rarity-guide/39762/141",
+     "accessed": "2026-12-15",
+     "claim": "Shiny Vault from reverse slot; baby shiny ~1/4, Shiny GX ~1/9 (Reddit 2,350 packs)."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Per-set rare-slot distributions for main SM sets (community tables exist on Elite Fourum; not retrieved).",
+    "Prism Star placement."
+   ]
+  },
+  {
+   "era_id": "swsh",
+   "language": "en",
+   "applies_to_sets": "Sword & Shield (swsh1) through Silver Tempest (swsh12); Crown Zenith (swsh12.5) etc.",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 5,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo; from Brilliant Stars (swsh9) Trainer Gallery cards and (swsh10+) Radiant Pokemon can occupy this slot",
+     "distribution": [
+      {
+       "outcome": "Radiant Heatran (Astral Radiance)",
+       "probability_or_ratio": "14/615 (~2.3%)",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Radiant Greninja (Astral Radiance)",
+       "probability_or_ratio": "8/615 (~1.3%)",
+       "kind": "observed"
+      }
+     ]
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Rare Holo / V / VMAX / VSTAR / Full Art / Alt Art / Rainbow / Gold",
+     "distribution": []
+    },
+    {
+     "slot": "energy",
+     "count": 1,
+     "pool": "Basic Energy (Silver Tempest: Energy or VSTAR marker card)"
+    },
+    {
+     "slot": "code_card",
+     "count": 1,
+     "pool": "PTCGO / PTCG Live code card"
+    }
+   ],
+   "first_edition": "None.",
+   "special": "Trainer Gallery subset (30 cards in Lost Origin/Silver Tempest) via reverse slot.",
+   "sources": [
+    {
+     "title": "Card Codex - Sword & Shield Booster Pack",
+     "url": "https://cardcodex.com/pokemon/sword-shield/sword-shield-base/sword-shield-booster-pack-swsh1/",
+     "accessed": "2026-12-15",
+     "claim": "5 commons, 3 uncommons, 1 energy per pack (estimate table)."
+    },
+    {
+     "title": "Bulbapedia - Silver Tempest (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Silver_Tempest_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "10 cards + TCG Live code card + basic Energy or VSTAR marker."
+    },
+    {
+     "title": "Bleeding Cool - Silver Tempest Part 50: Trainer Gallery",
+     "url": "https://bleedingcool.com/games/the-cards-of-pokemon-tcg-silver-tempest-part-50-trainer-gallery",
+     "accessed": "2026-12-15",
+     "claim": "Trainer Gallery pulled in the Reverse Holo slot."
+    },
+    {
+     "title": "Bleeding Cool - Pull Rate Quest: Astral Radiance final findings",
+     "url": "https://bleedingcool.com/games/pokemon-tcg-pull-rate-quest-astral-radiance-final-findings",
+     "accessed": "2026-12-15",
+     "claim": "Radiant Pokemon pulled in reverse slot; 615-pack tally."
+    },
+    {
+     "title": "Pokemon Support - booster pack contents article [search-snippet only; host blocked]",
+     "url": "https://support.pokemon.com/hc/en-us/articles/360000981613",
+     "accessed": "2026-12-15",
+     "claim": "Sets prior to Scarlet & Violet only guarantee at least 1 reverse foil per pack."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "Per-set rare-slot distributions (V/VMAX/alt-art).",
+    "Crown Zenith Galarian Gallery slot structure.",
+    "Whether Trainer Gallery and Radiant share the reverse slot with a fixed split."
+   ]
+  },
+  {
+   "era_id": "sv",
+   "language": "en",
+   "applies_to_sets": "Scarlet & Violet (sv01) through Black Bolt/White Flare (sv10.5); special sets (151 sv03.5, Prismatic Evolutions sv08.5) noted",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 4,
+     "pool": "Common"
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo (C/U/R)",
+     "notes": "Prismatic Evolutions: Poke Ball pattern reverse possible here."
+    },
+    {
+     "slot": "reverse_or_hit",
+     "count": 1,
+     "pool": "Reverse holo, or upgraded to Illustration Rare / Special Illustration Rare / Hyper Rare (and possibly ACE SPEC from Temporal Forces)",
+     "distribution": [
+      {
+       "outcome": "Illustration Rare",
+       "probability_or_ratio": "~7-8% of packs",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Special Illustration Rare",
+       "probability_or_ratio": "~3% (~1/32)",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Hyper Rare (gold)",
+       "probability_or_ratio": "~2%",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Plain reverse holo",
+       "probability_or_ratio": "remainder",
+       "kind": "reconstructed"
+      }
+     ],
+     "notes": "TCGplayer aggregate for SV base-style sets; varies per set (e.g. Temporal Forces SIR ~1/86 per one guide). Prismatic Evolutions: Master Ball reverse in this slot (~1/20 packs per TCGplayer 1,200-pack analysis), no IR in that set."
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare (holo) / Double Rare / Ultra Rare",
+     "distribution": [
+      {
+       "outcome": "Double Rare (ex)",
+       "probability_or_ratio": "~13-14%",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Ultra Rare (full art)",
+       "probability_or_ratio": "~6-7%",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Rare (holo)",
+       "probability_or_ratio": "remainder (~80%)",
+       "kind": "reconstructed"
+      }
+     ],
+     "notes": "All rares are foil from SV, so every pack has a guaranteed holo. The two hit slots roll independently."
+    },
+    {
+     "slot": "energy",
+     "count": 1,
+     "pool": "Basic Energy",
+     "notes": "Extra, placed after the hit slots."
+    },
+    {
+     "slot": "code_card",
+     "count": 1,
+     "pool": "Pokemon TCG Live code card"
+    }
+   ],
+   "first_edition": "None.",
+   "special": "Official: 10 game cards = 4 commons, 3 uncommons, 3 foils (at least one rare or higher) + Energy + code card. God packs not officially confirmed for English SV sets (retailer claims only).",
+   "sources": [
+    {
+     "title": "Pokemon Support - booster pack contents article [search-snippet only; host blocked]",
+     "url": "https://support.pokemon.com/hc/en-us/articles/360000981613",
+     "accessed": "2026-12-15",
+     "claim": "10 game cards: 4 commons, 3 uncommons, 3 foils (at least one rare or higher), plus 1 Energy and 1 code card; pre-SV only guarantee 1 reverse foil. (Official; seen via snippets.)"
+    },
+    {
+     "title": "PokeBeach - 'Scarlet & Violet' Booster Pack Configuration Finally Revealed [search-snippet only]",
+     "url": "https://www.pokebeach.com/2023/03/scarlet-violet-booster-pack-configuration-finally-revealed-major-exciting-changes",
+     "accessed": "2026-12-15",
+     "claim": "Order: 4 commons, 3 uncommons, 2 reverse holos, 1 holo rare, Basic Energy, code card; all rares foil."
+    },
+    {
+     "title": "Dot Esports - SV TCG ditching Rainbow Rares, swapping booster contents",
+     "url": "https://dotesports.com/pokemon/news/pokemon-scarlet-and-violet-tcg-is-ditching-rainbow-rares-swapping-booster-pack-contents",
+     "accessed": "2026-12-15",
+     "claim": "Same layout."
+    },
+    {
+     "title": "TCGplayer - Pokemon TCG: Scarlet & Violet Pull Rates",
+     "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Scarlet-Violet-Pull-Rates/a7702fce-dd64-4a58-beb1-0f871c853215/",
+     "accessed": "2026-12-15",
+     "claim": "IR ~7-8%, SIR ~3%, HR ~2% in 2nd reverse slot; DR ~13-14%, UR ~6-7% in rare slot."
+    },
+    {
+     "title": "PokeBeach - Prismatic Evolutions reverse holos [search-snippet only]",
+     "url": "https://www.pokebeach.com/?p=297518",
+     "accessed": "2026-12-15",
+     "claim": "Poke Ball reverse in first slot, Master Ball reverse in second."
+    },
+    {
+     "title": "Card Codex - What are Master Ball cards",
+     "url": "https://cardcodex.com/blog/what-are-pokemon-master-ball-cards/",
+     "accessed": "2026-12-15",
+     "claim": "Master Ball ~1/20 packs (TCGplayer 1,200 packs)."
+    },
+    {
+     "title": "TCG Yomitori - How booster pull rates work",
+     "url": "https://tcgyomitori.com/guides/pokemon-booster-pack-pull-rates",
+     "accessed": "2026-12-15",
+     "claim": "2nd reverse slot can hold ACE SPEC; Temporal Forces SIR ~1/86 (single source)."
+    }
+   ],
+   "reliability": "official",
+   "open_questions": [
+    "Per-set distributions (TCGplayer publishes per-set articles).",
+    "ACE SPEC slot in Temporal Forces/Twilight Masquerade/Stellar Crown.",
+    "151 and Prismatic Evolutions special structures (151 reportedly had English 'god packs' per one retailer; unverified)."
+   ]
+  },
+  {
+   "era_id": "me",
+   "language": "en",
+   "applies_to_sets": "Mega Evolution (me01, Sep 2025), Phantasmal Flames (me02, Nov 2025), Ascended Heroes (Jan 2026, bundles only), Perfect Order (Mar 2026), Chaos Rising (May 2026), Pitch Black (Jul 2026), Delta Reign (Nov 2026). Ids beyond me01/me02 not verified.",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "common",
+     "count": 4,
+     "pool": "Common",
+     "notes": "Assumed carried over from SV; no source found stating ME slot split."
+    },
+    {
+     "slot": "uncommon",
+     "count": 3,
+     "pool": "Uncommon",
+     "notes": "Assumed."
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo",
+     "notes": "Ascended Heroes uses themed Poke Ball reverse holos (no Master Ball tier)."
+    },
+    {
+     "slot": "reverse_or_hit",
+     "count": 1,
+     "pool": "Reverse holo or IR / SIR / Mega Hyper Rare (assumed SV-like)",
+     "distribution": [
+      {
+       "outcome": "Illustration Rare (me01)",
+       "probability_or_ratio": "~1 in 9",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Special Illustration Rare (me01)",
+       "probability_or_ratio": "~1 in 101",
+       "kind": "observed"
+      },
+      {
+       "outcome": "Mega Hyper Rare (me01)",
+       "probability_or_ratio": "~1 in 1,260",
+       "kind": "observed"
+      }
+     ],
+     "notes": "me01 figures reported from TCGplayer 5,000+ pack sample via secondary outlets; Mega Hyper Rare replaces the gold Hyper Rare tier (2 cards in me01)."
+    },
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare / Double Rare / Ultra Rare",
+     "distribution": [
+      {
+       "outcome": "Double Rare (me01)",
+       "probability_or_ratio": "~1 in 5",
+       "kind": "community_estimate"
+      },
+      {
+       "outcome": "Ultra Rare (me01)",
+       "probability_or_ratio": "~1 in 18",
+       "kind": "community_estimate"
+      }
+     ]
+    },
+    {
+     "slot": "energy",
+     "count": 1,
+     "pool": "Basic Energy"
+    },
+    {
+     "slot": "code_card",
+     "count": 1,
+     "pool": "Pokemon TCG Live code card"
+    }
+   ],
+   "first_edition": "None.",
+   "special": "Official Perfect Order/Pitch Black product text: 10 cards + 1 Basic Energy + 1 TCG Live code card. Reported all-gold 'god pack' (possibly an error pack) of Mega Darkrai ex at a Pitch Black prerelease in Alberta; no odds. 30th Celebration (Sep 2026) is a special set with a different structure (reported 6 cards incl. guaranteed Pikachu, foil energy; disputed).",
+   "sources": [
+    {
+     "title": "Pokemon TCG official - Mega Evolution: Perfect Order expansion overview",
+     "url": "https://tcg.pokemon.com/en-us/expansions/perfect-order/",
+     "accessed": "2026-12-15",
+     "claim": "Each booster contains 10 cards, 1 Basic Energy and 1 TCG Live code card. (Official, via snippet.)"
+    },
+    {
+     "title": "TCGplayer seller blog - Mega Evolution Quick Facts",
+     "url": "https://seller.tcgplayer.com/blog/mega-evolution-quick-facts",
+     "accessed": "2026-12-15",
+     "claim": "me01 counts: 67 C, 43 U, 12 R, 10 DR, 22 UR, 22 IR, 10 SIR, 2 MHR."
+    },
+    {
+     "title": "ComicBook - Mega Evolution rarest cards lowest pull rates",
+     "url": "https://comicbook.com/gaming/news/pokemon-tcgs-rarest-mega-evolution-cards-have-lowest-pull-rates-ever-but-its-not-all-bad-news/",
+     "accessed": "2026-12-15",
+     "claim": "TCGplayer 5,000+ packs: MHR ~1/1,260, SIR ~1/101, IR ~1/9."
+    },
+    {
+     "title": "Monster Card Corner - ME01 set guide",
+     "url": "https://monstercardcorner.co.uk/blogs/news/me01-mega-evolution-set-guide",
+     "accessed": "2026-12-15",
+     "claim": "Community: DR ~1/5, IR ~1/11, UR ~1/18."
+    },
+    {
+     "title": "Card Codex - Mega Evolution base set pull rates / Master Ball blog",
+     "url": "https://cardcodex.com/blog/mega-evolution-base-set-pull-rates/",
+     "accessed": "2026-12-15",
+     "claim": "ME01 pull-rate data; Ascended Heroes Poke Ball reverses without Master Ball tier."
+    },
+    {
+     "title": "Cardlines - Pitch Black pull rates and the gold god pack",
+     "url": "https://cardlines.com/pitch-black-pull-rates-and-the-gold-god-pack/",
+     "accessed": "2026-12-15",
+     "claim": "All-gold pack observation; pack = 10 cards + basic energy."
+    },
+    {
+     "title": "CTV News - all-gold error god pack at Alberta prerelease",
+     "url": "https://guelph.ctvnews.ca/edmonton/article/all-gold-error-god-pack-opened-at-alberta-pokemon-prerelease-event/",
+     "accessed": "2026-12-15",
+     "claim": "Reported as an 'error' god pack."
+    },
+    {
+     "title": "Wargamer - 30th Celebration pull rates",
+     "url": "https://www.wargamer.com/pokemon-trading-card-game/30th-celebration-pull-rates",
+     "accessed": "2026-12-15",
+     "claim": "30th Celebration community pull-rate mapping."
+    },
+    {
+     "title": "Cardsrealm - Ascended Heroes products review",
+     "url": "https://pokemon.cardsrealm.com/en-ie/articles/mega-evolution-ascended-heroes-products-cards-and-spoilers-review",
+     "accessed": "2026-12-15",
+     "claim": "Ascended Heroes: 10 cards + basic energy (others say 10)."
+    }
+   ],
+   "reliability": "reconstructed",
+   "open_questions": [
+    "No source found explicitly confirming 4C/3U/2RH/1R for ME; slot split assumed from SV.",
+    "Ascended Heroes and 30th Celebration exact pack structures.",
+    "Set ids for 2026 ME sets (TCGdex)."
+   ]
+  },
+  {
+   "era_id": "wotc",
+   "language": "ja",
+   "applies_to_sets": "Japanese Expansion Pack (Base, Oct 1996) and early 'old back' expansions",
+   "pack_size": 10,
+   "slots": [
+    {
+     "slot": "mixed",
+     "count": 10,
+     "pool": "Common (circle) / Uncommon (diamond) / Rare (star; some non-holo)",
+     "notes": "No slot breakdown found."
+    }
+   ],
+   "first_edition": "First print has no rarity symbol ('No Rarity'); Japanese 1st Edition marks on some early sets placed next to expansion symbol.",
+   "special": "32 cards each of circle/diamond/star rarity in the first expansion per one JP blog.",
+   "sources": [
+    {
+     "title": "magi.camp blog - 旧裏 第1弾 初版",
+     "url": "https://magi.camp/blogs/1283696898",
+     "accessed": "2026-12-15",
+     "claim": "Released 20 Oct 1996, 10 cards per pack, ~300 yen (another source 291 yen)."
+    },
+    {
+     "title": "CardTrader - Expansion Pack No Rarity",
+     "url": "https://www.cardtrader.com/en/games/pokemon/expansions/expansion-pack-starter-pack-no-rarity/categories",
+     "accessed": "2026-12-15",
+     "claim": "No Rarity first print run."
+    }
+   ],
+   "reliability": "community",
+   "open_questions": [
+    "Rare/holo ratio per JP pack; whether a star is guaranteed per pack."
+   ]
+  },
+  {
+   "era_id": "hgss",
+   "language": "ja",
+   "applies_to_sets": "Japanese HeartGold Collection / SoulSilver Collection (2009) and LEGEND era",
+   "pack_size": 11,
+   "slots": [
+    {
+     "slot": "common_uncommon",
+     "count": 8,
+     "pool": "Common/Uncommon"
+    },
+    {
+     "slot": "energy",
+     "count": 1,
+     "pool": "Basic Energy"
+    },
+    {
+     "slot": "reverse",
+     "count": 1,
+     "pool": "Reverse holo"
+    },
+    {
+     "slot": "holo",
+     "count": 1,
+     "pool": "Holo (guaranteed)"
+    }
+   ],
+   "first_edition": "Japanese 1st Edition marks exist on some modern JP sets (not researched).",
+   "special": "",
+   "sources": [
+    {
+     "title": "Bulbapedia - HeartGold & SoulSilver (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/HeartGold_%26_SoulSilver_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "JP packs: 8 C/U, basic Energy, reverse holo, holo (11 cards); PokeBeach described 2 holos per 315-yen pack."
+    }
+   ],
+   "reliability": "community",
+   "open_questions": [
+    "Conflict: one PokeBeach piece describes two holos per pack."
+   ]
+  },
+  {
+   "era_id": "bw",
+   "language": "ja",
+   "applies_to_sets": "Japanese Black Collection / White Collection (BW1)",
+   "pack_size": null,
+   "slots": [
+    {
+     "slot": "rare",
+     "count": 1,
+     "pool": "Rare",
+     "distribution": [
+      {
+       "outcome": "Rare present",
+       "probability_or_ratio": "1 in 2 packs",
+       "kind": "community_estimate"
+      }
+     ]
+    }
+   ],
+   "first_edition": "",
+   "special": "Rare no longer guaranteed per pack in JP BW1.",
+   "sources": [
+    {
+     "title": "Bulbapedia - Black & White (TCG) [search-snippet only]",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Black_&_White_(TCG)",
+     "accessed": "2026-12-15",
+     "claim": "Chance of a Rare reduced to 1 in 2 packs (Japanese release)."
+    }
+   ],
+   "reliability": "community",
+   "open_questions": [
+    "JP BW pack size not retrieved."
+   ]
+  },
+  {
+   "era_id": "sv",
+   "language": "ja",
+   "applies_to_sets": "Japanese Scarlet & Violet expansion packs (sv1-sv11), also reported for Mega era JP standard packs; NOT High Class Packs (10 cards)",
+   "pack_size": 5,
+   "slots": [
+    {
+     "slot": "common_uncommon",
+     "count": 4,
+     "pool": "Common/Uncommon (typ. 3C + 1U)"
+    },
+    {
+     "slot": "hit",
+     "count": 1,
+     "pool": "R / RR / AR / SR / SAR / UR (MUR in Mega era)",
+     "notes": "Box-level allocation: ~30 packs/box, commonly ~2-3 AR and >=1 SR per box (retailer/fan figures)."
+    }
+   ],
+   "first_edition": "",
+   "special": "God packs documented in Japanese High Class Packs (e.g. Terastal Festival) per retailers; Japanese odds operate per box ('box guarantees'), which a pack-level simulator cannot reproduce exactly.",
+   "sources": [
+    {
+     "title": "Samurai Sword Tokyo - How many cards in a Japanese Pokemon pack",
+     "url": "https://www.samuraiswordtokyo.com/blogs/news/how-many-cards-in-a-japanese-pokemon-pack",
+     "accessed": "2026-12-15",
+     "claim": "5 cards per pack, 30 packs per box; confirmed on official pages for SV9/SV7."
+    },
+    {
+     "title": "Samurai Sword Tokyo - How Japanese pull rates work",
+     "url": "https://samuraiswordtokyo.com/blogs/news/how-japanese-pokemon-pull-rates-work",
+     "accessed": "2026-12-15",
+     "claim": "Hit slot structure; AR/SAR per-box estimates (conflicting)."
+    },
+    {
+     "title": "The Poke Court - Japanese booster box guaranteed hit rates & god packs",
+     "url": "https://thepokecourt.com/blogs/resources/japanese-booster-box-guaranteed-hit-rates-god-packs",
+     "accessed": "2026-12-15",
+     "claim": "God packs found in JP High Class Packs."
+    }
+   ],
+   "reliability": "community",
+   "open_questions": [
+    "Pre-SV JP modern packs (SM/SwSh) also reported as 5 cards - not directly sourced here.",
+    "Official JP god-pack rates are not published."
+   ]
+  }
+ ]
+}
