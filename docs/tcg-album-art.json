@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-14",
+  "language": "neutral",
+  "status": "Preview only, distribution rights unconfirmed. Source metadata only. SVG fallback and CSS in tcg-browser.js.",
+  "assets": [
+    {
+      "sha256": "759ceafdb4b8d637dfcfe673cf672bc3c472354a3b2e7e0835d9cdcacd8d195d",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+    },
+    {
+      "sha256": "a24962e9bd96fb84e69872ed7e6f1982c08b4241df60c5f64a1c0cfa7a651878",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png"
+    },
+    {
+      "sha256": "34d234eef4714349ead88d0df85adcdb97195198f556a09e35dd7aac02d7918d",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png"
+    },
+    {
+      "sha256": "a43e1563cf09e86f391a75b1de445b2eaef4773a956c39b8d9377048b02f82e2",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png"
+    },
+    {
+      "sha256": "e5742142da852da5d1289f7848c12be3a66f792e32a8cd26466dd7bf319da0e7",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png"
+    },
+    {
+      "sha256": "a420e47a41e5b2b65f1ccd528cfc01e47d1c05eeef5bea7d06a7da26cd09f6fe",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png"
+    },
+    {
+      "sha256": "7f24d90ae003bbb82113be93d48ab4a961c6953a7316ca8f30b4cc5c9e2561ee",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/716.png"
+    },
+    {
+      "sha256": "c91563dd72cde89fbe89c4308f99d61921107360e6f465a97f71c3e3e7198a0e",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/791.png"
+    },
+    {
+      "sha256": "a8840e46fa40316df07d94e7127a8df29148646f870568a5d5a20e41c8b2d0da",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/888.png"
+    },
+    {
+      "sha256": "21ad2b6f5dd2f046d3613f9fa0a4c26b7f5a45d1de7abfa4067c143429d04c6a",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1007.png"
+    },
+    {
+      "sha256": "2f31714a341ae4adcfff9bc406f2fac662b081c18a4c532b02c03357a257acd1",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10059.png"
+    },
+    {
+      "sha256": "9991aee5181178b604b99aec636533b0c5a52a321ce246dd3b9c33243a342a64",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png"
+    }
+  ]
+}
