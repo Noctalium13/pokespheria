@@ -1,0 +1,49 @@
+{
+ "license_of_rates": "CC BY 4.0 (Poké Life)",
+ "map": {
+  "151": "sv03.5",
+  "30th-celebration": null,
+  "ascended-heroes": "me02.5",
+  "astral-radiance": "swsh10",
+  "battle-styles": "swsh5",
+  "black-bolt": "sv10.5b",
+  "brilliant-stars": "swsh9",
+  "chaos-rising": "me04",
+  "chilling-reign": "swsh6",
+  "crown-zenith": "swsh12.5",
+  "delta-reign": "me06",
+  "destined-rivals": "sv10",
+  "evolving-skies": "swsh7",
+  "fusion-strike": "swsh8",
+  "journey-together": "sv09",
+  "lost-origin": "swsh11",
+  "mega-evolution": "me01",
+  "obsidian-flames": "sv03",
+  "paldea-evolved": "sv02",
+  "paldean-fates": "sv04.5",
+  "paradox-rift": "sv04",
+  "perfect-order": "me03",
+  "phantasmal-flames": "me02",
+  "pitch-black": "me05",
+  "pokemon-go": "swsh10.5",
+  "prismatic-evolutions": "sv08.5",
+  "scarlet-violet": "sv01",
+  "shining-fates": "swsh4.5",
+  "shrouded-fable": "sv06.5",
+  "silver-tempest": "swsh12",
+  "stellar-crown": "sv07",
+  "surging-sparks": "sv08",
+  "sword-shield": "swsh1",
+  "temporal-forces": "sv05",
+  "twilight-masquerade": "sv06",
+  "vivid-voltage": "swsh4",
+  "white-flare": "sv10.5w"
+ },
+ "source": "scripts/build-physical-odds.py (correspondance Poké Life → pokemontcg → TCGdex, reprise sans modification)",
+ "unmapped": [
+  "30th-celebration"
+ ],
+ "unmappedReason": {
+  "30th-celebration": "me55 : extension absente/structure inconnue dans le script d'origine"
+ }
+}
