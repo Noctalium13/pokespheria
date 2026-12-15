@@ -1,7 +1,9 @@
 // Parcours utilisateur du jeu dans Chromium : PC et mobile, thèmes clair et sombre.
 // Usage : node tests/tcg-game/ui-journey.mjs [dossier-captures]
 // Vérifie : chargement sans erreur JS, ouverture d'un booster, révélation, résumé, collection, persistance,
-// reprise d'une ouverture interrompue, export/restauration, thème appliqué, absence de débordement horizontal.
+// reprise d'une ouverture interrompue, export/restauration, thème appliqué, absence de débordement horizontal,
+// packaging, scène d'ouverture (geste, toucher, Passer), animation d'ajout des nouvelles cartes à la collection,
+// réglage « Passer les animations » et absence de perte si la page est rechargée pendant la scène.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -35,24 +37,47 @@ try {
       await page.waitForSelector('a.tile[href="#/era/sv"]');
       await snap('2-eres');
       await page.click('a.tile[href="#/era/sv"]');
-      await page.waitForSelector('a.tile[href="#/set/sv03.5"]');
+      await page.waitForSelector('a.tile[href="#/set/sv03.5"] .pk');
       await snap('3-extensions');
       await page.click('a.tile[href="#/set/sv03.5"]');
-      await page.waitForSelector('.pack');
+      await page.waitForSelector('.pk-slot .pk');
       await snap('4-booster');
       await page.click('text=Ouvrir le booster');
-      await page.waitForSelector('.stage .card');
+      await page.waitForSelector('.op-ov.in .pk-live');
+      // Les cartes sont tirées et sauvegardées avant la scène.
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs), 1, `${tag} tirage sauvegardé avant la scène`);
+      await snap('4b-scene');
+      const box = await page.locator('.op-ov .pk-live').boundingBox();
+      if (device === 'mobile') await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); // toucher le booster
+      else { // geste : glisser le long du haut du booster
+        await page.mouse.move(box.x + 10, box.y + box.height * .1); await page.mouse.down();
+        for (let k = 1; k <= 8; k++) await page.mouse.move(box.x + 10 + k * box.width * .1, box.y + box.height * .1);
+        await page.mouse.up();
+      }
+      await page.waitForSelector('.op-stage.torn');
+      await page.waitForSelector('.stage .card', { timeout: 10000 });
+      assert.equal(await page.$('.op-ov'), null, `${tag} scène fermée`);
       await page.waitForFunction(() => { const i = document.querySelector('.stage .card img'); return !i || i.complete; }, null, { timeout: 10000 }).catch(() => {});
       await page.waitForTimeout(600);
       await snap('5-revelation');
       for (let i = 0; i < 12 && await page.$('.stage'); i++) { await page.click('text=Carte suivante'); await page.waitForTimeout(60); }
       await page.waitForSelector('text=Résumé de l’ouverture');
       assert.equal(await page.locator('.cards .card').count(), 10, `${tag} 10 cartes au résumé`);
+      await page.waitForSelector('.dock.done', { timeout: 15000 });
+      const dock = await page.evaluate(() => ({ added: document.querySelectorAll('.cards .card .added-tag').length, incoming: document.querySelectorAll('.cards .card.incoming').length, plus: document.querySelector('.dock-plus').textContent, count: document.querySelector('.dock-count').textContent, flying: document.querySelectorAll('.card.fly').length }));
+      assert.ok(dock.incoming > 0 && dock.added === dock.incoming, `${tag} nouvelles cartes ajoutées (${dock.added}/${dock.incoming})`);
+      assert.equal(dock.plus, `+${dock.incoming}`, `${tag} compteur d’ajout`);
+      assert.match(dock.count, /^\d+ \/ \d+ cartes différentes$/, `${tag} progression de l’extension`);
+      assert.equal(dock.flying, 0, `${tag} aucune carte restée en vol`);
       await snap('6-resume');
       // Ouverture de 10 boosters sans animation pour peupler la collection.
-      await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pack');
+      await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pk-slot .pk');
       await page.click('.seg button:text-is("10")'); await page.click('text=Ouvrir 10 boosters');
+      await page.waitForSelector('.op-ov.in .op-count');
+      assert.equal(await page.textContent('.op-count'), '×10', `${tag} pile de 10 boosters`);
+      await page.click('.op-actions >> text=Passer');
       await page.waitForSelector('text=10 boosters ouverts');
+      await page.waitForSelector('.dock.done', { timeout: 15000 });
       const packs = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(packs, 11, `${tag} 11 boosters enregistrés`);
       await page.goto(`${base}#/collection/sv01`); await page.waitForSelector('.cards .card');
@@ -68,6 +93,19 @@ try {
       await page.reload(); await page.waitForSelector('.hero');
       const after = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(after, 12, `${tag} reprise appliquée exactement une fois`);
+      // Rechargement pendant la scène : le booster est déjà compté, rien n'est perdu ni doublé.
+      await page.goto(`${base}#/set/sv02`); await page.waitForSelector('.pk-slot .pk');
+      await page.click('text=Ouvrir le booster'); await page.waitForSelector('.op-ov.in');
+      await page.reload(); await page.waitForSelector('.pk-slot .pk');
+      const reloaded = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')));
+      assert.equal(reloaded.stats.packs, 13, `${tag} booster conservé malgré le rechargement`);
+      assert.equal(reloaded.inProgress, undefined, `${tag} aucune ouverture en suspens`);
+      // « Passer les animations » : ni scène ni envol, état final immédiat.
+      await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.settings.skipAnimations = true; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
+      await page.goto(`${base}#/set/sv03`); await page.reload(); await page.waitForSelector('.pk-slot .pk');
+      await page.click('text=Ouvrir le booster');
+      await page.waitForSelector('.dock.done', { timeout: 5000 });
+      assert.equal(await page.$('.op-ov'), null, `${tag} pas de scène quand les animations sont passées`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, `${tag} débordement horizontal ${overflow}px`);
       assert.deepEqual(errors, [], `${tag} erreurs JS`);

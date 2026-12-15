@@ -27,6 +27,7 @@ Le jeu **n'est pas déployé** : la commande de build de `wrangler.jsonc` ne cop
 | Moteur | `tcg-game/engine/booster-engine.mjs` | Tirage (sfc32 + graine), sans remise par emplacement, modes personnalisés non destructifs, taux théoriques. |
 | Collection | `tcg-game/engine/collection-store.mjs` | Ouvertures idempotentes (`opId`), reprise après coupure, fusion PC/mobile, export/restauration SHA-256. |
 | Interface | `tcg-game/index.html`, `app.mjs`, `styles.css` | Accueil, ères, extensions, booster, révélation, résumé, collection, classeurs, statistiques, succès, paramètres. |
+| Effets | `tcg-game/fx.mjs` | Packaging des boosters, scène d’ouverture (glisser, toucher, Entrée ou bouton ; « Passer »), envol des nouvelles cartes vers la collection. Le tirage est sauvegardé avant la scène ; « Passer les animations » et la réduction des animations du système affichent directement l’état final. |
 | Base | `supabase/tcg-game/0001_tcg_game_init.sql` (+ `.down.sql`) | **Brouillon non appliqué** : tables `tcg_game_*`, RLS propriétaire, fonction transactionnelle idempotente. |
 | Production | `wrangler.jsonc` copie `tcg-game/` dans `dist/` | Jeu servi à `/tcg-game/` (non lié depuis le site, `noindex`), mis en production avec l’accord de l’utilisateur du 2026-12-15. |
 | CI | `docs/tcg-game/workflow/tcg-game.yml` (à copier dans `.github/workflows/` : le jeton Dev Center n’a pas le droit « workflows ») | Tests, reproductibilité, validation statistique, migration, navigateur. Aucun déploiement. |
@@ -55,6 +56,7 @@ Un **taux individuel** n'est jamais « officiel » : les sources publiques donne
 | TCGdex cards-database (révision dans `catalog/manifest.json`) | Catalogue, raretés, variantes | MIT (fichier LICENSE du dépôt) |
 | Poké Life — pull-rate evidence registry | Taux par groupe de rareté, comptages, IC95 | CC BY 4.0 (page /data/) ; robots.txt : `Allow: /`, `Disallow: /api/` |
 | Recherche de composition (`data/tcg-game/research/`) | Profils d'ère | Synthèse de sources citées ; plusieurs pages bloquées par le réseau de la session, faits marqués `[search-snippet only]` à vérifier |
+| Packaging des boosters | Création originale (CSS) | Aucun visuel officiel de booster reproduit : film coloré par ère, logo de l’extension et illustration d’une carte de l’extension affichés comme ailleurs dans le jeu |
 | Illustrations et logos (assets.tcgdex.net) | Affichage uniquement, non copiés | Même mécanisme que le module Cartes existant ; droits des illustrations non établis pour une diffusion publique (cf. docs/image-sources.md) |
 
 Pokémon et les noms associés sont des marques de leurs détenteurs. Le caractère privé et gratuit du projet n'est pas considéré comme une autorisation.
