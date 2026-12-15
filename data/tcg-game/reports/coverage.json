@@ -1,0 +1,300 @@
+{
+ "asOf": "2026-12-15",
+ "definitions": {
+  "boosterSets": "extensions dotées d’une définition de booster standard (hors promos, kits, sous-ensembles)",
+  "catalogue.cards": "cartes du catalogue international TCGdex (révision 53ef0d2faf), Pocket exclu. Ce n’est PAS le périmètre total réel : TCGdex lui-même n’est pas garanti exhaustif.",
+  "images.*": "entrées du catalogue multilingue existant data/tcg-cards (par langue), images manquantes déclarées par ce catalogue",
+  "rates.*": "couples carte|variante de l’édition par défaut des extensions jouables, par catégorie de taux individuel",
+  "reachable": "cartes atteignables par au moins une issue du booster de leur extension"
+ },
+ "perLanguage": {
+  "de": {
+   "cards": 20906,
+   "missingImages": 5506,
+   "sets": 166
+  },
+  "en": {
+   "cards": 23919,
+   "missingImages": 1788,
+   "sets": 221
+  },
+  "es": {
+   "cards": 17110,
+   "missingImages": 2249,
+   "sets": 160
+  },
+  "fr": {
+   "cards": 22846,
+   "missingImages": 4115,
+   "sets": 203
+  },
+  "it": {
+   "cards": 15874,
+   "missingImages": 1166,
+   "sets": 194
+  },
+  "ja": {
+   "cards": 13361,
+   "missingImages": 9351,
+   "sets": 204
+  },
+  "ko": {
+   "cards": 239,
+   "missingImages": 239,
+   "sets": 95
+  },
+  "pl": {
+   "cards": 0,
+   "missingImages": 0,
+   "sets": 2
+  },
+  "pt": {
+   "cards": 14196,
+   "missingImages": 1164,
+   "sets": 126
+  }
+ },
+ "perSerie": [
+  {
+   "boosterSets": 0,
+   "cards": 1,
+   "observedSets": 0,
+   "reachableInBoosters": 0,
+   "serie": "misc",
+   "sets": 2,
+   "withRarity": 1,
+   "withVariants": 1
+  },
+  {
+   "boosterSets": 5,
+   "cards": 494,
+   "observedSets": 0,
+   "reachableInBoosters": 441,
+   "serie": "base",
+   "sets": 7,
+   "withRarity": 494,
+   "withVariants": 494
+  },
+  {
+   "boosterSets": 2,
+   "cards": 264,
+   "observedSets": 0,
+   "reachableInBoosters": 264,
+   "serie": "gym",
+   "sets": 2,
+   "withRarity": 264,
+   "withVariants": 264
+  },
+  {
+   "boosterSets": 4,
+   "cards": 383,
+   "observedSets": 0,
+   "reachableInBoosters": 365,
+   "serie": "neo",
+   "sets": 5,
+   "withRarity": 383,
+   "withVariants": 383
+  },
+  {
+   "boosterSets": 1,
+   "cards": 110,
+   "observedSets": 0,
+   "reachableInBoosters": 110,
+   "serie": "lc",
+   "sets": 1,
+   "withRarity": 110,
+   "withVariants": 110
+  },
+  {
+   "boosterSets": 3,
+   "cards": 542,
+   "observedSets": 0,
+   "reachableInBoosters": 533,
+   "serie": "ecard",
+   "sets": 5,
+   "withRarity": 533,
+   "withVariants": 542
+  },
+  {
+   "boosterSets": 16,
+   "cards": 1727,
+   "observedSets": 0,
+   "reachableInBoosters": 1694,
+   "serie": "ex",
+   "sets": 18,
+   "withRarity": 1722,
+   "withVariants": 1727
+  },
+  {
+   "boosterSets": 0,
+   "cards": 193,
+   "observedSets": 0,
+   "reachableInBoosters": 0,
+   "serie": "pop",
+   "sets": 10,
+   "withRarity": 193,
+   "withVariants": 193
+  },
+  {
+   "boosterSets": 0,
+   "cards": 475,
+   "observedSets": 0,
+   "reachableInBoosters": 0,
+   "serie": "tk",
+   "sets": 20,
+   "withRarity": 251,
+   "withVariants": 234
+  },
+  {
+   "boosterSets": 7,
+   "cards": 900,
+   "observedSets": 0,
+   "reachableInBoosters": 844,
+   "serie": "dp",
+   "sets": 8,
+   "withRarity": 900,
+   "withVariants": 900
+  },
+  {
+   "boosterSets": 4,
+   "cards": 542,
+   "observedSets": 0,
+   "reachableInBoosters": 526,
+   "serie": "pl",
+   "sets": 5,
+   "withRarity": 526,
+   "withVariants": 542
+  },
+  {
+   "boosterSets": 4,
+   "cards": 439,
+   "observedSets": 0,
+   "reachableInBoosters": 411,
+   "serie": "hgss",
+   "sets": 5,
+   "withRarity": 439,
+   "withVariants": 439
+  },
+  {
+   "boosterSets": 1,
+   "cards": 106,
+   "observedSets": 0,
+   "reachableInBoosters": 98,
+   "serie": "col",
+   "sets": 1,
+   "withRarity": 106,
+   "withVariants": 106
+  },
+  {
+   "boosterSets": 11,
+   "cards": 1437,
+   "observedSets": 0,
+   "reachableInBoosters": 1310,
+   "serie": "bw",
+   "sets": 14,
+   "withRarity": 1437,
+   "withVariants": 1338
+  },
+  {
+   "boosterSets": 0,
+   "cards": 259,
+   "observedSets": 0,
+   "reachableInBoosters": 0,
+   "serie": "mc",
+   "sets": 15,
+   "withRarity": 0,
+   "withVariants": 259
+  },
+  {
+   "boosterSets": 14,
+   "cards": 1932,
+   "observedSets": 0,
+   "reachableInBoosters": 1670,
+   "serie": "xy",
+   "sets": 17,
+   "withRarity": 1892,
+   "withVariants": 85
+  },
+  {
+   "boosterSets": 15,
+   "cards": 2918,
+   "observedSets": 0,
+   "reachableInBoosters": 2558,
+   "serie": "sm",
+   "sets": 18,
+   "withRarity": 2918,
+   "withVariants": 422
+  },
+  {
+   "boosterSets": 16,
+   "cards": 3675,
+   "observedSets": 13,
+   "reachableInBoosters": 3000,
+   "serie": "swsh",
+   "sets": 26,
+   "withRarity": 3670,
+   "withVariants": 3675
+  },
+  {
+   "boosterSets": 16,
+   "cards": 3698,
+   "observedSets": 16,
+   "reachableInBoosters": 3410,
+   "serie": "sv",
+   "sets": 19,
+   "withRarity": 3664,
+   "withVariants": 3698
+  },
+  {
+   "boosterSets": 7,
+   "cards": 1446,
+   "observedSets": 7,
+   "reachableInBoosters": 1120,
+   "serie": "me",
+   "sets": 11,
+   "withRarity": 1416,
+   "withVariants": 1446
+  }
+ ],
+ "percentages": {
+  "cardsWithRarity": 97.11,
+  "cardsWithVariants": 78.26,
+  "imagesPresent": 80.09,
+  "ratesKnownIndividually": 48.2,
+  "reachableInBoosterSets": 99.88
+ },
+ "totals": {
+  "anomaliesBoosters": 62,
+  "boosterCompositionsDocumented": 16,
+  "boosterSets": 126,
+  "boosterSetsObserved": 36,
+  "cards": 21541,
+  "cardsInBoosterSets": 18376,
+  "cardsReachable": 18354,
+  "cardsWithRarity": 20919,
+  "cardsWithVariants": 16858,
+  "duplicateSetIds": 7,
+  "erasAsiaIdentified": 18,
+  "erasIdentified": 20,
+  "imagesExpected": 128451,
+  "imagesMissing": 25578,
+  "languagesInExistingCatalogue": 9,
+  "rates": {
+   "market": 0,
+   "observed": 0,
+   "official": 0,
+   "reconstructed": 0,
+   "statistical": 14917,
+   "unknown": 16033
+  },
+  "setsAsia": 346,
+  "setsExcludedFromBoosters": 83,
+  "setsInternational": 209,
+  "sourcesVerified": 3,
+  "variantsIdentified": 31326
+ },
+ "warnings": [
+  "Aucun pourcentage ne représente une couverture du TCG réel : le périmètre total est inconnu.",
+  "Aucun taux individuel n’est officiel : les taux officiels publiés portent sur des raretés/emplacements, la répartition carte par carte est estimée."
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "actions": [
+  {
+   "id": "TCGV-DATA-OBS-base",
+   "priority": "high",
+   "reason": "5 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère base"
+  },
+  {
+   "id": "TCGV-DATA-OBS-gym",
+   "priority": "high",
+   "reason": "2 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère gym"
+  },
+  {
+   "id": "TCGV-DATA-OBS-neo",
+   "priority": "high",
+   "reason": "4 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère neo"
+  },
+  {
+   "id": "TCGV-DATA-OBS-lc",
+   "priority": "high",
+   "reason": "1 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère lc"
+  },
+  {
+   "id": "TCGV-DATA-OBS-ecard",
+   "priority": "high",
+   "reason": "3 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère ecard"
+  },
+  {
+   "id": "TCGV-DATA-OBS-ex",
+   "priority": "high",
+   "reason": "16 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère ex"
+  },
+  {
+   "id": "TCGV-DATA-VAR-tk",
+   "priority": "medium",
+   "reason": "variantes non renseignées par la source : déduites par règle",
+   "title": "Compléter les variantes de 241 cartes (tk)"
+  },
+  {
+   "id": "TCGV-DATA-OBS-dp",
+   "priority": "high",
+   "reason": "7 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère dp"
+  },
+  {
+   "id": "TCGV-DATA-OBS-pl",
+   "priority": "high",
+   "reason": "4 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère pl"
+  },
+  {
+   "id": "TCGV-DATA-OBS-hgss",
+   "priority": "high",
+   "reason": "4 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère hgss"
+  },
+  {
+   "id": "TCGV-DATA-OBS-col",
+   "priority": "high",
+   "reason": "1 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère col"
+  },
+  {
+   "id": "TCGV-DATA-OBS-bw",
+   "priority": "high",
+   "reason": "11 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère bw"
+  },
+  {
+   "id": "TCGV-DATA-VAR-bw",
+   "priority": "medium",
+   "reason": "variantes non renseignées par la source : déduites par règle",
+   "title": "Compléter les variantes de 99 cartes (bw)"
+  },
+  {
+   "id": "TCGV-DATA-OBS-xy",
+   "priority": "high",
+   "reason": "14 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère xy"
+  },
+  {
+   "id": "TCGV-DATA-VAR-xy",
+   "priority": "medium",
+   "reason": "variantes non renseignées par la source : déduites par règle",
+   "title": "Compléter les variantes de 1847 cartes (xy)"
+  },
+  {
+   "id": "TCGV-DATA-OBS-sm",
+   "priority": "high",
+   "reason": "15 extensions jouables, 0 observée : taux hypothétiques",
+   "title": "Trouver des comptages d'ouvertures réels pour l'ère sm"
+  },
+  {
+   "id": "TCGV-DATA-VAR-sm",
+   "priority": "medium",
+   "reason": "variantes non renseignées par la source : déduites par règle",
+   "title": "Compléter les variantes de 2496 cartes (sm)"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-hgss1",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "1 carte(s) de hgss1 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-hgss2",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "1 carte(s) de hgss2 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-hgss3",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "1 carte(s) de hgss3 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-col1",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "8 carte(s) de col1 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-bw11",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "5 carte(s) de bw11 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-xy8",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "1 carte(s) de xy8 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-swsh4",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "1 carte(s) de swsh4 hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-sv10.5b",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "2 carte(s) de sv10.5b hors de tout emplacement"
+  },
+  {
+   "id": "TCGV-BOOST-UNREACH-sv10.5w",
+   "priority": "medium",
+   "reason": "méthode d’obtention à documenter (produit spécial, sous-ensemble, rareté non modélisée)",
+   "title": "2 carte(s) de sv10.5w hors de tout emplacement"
+  }
+ ],
+ "asOf": "2026-12-15",
+ "generatedBy": "scripts/tcg-game/build-rates-and-coverage.mjs"
+}

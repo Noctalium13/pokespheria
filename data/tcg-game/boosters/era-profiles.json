@@ -1,0 +1,1186 @@
+{
+ "schema": "pokespheria.tcg-game.era-profiles/1",
+ "updated": "2026-12-15",
+ "notes": [
+  "Profils de composition par ère pour les boosters anglais/internationaux. Les sources et incertitudes détaillées sont dans data/tcg-game/research/booster-compositions.research.json.",
+  "reliability : official | reconstructed | observed | statistical | market | hypothesis | unknown. Une valeur 'hypothesis' n'est jamais présentée comme historique.",
+  "pick.variant désigne la finition imprimée ; pick.rarities les raretés TCGdex admises ; 'group:<id>' renvoie aux groupes observés de data/physical-odds.json (Poké Life, CC BY 4.0).",
+  "Les cartes Énergie de base non numérotées et les cartes à code (SL et suivantes) ne font pas partie du catalogue : elles sont listées en 'fillers' et ne sont jamais ajoutées à la collection.",
+  "Composition française supposée identique à l'anglaise : aucune différence documentée trouvée (hypothèse, à vérifier)."
+ ],
+ "rareRarities": [
+  "Rare",
+  "Holo Rare",
+  "Rare Holo",
+  "Rare Holo LV.X",
+  "Rare PRIME",
+  "LEGEND",
+  "Ultra Rare",
+  "Secret Rare",
+  "Shiny rare",
+  "Holo Rare V",
+  "Holo Rare VMAX",
+  "Holo Rare VSTAR",
+  "Radiant Rare",
+  "Amazing Rare",
+  "Classic Collection",
+  "Double rare",
+  "Illustration rare",
+  "Special illustration rare",
+  "Hyper rare",
+  "ACE SPEC Rare",
+  "Shiny Ultra Rare",
+  "Black White Rare",
+  "Mega Hyper Rare",
+  "Mega Attack Rare",
+  "Pikachu Rare",
+  "RGB Rare",
+  "Futuristic Rare",
+  "Rare Shining",
+  "Prism Star"
+ ],
+ "profiles": {
+  "wotc": {
+   "label": "Wizards of the Coast (1999–2002)",
+   "series": [
+    "base",
+    "gym",
+    "neo"
+   ],
+   "packSize": 11,
+   "editions": [
+    "unlimited",
+    "1st-edition"
+   ],
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 7,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed",
+       "note": "7 communes, Énergies de base incluses (numérotées dans ces extensions). Les sources divergent entre 1 et 2 Énergies : la fréquence découle ici de la taille du lot."
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "rare-holo",
+       "weight": 0.3333,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "statistical",
+       "note": "Environ 1 rare sur 3 holographique : estimation communautaire, non officielle."
+      },
+      {
+       "id": "rare",
+       "weight": 0.6667,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "statistical"
+      }
+     ]
+    }
+   ],
+   "fillers": []
+  },
+  "lc": {
+   "label": "Legendary Collection (2002)",
+   "series": [
+    "lc"
+   ],
+   "packSize": 11,
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 6,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "reverse",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis",
+       "note": "Répartition des raretés dans l'emplacement inversé inconnue : uniforme par carte."
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "rare-holo",
+       "weight": 0.3333,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis",
+       "note": "Ratio repris de l'ère WotC sans source propre."
+      },
+      {
+       "id": "rare",
+       "weight": 0.6667,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    }
+   ],
+   "fillers": []
+  },
+  "ecard": {
+   "label": "e-Card (2002–2003)",
+   "series": [
+    "ecard"
+   ],
+   "packSize": 9,
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 5,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 2,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "reverse",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis",
+       "note": "Inversée de toute rareté ; répartition par rareté inconnue."
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "rare-holo",
+       "weight": 0.3,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "statistical",
+       "note": "Environ 1 sur 3,3 (Aquapolis) : estimation communautaire."
+      },
+      {
+       "id": "rare",
+       "weight": 0.7,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "statistical"
+      }
+     ]
+    }
+   ],
+   "fillers": []
+  },
+  "ex": {
+   "label": "EX (2003–2007)",
+   "series": [
+    "ex"
+   ],
+   "packSize": 9,
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 5,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 2,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "reverse",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "rare-holo",
+       "weight": 0.3333,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis",
+       "note": "Inclut ex et Étoiles d'or de manière uniforme : sur-représentation probable des cartes ex (1 sur 6 observé pour EX Dragon, communautaire)."
+      },
+      {
+       "id": "rare",
+       "weight": 0.6667,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    }
+   ],
+   "fillers": []
+  },
+  "dp": {
+   "label": "Diamant & Perle, Platine, HeartGold SoulSilver, Appel des Légendes (2007–2011)",
+   "series": [
+    "dp",
+    "pl",
+    "hgss",
+    "col"
+   ],
+   "packSize": 10,
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 5,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "prime",
+       "weight": 0.1389,
+       "pick": {
+        "rarities": [
+         "Rare PRIME"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "statistical",
+       "note": "Prime à la place de l'inversée : ~5 par boîte de 36 (Triomphe), communautaire. Ignoré si l'extension n'en contient pas."
+      },
+      {
+       "id": "reverse",
+       "weight": 0.8611,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "lvx",
+       "weight": 0.0556,
+       "pick": {
+        "rarities": [
+         "Rare Holo LV.X"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "statistical",
+       "note": "~1 sur 18 (Platine, Rivaux Émergents), communautaire."
+      },
+      {
+       "id": "legend",
+       "weight": 0.0833,
+       "pick": {
+        "rarities": [
+         "LEGEND"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "statistical",
+       "note": "~1 sur 12 (HGSS), communautaire ; les deux moitiés d'une LÉGENDE sont traitées comme deux cartes distinctes."
+      },
+      {
+       "id": "rare-holo",
+       "weight": 0.287,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis"
+      },
+      {
+       "id": "rare",
+       "weight": 0.5741,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    }
+   ],
+   "fillers": []
+  },
+  "bwxy": {
+   "label": "Noir & Blanc, XY (2011–2016)",
+   "series": [
+    "bw",
+    "xy"
+   ],
+   "packSize": 10,
+   "reliability": "hypothesis",
+   "slots": [
+    {
+     "id": "common",
+     "count": 5,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "reverse",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "ultra",
+       "weight": 0.1111,
+       "pick": {
+        "rarities": [
+         "Ultra Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis",
+       "note": "EX, Full Art, BREAK, Méga : taux non documenté, hypothèse 1 sur 9."
+      },
+      {
+       "id": "secret",
+       "weight": 0.0278,
+       "pick": {
+        "rarities": [
+         "Secret Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis",
+       "note": "Hypothèse 1 sur 36."
+      },
+      {
+       "id": "rare-holo",
+       "weight": 0.287,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis"
+      },
+      {
+       "id": "rare",
+       "weight": 0.5741,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    }
+   ],
+   "fillers": [
+    "code-card"
+   ]
+  },
+  "sm": {
+   "label": "Soleil & Lune (2017–2019)",
+   "series": [
+    "sm"
+   ],
+   "packSize": 10,
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 5,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "reverse",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "ultra",
+       "weight": 0.15,
+       "pick": {
+        "rarities": [
+         "Ultra Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis",
+       "note": "GX et Full Art : ordre de grandeur 1 sur 6,6 observé pour les GX de Destinées Occultes ; non transposable tel quel."
+      },
+      {
+       "id": "secret",
+       "weight": 0.04,
+       "pick": {
+        "rarities": [
+         "Secret Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis"
+      },
+      {
+       "id": "rare-holo",
+       "weight": 0.27,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "hypothesis"
+      },
+      {
+       "id": "rare",
+       "weight": 0.54,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare",
+         "Rare Holo"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    }
+   ],
+   "fillers": [
+    "basic-energy",
+    "code-card"
+   ]
+  },
+  "swsh": {
+   "label": "Épée & Bouclier (2020–2023)",
+   "series": [
+    "swsh"
+   ],
+   "packSize": 10,
+   "reliability": "reconstructed",
+   "slots": [
+    {
+     "id": "common",
+     "count": 5,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "reconstructed"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "group:radiant-rare",
+       "group": "radiant-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "reverse",
+       "remainder": true,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "group:*",
+       "groupsExcept": [
+        "radiant-rare",
+        "trainer-gallery",
+        "tg-v-trainer",
+        "tg-non-v",
+        "tg-gold-vmax",
+        "galarian-gallery",
+        "gg-v-trainer",
+        "gg-non-v",
+        "gg-gold",
+        "shiny-rare",
+        "shiny-v"
+       ],
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed",
+       "note": "Chaque groupe observé (V, VMAX, Full Art, alternatives, arc-en-ciel, or…) devient une issue de l'emplacement rare avec son taux par booster. Les Rares Magnifiques (amazing-rare) sont placées ici par hypothèse d'emplacement."
+      },
+      {
+       "id": "other-hits",
+       "catchAll": true,
+       "pick": {
+        "rarities": [
+         "Ultra Rare",
+         "Secret Rare",
+         "Holo Rare V",
+         "Holo Rare VMAX",
+         "Holo Rare VSTAR",
+         "Amazing Rare",
+         "Classic Collection",
+         "Rare Holo",
+         "Holo Rare"
+        ],
+        "variant": "holo"
+       },
+       "rawGroupsExcept": [
+        "radiant-rare",
+        "trainer-gallery",
+        "tg-v-trainer",
+        "tg-non-v",
+        "tg-gold-vmax",
+        "galarian-gallery",
+        "gg-v-trainer",
+        "gg-non-v",
+        "gg-gold",
+        "shiny-rare",
+        "shiny-v",
+        "holo-energy",
+        "texture-energy",
+        "poke-ball-pattern",
+        "master-ball-pattern",
+        "classic-collection"
+       ],
+       "reliability": "statistical",
+       "note": "Taux cumulé des groupes Poké Life sans correspondance de numéros (Full Art V, alternatives, Full Art Dresseur…) réparti uniformément sur les cartes à forte rareté encore non attribuées de l'extension. Sans registre : médiane des extensions observées."
+      },
+      {
+       "id": "rare-holo-or-rare",
+       "remainder": true,
+       "pick": {
+        "rarities": [
+         "Rare",
+         "Holo Rare"
+        ],
+        "variant": "any-booster"
+       },
+       "reliability": "hypothesis",
+       "note": "Partage holo / non holo du reste inconnu : uniforme par couple carte-variante."
+      }
+     ]
+    }
+   ],
+   "fillers": [
+    "basic-energy",
+    "code-card"
+   ],
+   "groupFallbackRarity": {
+    "pokemon-v": "Holo Rare V",
+    "pokemon-vmax": "Holo Rare VMAX",
+    "pokemon-vstar": "Holo Rare VSTAR",
+    "radiant-rare": "Radiant Rare",
+    "amazing-rare": "Amazing Rare",
+    "rainbow-rare": "Secret Rare",
+    "gold-rare": "Secret Rare"
+   }
+  },
+  "sv": {
+   "label": "Écarlate & Violet, Méga-Évolution (2023–)",
+   "series": [
+    "sv",
+    "me"
+   ],
+   "packSize": 10,
+   "reliability": "official",
+   "slots": [
+    {
+     "id": "common",
+     "count": 4,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "common",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Common"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "official"
+      }
+     ]
+    },
+    {
+     "id": "uncommon",
+     "count": 3,
+     "unique": true,
+     "outcomes": [
+      {
+       "id": "uncommon",
+       "weight": 1,
+       "pick": {
+        "rarities": [
+         "Uncommon"
+        ],
+        "variant": "normal"
+       },
+       "reliability": "official"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "group:ace-spec",
+       "group": "ace-spec",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed",
+       "note": "Emplacement de l'ACE SPEC (1re inversée) : hypothèse d'emplacement, taux observé."
+      },
+      {
+       "id": "group:shiny-rare",
+       "group": "shiny-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed",
+       "note": "Destinées de Paldea : emplacement supposé (1re inversée)."
+      },
+      {
+       "id": "group:shiny-ultra-rare",
+       "group": "shiny-ultra-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed",
+       "note": "Emplacement supposé."
+      },
+      {
+       "id": "reverse",
+       "remainder": true,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "official"
+      }
+     ]
+    },
+    {
+     "id": "reverse-or-hit",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "group:illustration-rare",
+       "group": "illustration-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "group:special-illustration-rare",
+       "group": "special-illustration-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "group:hyper-rare",
+       "group": "hyper-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "group:mega-hyper-rare",
+       "group": "mega-hyper-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "group:mega-attack-rare",
+       "group": "mega-attack-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "reverse",
+       "remainder": true,
+       "pick": {
+        "rarities": [
+         "Common",
+         "Uncommon",
+         "Rare"
+        ],
+        "variant": "reverse"
+       },
+       "reliability": "official"
+      }
+     ]
+    },
+    {
+     "id": "rare",
+     "count": 1,
+     "outcomes": [
+      {
+       "id": "group:double-rare",
+       "group": "double-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "group:ultra-rare",
+       "group": "ultra-rare",
+       "pick": {
+        "variant": "holo"
+       },
+       "reliability": "observed"
+      },
+      {
+       "id": "rare",
+       "remainder": true,
+       "pick": {
+        "rarities": [
+         "Rare"
+        ],
+        "variant": "holo"
+       },
+       "reliability": "official",
+       "note": "Les Rares sont holographiques depuis Écarlate & Violet."
+      }
+     ]
+    }
+   ],
+   "fillers": [
+    "basic-energy",
+    "code-card"
+   ],
+   "groupFallbackRarity": {
+    "double-rare": "Double rare",
+    "ultra-rare": "Ultra Rare",
+    "illustration-rare": "Illustration rare",
+    "special-illustration-rare": "Special illustration rare",
+    "hyper-rare": "Hyper rare",
+    "ace-spec": "ACE SPEC Rare",
+    "mega-hyper-rare": "Mega Hyper Rare",
+    "mega-attack-rare": "Mega Attack Rare",
+    "shiny-rare": "Shiny rare",
+    "shiny-ultra-rare": "Shiny Ultra Rare"
+   }
+  }
+ }
+}
