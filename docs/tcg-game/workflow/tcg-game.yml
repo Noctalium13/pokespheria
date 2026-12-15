@@ -1,0 +1,63 @@
+name: TCG virtual collection (PS-TCGV)
+# Chantier indépendant du jeu de collection virtuelle : tests uniquement, AUCUN déploiement.
+# Déclenché seulement par les fichiers du module pour ne pas relancer les traitements existants.
+on:
+  workflow_dispatch:
+    inputs:
+      packs:
+        description: Boosters simulés par édition et par extension
+        default: '20000'
+  push:
+    branches: ['ia/tcg-virtual-collection']
+    paths: ['tcg-game/**', 'scripts/tcg-game/**', 'tests/tcg-game/**', 'data/tcg-game/**', 'supabase/tcg-game/**', '.github/workflows/tcg-game.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tcg-game-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  data-and-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests unitaires (moteur, collection, cohérence des définitions)
+        run: node --test tests/tcg-game/*.test.mjs
+      - name: Définitions et rapports reproductibles (aucun écart attendu)
+        run: |
+          node scripts/tcg-game/build-booster-definitions.mjs
+          node scripts/tcg-game/build-rates-and-coverage.mjs
+          git diff --exit-code -- data/tcg-game/boosters data/tcg-game/rates data/tcg-game/reports/coverage.json data/tcg-game/reports/next-actions.json docs/tcg-game/coverage.md
+      - name: Validation statistique du moteur
+        run: node scripts/tcg-game/validate-engine.mjs --packs "${{ github.event.inputs.packs || '20000' }}" --out engine-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tcg-game-engine-validation
+          path: engine-validation.json
+          retention-days: 14
+  migration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migration Supabase sur PostgreSQL jetable (aucune connexion à la production)
+        run: |
+          sudo systemctl start postgresql.service
+          bash tests/tcg-game/migration-test.sh
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      # Sans captures : elles contiendraient des illustrations tierces, interdites en artefact public (AGENTS.md).
+      - name: Parcours PC et mobile, thèmes clair et sombre
+        run: node tests/tcg-game/ui-journey.mjs
