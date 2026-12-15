@@ -7,6 +7,6 @@
     "directory": "./dist"
   },
   "build": {
-    "command": "rm -rf dist && mkdir -p dist && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png tcg-browser.js tcg-catalog.js tcg-sync.js dist/ && cp -R assets data dist/"
+    "command": "rm -rf dist && mkdir -p dist && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png tcg-browser.js tcg-catalog.js tcg-sync.js dist/ && cp -R assets data tcg-game dist/"
   }
 }
