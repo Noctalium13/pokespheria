@@ -28,6 +28,7 @@ Le jeu **n'est pas déployé** : la commande de build de `wrangler.jsonc` ne cop
 | Collection | `tcg-game/engine/collection-store.mjs` | Ouvertures idempotentes (`opId`), reprise après coupure, fusion PC/mobile, export/restauration SHA-256. |
 | Interface | `tcg-game/index.html`, `app.mjs`, `styles.css` | Accueil, ères, extensions, booster, révélation, résumé, collection, classeurs, statistiques, succès, paramètres. |
 | Base | `supabase/tcg-game/0001_tcg_game_init.sql` (+ `.down.sql`) | **Brouillon non appliqué** : tables `tcg_game_*`, RLS propriétaire, fonction transactionnelle idempotente. |
+| Production | `wrangler.jsonc` copie `tcg-game/` dans `dist/` | Jeu servi à `/tcg-game/` (non lié depuis le site, `noindex`), mis en production avec l’accord de l’utilisateur du 2026-12-15. |
 | CI | `docs/tcg-game/workflow/tcg-game.yml` (à copier dans `.github/workflows/` : le jeton Dev Center n’a pas le droit « workflows ») | Tests, reproductibilité, validation statistique, migration, navigateur. Aucun déploiement. |
 
 ## Niveaux de fiabilité
