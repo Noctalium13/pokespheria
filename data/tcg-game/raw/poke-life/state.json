@@ -1,0 +1,37 @@
+{
+ "files": {
+  "/data/datasets.csv": {
+   "bytes": 18207,
+   "etag": "\"5a9b3564d9706b6b072bf4765593c1bc\"",
+   "lastModified": null,
+   "retrieved": "2026-12-15",
+   "sha256": "8bf943e7b2cccdddcc2012dc04de9f80d070d0ee9b377dba441603bca96b34d7",
+   "stored": "2026-12-15/datasets.csv",
+   "url": "https://www.poke-life.com/data/datasets.csv"
+  },
+  "/data/evidence.json": {
+   "bytes": 137180,
+   "etag": "W/\"fbb9b59000c3f37c0c9077eb50e2ed0d\"",
+   "lastModified": null,
+   "retrieved": "2026-12-15",
+   "sha256": "7d3177c67633b9be0d8a9628d62f8c04e49f57bec31770c535d7fcd764a31871",
+   "stored": "2026-12-15/evidence.json",
+   "url": "https://www.poke-life.com/data/evidence.json"
+  },
+  "/data/pull-rates.csv": {
+   "bytes": 29397,
+   "etag": "\"291c0375e30e93cf92a5c20d14f61dc5\"",
+   "lastModified": null,
+   "retrieved": "2026-12-15",
+   "sha256": "dfaabcb9b3b6608b8f76f280d4e54738c0649ec01773cb2f5cdc3c3f24e1716d",
+   "stored": "2026-12-15/pull-rates.csv",
+   "url": "https://www.poke-life.com/data/pull-rates.csv"
+  }
+ },
+ "source": {
+  "attribution": "Poké Life (poke-life.com), CC BY 4.0",
+  "license": "CC BY 4.0",
+  "name": "Poké Life — Pokémon TCG pull-rate evidence registry",
+  "url": "https://www.poke-life.com/data/"
+ }
+}
