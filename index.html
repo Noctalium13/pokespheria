@@ -237,9 +237,27 @@ footer{background:var(--card);border-color:var(--line)}
 @media(max-width:600px){#editor #editArt{width:128px;height:128px}#exploreDialog .exploreHeader{padding:10px}#physicalDialog,#pocketDialog,#itemsDialog,#exploreDialog{max-width:100%}#cloudDialog,#trainerDialog,#rulesDialog{padding:16px}footer button{min-width:0;overflow-wrap:anywhere}}
 </style>
 <style id="pocket-odds-style">
-#pocketList:has(>.pocket-odds){display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
-#pocketList:has(>.pocket-odds)>:is(button,h3){justify-self:start;margin:0}
-#pocketList:has(>.pocket-odds)>img{max-width:230px;margin:0 auto!important}
+dialog.card-popup{
+ position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;color:var(--text);
+ width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;overscroll-behavior:contain
+}
+dialog.card-popup[open]{display:grid;place-items:center;grid-template-columns:minmax(0,1fr)}
+dialog.card-popup::backdrop{background:rgba(1,10,28,.62);backdrop-filter:blur(3px)}
+dialog.card-popup>section{
+ box-sizing:border-box;width:min(960px,calc(100% - clamp(40px,7vw,100px)));max-height:calc(100dvh - 48px);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:clamp(12px,2vw,24px);
+ border:1px solid var(--edge);border-radius:20px;background:var(--panel);color:var(--text);
+ box-shadow:0 24px 80px #0006;overflow-wrap:anywhere
+}
+dialog.card-popup .sheet-back,.tcg-view .tcg-body .extension-back,#pocketList>.extension-back{
+ justify-self:start;align-self:start;width:fit-content;min-height:44px;padding:8px 16px;border-radius:12px
+}
+dialog.card-popup .sheet-back{position:sticky;top:0;z-index:2;background:#1257ce;color:white}
+html:has(.card-popup[open]),.tcg-view:has(.card-popup[open]),#pocketDialog:has(.card-popup[open]){overflow:hidden}
+
+.pocket-sheet{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+.pocket-sheet>:is(button,h3){justify-self:start;margin:0}
+.pocket-sheet>img{max-width:230px;margin:0 auto!important}
 #pocketList .pocket-odds{box-sizing:border-box;min-width:0;display:grid;gap:12px;padding:clamp(12px,2vw,22px);border:1px solid var(--edge);background:var(--panel);color:var(--text);border-radius:18px;font-size:15px;line-height:1.38}
 .pocket-odds :is(h4,p,fieldset){margin:0}
 .pocket-odds h4{font-size:20px;letter-spacing:-.4px}
@@ -260,9 +278,9 @@ footer{background:var(--card);border-color:var(--line)}
 .pocket-odds details p{margin:8px 0}
 .pocket-odds summary{cursor:pointer;color:var(--foil);font-weight:650}
 @media(min-width:800px){
- #pocketList:has(>.pocket-odds){grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:24px}
- #pocketList:has(>.pocket-odds)>:is(button,h3,.generalCard){grid-column:1/-1}
- #pocketList:has(>.pocket-odds)>img{grid-column:1;max-width:100%;align-self:center}
+ .pocket-sheet{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:24px}
+ .pocket-sheet>:is(button,h3,.generalCard){grid-column:1/-1}
+ .pocket-sheet>img{grid-column:1;max-width:100%;align-self:center}
  #pocketList .pocket-odds{grid-column:2;grid-row:3}
 }
 </style><style>
@@ -1956,8 +1974,27 @@ async function renderPocketOdds(panel,card){
  details.append(make('summary','Source et calcul'),make('p','Données communautaires de Vociferix / RaenonX. Les taux tiennent compte des variantes de chaque booster et supposent des tirages indépendants entre emplacements pour une même variante. Pour plusieurs boosters identiques, le calcul suppose des ouvertures indépendantes. Aucun résultat n’est garanti.'),source);
  panel.append(amount,result,details);select(selected);
 }
+// Use a native modal so focus, Escape and zoom stay within the current album.
+function cardPopup(host,title,content,closeLabel){
+ const modal=document.createElement('dialog');
+ modal.className='card-popup';
+ modal.setAttribute('aria-label',title);
+ const back=document.createElement('button');
+ back.type='button';back.className='sheet-back';back.textContent=closeLabel;
+ back.onclick=()=>modal.close();
+ content.replaceChildren(back);
+ modal.append(content);host.append(modal);
+ let outside=false;
+ modal.onpointerdown=e=>{outside=e.target===modal};
+ modal.onclick=e=>{if(outside&&e.target===modal)modal.close();outside=false};
+ modal.onclose=()=>modal.remove();
+ modal.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+ modal.showModal();
+ return modal;
+}
 function showPocketDetail(c){
- const list=$('pocketList');list.replaceChildren();const back=document.createElement('button');back.textContent=ptxt("‹ Retour aux cartes");back.onclick=renderPocketCards;list.append(back);
+ const list=document.createElement('section');list.className='pocket-sheet';
+ cardPopup($('pocketList'),c.name,list,ptxt("‹ Retour aux cartes"));
  const h=document.createElement('h3');h.textContent=c.name+' — '+c.set+' '+String(c.number).padStart(3,'0');list.append(h);
  const img=document.createElement('img');img.alt=c.name;img.style.cssText='display:block;width:min(100%,320px);margin:12px auto';pocketArtwork(img,c);const zoom=()=>globalThis.LivingDexTCGCatalog?.zoomCard?.(img);img.className='tcg-zoomable';img.tabIndex=0;img.setAttribute('role','button');img.title='Agrandir la carte';img.onclick=zoom;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};list.append(img);
  const facts=document.createElement('div');facts.className='generalCard';list.append(facts);
@@ -1970,7 +2007,7 @@ function showPocketDetail(c){
  pocketExtra().then(map=>{if(!facts.isConnected)return;status.remove();const d=map.get(pocketKey(c));if(!d){fact(ptxt('Catégorie'),ptxt('Non renseignés'));return}for(const [key,label] of Object.entries({type:ptxt("Catégorie"),element:ptxt("Type"),stage:ptxt("Stade"),health:ptxt("PV"),retreatCost:ptxt("Coût de retraite"),weakness:ptxt("Faiblesse")}))fact(label,d[key])}).catch(()=>{if(facts.isConnected)status.textContent=pocketDetailText(1)});
 }
 function renderPocketCards(){
- const list=$('pocketList');list.replaceChildren();const back=document.createElement('button');back.textContent=ptxt("‹ Extensions");back.onclick=()=>{pocketSelected='';pocketPack='';++pocketRequest;renderPocketSets()};list.append(back);
+ const list=$('pocketList');list.replaceChildren();const back=document.createElement('button');back.className='extension-back';back.textContent=ptxt("‹ Extensions");back.onclick=()=>{pocketSelected='';pocketPack='';++pocketRequest;renderPocketSets()};list.append(back);
  const set=pocketSets.find(s=>s.code===pocketSelected);if(!set)return;const banner=document.createElement('div');banner.style.textAlign='center';banner.textContent=set.name[window.livingDexLanguage?.()||'fr']||set.code;list.append(banner);pocketLogo(set,banner);
  const filters=document.createElement('div');filters.className='exploreChoices';
  for(const pack of ['',...set.packs]){const b=document.createElement('button');b.className='secondary';b.textContent=pack||ptxt("Tous les boosters");b.setAttribute('aria-pressed',String(pack===pocketPack));b.onclick=()=>{pocketPack=pack;renderPocketCards()};filters.append(b)}list.append(filters);

@@ -42,7 +42,17 @@ try{
    await page.locator('.foil-choice').nth(i).click();
    await album.locator('.era-card').click();
    await album.locator('section.tcg-grid button').last().click();
-   await album.locator('.tcg-tile').first().click();
+   const ret=album.locator('.extension-back');
+   assert.ok(await ret.evaluate(b=>b.getBoundingClientRect().left<=b.nextElementSibling.getBoundingClientRect().left+2&&b.getBoundingClientRect().bottom<=b.nextElementSibling.getBoundingClientRect().top));
+   const tile=album.locator('.tcg-tile').first();
+   if(process.env.PREVIEW&&name==='physical'){
+    await tile.waitFor();
+    await page.screenshot({path:resolve(process.env.PREVIEW,'back-'+width+'.png')});
+   }
+   await tile.click();
+   const pos=await album.evaluate(e=>e.scrollTop);
+   assert.ok(await album.locator('.card-popup').evaluate(d=>d.matches(':modal')));
+
    const detail=album.locator('.tcg-detail'),panel=detail.locator('.collector-odds'),n=panel.locator('[inputmode=numeric]'),result=panel.locator('output strong');
    if(i===2){
     assert.equal(requests,0);
@@ -66,7 +76,8 @@ try{
    assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.closest('dialog').scrollWidth<=innerWidth+1));
    if(process.env.PREVIEW){
     await detail.locator('img').evaluate(img=>img.decode());
-    await page.setViewportSize({width,height:2000});
+    await detail.evaluate(e=>{document.activeElement?.blur();e.scrollTop=0});
+    await page.screenshot({path:resolve(process.env.PREVIEW,'popup-'+name+width+'.png')});
     await page.evaluate(()=>document.activeElement?.blur());
     await detail.screenshot({path:resolve(process.env.PREVIEW,name+width+'.png')});
    }
@@ -77,6 +88,15 @@ try{
     assert.equal(requests,2);
    }
    assert.equal(await page.evaluate(name=>localStorage.getItem('livingdex.tcg.'+name+'.v1'),name),null);
+   await detail.evaluate(e=>{e.scrollTop=e.scrollHeight});
+   assert.ok(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().bottom<=innerHeight));
+   await page.mouse.click(5,300);
+   assert.equal(await album.locator('.card-popup[open]').count(),0);
+   assert.equal(await album.evaluate(e=>e.scrollTop),pos);
+   await tile.click();
+   await page.keyboard.press('Escape');
+   await ret.click();
+   await album.getByText('‹ Ères').waitFor();
    await album.locator('.album-close').click();
   }
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');

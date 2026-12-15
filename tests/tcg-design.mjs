@@ -61,6 +61,7 @@ try{
    await album.locator('input[type=number]').fill('2');
    await album.getByText('Enregistrer',{exact:true}).click();
    assert.equal(await album.locator('.tcg-tile').getAttribute('data-owned'),'true');
+   await page.keyboard.press('Escape');
    await album.locator('input[type=search]').fill('inexistant');
    assert.equal(await album.locator('.tcg-tile').count(),0);
    await album.locator('.album-close').click();
