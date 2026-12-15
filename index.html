@@ -2232,7 +2232,12 @@ function renderPocketSets(){
 function pocketTranslateButtons(){for(const [id,label] of [['pocketExport','Exporter la collection'],['pocketImport','Importer une sauvegarde']])if($(id))$(id).textContent=ptxt(label)}
 document.addEventListener('living-dex-language',()=>{pocketTranslateButtons();if(pocketSelected)openPocketSet(pocketSelected,pocketPack);else if(pocketSets.length)renderPocketSets()});
 $('pocketOpen').onclick=()=>navigateModule('pocket');$('pocketClose').onclick=()=>navigateModule('');
-function navigateModule(route){if(location.hash.slice(1)===route){applyModuleRoute();return}if(route)location.hash=route;else{history.pushState(null,'',location.pathname+location.search);applyModuleRoute()}}
+function navigateModule(route){
+ if(location.hash.slice(1)===route){applyModuleRoute();return}
+ if(route){location.hash=route;return}
+ history.pushState(null,'',location.pathname+location.search);
+ window.dispatchEvent(new Event('popstate'));
+}
 window.addEventListener('hashchange',applyModuleRoute);window.addEventListener('popstate',applyModuleRoute);
 function paintExploreChoices(id){const s=$(id),box=$(id+'Choices');if(id==='exploreGame')visibleBoxes.disconnect();box.replaceChildren();if(s.disabled)return;function add(o){if(!o.value)return;const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=o.textContent;if(id==='explorePlace'){
  const location=explorerLocations.find(l=>l.key===o.value);
@@ -2599,7 +2604,7 @@ function updateGenerationSummary(){const panel=document.getElementById('explorer
 new MutationObserver(updateGenerationSummary).observe(game,{childList:true,subtree:true});
 function step(value){updateGenerationSummary();root.dataset.step=value;const hero=document.getElementById('explorerRegionHero');hero.hidden=value==='generation'||gen.value==='all';stageArt();for(const b of nav.querySelectorAll('button')){if(b.dataset.step===value)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.disabled=b.dataset.step==='place'&&!game.value}}
 nav.addEventListener('click',e=>{const b=e.target.closest('button[data-step]');if(b&&!b.disabled)step(b.dataset.step)});
-document.getElementById('explorerBottomNav').addEventListener('click',e=>{const b=e.target.closest('button[data-target]');if(!b)return;const target=b.dataset.target;if(target==='home'||target==='dex'){navigateModule(target==='dex'?'dex':'');window.dispatchEvent(new Event('popstate'));window.scrollTo(0,0)}else if(target==='exploreOpen'&&location.hash==='#lieux'){if(!document.getElementById('exploreDetailHeader').hidden)document.getElementById('exploreBack').click();else window.scrollTo(0,0)}else document.getElementById(target)?.click()});
+document.getElementById('explorerBottomNav').addEventListener('click',e=>{const b=e.target.closest('button[data-target]');if(!b)return;const target=b.dataset.target;if(target==='home'||target==='dex'){navigateModule(target==='dex'?'dex':'')}else if(target==='exploreOpen'&&location.hash==='#lieux'){if(!document.getElementById('exploreDetailHeader').hidden)document.getElementById('exploreBack').click();else window.scrollTo(0,0)}else document.getElementById(target)?.click()});
 let requestedPlaceSection='';
 const prompt=document.getElementById('explorerPlacePrompt');
 document.getElementById('explorerMapActions').addEventListener('click',e=>{const b=e.target.closest('button[data-section]');if(!b)return;const section=b.dataset.section;requestedPlaceSection=['map','places'].includes(section)?'':section;prompt.hidden=!requestedPlaceSection;prompt.textContent=requestedPlaceSection?'Choisissez un lieu pour consulter : '+requestedPlaceSection+'.':'';const target=document.getElementById(section==='map'?'exploreRegionMaps':'exploreSearch');target.scrollIntoView({block:'start'});if(section!=='map'&&!target.disabled)target.focus({preventScroll:true})});

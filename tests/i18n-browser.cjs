@@ -15,7 +15,7 @@ assert.equal(await page.locator('#physicalGames').textContent(),label);
 assert.equal(await page.evaluate(()=>window.livingDexLanguage()),lang);
 assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.physical.v1')),before);
 }
-// Since the redesign, modules use the navigation menu (tcg-browser.js hides the old back button): go home as that button did.
+// Return home through the module router and verify that the shared menu follows.
 await page.evaluate(()=>navigateModule(''));await page.locator('#homeMenu summary').waitFor();
 await page.locator('#homeMenu summary').click();
 await page.locator('#languageOpen').click();
@@ -26,6 +26,8 @@ await page.locator('#languageChoices button[lang="fr"]').click();
 await page.locator('#languageClose').click();
 assert.equal(await page.evaluate(()=>window.livingDexLanguage()),'fr');
 assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.physical.v1')),before);
+await page.locator('#explorerBottomNav [data-target=dex]').click();
+await page.waitForURL('**/#dex');
 await page.locator('#search').fill('Dracaufeu');
 await page.waitForFunction(()=>document.querySelector('#name-6')?.textContent==='Dracaufeu');
 await page.evaluate(()=>window.setLivingDexLanguage('en'));
