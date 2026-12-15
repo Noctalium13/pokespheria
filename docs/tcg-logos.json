@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-14",
+  "language": "fr",
+  "status": "Preview only. Rights unconfirmed, metadata only. Fallback via tcg-browser.js.",
+  "series": "https://api.tcgdex.net/v2/fr/series",
+  "logos": [
+    {
+      "source": "https://shop.loufoque.fr/cdn/shop/files/pokemonjcc.png?v=1756485266",
+      "sha256": "1acc70a6f5bdc9f9c17ed840adecd5b7d26c0a30bea9e87541e08e316ab8738b"
+    },
+    {
+      "source": "https://tcgpocket.pokemon.com/_images/announcement/logos/tcgpocketlogo_fr.webp",
+      "sha256": "a9de180db062a445377a89e2a9574841a037bfdf7b8d4af5de502dc728f7094a"
+    },
+    {
+      "source": "https://www.pokepedia.fr/images/thumb/a/a4/JCC_Pok%C3%A9mon_Live_Logo.png/600px-JCC_Pok%C3%A9mon_Live_Logo.png",
+      "sha256": "16baf7e532f71af5349202818f9c523531eda2a4f95298c77aea2c43f430e679"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/dp/dp1/logo.webp",
+      "sha256": "91fa01242154eb899ac4d3c9053dd610a4b2ae785a770c627a4ede0bcfd16708"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/pl/pl1/logo.webp",
+      "sha256": "dfbca9c26b22d4eda2ffd921961a8ef571a874234b6dad41e817a9db5b1e6d8e"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/hgss/hgss1/logo.webp",
+      "sha256": "90f33073b80e3e2af1aa0a9d36c35540d4d6b521f18ed4b7faa30313a8015c6a"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/bw/bw1/logo.webp",
+      "sha256": "f0b22705be9c5ad4b43f47cc808f079757a3b7c819bf5041a57b037773e581be"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/xy/xy1/logo.webp",
+      "sha256": "b04775c7739342c440389e954f3a4de21f7e3e99bf5d3a571f0c2729eb4532b1"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/sm/sm1/logo.webp",
+      "sha256": "b1fdf30080f76da6018036d63dfea408c30e6fc0eec8d41d768a927c84abf764"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/swsh/swsh1/logo.webp",
+      "sha256": "6d916bdfd2e5571e9bd76ac10b00e88022551bad8e7e9e46c8215c73ee8a4f02"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/sv/sv01/logo.webp",
+      "sha256": "0aeceb61a604bfb3c54b34162b67cdb1cac9add1769d801b2331fa40fcbf62c0"
+    },
+    {
+      "source": "https://assets.tcgdex.net/fr/me/me01/logo.webp",
+      "sha256": "0574f8504613b4bc725f64ab4794bb3c39c35330a95b6aab63569f7097404d31"
+    }
+  ]
+}

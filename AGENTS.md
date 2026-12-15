@@ -174,3 +174,26 @@ Vérifier le HEAD et les exécutions Actions de la branche, rechercher les éven
 Intégration des trois lots Lieux jusqu’à 2e7bf75 sur la base de main af06181. Les corrections TCG, Pocket et le réglage privé du serveur d’images sont conservés. Périmètre, données et limites dans docs/explorer-ps002.md. Les quatre aperçus PC et mobile ont été validés par l’utilisateur. Déploiement privé demandé, à contrôler sur le commit intégré. Les droits de diffusion publique et les protections de publication restent inchangés.
 
 PS-006 · 2026-12-14 · Correction IA après intégration. Le contrôle smoke de 49279225502 identifiait la génération par son libellé complet. Séparateur rétabli dans le bouton. Scénario smoke exécuté en local avec succès, sans modifier le workflow. Vérifier la réexécution après fusion.
+
+
+### PS-TCG · 2026-12-14 · Utilisateur · Refonte Cartes PC et mobile
+Aperçus Lieux précédents validés par l’utilisateur. Nouvelle demande pour les cartes. Trois dos de cartes en SVG original intégrés à tcg-browser.js (foilArt), bureau à trois colonnes et bandeaux mobiles, thèmes clair et sombre, navigation par ères, habillage Pocket, retour aux collections. Aucune modification du stockage. Conserver les ajouts de main (serveur privé, variantes d’images, outils) lors de la future intégration.
+Tests locaux Chromium sur la branche et sur une copie de main avec les mêmes modifications, 320, 390, 760 et 1440 px, recherche, quantités et navigation via tests/tcg-design.mjs. Smoke local réussi avec Pocket. Aperçus français hors production avec index du dépôt, collection vide. Prochaine action, validation graphique des nouveaux visuels Cartes avant intégration.
+
+### PS-TCG · 2026-12-14 · Utilisateur · Identité Pokémon des cartes
+Charte du module Cartes sur PC et mobile, bleu et noir en sombre, bleu et blanc en clair. Kyogre, Pikachu et Zacian sur les trois entrées. Motif Poké Ball en SVG, illustrations des ères, traitement bleu limité aux visuels de navigation. Provenance et empreintes des illustrations de prévisualisation dans docs/tcg-album-art.json. Ne pas publier les images sans droits vérifiés.
+Tests locaux Chromium réussis à 320, 390, 760 et 1440 px, avec repli sans images et scénarios de quantité, recherche, retour et sauvegarde. Test smoke local réussi sur la base de main. Prochaine action, validation graphique avant intégration.
+
+### PS-TCG · 2026-12-14 · Utilisateur · Logos des collections et des ères
+Trois logos français et neuf logos de série vérifiés. Wizards, EX et Autres gardent leur illustration pour éviter de présenter une extension comme une ère. Repli automatique sur les illustrations si les logos sont indisponibles. Sources et empreintes dans docs/tcg-logos.json. Tests locaux réussis sur les deux thèmes et quatre largeurs, avec et sans logos, smoke compris. Étude des taux par booster menée séparément. Aperçus à valider avant intégration.
+
+### PS-TCG · 2026-12-15 · Utilisateur · Taux et simulateur Pocket
+Visuels des logos acceptés. Fiches Pocket enrichies avec estimation communautaire pour 4 450 cartes dans 58 boosters, comparaison et simulation de 1 à 10 000 ouvertures. Méthode et limites dans docs/pocket-odds.md. Les données de collection restent inchangées. Aucun taux Pocket transposé aux deux autres jeux.
+Tests locaux réussis sur la branche et sur la base de main, Chromium de 320 à 1440 px, scénario smoke et tests de navigation Cartes. Validation visuelle et intégration à programmer. Aucun déploiement demandé.
+
+### PS-TCG · 2026-12-15 · Utilisateur · Simulateurs physique et Live
+Implémentés sur la branche de refonte. Estimations issues de Poké Life pour 2 036 références de 36 extensions anglaises, hypothèse de répartition uniforme par rareté. Méthode et reproduction dans docs/physical-odds.md. Live reste hypothétique avec saisie manuelle, sans reprise des taux physiques. Aucune sauvegarde modifiée par la simulation.
+Tests Chromium tests/collector-odds.mjs de 320 à 1440 px, navigation Cartes et Pocket, smoke sur intégration locale réussis. Prochaine étape de validation graphique PC et mobile avant intégration. Vérifier les données Live officielles avant tout calcul automatique. Aucun déploiement.
+
+### PS-TCG · 2026-12-15 · Validation utilisateur PC et mobile
+Aperçus validés. Lot Cartes préparé depuis les six commits de refonte jusqu’à 687d709 sur la base de 4fc2d62, en conservant les ajouts récents de main. Tests locaux tcg-design, pocket-odds, collector-odds et smoke réussis. L’audit GitHub de 687d709 a réussi, Workers Builds en échec sans diagnostic détaillé accessible. Vérifier la publication privée séparément. Aucun changement de workflow ni de droits.
