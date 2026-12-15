@@ -90,6 +90,102 @@ function exitButton(head,label,action){
  button.setAttribute('aria-label',label);button.title=label;button.onclick=action;head.append(button);
 }
 const launchers=[];let entry;
+// Separate evidence for physical cards. Never infer a digital rate from a paper booster.
+let physicalOddsRequest;
+function physicalOdds(){
+ if(!physicalOddsRequest)physicalOddsRequest=fetch('data/physical-odds.json').then(response=>{
+  if(!response.ok)throw Error('Rates unavailable');
+  return response.json();
+ }).then(data=>{
+  if(!data.sets||data.snapshot!=='2026-11-27')throw Error('Unexpected rates snapshot');
+  return data.sets;
+ }).catch(error=>{physicalOddsRequest=null;throw error});
+ return physicalOddsRequest;
+}
+function collectorPercent(p){
+ if(p>0&&p<.000001)return '< 0,0001 %';
+ if(p<1&&p>.999999)return '> 99,9999 %';
+ return p.toLocaleString('fr-FR',{style:'percent',maximumFractionDigits:4});
+}
+function oddsLink(title,url){
+ const a=document.createElement('a');a.textContent=title;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function renderCollectorOdds(host,card,setId,language,live,unverified){
+ const make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+ const panel=make('section');panel.className='collector-odds';
+ const heading=make('h4',live?'Simulation TCG Live':'Chances d’obtention');
+ const body=make('div');panel.append(heading,body);host.append(panel);
+ function field(label,mode,value){
+  const row=make('label',label),input=make('input');
+  input.type='text';input.inputMode=mode;input.autocomplete='off';input.value=value;
+  row.append(input);body.append(row);return input;
+ }
+ function simulate(estimate){
+  const manual=estimate===undefined;
+  const rate=manual?field('Taux supposé de cette carte par booster (%)','decimal',''):null;
+  if(rate)rate.placeholder='Ex. 0,5';
+  const amount=field('Nombre de boosters','numeric','10');
+  const output=make('output');output.setAttribute('aria-live','polite');body.append(output);
+  function refresh(){
+   const value=rate?.value.trim().replace(',','.');
+   const p=manual?Number(value)/100:estimate;
+   const n=Number(amount.value);
+   const validRate=!manual||(/^\d*\.?\d+$/.test(value)&&p>0&&p<=1);
+   const validN=/^\d+$/.test(amount.value.trim())&&n>=1&&n<=10000;
+   amount.setAttribute('aria-invalid',String(!validN));
+   if(rate)rate.setAttribute('aria-invalid',String(!!value&&!validRate));
+   output.replaceChildren();
+   if(!validRate){output.textContent=value?'Le taux doit être supérieur à 0 et inférieur ou égal à 100 %.':'Saisis un taux par carte pour lancer la simulation.';return}
+   if(!validN){output.textContent='Saisis un entier entre 1 et 10 000.';return}
+   const chance=-Math.expm1(n*Math.log1p(-p));
+   output.append(make('strong',chance===1&&p<1?'> 99,9999 %':collectorPercent(chance)),
+    make('span','de chances d’obtenir au moins un exemplaire en '+n.toLocaleString('fr-FR')+(n===1?' booster.':' boosters.')));
+  }
+  if(rate)rate.oninput=refresh;
+  amount.oninput=refresh;refresh();
+  body.append(make('small','Ouvertures indépendantes de boosters identiques. Aucun résultat garanti.'));
+ }
+ if(live){
+  body.append(make('p',unverified?'Disponibilité de cette carte non confirmée dans Live. Simulation hypothétique uniquement.':'Taux numérique par carte non vérifié. Simulation hypothétique uniquement.'),
+   oddsLink('Consulter les taux officiels de Live','https://tcg.pokemon.com/fr-fr/tcgl/droprate/'),
+   make('small','Utilise un taux pour cette carte précise, jamais celui de toute une rareté.'));
+  simulate();return;
+ }
+ function missing(){
+  body.replaceChildren(make('p','Aucun taux fiable pour cette référence. Tu peux tester une hypothèse sans modifier ta collection.'));
+  simulate();
+ }
+ if(card.variant==='jumbo'||!['fr','en'].includes(language)||!/^\d+$/.test(card.localId)){missing();return}
+ async function load(){
+  body.replaceChildren(make('p','Chargement des estimations…'));
+  try{
+   const sets=await physicalOdds();
+   if(!panel.isConnected)return;
+   const set=sets[setId];
+   const group=Object.values(set?.groups||{}).find(g=>g.numbers.includes(Number(card.localId)));
+   if(!group){missing();return}
+   const p=group.rate/group.count;
+   if(!(p>0&&p<=1))throw Error('Invalid rate');
+   const odds=make('div');odds.className='collector-rate';
+   odds.append(make('strong',collectorPercent(p)),make('span','≈ 1 sur '+(1/p).toLocaleString('fr-FR',{maximumFractionDigits:1})));
+   body.replaceChildren(make('small','Estimation par carte et par booster · '+set.name),odds,
+    make('p',group.rarity+' · '+collectorPercent(group.rate)+' pour la rareté, répartis entre '+group.count+(group.count===1?' carte.':' cartes.')));
+   if(language==='fr')body.append(make('small','Référence du catalogue anglais. Ce taux n’a pas été vérifié sur les boosters français.'));
+   if(group.confidence==='limited')body.append(make('strong','Peu de tirages observés. Estimation fragile.'));
+   simulate(p);
+   const details=make('details');
+   details.append(make('summary','Source et calcul'),
+    make('p','Hypothèse de chances égales dans cette rareté. Échantillon '+(group.reconstructed?'reconstitué à partir des chiffres publiés':'observé')+' de '+group.packs.toLocaleString('fr-FR')+' boosters. Estimation adaptée du registre du 27 novembre 2026.'),
+    oddsLink('Poké Life · données','https://www.poke-life.com/data/'),document.createTextNode(' · '),oddsLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
+   body.append(details);
+  }catch{
+   if(!panel.isConnected)return;
+   const retry=make('button','Réessayer');retry.type='button';retry.onclick=load;
+   body.replaceChildren(make('p','Données temporairement indisponibles.'),retry);
+  }
+ }
+ load();
+}
 function mount(collection){
 const live=collection==='live', label=live?'TCG Live':'TCG physique';
 const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Cartes Pokémon – '+label;
@@ -187,7 +283,7 @@ const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const detail=make('section');detail.hidden=true;detail.className='tcg-detail';body.insertBefore(detail,grid);
 function showDetail(c){detail.replaceChildren();detail.hidden=false;const back=make('button','Fermer la fiche');back.onclick=()=>{detail.hidden=true;};detail.append(back,make('h3',c.name),make('p','Numéro : '+c.localId),make('p','Langue : '+lang.options[lang.selectedIndex].text));if(c.variant==='jumbo')detail.append(make('p','Format Jumbo · '+c.baseSet+' · '+c.localId));if(!c.image)detail.append(make('p','Illustration non disponible'));if(c.image){const img=make('img');img.src=c.image;img.alt=c.name;img.style.cssText='max-width:220px;width:100%';detail.append(img);}
 const label=make('label','Quantité possédée '),input=make('input');input.type='number';input.min='0';input.max='999999';input.step='1';input.value=String(quantity(c));label.append(input);const save=make('button','Enregistrer'),notice=make('p');save.disabled=storageError||unverified;if(unverified)notice.textContent='Disponibilité numérique non confirmée : saisie désactivée.'; if(storageError)notice.textContent='Sauvegarde inaccessible ou invalide : modification bloquée.';
-const detailKey=key(c);save.onclick=()=>{if(detailKey!==key(c)||unverified||storageError){notice.textContent='Fiche obsolète ou sauvegarde indisponible';return;}const n=Number(input.value);if(input.value===''||!Number.isSafeInteger(n)||n<0||n>999999){notice.textContent='Quantité invalide';return;}const next={...owned};if(n)next[detailKey]=n;else delete next[detailKey];try{localStorage.setItem(storageKey,JSON.stringify(next));owned=next;queueSync();notice.textContent='Enregistré';render();refreshGlobal();}catch{notice.textContent='Échec de la sauvegarde';}};detail.append(label,save,notice);detail.scrollIntoView({block:'nearest'});}
+const detailKey=key(c);save.onclick=()=>{if(detailKey!==key(c)||unverified||storageError){notice.textContent='Fiche obsolète ou sauvegarde indisponible';return;}const n=Number(input.value);if(input.value===''||!Number.isSafeInteger(n)||n<0||n>999999){notice.textContent='Quantité invalide';return;}const next={...owned};if(n)next[detailKey]=n;else delete next[detailKey];try{localStorage.setItem(storageKey,JSON.stringify(next));owned=next;queueSync();notice.textContent='Enregistré';render();refreshGlobal();}catch{notice.textContent='Échec de la sauvegarde';}};detail.append(label,save,notice);renderCollectorOdds(detail,c,set.value,lang.value,live,unverified);detail.scrollIntoView({block:'start'});}
 
 function renderCandidates(q){candidateSection.replaceChildren();if(!candidates.length)return;candidateSection.append(make('h3','Variantes supplémentaires à vérifier ('+candidates.length+')'),make('p','Non incluses dans les compteurs ni dans la collection principale.'));for(const c of candidates.filter(c=>normalize(c.name).includes(q)||normalize(c.localId).includes(q))){const item=make('p',String(c.name||c.id)+' · '+String(c.localId||c.id));candidateSection.append(item);}}
 function render(){clearSearch.hidden=!search.value;const q=normalize(search.value.trim());const found=cards.filter(c=>(normalize(c.name).includes(q)||normalize(c.localId).includes(q))&&(filter.value==='all'||(filter.value==='owned'?quantity(c)>0:quantity(c)===0)));const obtained=cards.filter(c=>quantity(c)>0).length;const total=cards.reduce((n,c)=>n+quantity(c),0);summary.textContent=unverified?'Catalogue indicatif — exclu des statistiques Live':'Extension : '+obtained+' / '+cards.length+' obtenues · '+total+' exemplaires';grid.replaceChildren();renderCandidates(q);status.textContent=(partial?'Catalogue partiel — exhaustivité non confirmée · ':'')+(unverified?'Disponibilité non confirmée · ':'')+found.length+' cartes affichées';for(const c of found){const tile=make('button');tile.type='button';tile.className='secondary tcg-tile';tile.dataset.owned=String(quantity(c)>0&&!unverified);tile.onclick=()=>showDetail(c);if(c.image){const img=make('img');img.src=c.image;img.alt=c.name;img.loading='lazy';img.style.width='100%';img.onerror=()=>{const placeholder=make('div','Illustration indisponible');placeholder.className='tcg-placeholder';img.replaceWith(placeholder);};tile.append(img);}if(c.variant==='jumbo')tile.append(make('p','Jumbo · '+c.baseSet));if(!c.image){const placeholder=make('div','Illustration indisponible');placeholder.className='tcg-placeholder';tile.prepend(placeholder);}tile.append(make('strong',c.name),make('p',String(c.localId)),make('p',unverified?'À vérifier':quantity(c)>0?'Obtenu × '+quantity(c):'Non obtenu'));grid.append(tile);}}
@@ -387,6 +483,25 @@ const st=document.createElement('style');st.textContent='.spheria-ball-tile::bef
 
 (()=>{
  const style=document.createElement('style');style.textContent=`
+.tcg-view .tcg-detail{min-width:0;align-items:start;scroll-margin-top:88px}
+.tcg-view .tcg-detail .collector-odds{min-width:0;display:grid;gap:8px;padding:clamp(12px,2vw,20px);border:1px solid var(--edge);background:var(--paper);border-radius:16px;line-height:1.4;font-size:15px}
+.collector-odds h4{margin:0;font-size:19px}
+.collector-odds>div{display:grid;gap:12px;min-width:0}
+.collector-odds small{font-size:13px;color:var(--hint)}
+.collector-odds .collector-rate,.tcg-view .collector-odds label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:650}
+.collector-rate{flex-wrap:wrap;color:var(--foil)}
+.collector-rate strong{font-size:24px}
+.tcg-view .tcg-detail .collector-odds input{width:102px;min-width:82px;min-height:44px;background:var(--panel);text-align:center;padding:6px;border-radius:10px}
+.collector-odds output{display:grid;gap:4px;padding:14px;color:#fff;border-radius:12px;background:linear-gradient(115deg,#07398b,#0462cc)}
+.collector-odds output strong{font-size:26px}
+.collector-odds a,.collector-odds summary{color:var(--foil);font-weight:600;cursor:pointer}
+.tcg-view .collector-odds details p{margin-block:8px}
+@media(min-width:850px){
+ .tcg-view .tcg-detail{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:24px}
+ .tcg-view .tcg-detail>*{grid-column:1;min-width:0}
+ .tcg-view .tcg-detail .collector-odds{grid-column:2;grid-row:1/span 12}
+}
+
 /* The collection lobby, albums and Pocket share the theme preference. */
 dialog.tcg-view,#pocketDialog.modulePage{
  --paper:#f3f8ff;--panel:#fff;--text:#06265f;--hint:#355783;--edge:#b9d6ff;

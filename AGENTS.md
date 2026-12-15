@@ -198,3 +198,7 @@ Trois logos français et neuf logos de série vérifiés. Wizards, EX et Autres 
 ### PS-TCG · 2026-12-15 · Utilisateur · Taux et simulateur Pocket
 Visuels des logos acceptés. Fiches Pocket enrichies avec estimation communautaire pour 4 450 cartes dans 58 boosters, comparaison et simulation de 1 à 10 000 ouvertures. Méthode et limites dans docs/pocket-odds.md. Les données de collection restent inchangées. Aucun taux Pocket transposé aux deux autres jeux.
 Tests locaux réussis sur la branche et sur la base de main, Chromium de 320 à 1440 px, scénario smoke et tests de navigation Cartes. Validation visuelle et intégration à programmer. Aucun déploiement demandé.
+
+### PS-TCG · 2026-12-15 · Utilisateur · Simulateurs physique et Live
+Implémentés sur la branche de refonte. Estimations issues de Poké Life pour 2 036 références de 36 extensions anglaises, hypothèse de répartition uniforme par rareté. Méthode et reproduction dans docs/physical-odds.md. Live reste hypothétique avec saisie manuelle, sans reprise des taux physiques. Aucune sauvegarde modifiée par la simulation.
+Tests Chromium tests/collector-odds.mjs de 320 à 1440 px, navigation Cartes et Pocket, smoke sur intégration locale réussis. Prochaine étape de validation graphique PC et mobile avant intégration. Vérifier les données Live officielles avant tout calcul automatique. Aucun déploiement.
