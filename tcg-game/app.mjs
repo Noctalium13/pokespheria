@@ -1,0 +1,413 @@
+// Interface du jeu de collection virtuelle. Module autonome : ne charge ni ne modifie les modules TCG existants.
+// Les données (catalogue, définitions de boosters, images) sont chargées à la demande, jamais en bloc au démarrage.
+import { openPack, createRng, expectedRates, ENGINE_VERSION } from './engine/booster-engine.mjs';
+import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, STORAGE_KEY } from './engine/collection-store.mjs';
+import { wilson } from './engine/stats.mjs';
+
+const DATA = '../data';
+const $ = (sel, root = document) => root.querySelector(sel);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+};
+
+// --- Données (cache mémoire, chargement à la demande) ---
+const cache = new Map();
+const getJson = path => {
+  if (!cache.has(path)) cache.set(path, fetch(`${DATA}/${path}`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status} ${path}`); return r.json(); }).catch(e => { cache.delete(path); throw e; }));
+  return cache.get(path);
+};
+const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, '0')).join('');
+const boosterIndex = () => getJson('tcg-game/boosters/index.json');
+const profiles = () => getJson('tcg-game/boosters/era-profiles.json');
+const definition = id => getJson(`tcg-game/boosters/sets/${id}.json`);
+const catalogSet = id => getJson(`tcg-game/catalog/sets/intl/${id}.json`);
+const localizedSets = () => getJson('tcg-sets.json').catch(() => ({ sets: [] }));
+async function imagesFor(setId) {
+  try {
+    const d = await getJson(`tcg-cards/set-${hex(setId)}.json`);
+    const map = new Map();
+    for (const lang of ['en', 'fr']) for (const c of d.languages?.[lang]?.cards || []) if (c.image) map.set(c.id, c.image); // fr prioritaire
+    return map;
+  } catch { return new Map(); }
+}
+function asset(url, size = 'low') {
+  if (!url) return null;
+  try { const u = new URL(url); if (u.protocol !== 'https:') return null; if (u.hostname === 'assets.tcgdex.net' && !/\.(webp|png|jpe?g)$/i.test(u.pathname)) u.pathname = `${u.pathname.replace(/\/$/, '')}/${size}.webp`; return u.href; } catch { return null; }
+}
+const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
+
+// --- Sauvegarde locale (clé propre au jeu) ---
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (s?.schema) return { ...emptySave(), ...s, settings: { ...emptySave().settings, ...s.settings } }; } catch {}
+  return emptySave();
+}
+let save = loadSave();
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); }
+  catch (e) { toast('Sauvegarde locale impossible : exportez votre collection.'); console.error(e); }
+}
+const today = () => new Date().toISOString().slice(0, 10);
+if (grantDailyPacks(save, today())) persist();
+
+// Reprise d'une ouverture interrompue : même graine → mêmes cartes, appliquées une seule fois.
+async function resumeInterrupted() {
+  const p = save.inProgress;
+  if (!p || save.appliedOps[p.opId]) { delete save.inProgress; return; }
+  const def = await definition(p.setId);
+  const pack = openPack(def, { edition: p.edition, rng: createRng(p.seed), custom: p.custom });
+  applyOpening(save, { ...pack, opId: p.opId, mode: p.mode, dataVersion: def.profile, openedAt: p.startedAt });
+  delete save.inProgress; persist();
+  toast('Une ouverture interrompue a été restaurée.');
+}
+
+// --- Rendu des cartes ---
+const RARITY_CLASS = r => /Secret|Hyper|Gold|Mega Hyper|Shiny Ultra/i.test(r) ? 'secret' : /Ultra|Special illustration|Illustration|Double|V$|VMAX|VSTAR|LV\.X|LEGEND|PRIME|Radiant|Amazing|ACE/i.test(r) ? 'ultra' : /Holo|Rare/i.test(r) ? 'holo' : '';
+function cardEl(card, variant, { qty, isNew, missing, onclick, reveal } = {}) {
+  const img = card._img ? h('img', { src: asset(card._img), alt: name(card.name), loading: reveal ? 'eager' : 'lazy', decoding: 'async', onerror: e => e.target.remove() }) : null;
+  const finish = (variant || '').split(/[~+@#]/)[0];
+  const glow = RARITY_CLASS(card.rarity || '');
+  const el = h('button', { class: `card ${finish === 'holo' ? 'holo' : ''} ${finish === 'reverse' ? 'reverse' : ''} ${missing ? 'missing' : ''} ${reveal ? 'reveal' : ''} ${reveal && glow ? `glow-${glow}` : ''}`, 'aria-label': `${name(card.name)} — ${rarityLabel(card.rarity)} — ${variantLabel(variant)}`, onclick },
+    h('div', { class: 'ph' }, h('b', {}, name(card.name)), h('small', {}, `${card.localId} · ${rarityLabel(card.rarity)}`), h('small', {}, variantLabel(variant))),
+    img, qty ? h('span', { class: 'qty' }, `×${qty}`) : null, isNew ? h('span', { class: 'new' }, 'NOUVEAU') : null);
+  el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--hx', `${((e.clientX - r.left) / r.width) * 100}%`); el.style.setProperty('--hy', `${((e.clientY - r.top) / r.height) * 100}%`); el.style.setProperty('--tilt', `${((e.clientX - r.left) / r.width - .5) * 40}deg`); });
+  return el;
+}
+const RARITY_FR = { Common: 'Commune', Uncommon: 'Peu commune', Rare: 'Rare', 'Rare Holo': 'Rare holo', 'Holo Rare': 'Rare holo', 'Double rare': 'Double rare', 'Ultra Rare': 'Ultra rare', 'Illustration rare': 'Illustration rare', 'Special illustration rare': 'Illustration spéciale rare', 'Hyper rare': 'Hyper rare', 'Secret Rare': 'Rare secrète', 'ACE SPEC Rare': 'ACE SPEC', 'Shiny rare': 'Chromatique rare', 'Shiny Ultra Rare': 'Chromatique ultra rare', 'Mega Hyper Rare': 'Méga hyper rare', 'Radiant Rare': 'Radieuse', 'Amazing Rare': 'Magnifique', 'Rare PRIME': 'Prime', 'LEGEND': 'LÉGENDE', 'Rare Holo LV.X': 'Niv.X', 'Holo Rare V': 'V', 'Holo Rare VMAX': 'VMAX', 'Holo Rare VSTAR': 'VSTAR' };
+const rarityLabel = r => RARITY_FR[r] || r || 'rareté inconnue';
+function variantLabel(v = '') {
+  const [base] = v.split(/[~+@#]/);
+  const lbl = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', metal: 'Métal', lenticular: 'Lenticulaire' }[base] || base;
+  return lbl + (v.includes('1st-edition') ? ' · 1re édition' : '') + (v.includes('~shadowless') ? ' · sans ombre' : '');
+}
+const RELIABILITY_LABEL = { official: 'Officiel', reconstructed: 'Reconstitué', observed: 'Observé', statistical: 'Estimé statistiquement', market: 'Estimé par le marché', hypothesis: 'Hypothèse de simulation', unknown: 'Inconnu', custom: 'Personnalisé' };
+const badge = rel => h('span', { class: `badge ${rel}` }, RELIABILITY_LABEL[rel] || rel);
+const pct = (x, d = 2) => `${(x * 100).toFixed(d).replace('.', ',')} %`;
+
+async function cardsWithImages(setId) {
+  const [set, imgs] = await Promise.all([catalogSet(setId), imagesFor(setId)]);
+  for (const c of set.cards) c._img ??= imgs.get(c.id) || null;
+  return set;
+}
+
+async function showCard(setId, key) {
+  const [cardId, variant] = key.split('|');
+  const set = await cardsWithImages(setId);
+  const card = set.cards.find(c => c.id === cardId);
+  const def = await definition(setId).catch(() => null);
+  const dlg = $('#cardDialog');
+  dlg.replaceChildren();
+  const rows = [];
+  if (def) for (const ed of Object.keys(def.editions)) {
+    const e = expectedRates(def, { edition: ed }).get(key);
+    if (e) rows.push(h('tr', {}, h('td', {}, ed === 'unlimited' ? 'Illimitée' : '1re édition'), h('td', { class: 'num' }, pct(e.pAtLeastOne, 3)), h('td', { class: 'num' }, e.packsForOne ? Math.round(e.packsForOne).toLocaleString('fr-FR') : '—'), h('td', {}, badge(e.category))));
+  }
+  const owned = save.collection[key]?.qty || 0;
+  const fav = !!save.favorites[key];
+  dlg.append(h('div', { class: 'sheet-card' },
+    h('div', {}, card._img ? h('img', { src: asset(card._img, 'high'), alt: name(card.name), style: 'width:100%;border-radius:10px' }) : cardEl(card, variant)),
+    h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
+      h('p', { class: 'note' }, `${name(set.name)} · n° ${card.localId} · ${rarityLabel(card.rarity)} · ${variantLabel(variant)}`),
+      card.illustrator ? h('p', { class: 'note' }, `Illustration : ${card.illustrator}`) : null,
+      h('p', {}, owned ? `Possédée en ${owned} exemplaire(s) dans la collection virtuelle.` : 'Pas encore obtenue.'),
+      rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Édition'), h('th', { class: 'num' }, '≥ 1 par booster'), h('th', { class: 'num' }, 'Boosters en moyenne'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)) : h('p', { class: 'note' }, 'Taux inconnu : carte hors des emplacements documentés de ce booster.'),
+      h('p', { class: 'note' }, 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
+      h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: () => { if (fav) delete save.favorites[key]; else save.favorites[key] = true; persist(); dlg.close(); } }, fav ? '★ Retirer des favoris' : '☆ Favori'), h('button', { class: 'icon-btn', onclick: () => dlg.close() }, 'Fermer')))));
+  dlg.showModal();
+}
+$('#cardDialog').addEventListener('click', e => { if (e.target.id === 'cardDialog') e.target.close(); });
+
+// --- Vues ---
+const view = $('#view');
+const routes = [];
+const route = (re, fn) => routes.push([re, fn]);
+let toastTimer;
+function toast(msg) { let t = $('#toast'); if (!t) { t = h('div', { id: 'toast', class: 'foot', role: 'status' }); document.body.append(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500); }
+
+route(/^#?\/?$/, async () => {
+  const idx = await boosterIndex();
+  const owned = Object.values(save.collection).filter(e => e.qty > 0).length;
+  const dupes = Object.values(save.collection).reduce((a, e) => a + Math.max(0, e.qty - 1), 0);
+  const last = save.openings.at(-1);
+  return [
+    h('section', { class: 'hero' }, h('h2', {}, 'Ouvrez les boosters du JCC depuis 1999'), h('p', {}, `${idx.sets.length} extensions disponibles. Compositions et probabilités documentées, chaque estimation est signalée.`),
+      h('div', { class: 'row' }, h('a', { class: 'cta', href: '#/eras' }, 'Ouvrir un booster'), last ? h('a', { class: 'cta alt', href: `#/set/${encodeURIComponent(last.setId)}` }, 'Rouvrir la dernière extension') : null)),
+    h('div', { class: 'stats' },
+      stat(save.stats.packs, 'boosters ouverts'), stat(save.stats.cards, 'cartes obtenues'), stat(owned, 'cartes différentes'), stat(dupes, 'doublons'),
+      save.settings.mode === 'progression' ? stat(save.progression.tokens, 'boosters gratuits disponibles') : null),
+    h('p', { class: 'note' }, 'Collection entièrement virtuelle et séparée de vos collections physique, Pocket et Live. Aucun achat, aucune publicité.'),
+  ];
+});
+const stat = (v, l) => h('div', { class: 'stat' }, h('b', {}, Number(v).toLocaleString('fr-FR')), h('span', {}, l));
+
+route(/^#\/eras$/, async () => {
+  const [idx, prof] = await Promise.all([boosterIndex(), profiles()]);
+  const tiles = Object.entries(prof.profiles).map(([pid, p]) => {
+    const sets = idx.sets.filter(s => s.profile === pid);
+    if (!sets.length) return null;
+    const years = sets.map(s => (s.releaseDate || '').slice(0, 4)).filter(Boolean).sort();
+    return h('a', { class: 'tile', href: `#/era/${pid}` }, h('strong', {}, p.label), h('small', {}, `${sets.length} extensions · ${years[0]}–${years.at(-1)}`), h('div', { class: 'row' }, badge(p.reliability)));
+  });
+  return [h('h2', {}, 'Choisir une ère'), h('p', { class: 'lead' }, 'Les ères suivent l’histoire du JCC physique ; la fiabilité indique la qualité des compositions connues.'), h('div', { class: 'grid' }, tiles)];
+});
+
+route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
+  const [idx, prof, loc] = await Promise.all([boosterIndex(), profiles(), localizedSets()]);
+  const locById = new Map(loc.sets.map(s => [s.id, s.localized]));
+  const sets = idx.sets.filter(s => s.profile === pid);
+  return [h('h2', {}, prof.profiles[pid]?.label || pid), h('div', { class: 'grid' }, sets.map(s => {
+    const l = locById.get(s.id);
+    const logo = asset(l?.fr?.logo || l?.en?.logo);
+    const ownedSet = Object.entries(save.collection).filter(([k, e]) => e.setId === s.id && e.qty > 0).length;
+    return h('a', { class: 'tile', href: `#/set/${encodeURIComponent(s.id)}` }, logo ? h('img', { class: 'logo', src: logo, alt: '', loading: 'lazy', onerror: e => e.target.remove() }) : null,
+      h('strong', {}, l?.fr?.name || name(s.name, s.id)), h('small', {}, `${s.releaseDate || 'date inconnue'} · ${s.coverage.cards} cartes`),
+      h('div', { class: 'row' }, badge(s.observed ? 'observed' : s.reliability), ownedSet ? h('small', {}, `${ownedSet} obtenues`) : null));
+  }))];
+});
+
+route(/^#\/set\/(.+)$/, async ([, raw]) => {
+  const id = decodeURIComponent(raw);
+  const [def, loc] = await Promise.all([definition(id), localizedSets()]);
+  const l = loc.sets.find(s => s.id === id)?.localized;
+  const editions = Object.keys(def.editions);
+  let edition = editions.includes('unlimited') ? 'unlimited' : editions[0];
+  let count = 1;
+  let art = def.packArts[0] || null;
+  const logo = asset(l?.fr?.logo || l?.en?.logo);
+  const pack = h('div', { class: 'pack' }, h('div', { class: 'crimp t' }), logo ? h('img', { class: 'logo', src: logo, alt: '', onerror: e => e.target.remove() }) : h('div', { class: 'ball' }), h('h3', {}, l?.fr?.name || name(def.name)), h('div', { class: 'crimp b' }));
+  const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, label)));
+  const relCounts = {};
+  for (const s of def.editions[edition].slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
+  const mode = save.settings.mode;
+  const canOpen = () => mode !== 'progression' || save.progression.tokens >= count;
+  const label = () => (count === 1 ? 'Ouvrir le booster' : `Ouvrir ${count} boosters`);
+  let busy = false;
+  const openBtn = h('button', { class: 'cta alt', onclick: () => {
+    if (busy) return; // un double clic n'ouvre pas deux fois
+    if (!canOpen()) { toast('Plus de boosters gratuits aujourd’hui : ils se rechargent chaque jour.'); return; }
+    busy = true; openBtn.disabled = true;
+    pack.classList.add('tearing');
+    setTimeout(() => startOpening(id, edition, count), save.settings.skipAnimations ? 0 : 650);
+  } }, label());
+  return [
+    h('h2', {}, l?.fr?.name || name(def.name)),
+    h('p', { class: 'lead' }, `Booster de ${def.packSize} cartes${def.fillers.length ? ` (+ ${def.fillers.map(f => f === 'code-card' ? 'carte code' : 'Énergie de base').join(' et ')}, non collectionnées)` : ''}. Sortie : ${def.releaseDate || 'inconnue'}.`),
+    pack,
+    h('div', { class: 'panel' },
+      editions.length > 1 ? h('div', { class: 'row' }, h('strong', {}, 'Édition'), seg(editions.map(e => [e, e === 'unlimited' ? 'Illimitée' : '1re édition']), () => edition, v => { edition = v; })) : null,
+      def.packArts.length > 1 ? h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Visuel'), seg(def.packArts.map(a => [a, a]), () => art, v => { art = v; pack.dataset.art = v; })) : null,
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg([[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; openBtn.textContent = label(); })),
+      h('p', { class: 'note' }, 'Fiabilité des emplacements : ', Object.keys(relCounts).map(r => [badge(r), ' ']), mode === 'custom' ? badge('custom') : null),
+      def.packArts.length > 1 ? h('p', { class: 'note' }, 'Le visuel du booster n’influence pas le contenu (hypothèse : distribution identique entre visuels, aucune source contraire trouvée).') : null),
+    h('div', { class: 'row' }, openBtn,
+      h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(id)}`, style: 'border:1px solid var(--edge)' }, 'Voir la collection')),
+    mode === 'progression' ? h('p', { class: 'note' }, `Mode progression : ${save.progression.tokens} booster(s) gratuit(s) disponible(s).`) : null,
+  ];
+});
+
+let lastResult = null;
+async function startOpening(setId, edition, count) {
+  const def = await definition(setId);
+  const custom = save.settings.mode === 'custom' ? save.settings.customWeights || {} : undefined;
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const opId = newOperationId();
+    const seed = `${opId}`;
+    save.inProgress = { opId, setId, edition, seed, mode: save.settings.mode, custom, startedAt: new Date().toISOString() };
+    persist(); // checkpoint avant tirage : une coupure ne fait ni perdre ni doubler l'ouverture
+    const pack = openPack(def, { edition, rng: createRng(seed), custom });
+    const r = applyOpening(save, { ...pack, opId, mode: save.settings.mode, dataVersion: def.profile, openedAt: save.inProgress.startedAt });
+    if (save.settings.mode === 'progression') save.progression.tokens -= 1;
+    delete save.inProgress;
+    results.push({ pack, ...r });
+  }
+  persist();
+  unlockAchievements();
+  lastResult = { setId, edition, results };
+  location.hash = '#/reveal';
+}
+
+route(/^#\/reveal$/, async () => {
+  if (!lastResult) { location.hash = '#/eras'; return []; }
+  const { setId, results } = lastResult;
+  const set = await cardsWithImages(setId);
+  const byId = new Map(set.cards.map(c => [c.id, c]));
+  const order = c => ({ common: 0, uncommon: 1, reverse: 2, 'reverse-or-hit': 3, rare: 4 }[c.slot] ?? 2);
+  if (results.length === 1 && !save.settings.skipAnimations) {
+    // Révélation progressive, carte par carte (touche, clic ou Entrée) ; « Tout révéler » pour passer.
+    const cards = [...results[0].pack.cards].sort((a, b) => order(a) - order(b));
+    const newSet = new Set(results[0].newCards);
+    let i = 0;
+    const stage = h('div', { class: 'stage' });
+    const holder = h('div', { class: 'single' });
+    const counter = h('p', { class: 'note' });
+    const next = () => {
+      if (i >= cards.length) { summary(); return; }
+      const c = cards[i++];
+      holder.replaceChildren(cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key), onclick: next }));
+      counter.textContent = `Carte ${i} / ${cards.length} — toucher pour continuer`;
+    };
+    const summary = () => { location.hash = '#/summary'; };
+    stage.append(holder, counter, h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: next }, 'Carte suivante'), h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')));
+    next();
+    return [h('h2', {}, 'Ouverture'), stage];
+  }
+  location.hash = '#/summary';
+  return [];
+});
+
+route(/^#\/summary$/, async () => {
+  if (!lastResult) { location.hash = '#/eras'; return []; }
+  const { setId, results } = lastResult;
+  const set = await cardsWithImages(setId);
+  const byId = new Map(set.cards.map(c => [c.id, c]));
+  const all = results.flatMap(r => r.pack.cards.map(c => ({ ...c, isNew: r.newCards.includes(c.key) })));
+  const news = new Set(results.flatMap(r => r.newCards));
+  const hits = all.filter(c => /group:|other-hits|ultra|secret|prime|lvx|legend/.test(c.outcome));
+  const basis = [...new Set(results.map(r => r.pack.basis))];
+  return [
+    h('h2', {}, results.length > 1 ? `${results.length} boosters ouverts` : 'Résumé de l’ouverture'),
+    h('div', { class: 'stats' }, stat(all.length, 'cartes'), stat(news.size, 'nouvelles cartes'), stat(all.length - all.filter(c => c.isNew).length, 'doublons'), stat(hits.length, 'cartes d’exception')),
+    h('p', { class: 'note' }, 'Base de tirage : ', basis.map(b => [badge(b === 'authentic' ? 'observed' : b === 'custom' ? 'custom' : 'hypothesis'), ' ']), basis.includes('hypothetical') ? 'Certains emplacements reposent sur des hypothèses documentées : ces ouvertures sont comptées à part dans les statistiques.' : ''),
+    h('div', { class: 'cards' }, all.sort((a, b) => Number(b.isNew) - Number(a.isNew)).map(c => cardEl(byId.get(c.cardId), c.variant, { isNew: c.isNew, qty: save.collection[c.key]?.qty, onclick: () => showCard(setId, c.key) }))),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('a', { class: 'cta alt', href: `#/set/${encodeURIComponent(setId)}` }, 'Ouvrir encore'), h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(setId)}`, style: 'border:1px solid var(--edge)' }, 'Collection de l’extension')),
+  ];
+});
+
+route(/^#\/collection$/, async () => {
+  const idx = await boosterIndex();
+  const bySet = {};
+  for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
+  const started = idx.sets.filter(s => bySet[s.id]);
+  return [h('h2', {}, 'Collection virtuelle'), h('p', { class: 'lead' }, 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
+    started.length ? h('div', { class: 'grid' }, started.map(s => {
+      const n = bySet[s.id].size, total = s.coverage.cards;
+      return h('a', { class: 'tile', href: `#/collection/${encodeURIComponent(s.id)}` }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
+    })) : h('p', { class: 'empty' }, 'Aucune carte pour l’instant. Ouvrez votre premier booster !'),
+    h('p', { class: 'note' }, h('a', { href: '#/eras' }, 'Parcourir toutes les extensions'))];
+});
+
+route(/^#\/collection\/(.+)$/, async ([, raw]) => {
+  const id = decodeURIComponent(raw);
+  const set = await cardsWithImages(id);
+  const def = await definition(id).catch(() => null);
+  const keysByCard = new Map();
+  if (def) for (const e of Object.values(def.editions)) for (const s of e.slots) for (const o of s.outcomes) for (const k of o.pool) { const [c] = k.split('|'); (keysByCard.get(c) || keysByCard.set(c, new Set()).get(c)).add(k); }
+  const ownedQty = c => [...(keysByCard.get(c.id) || [])].reduce((a, k) => a + (save.collection[k]?.qty || 0), 0);
+  let filter = 'all', query = '', sort = 'number';
+  const grid = h('div', { class: 'cards' });
+  const sentinel = h('div', { class: 'sentinel' });
+  let list = [], shown = 0;
+  const PAGE = 48;
+  const more = () => { const slice = list.slice(shown, shown + PAGE); shown += slice.length; grid.append(...slice.map(c => { const q = ownedQty(c); const k = [...(keysByCard.get(c.id) || [`${c.id}|normal`])][0]; return cardEl(c, k.split('|')[1], { qty: q, missing: !q, onclick: () => showCard(id, ownedKey(c) || k) }); })); };
+  const ownedKey = c => [...(keysByCard.get(c.id) || [])].find(k => save.collection[k]?.qty);
+  const refresh = () => {
+    const q = query.trim().toLowerCase();
+    list = set.cards.filter(c => (!q || Object.values(c.name || {}).some(n => String(n).toLowerCase().includes(q)) || c.localId === q) && (filter === 'all' || (filter === 'owned' ? ownedQty(c) > 0 : filter === 'missing' ? ownedQty(c) === 0 : filter === 'dupes' ? ownedQty(c) > 1 : !!ownedKey(c) && Object.keys(save.favorites).some(k => k.startsWith(`${c.id}|`)))));
+    if (sort === 'name') list.sort((a, b) => name(a.name).localeCompare(name(b.name), 'fr'));
+    else if (sort === 'rarity') list.sort((a, b) => (a.rarity || '').localeCompare(b.rarity || '') || a.localId.localeCompare(b.localId, 'en', { numeric: true }));
+    grid.replaceChildren(); shown = 0; more();
+  };
+  // Liste longue : rendu par pages déclenché à l'approche de la fin (pas de chargement complet au démarrage).
+  new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && shown < list.length) more(); }, { rootMargin: '600px' }).observe(sentinel);
+  const owned = set.cards.filter(c => ownedQty(c) > 0).length;
+  refresh();
+  return [h('h2', {}, name(set.name, id)), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * owned / Math.max(1, set.cards.length)).toFixed(1)}%` })), h('p', { class: 'note' }, `${owned} / ${set.cards.length} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`),
+    h('div', { class: 'toolbar' }, h('input', { type: 'search', placeholder: 'Rechercher (nom, numéro)', 'aria-label': 'Rechercher', oninput: e => { query = e.target.value; refresh(); } }),
+      h('select', { 'aria-label': 'Filtrer', onchange: e => { filter = e.target.value; refresh(); } }, [['all', 'Toutes'], ['owned', 'Obtenues'], ['missing', 'Manquantes'], ['dupes', 'Doublons'], ['fav', 'Favoris']].map(([v, l]) => h('option', { value: v }, l))),
+      h('select', { 'aria-label': 'Trier', onchange: e => { sort = e.target.value; refresh(); } }, [['number', 'Numéro'], ['name', 'Nom'], ['rarity', 'Rareté']].map(([v, l]) => h('option', { value: v }, l)))),
+    grid, sentinel];
+});
+
+route(/^#\/binders$/, async () => {
+  const form = h('form', { class: 'toolbar', onsubmit: e => { e.preventDefault(); const n = new FormData(e.target).get('name').trim(); if (!n) return; save.binders.push({ id: crypto.randomUUID(), name: n.slice(0, 80), cards: [], createdAt: new Date().toISOString() }); persist(); render(); } }, h('input', { name: 'name', placeholder: 'Nom du nouveau classeur', maxlength: 80 }), h('button', { class: 'cta alt' }, 'Créer'));
+  const favs = Object.keys(save.favorites);
+  return [h('h2', {}, 'Classeurs'), h('p', { class: 'lead' }, 'Classeurs personnalisables (version initiale : création, favoris). L’organisation par pages sera ajoutée après validation des maquettes.'), form,
+    save.binders.length ? h('div', { class: 'grid' }, save.binders.map(b => h('div', { class: 'tile' }, h('strong', {}, b.name), h('small', {}, `${b.cards.length} cartes`)))) : h('p', { class: 'empty' }, 'Aucun classeur.'),
+    h('h2', {}, `Favoris (${favs.length})`), favs.length ? h('ul', {}, favs.map(k => h('li', {}, k))) : h('p', { class: 'note' }, 'Ajoutez des favoris depuis la fiche d’une carte.')];
+});
+
+route(/^#\/stats$/, async () => {
+  const bySet = {};
+  for (const o of save.openings) (bySet[o.setId] ||= []).push(o);
+  const blocks = [];
+  for (const [setId, ops] of Object.entries(bySet).slice(0, 12)) {
+    const def = await definition(setId).catch(() => null);
+    if (!def) continue;
+    const auth = ops.filter(o => o.mode !== 'custom');
+    const rows = [];
+    for (const s of def.editions[auth[0]?.edition || Object.keys(def.editions)[0]].slots) for (const o of s.outcomes) {
+      if (o.basis === 'remainder' || /^(common|uncommon)$/.test(o.id)) continue;
+      const k = auth.reduce((a, op) => a + op.cards.filter(([, slot, out]) => slot === s.id && out === o.id).length, 0);
+      const n = auth.length * s.count;
+      const [lo, hi] = wilson(k, n);
+      rows.push(h('tr', {}, h('td', {}, o.id.replace('group:', '')), h('td', { class: 'num' }, pct(o.weight)), h('td', { class: 'num' }, n ? pct(k / n) : '—'), h('td', { class: 'num' }, n ? `${pct(lo, 1)} – ${pct(hi, 1)}` : '—'), h('td', {}, badge(o.reliability))));
+    }
+    blocks.push(h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, `${name(def.name, setId)} — ${auth.length} boosters (hors mode personnalisé)`), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Issue'), h('th', { class: 'num' }, 'Théorie'), h('th', { class: 'num' }, 'Vos résultats'), h('th', { class: 'num' }, 'IC 95 %'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows))));
+  }
+  const modes = Object.entries(save.stats.byMode).map(([m, n]) => stat(n, `boosters en mode ${({ authentic: 'authentique', unlimited: 'illimité', progression: 'progression', custom: 'personnalisé' })[m] || m}`));
+  return [h('h2', {}, 'Statistiques'), h('div', { class: 'stats' }, stat(save.stats.packs, 'boosters'), stat(save.stats.cards, 'cartes'), modes), h('p', { class: 'note' }, 'Comparaison entre probabilités théoriques et vos ouvertures, avec intervalle de confiance de Wilson : un écart à l’intérieur de l’intervalle est normal.'), blocks.length ? blocks : h('p', { class: 'empty' }, 'Aucune ouverture pour l’instant.')];
+});
+
+// --- Succès (exclusivement virtuels) ---
+const ACHIEVEMENTS = [
+  ['first-pack', 'Premier booster', s => s.stats.packs >= 1],
+  ['packs-10', '10 boosters', s => s.stats.packs >= 10],
+  ['packs-100', '100 boosters', s => s.stats.packs >= 100],
+  ['packs-1000', '1 000 boosters', s => s.stats.packs >= 1000],
+  ['first-holo', 'Premier holo', s => Object.keys(s.collection).some(k => k.split('|')[1].startsWith('holo'))],
+  ['first-hit', 'Première carte d’exception', s => s.openings.some(o => o.cards.some(([, , out]) => /group:(special-illustration|hyper|gold|mega-hyper|rainbow)|secret/.test(out)))],
+  ['first-edition', 'Une 1re édition', s => Object.keys(s.collection).some(k => k.includes('1st-edition'))],
+  ['sets-5', 'Cinq extensions commencées', s => new Set(Object.values(s.collection).map(e => e.setId)).size >= 5],
+  ['cards-500', '500 cartes différentes', s => Object.keys(s.collection).length >= 500],
+];
+function unlockAchievements() {
+  for (const [id, , test] of ACHIEVEMENTS) if (!save.achievements[id] && test(save)) save.achievements[id] = { unlockedAt: new Date().toISOString() };
+  persist();
+}
+route(/^#\/achievements$/, async () => [h('h2', {}, 'Succès'), h('p', { class: 'lead' }, 'Récompenses exclusivement virtuelles et gratuites.'), h('div', { class: 'grid' }, ACHIEVEMENTS.map(([id, label]) => {
+  const u = save.achievements[id];
+  return h('div', { class: `tile achv ${u ? '' : 'locked'}` }, h('div', { class: 'medal' }, u ? '★' : '?'), h('div', {}, h('strong', {}, label), h('small', { style: 'display:block' }, u ? `Obtenu le ${new Date(u.unlockedAt).toLocaleDateString('fr-FR')}` : 'À débloquer')));
+}))]);
+
+route(/^#\/settings$/, async () => {
+  const set = (k, v) => { save.settings[k] = v; persist(); };
+  const radio = (k, opts) => h('div', { class: 'seg', role: 'radiogroup' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(save.settings[k] === v), onclick: e => { set(k, v); if (k === 'theme') location.reload(); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, l)));
+  const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async e => { try { const restored = await importSave(await e.target.files[0].text()); save = restored; persist(); toast('Collection restaurée et vérifiée.'); render(); } catch (err) { toast(`Restauration refusée : ${err.message}`); } } });
+  const integrity = verifyIntegrity(save);
+  return [h('h2', {}, 'Paramètres'),
+    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Mode de jeu'), radio('mode', [['authentic', 'Authentique'], ['unlimited', 'Illimité'], ['progression', 'Progression'], ['custom', 'Personnalisé']]),
+      h('p', { class: 'note' }, 'Authentique et illimité utilisent les mêmes probabilités documentées (l’illimité ne compte pas les boosters). Progression : boosters gratuits rechargés chaque jour. Personnalisé : multiplicateurs par issue, sans jamais modifier le référentiel ; ces ouvertures sont séparées dans les statistiques.')),
+    save.settings.mode === 'custom' ? h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Taux personnalisés'), h('label', {}, 'Multiplicateur des cartes d’exception (rare, holo et mieux) ', h('input', { type: 'number', min: 0, max: 50, step: 0.5, value: save.settings.customHitBoost ?? 1, onchange: e => { const v = Math.max(0, Math.min(50, +e.target.value || 1)); save.settings.customHitBoost = v; save.settings.customWeights = Object.fromEntries(['group:double-rare', 'group:ultra-rare', 'group:illustration-rare', 'group:special-illustration-rare', 'group:hyper-rare', 'group:mega-hyper-rare', 'group:pokemon-v', 'group:pokemon-vmax', 'group:gold-rare', 'group:rainbow-rare', 'other-hits', 'rare-holo', 'ultra', 'secret', 'lvx', 'legend', 'prime'].map(k => [k, v])); persist(); } }))) : null,
+    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Affichage'), radio('theme', [['auto', 'Comme PokéSpheria'], ['light', 'Clair'], ['dark', 'Sombre']]),
+      h('p', {}, h('label', {}, h('input', { type: 'checkbox', checked: save.settings.skipAnimations, onchange: e => set('skipAnimations', e.target.checked) }), ' Passer les animations d’ouverture'))),
+    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde locale automatique après chaque ouverture. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} écart(s)`}. Synchronisation PC/mobile : préparée (Supabase), activée après validation.`),
+      h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput)),
+    h('p', { class: 'note' }, `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];
+});
+
+async function render() {
+  const hash = location.hash || '#/';
+  for (const a of document.querySelectorAll('nav.tabs a')) a.toggleAttribute('aria-current', hash === a.getAttribute('href') || (a.getAttribute('href') !== '#/' && hash.startsWith(a.getAttribute('href'))));
+  for (const a of document.querySelectorAll('nav.tabs a[aria-current]')) a.setAttribute('aria-current', 'page');
+  for (const [re, fn] of routes) {
+    const m = hash.match(re);
+    if (!m) continue;
+    try { const nodes = await fn(m); if (location.hash === hash || (!location.hash && hash === '#/')) view.replaceChildren(...[nodes].flat(Infinity).filter(Boolean)); }
+    catch (e) { console.error(e); view.replaceChildren(h('p', { class: 'empty' }, `Chargement impossible : ${e.message}`)); }
+    window.scrollTo(0, 0);
+    return;
+  }
+  location.hash = '#/';
+}
+$('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
+addEventListener('hashchange', render);
+resumeInterrupted().finally(render);
