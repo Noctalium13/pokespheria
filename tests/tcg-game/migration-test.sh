@@ -13,7 +13,9 @@ pg_ctlcluster 16 main start >/dev/null 2>&1 || sudo -n systemctl start postgresq
 "${RUN[@]}" createdb "$DB"
 trap '"${RUN[@]}" dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
 q() { "${RUN[@]}" "${PSQL[@]}" -tA -c "$1"; }
-f() { "${RUN[@]}" "${PSQL[@]}" -f "$1"; }
+# Le fichier est lu par ce shell puis transmis sur l'entrée standard : l'utilisateur postgres
+# n'a pas accès au dossier de travail de l'exécuteur GitHub (Permission denied avec -f fichier).
+f() { "${RUN[@]}" "${PSQL[@]}" -f - < "$1"; }
 
 # Socle minimal compatible Supabase.
 q "create extension if not exists pgcrypto;
