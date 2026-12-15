@@ -50,7 +50,7 @@ try{
    const album=page.locator('[data-album='+name+']');
    await page.locator('.foil-choice').nth(i).click();
    await album.locator('.era-card').first().waitFor();
-   await page.waitForFunction(count=>document.querySelectorAll('dialog[open] .era-card .album-mark').length===count,theme==='light'?9:0);
+   await page.waitForFunction(count=>document.querySelectorAll('section.tcg-view:not([hidden]) .era-card .album-mark').length===count,theme==='light'?9:0);
    assert.equal(await album.locator('.era-card').count(),12);
    await palette('[data-album='+name+']');
    await naturalColors('[data-album='+name+']');
@@ -58,19 +58,25 @@ try{
    await album.locator('.era-card').first().click();
    await album.getByText('Set de Base',{exact:true}).filter({visible:true}).first().click();
    await album.locator('.tcg-tile').click();
-   await album.locator('input[type=number]').fill('2');
-   await album.getByText('Enregistrer',{exact:true}).click();
+   const quantity=album.locator('.tcg-detail label input[type=number]').first();
+   await quantity.fill('-1');
+   await page.mouse.click(4,240);
+   await album.getByText(/Quantité invalide/).waitFor();
+   await quantity.fill('2');
+   await page.mouse.click(4,240);
    assert.equal(await album.locator('.tcg-tile').getAttribute('data-owned'),'true');
+   await album.locator('.tcg-tile').click();
+   assert.equal(await quantity.inputValue(),'2');
    await page.keyboard.press('Escape');
    await album.locator('input[type=search]').fill('inexistant');
    assert.equal(await album.locator('.tcg-tile').count(),0);
-   await album.locator('.album-close').click();
+   await album.locator('.collection-return').click();
   }
   await page.locator('.foil-choice').nth(1).click();
   await page.waitForSelector('[data-pocket-series]');
   await palette('#pocketDialog');
   await shot('Pocket','#pocketDialog');
-  await page.locator('#pocketDialog .module-nav-bar button:visible').click();
+  await page.locator('#pocketDialog .collection-return').click();
   await page.locator('.lobby').waitFor();
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('dialog[open]').count(),0);

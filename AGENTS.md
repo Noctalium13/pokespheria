@@ -200,3 +200,10 @@ Aperçus validés. Lot Cartes préparé depuis les six commits de refonte jusqu�
 
 ### PS-TCG · 2026-12-15 · Utilisateur · Retour Extensions et fiche flottante
 Demande sur capture de l’album physique. Retour placé en haut à gauche avant les statistiques, logo centré indépendamment. Fiches physique, Live et Pocket en dialogue modal natif avec fond translucide, fermeture extérieure, bouton et Échap. La grille et les filtres restent montés. Tests locaux collector-odds, pocket-odds, tcg-design et smoke réussis de 320 à 1440 px. Aperçus à valider avant publication. Aucun changement de sauvegarde.
+
+### PS-NAV · 2026-12-15 · Utilisateur · Modules au même niveau et fermeture des fiches
+Cartes, TCG physique et Live deviennent des pages avec leurs propres adresses. L’accueil, le Living Dex, les cartes, les lieux, les objets et les jeux partagent la marque, le menu et les six raccourcis fixes. Les trois collections restent accessibles par Cartes.
+Dernière instruction retenue après deux révisions de la demande. Retrait des boutons Enregistrer et Annuler des fiches. Fermeture par clic extérieur, Échap ou bouton de fermeture avec sauvegarde des modifications valides, sans passage automatique au Pokémon suivant. Conservation des restrictions Live. Pocket accepte la quantité dans la fiche. Les simulations restent temporaires.
+Tests locaux module-navigation, collector-odds, pocket-odds, tcg-design, smoke et parcours visuel de Lieux réussis. Vérification du workflow global sur push des quatre branches déclarées et déclenchement manuel. Seul le test de position de la navigation évolue pour vérifier la visibilité après défilement. Aucune modification des déclencheurs, permissions ou conditions de déploiement. Validation des aperçus PC et mobile avant mise en ligne.
+
+PS-NAV · 2026-12-15 · Correction IA après le contrôle i18n de la PR 46. Le retour par navigateModule('') actualise aussi le menu partagé. Le test passe par l’accueil puis choisit explicitement le Living Dex pour la recherche multilingue. Tests locaux i18n et navigation réussis. Vérifier la réexécution GitHub.

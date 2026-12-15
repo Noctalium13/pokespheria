@@ -84,11 +84,6 @@ function foilArt(i){
  art.append(mark(collectionMarks[i],()=>albumMascot([382,25,888][i])));
  return art;
 }
-function exitButton(head,label,action){
- const button=document.createElement('button');
- button.type='button';button.className='album-close';button.textContent='×';
- button.setAttribute('aria-label',label);button.title=label;button.onclick=action;head.append(button);
-}
 const launchers=[];let entry;
 // Separate evidence for physical cards. Never infer a digital rate from a paper booster.
 let physicalOddsRequest;
@@ -190,19 +185,19 @@ function mount(collection){
 const live=collection==='live', label=live?'TCG Live':'TCG physique';
 const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Cartes Pokémon – '+label;
 const menu=document.querySelector('#homeMenu nav');if(!menu)return;launchers.push({label,button});
-const dialog=document.createElement('dialog');dialog.className='tcg-view';dialog.dataset.album=collection;dialog.setAttribute('aria-label',label);
+const dialog=document.createElement('section');dialog.className='tcg-view';dialog.hidden=true;dialog.id='tcg-'+collection;dialog.dataset.album=collection;dialog.setAttribute('aria-label',label);
 const make=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
-const close=make('button','‹ Retour'),heading=make('h2','Cartes Pokémon – '+label),lang=make('select'),set=make('select'),status=make('p'),search=make('input'),grid=make('div');search.type='search';search.placeholder='Rechercher une carte';lang.setAttribute('aria-label','Langue');set.setAttribute('aria-label','Extension');grid.className='tcg-grid';
+const heading=make('h2',label),lang=make('select'),set=make('select'),status=make('p'),search=make('input'),grid=make('div');search.type='search';search.placeholder='Rechercher une carte';lang.setAttribute('aria-label','Langue');set.setAttribute('aria-label','Extension');grid.className='tcg-grid';
 for(const [id,name] of Object.entries({fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',ja:'日本語',ko:'한국어',pl:'Polski'}))lang.add(new Option(name,id));
-const head=make('div'),body=make('div'),controls=make('div'),searchRow=make('div');head.className='tcg-head';body.className='tcg-body';controls.className='tcg-controls';searchRow.className='tcg-search';set.className='tcg-set';head.append(close,heading);
-exitButton(head,'Retour aux collections',()=>{dialog.close();entry.click()});
+const head=make('div'),body=make('div'),controls=make('div'),searchRow=make('div');head.className='tcg-head';body.className='tcg-body';controls.className='tcg-controls';searchRow.className='tcg-search';set.className='tcg-set';head.append(heading);
+
 lang.setAttribute('aria-label','Langue des cartes');
-searchRow.append(search);controls.append(lang,set,searchRow);body.append(controls,status,grid);dialog.append(head,body);document.body.append(dialog);close.onclick=()=>dialog.close();
+searchRow.append(search);controls.append(lang,set,searchRow);body.append(controls,status,grid);dialog.append(head,body);document.body.append(dialog);
 let era='',catalogRows=[],catalogMeta=new Map();
 const nav=make('section'),logo=make('div');nav.className='tcg-grid';logo.style.cssText='text-align:center';body.insertBefore(nav,grid);body.insertBefore(logo,controls);
 function eraOf(id){const x=id.toLowerCase();if(/^(base|gym|neo|ecard|lc|bog|pmcg|web|vs)/.test(x))return '01 · Wizards Era';if(/^(ex|adv|pcg|pop[1-5]|tk-ex)/.test(x))return '02 · EX';if(/^(dp|pop[6-9]|tk-dp)/.test(x))return '03 · Diamant et Perle';if(/^pl/.test(x))return '04 · Platine';if(/^(hgss|col|l[123]|ll|tk-hs)/.test(x))return '05 · HeartGold et SoulSilver';if(/^(bw|20(11|12|13)bw|tk-bw|ebb)/.test(x))return '06 · Noir et Blanc';if(/^(xy|cp|20(14|15|16)xy|tk-xy)/.test(x))return '07 · XY';if(/^(sm|20(17|18|19)sm|tk-sm)/.test(x))return '08 · Soleil et Lune';if(/^(swsh|s[0-9]|202[12]swsh|cel25)/.test(x))return '09 · Épée et Bouclier';if(/^(sv|202[34]sv)/.test(x))return '10 · Écarlate et Violet';if(/^(me|m[0-9]|m-p)/.test(x))return '11 · Méga-Évolution';return '12 · Autres extensions';}
 function artwork(id,host){const m=catalogMeta.get(id);if(!m?.logo)return;const img=make('img');img.alt=m.name||id;img.style.cssText='width:100%;max-width:260px;height:95px;object-fit:contain';img.src=m.logo.match(/\.(png|webp|jpg)$/i)?m.logo:m.logo+'.png';img.onerror=()=>img.remove();host.append(img);}
-function browse(){dialog.scrollTop=0;++token;activeSheet?.close();cards=[];candidates=[];grid.replaceChildren();candidateSection.replaceChildren();extensionBack.hidden=true;logo.replaceChildren();nav.replaceChildren();set.hidden=true;filter.hidden=true;searchRow.hidden=true;summary.textContent='';status.textContent='';search.value='';filter.value='all';const groups=[...new Set(catalogRows.map(x=>eraOf(x.id)))].sort();if(era){const back=make('button','‹ Ères');back.onclick=()=>{era='';browse()};nav.append(back);for(const x of catalogRows.filter(x=>eraOf(x.id)===era)){const b=make('button');b.className='secondary';artwork(x.id,b);b.append(make('strong',catalogMeta.get(x.id)?.name||x.id));b.onclick=()=>{dialog.scrollTop=0;set.value=x.id;nav.replaceChildren();extensionBack.hidden=false;logo.replaceChildren();artwork(x.id,logo);logo.append(make('h3',catalogMeta.get(x.id)?.name||x.id));filter.hidden=false;searchRow.hidden=false;loadCards()};nav.append(b);}}else for(const g of groups){
+function browse(){window.scrollTo(0,0);++token;activeSheet?.close();cards=[];candidates=[];grid.replaceChildren();candidateSection.replaceChildren();extensionBack.hidden=true;logo.replaceChildren();nav.replaceChildren();set.hidden=true;filter.hidden=true;searchRow.hidden=true;summary.textContent='';status.textContent='';search.value='';filter.value='all';const groups=[...new Set(catalogRows.map(x=>eraOf(x.id)))].sort();if(era){const back=make('button','‹ Ères');back.onclick=()=>{era='';browse()};nav.append(back);for(const x of catalogRows.filter(x=>eraOf(x.id)===era)){const b=make('button');b.className='secondary';artwork(x.id,b);b.append(make('strong',catalogMeta.get(x.id)?.name||x.id));b.onclick=()=>{window.scrollTo(0,0);set.value=x.id;nav.replaceChildren();extensionBack.hidden=false;logo.replaceChildren();artwork(x.id,logo);logo.append(make('h3',catalogMeta.get(x.id)?.name||x.id));filter.hidden=false;searchRow.hidden=false;loadCards()};nav.append(b);}}else for(const g of groups){
  const b=make('button'),count=catalogRows.filter(x=>eraOf(x.id)===g).length;
  b.className='era-card';const mascot=[25,382,483,487,250,643,716,791,888,1007,10059,151][Number(g.slice(0,2))-1];
  if(mascot)b.append(mark(eraMarks[Number(g.slice(0,2))],()=>albumMascot(mascot)));
@@ -283,21 +278,36 @@ const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const extensionBack=make('button','‹ Extensions');
 extensionBack.className='extension-back';extensionBack.onclick=browse;extensionBack.hidden=true;body.prepend(extensionBack);
 let activeSheet;
-dialog.addEventListener('close',()=>activeSheet?.close());
+dialog.addEventListener('moduleleave',()=>activeSheet?.close());
 function zoomable(img){img.className='tcg-zoomable';img.tabIndex=0;img.setAttribute('role','button');img.title='Agrandir la carte';img.onclick=()=>LivingDexTCGCatalog.zoomCard(img);img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();LivingDexTCGCatalog.zoomCard(img)}};}
 function showDetail(c){
 const detail=make('section');detail.className='tcg-detail';
 const sheet=activeSheet=cardPopup(body,c.name,detail,'Fermer la fiche');
 sheet.addEventListener('close',()=>{if(sheet===activeSheet)activeSheet=null});
 detail.append(make('h3',c.name),make('p','Numéro : '+c.localId),make('p','Langue : '+lang.options[lang.selectedIndex].text));if(c.variant==='jumbo')detail.append(make('p','Format Jumbo · '+c.baseSet+' · '+c.localId));if(!c.image)detail.append(make('p','Illustration non disponible'));if(c.image){const img=make('img');img.alt=c.name;img.style.cssText='max-width:220px;width:100%';LivingDexTCGCatalog.setCardImage(img,c.image);zoomable(img);detail.append(img);if(c.imageBaseCard)detail.append(make('p','Image de la carte promo au format normal : pas encore d’image de la version Jumbo.'));if(c.imageOriginCard)detail.append(make('p','Image de la carte d’origine ('+c.originSet+' n° '+String(c.originId).slice(c.originSet.length+1)+'), dont cette carte reprend l’illustration'+(c.originMatch==='probable'?' (rapprochement probable)':'')+' : pas encore d’image de cette impression.'));if(c.imageFallback)detail.append(make('p','Image en anglais : aucune illustration disponible dans cette langue.'));}
-const label=make('label','Quantité possédée '),input=make('input');input.type='number';input.min='0';input.max='999999';input.step='1';input.value=String(quantity(c));label.append(input);const save=make('button','Enregistrer'),notice=make('p');save.disabled=storageError||unverified;if(unverified)notice.textContent='Disponibilité numérique non confirmée : saisie désactivée.'; if(storageError)notice.textContent='Sauvegarde inaccessible ou invalide : modification bloquée.';
-const detailKey=key(c);save.onclick=()=>{if(detailKey!==key(c)||unverified||storageError){notice.textContent='Fiche obsolète ou sauvegarde indisponible';return;}const n=Number(input.value);if(input.value===''||!Number.isSafeInteger(n)||n<0||n>999999){notice.textContent='Quantité invalide';return;}const next={...owned};if(n)next[detailKey]=n;else delete next[detailKey];try{localStorage.setItem(storageKey,JSON.stringify(next));owned=next;queueSync();notice.textContent='Enregistré';render();refreshGlobal();}catch{notice.textContent='Échec de la sauvegarde';}};detail.append(label,save,notice);renderCollectorOdds(detail,c,set.value,lang.value,live,unverified);}
+const label=make('label','Quantité possédée '),input=make('input');input.type='number';input.min='0';input.max='999999';input.step='1';input.value=String(quantity(c));label.append(input);const notice=make('p');notice.setAttribute('role','alert');input.disabled=storageError||unverified;
+if(unverified)notice.textContent='Disponibilité numérique non confirmée : saisie désactivée.';
+else if(storageError)notice.textContent='Sauvegarde inaccessible ou invalide : modification bloquée.';
+else notice.textContent='Enregistrement automatique à la fermeture';
+const detailKey=key(c),initial=input.value;
+sheet.beforeDismiss=()=>{
+ if(input.disabled||input.value===initial)return true;
+ const fail=message=>{notice.textContent=message;input.focus();notice.scrollIntoView({block:'nearest'});return false};
+ if(detailKey!==key(c)||unverified||storageError||String(quantity(c))!==initial)return fail('Fiche modifiée ailleurs. Rétablis la valeur initiale avant de quitter.');
+ const n=Number(input.value);
+ if(input.value===''||!Number.isSafeInteger(n)||n<0||n>999999)return fail('Quantité invalide. Saisis un entier entre 0 et 999 999.');
+ const next={...owned};if(n)next[detailKey]=n;else delete next[detailKey];
+ try{localStorage.setItem(storageKey,JSON.stringify(next))}catch{return fail('Échec de la sauvegarde. Réessaie avant de fermer.')}
+ owned=next;queueSync();render();refreshGlobal();return true;
+};
+detail.append(label,notice);renderCollectorOdds(detail,c,set.value,lang.value,live,unverified);}
 
 function renderCandidates(q){candidateSection.replaceChildren();if(!candidates.length)return;candidateSection.append(make('h3','Variantes supplémentaires à vérifier ('+candidates.length+')'),make('p','Non incluses dans les compteurs ni dans la collection principale.'));for(const c of candidates.filter(c=>normalize(c.name).includes(q)||normalize(c.localId).includes(q))){const item=make('p',String(c.name||c.id)+' · '+String(c.localId||c.id));candidateSection.append(item);}}
 function render(){clearSearch.hidden=!search.value;const q=normalize(search.value.trim());const found=cards.filter(c=>(normalize(c.name).includes(q)||normalize(c.localId).includes(q))&&(filter.value==='all'||(filter.value==='owned'?quantity(c)>0:quantity(c)===0)));const obtained=cards.filter(c=>quantity(c)>0).length;const total=cards.reduce((n,c)=>n+quantity(c),0);summary.textContent=unverified?'Catalogue indicatif — exclu des statistiques Live':'Extension : '+obtained+' / '+cards.length+' obtenues · '+total+' exemplaires';grid.replaceChildren();renderCandidates(q);status.textContent=(partial?'Catalogue partiel — exhaustivité non confirmée · ':'')+(unverified?'Disponibilité non confirmée · ':'')+found.length+' cartes affichées';for(const c of found){const tile=make('button');tile.type='button';tile.className='secondary tcg-tile';tile.dataset.owned=String(quantity(c)>0&&!unverified);tile.onclick=()=>showDetail(c);if(c.image){const img=make('img');img.alt=c.name;img.loading='lazy';img.style.width='100%';img.onerror=()=>{const placeholder=make('div','Illustration indisponible');placeholder.className='tcg-placeholder';img.replaceWith(placeholder);tile.querySelector('.tcg-image-lang')?.remove();};LivingDexTCGCatalog.setCardImage(img,c.image);tile.append(img);if(c.imageFallback||c.imageBaseCard||c.imageOriginCard){const note=make('small',c.imageBaseCard?(c.imageFallback?'Format normal, en anglais':'Image au format normal'):c.imageOriginCard?(c.imageFallback?'Carte d’origine, en anglais':'Image de la carte d’origine'):'Image en anglais');note.className='tcg-image-lang';tile.append(note);}}if(c.variant==='jumbo')tile.append(make('p','Jumbo · '+c.baseSet));if(!c.image){const placeholder=make('div','Illustration indisponible');placeholder.className='tcg-placeholder';tile.prepend(placeholder);}tile.append(make('strong',c.name),make('p',String(c.localId)),make('p',unverified?'À vérifier':quantity(c)>0?'Obtenu × '+quantity(c):'Non obtenu'));grid.append(tile);}}
 async function loadCards(){const t=++token;partial=false;activeSheet?.close();summary.textContent='';cards=[];candidates=[];candidateSection.replaceChildren();grid.replaceChildren();status.textContent='Chargement…';if(!set.value){status.textContent=live?'Aucune extension Live vérifiée pour cette langue. Le catalogue physique ne sera pas utilisé comme substitut.':'Aucune extension';return;}try{const d=await LivingDexTCGCatalog.cards(set.value,lang.value,collection,live);if(t!==token)return;unverified=live&&d.liveEligibility!=='verified';partial=d.status==='partial-reviewed-scope';cards=d.cards;candidates=d.candidates||[];render();}catch(e){if(t===token)status.textContent='Chargement impossible : '+e.message;}}
 async function loadSets(){extensionBack.hidden=true;nav.replaceChildren();logo.replaceChildren();filter.hidden=true;set.hidden=true;searchRow.hidden=true;refreshGlobal();const t=++token;activeSheet?.close();summary.textContent='';set.replaceChildren();grid.replaceChildren();cards=[];candidates=[];candidateSection.replaceChildren();status.textContent='Chargement…';try{const [list,cat]=await Promise.all([LivingDexTCGCatalog.sets(collection,lang.value,live),fetch('data/tcg-sets.json').then(r=>{if(!r.ok)throw Error('Catalogue');return r.json()})]);if(t!==token)return;const names=new Map(cat.sets.map(s=>[s.id,s.localized[lang.value]?.name]));for(const s of list.filter(s=>s.localized))set.add(new Option((names.get(s.id)||s.id)+(live&&s.liveEligibility!=='verified'?' — à vérifier':''),s.id));catalogRows=list.filter(s=>s.localized);catalogMeta=new Map(cat.sets.map(s=>[s.id,s.localized[lang.value]]));era='';browse();if(!catalogRows.length)status.textContent='Aucune extension disponible dans cette langue.';}catch(e){if(t===token)status.textContent='Chargement impossible : '+e.message;}}
-button.onclick=()=>{backupMenu.open=false;dialog.showModal();dialog.scrollTop=0;loadSets();if(auto.checked&&localStorage.getItem(dirtyKey))queueSync();};lang.onchange=loadSets;set.onchange=loadCards;search.oninput=render;
+button.onclick=()=>navigateModule(dialog.id);
+dialog.onEnter=()=>{backupMenu.open=false;window.scrollTo(0,0);loadSets();if(auto.checked&&localStorage.getItem(dirtyKey))queueSync();};lang.onchange=loadSets;set.onchange=loadCards;search.oninput=render;
 }
 mount('physical');
 mount('live');
@@ -305,12 +315,12 @@ const menu=document.querySelector('#homeMenu nav');
 if(menu){
 const pocket=document.getElementById('pocketOpen');
 entry=document.createElement('button');entry.className='secondary';entry.textContent='Cartes Pokémon';
-const chooser=document.createElement('dialog');chooser.className='tcg-view lobby';chooser.setAttribute('aria-label','Cartes Pokémon');
+const chooser=document.createElement('section');chooser.hidden=true;chooser.id='cartes';entry.id='cardsOpen';chooser.className='tcg-view lobby';chooser.setAttribute('aria-label','Cartes Pokémon');
 const head=document.createElement('div');head.className='tcg-head';
-const back=document.createElement('button');back.textContent='‹ Retour';back.onclick=()=>chooser.close();
-const title=document.createElement('h2');title.textContent='Cartes Pokémon';head.append(back,title);
+
+const title=document.createElement('h2');title.textContent='Cartes Pokémon';head.append(title);
 const body=document.createElement('div');body.className='tcg-body';
-exitButton(head,'Fermer les collections',()=>chooser.close());
+
 const intro=document.createElement('div');intro.className='lobby-intro';
 intro.innerHTML='<small>PokéSpheria</small><h3>Mes collections</h3>';
 body.append(intro);
@@ -322,9 +332,9 @@ b.className='foil-choice';
 b.setAttribute('aria-label',item.label);
 b.innerHTML='<span class="foil-name"><small>'+editions[i]+'</small><strong>'+item.label+'</strong><i aria-hidden="true"></i></span>';
 b.prepend(foilArt(i));
-b.onclick=()=>{chooser.close();item.button.click()};body.append(b);}
+b.onclick=()=>{item.button.click()};body.append(b);}
 if(pocket)pocket.hidden=true;
-chooser.append(head,body);document.body.append(chooser);menu.append(entry);entry.onclick=()=>chooser.showModal();
+chooser.append(head,body);document.body.append(chooser);menu.append(entry);entry.onclick=()=>navigateModule('cartes');
 }
 })();
 
@@ -361,52 +371,6 @@ const style=document.createElement('style');style.textContent=`
 })();
 
 
-/* Shared navigation on module pages and TCG dialogs. */
-(()=>{
-const source=document.querySelector('#homeMenu nav');if(!source)return;
-function goHome(){if(location.hash){history.pushState(null,'',location.pathname+location.search);window.dispatchEvent(new Event('popstate'));}}
-function install(host,back,dialog){
- if(!host||!back||host.querySelector('.module-menu'))return;
- const details=document.createElement('details');details.className='module-menu';
- const summary=document.createElement('summary');summary.textContent='☰ Menu';details.append(summary);
- const nav=document.createElement('nav');nav.setAttribute('aria-label','Menu principal');details.append(nav);
- function rebuild(){nav.replaceChildren();for(const group of source.querySelectorAll('.home-menu-group')){
- const section=group.cloneNode(false);section.append(group.querySelector('h3').cloneNode(true));
- for(const original of group.querySelectorAll('button')){
- const b=original.cloneNode(true);b.removeAttribute('id');b.removeAttribute('aria-current');b.classList.remove('home-current');const route=location.hash.slice(1);const active=({lieux:'exploreOpen',objets:'itemsOpen',physical:'physicalOpen',pocket:'pocketOpen'})[route];if((!dialog&&active&&original.id===active)||(dialog&&original.textContent.trim()==='Cartes Pokémon')){b.setAttribute('aria-current','page');b.classList.add('home-current');}b.onclick=()=>{
- details.open=false;if(original.id==='spheriaAppearanceOpen'){original.click();return;}if(dialog?.open)dialog.close();
- if(original.classList.contains('home-current')){location.hash='dex';return;}
- if(original.id==='spheriaAppearanceOpen'){original.click();return;}
- if(!['exploreOpen','itemsOpen','physicalOpen','pocketOpen'].includes(original.id))goHome();
- original.click();
- };section.append(b);
- }nav.append(section);
- }}
- details.addEventListener('toggle',()=>{if(details.open)rebuild()});
- details.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){e.preventDefault();e.stopPropagation();details.open=false;summary.focus()}});
- document.addEventListener('click',e=>{if(!details.contains(e.target))details.open=false});
- back.hidden=true;back.style.display='none';host.insertBefore(details,host.firstChild);
-}
-for(const id of ['physical','pocket','items','explore']){
- const page=document.getElementById(id+'Dialog'),back=document.getElementById(id+'Close');if(!page||!back)continue;
- const header=page.querySelector('.exploreHeader');
- if(header)install(header,back,null);else{const bar=document.createElement('div');bar.className='module-nav-bar';page.insertBefore(bar,page.firstChild);bar.append(back);install(bar,back,null);}
-}
-for(const dialog of document.querySelectorAll('dialog.tcg-view')){const head=dialog.querySelector('.tcg-head');install(head,head?.querySelector('button'),dialog);}
-const style=document.createElement('style');style.textContent=`
-.module-nav-bar{display:flex;align-items:center;margin-bottom:10px}
-.module-menu{position:relative;flex:none;z-index:5;min-width:0}
-.module-menu summary{list-style:none;cursor:pointer;background:var(--dex-secondary);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:44px;box-sizing:border-box;font-weight:700;white-space:nowrap}
-.module-menu summary::-webkit-details-marker{display:none}
-.module-menu nav{position:absolute;top:calc(100% + 6px);left:0;width:min(310px,calc(100vw - 32px));max-height:65dvh;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 12px 30px #0008;box-sizing:border-box}
-.module-menu .home-menu-group{display:grid;gap:4px;margin-bottom:8px}
-.module-menu h3{font-size:13px;color:var(--group-accent);margin:4px 0;border-bottom:1px solid var(--group-accent);padding-bottom:4px}
-.module-menu nav button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:14px}
-.module-menu nav button::before{content:'';flex:0 0 24px;height:24px;background:var(--menu-icon) center/contain no-repeat}
-.module-menu nav button[aria-current=page]{border:2px solid var(--accent,#d4af55);font-weight:700}.tcg-head{overflow:visible}.tcg-head .module-menu{z-index:6}
-`;document.head.append(style);
-})();
-
 /* PokéSpheria landing: existing launchers remain the single source of navigation. */
 (()=>{
 const root=document.createElement('section');root.id='spheriaLanding';root.setAttribute('aria-label','Accueil PokéSpheria');
@@ -415,7 +379,7 @@ document.body.prepend(root);
 const menu=document.querySelector('#homeMenu nav');
 const entries=[['Mon Living Dex','🔴','#dc5265',menu.querySelector('.home-current')],['Cartes Pokémon','🃏','#60a5fa',[...menu.querySelectorAll('button')].find(b=>b.textContent.trim()==='Cartes Pokémon')],['Explorateur de lieux','🗺️','#34d399',document.getElementById('exploreOpen')],['Encyclopédie des objets','🎒','#e8b923',document.getElementById('itemsOpen')],['Jeux et consoles Pokémon','🎮','#a78bfa',document.getElementById('physicalOpen')]];
 for(const [name,icon,color,launcher] of entries){if(!launcher)continue;const b=document.createElement('button');b.type='button';b.style.setProperty('--module-color',color);b.textContent=icon+' '+name;b.onclick=()=>launcher.click();root.querySelector('.spheria-grid').append(b);}
-const settings=document.createElement('button');settings.type='button';settings.textContent='☰ Menu';settings.onclick=()=>{location.hash='dex';document.getElementById('homeMenu').open=true;};root.append(settings);
+
 function route(){const landing=!location.hash;document.body.classList.toggle('spheria-home',landing);const dex=menu.querySelector('.home-current');const home=document.getElementById('spheriaHomeOpen');if(dex){if(location.hash==='#dex')dex.setAttribute('aria-current','page');else dex.removeAttribute('aria-current');}if(home){if(landing)home.setAttribute('aria-current','page');else home.removeAttribute('aria-current');}}
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);route();
 const style=document.createElement('style');style.textContent=`
@@ -450,7 +414,10 @@ const key='pokespheria.appearance';const media=matchMedia('(prefers-color-scheme
 function apply(){const dark=mode==='dark'||(mode==='system'&&media.matches);document.documentElement.dataset.spheriaTheme=dark?'dark':'light';}
 const dialog=document.createElement('dialog');dialog.id='spheriaAppearance';dialog.innerHTML='<h2>Apparence</h2><p>Choisir le thème de tous les modules.</p>';for(const [value,label] of [['light','☀ Mode clair'],['dark','☾ Mode sombre'],['system','Suivre le système']]){const row=document.createElement('label');const input=document.createElement('input');input.type='radio';input.name='spheria-theme';input.value=value;input.checked=mode===value;input.onchange=()=>{mode=value;try{localStorage.setItem(key,mode)}catch{}apply()};row.append(input,document.createTextNode(label));dialog.append(row)}const close=document.createElement('button');close.textContent='Fermer';close.onclick=()=>dialog.close();dialog.append(close);document.body.append(dialog);
 const button=document.createElement('button');button.type='button';button.id='spheriaAppearanceOpen';button.className='secondary home-menu-entry';button.textContent='Apparence';button.onclick=()=>dialog.showModal();const groups=document.querySelectorAll('#homeMenu .home-menu-group');groups[groups.length-1]?.append(button);
-const home=document.getElementById('spheriaLanding');if(home){const b=document.createElement('button');b.textContent='Apparence';b.onclick=()=>dialog.showModal();home.append(b)}
+const home=document.getElementById('spheriaLanding');
+const row=document.createElement('div');row.className='module-nav-bar';
+row.innerHTML='<h2>Accueil</h2>';row.id='landingBar';home.before(row);
+const appearance=document.createElement('button');appearance.textContent='Apparence';appearance.onclick=()=>dialog.showModal();home.append(appearance);
 media.addEventListener('change',apply);apply();
 const style=document.createElement('style');style.textContent=`
 :root[data-spheria-theme=light]{color-scheme:light;--bg:#f5f5f5;--card:#fff;--ink:#171717;--muted:#525252;--line:#dedede;--soft:#eee;--dex-art:#eee;--dex-secondary:#eee;--dex-secondary-ink:#222;--green:#147d4b;--amber:#855600;--red:#b42318}
@@ -511,26 +478,26 @@ const st=document.createElement('style');st.textContent='.spheria-ball-tile::bef
 }
 
 /* The collection lobby, albums and Pocket share the theme preference. */
-dialog.tcg-view,#pocketDialog.modulePage{
+section.tcg-view,#pocketDialog.modulePage{
  --paper:#f3f8ff;--panel:#fff;--text:#06265f;--hint:#355783;--edge:#b9d6ff;
  --foil:#045dd7;--deep:#064cb8;--glint:#76cfff;--cover:#1065ea;--spark:#045dd7;
  --field:linear-gradient(145deg,#95d8ff,#147afa 60%,#064cc7);--outline:#fff;
  color:var(--text);background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--foil) 8%,transparent),transparent 57%),var(--paper);
  font-family:system-ui,sans-serif
 }
-dialog.tcg-view{width:100%;height:100dvh;border-radius:0;max-height:100dvh}
-:root[data-spheria-theme=dark] :is(dialog.tcg-view,#pocketDialog.modulePage){
+section.tcg-view{width:100%;height:100dvh;border-radius:0;max-height:100dvh}
+:root[data-spheria-theme=dark] :is(section.tcg-view,#pocketDialog.modulePage){
  --paper:#020306;--panel:#070c14;--text:#f1f8ff;--hint:#a0c4ef;--edge:#174882;--foil:#69bcff;
  --deep:#001e52;--cover:#032451;--spark:#66c5ff;--outline:#60baff;
  --field:linear-gradient(140deg,#0354bb,#001432 60%,#000)
 }
-dialog.tcg-view .tcg-head{
+section.tcg-view .tcg-head{
  padding:12px max(16px,calc((100vw - 1140px)/2));background:var(--panel);color:var(--text);border-bottom:1px solid var(--edge);gap:16px;z-index:9
 }
 .tcg-view .tcg-head h2{font-size:clamp(16px,2vw,21px);letter-spacing:-.03em}
-.tcg-view .tcg-head .album-close{display:grid;place-items:center;min-width:44px;background:transparent;color:inherit;font-size:26px;font-weight:400;border:1px solid var(--edge)}
-dialog.tcg-view .tcg-body{max-width:1180px;gap:14px;padding-block:24px 44px}
-dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,30px);padding-top:clamp(26px,6vh,80px)}
+
+section.tcg-view .tcg-body{max-width:1180px;gap:14px;padding-block:24px 44px}
+section.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,30px);padding-top:clamp(26px,6vh,80px)}
 .lobby-intro{grid-column:1/-1;text-align:center;padding-bottom:8px}
 .lobby-intro small,.foil-name small,.era-tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
 .lobby-intro small{color:var(--foil)}
@@ -577,7 +544,7 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
  .foil-choice:hover .foil-art{transform:scale(1.05)}
 }
 @media(max-width:759px){
- dialog.lobby .tcg-body{grid-template-columns:1fr;gap:14px;padding:24px 16px 30px;max-width:520px}
+ section.lobby .tcg-body{grid-template-columns:1fr;gap:14px;padding:24px 16px 30px;max-width:520px}
  .lobby-intro{text-align:left;padding:0 2px 6px}
  .tcg-view button.foil-choice{display:flex;align-items:center;border-radius:19px;min-height:130px}
  .foil-choice .foil-art{width:51%;mask-image:linear-gradient(90deg,black 76%,transparent)}
@@ -643,8 +610,8 @@ dialog.lobby .tcg-body{max-width:1110px;grid-template-columns:repeat(3,minmax(0,
  .tcg-view .tcg-body .tcg-stats{padding:16px}
  .tcg-view .tcg-head .module-menu summary{font-size:13px;padding:12px 8px}
 }
-dialog.tcg-view .tcg-head{border-left:0}
-dialog.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-color:var(--edge);background:var(--paper);color:var(--text)}
+section.tcg-view .tcg-head{border-left:0}
+section.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-color:var(--edge);background:var(--paper);color:var(--text)}
 .tcg-view .tcg-grid>button.era-card:after,#pocketDialog #pocketList button[data-pocket-series]:after{content:'';position:absolute;inset:0;background:linear-gradient(30deg,#000d28c9,transparent 75%);z-index:-1}
 .tcg-view .tcg-grid>button.era-card:focus-visible,#pocketDialog button:focus-visible{outline-offset:2px}
 .tcg-view .tcg-body .tcg-backup summary{min-height:44px;display:list-item;padding:10px 0}
@@ -697,7 +664,7 @@ dialog.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-colo
 })();
 (()=>{
  // Keep image maintenance within reach without displacing the collections.
- for(const album of document.querySelectorAll('dialog[data-album]')){
+ for(const album of document.querySelectorAll('section[data-album]')){
   const backup=album.querySelector('.tcg-backup');
   for(const tool of album.querySelectorAll('.tcg-image-server,.tcg-missing-list'))backup.append(tool);
   if(backup.querySelector('.tcg-image-server'))backup.querySelector('summary').textContent='Sauvegardes, synchronisation et images';
@@ -710,15 +677,5 @@ dialog.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-colo
   const tools=document.createElement('details'),label=document.createElement('summary');
   tools.className='pocket-tools';label.textContent='Images du catalogue';
   tools.append(label,note);list.after(tools);
- }
- const bar=page.querySelector('.module-nav-bar');
- if(bar){
-  const collections=document.createElement('button');
-  collections.type='button';collections.className='secondary';collections.textContent='‹ Mes collections';
-  collections.onclick=()=>{
-   document.getElementById('pocketClose').click();
-   document.querySelector('.lobby').showModal();
-  };
-  bar.append(collections);
  }
 })();

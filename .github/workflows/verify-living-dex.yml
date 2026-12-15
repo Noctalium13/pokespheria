@@ -111,8 +111,19 @@ jobs:
                 if(expected.some((place,i)=>artwork[i]?.place!==place||!artwork[i]?.background.includes('popular-kanto.svg')))throw Error('Kanto illustrated cards not applied: '+JSON.stringify(artwork));
                 const artworkResponse=await page.request.get('http://localhost:8765/assets/explorer/popular-kanto.svg');
                 if(!artworkResponse.ok())throw Error('Kanto artwork unavailable: HTTP '+artworkResponse.status());
-                const navPlacement=await page.evaluate(()=>{const n=document.getElementById('explorerBottomNav'),p=document.getElementById('explorerPopular');return {position:getComputedStyle(n).position,navTop:n.getBoundingClientRect().top,popularBottom:p.getBoundingClientRect().bottom}});
-                if(navPlacement.position==='sticky'||navPlacement.navTop<navPlacement.popularBottom)throw Error('Bottom navigation overlaps explorer content: '+JSON.stringify(navPlacement));
+                const placement=await page.evaluate(()=>{
+                  const nav=document.getElementById('explorerBottomNav'),panel=document.getElementById('explorerPopular');
+                  const header=document.querySelector('#exploreDialog .exploreHeader');
+                  const y=scrollY,top=nav.getBoundingClientRect().top;
+                  panel.scrollIntoView({block:'end',behavior:'instant'});
+                  const rect=nav.getBoundingClientRect(),last=panel.querySelector('.explorer-popular-card:last-child').getBoundingClientRect();
+                  const result={fixed:getComputedStyle(nav).position==='fixed',stable:Math.abs(rect.top-top)<1,
+                    visible:rect.height>0&&rect.bottom<=innerHeight+1&&rect.top>=0,
+                    reachable:last.bottom<=rect.top+1&&last.top>=header.getBoundingClientRect().bottom-1};
+                  window.scrollTo({top:y,behavior:'instant'});
+                  return result;
+                });
+                if(!Object.values(placement).every(Boolean))throw Error('Fixed navigation or last place inaccessible: '+JSON.stringify(placement));
               }
               if(dashboard.locations>0){
                 if(device==='pc'){

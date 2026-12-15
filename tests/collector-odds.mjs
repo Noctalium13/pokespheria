@@ -56,7 +56,7 @@ try{
    const detail=album.locator('.tcg-detail'),panel=detail.locator('.collector-odds'),n=panel.locator('[inputmode=numeric]'),result=panel.locator('output strong');
    if(i===2){
     assert.equal(requests,0);
-    assert.ok(await detail.getByText('Enregistrer',{exact:true}).isDisabled());
+    assert.ok(await detail.locator('label input[type=number]').first().isDisabled());
     assert.match(await panel.innerText(),/hypothétique/);
     const rate=panel.locator('[inputmode=decimal]');
     for(const bad of ['0','101','-1','abc','']){await rate.fill(bad);assert.equal(await result.count(),0)}
@@ -97,7 +97,7 @@ try{
    await page.keyboard.press('Escape');
    await ret.click();
    await album.getByText('‹ Ères').waitFor();
-   await album.locator('.album-close').click();
+   await album.locator('.collection-return').click();
   }
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }

@@ -72,6 +72,9 @@ try{
   await page.mouse.click(4,240);await open(2);await panel.getByText(/Aucun taux/).waitFor();
   assert.equal(await n.count(),0);assert.equal(attempts,2);
   assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.pocket.v1')),null);
+  const qty=page.locator('.pocket-sheet .generalCard label input[type=number]');
+  await qty.fill('4');await page.mouse.click(3,180);
+  await open(2);assert.equal(await qty.inputValue(),'4');await back();
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }
 }finally{await browser.close()}
