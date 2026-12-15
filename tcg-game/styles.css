@@ -59,16 +59,6 @@ p.lead{color:var(--hint);margin:0 0 16px}
 .seg button[aria-pressed=true]{background:var(--foil);color:#fff}
 .panel{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin:12px 0}
 .note{font-size:13px;color:var(--hint)}
-/* Booster (visuel original PokéSpheria, pas de visuel officiel). */
-.pack{position:relative;width:min(240px,62vw);aspect-ratio:5/8;border-radius:14px 14px 18px 18px;margin:18px auto;background:var(--field);box-shadow:0 18px 40px #0005, inset 0 0 0 2px #ffffff40;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;transition:transform .3s}
-.pack:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff00 0 18px,#ffffff22 18px 22px);mix-blend-mode:overlay}
-.pack .crimp{position:absolute;left:0;right:0;height:18px;background:repeating-linear-gradient(90deg,#ffffff55 0 4px,#ffffff11 4px 8px)}
-.pack .crimp.t{top:0}.pack .crimp.b{bottom:0}
-.pack .ball{width:92px;height:92px;border-radius:50%;border:8px solid #fff;background:linear-gradient(#ffffff 0 46%,#0b1b3a 46% 54%,#ffffff33 54%);box-shadow:0 0 0 6px #0b1b3a55}
-.pack h3{position:relative;margin:10px 12px 0;font-size:18px;text-shadow:0 2px 8px #0008}
-.pack img.logo{position:relative;max-width:78%;max-height:64px;filter:drop-shadow(0 3px 6px #0008)}
-.pack.tearing{animation:tear .7s ease-in forwards}
-@keyframes tear{40%{transform:rotate(-3deg) scale(1.04)}100%{transform:translateY(-40px) scale(.9);opacity:0}}
 /* Cartes */
 .cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 .card{position:relative;display:block;width:100%;aspect-ratio:63/88;border-radius:9px;background:var(--panel);border:1px solid var(--edge);overflow:hidden;box-shadow:var(--shadow);padding:0;text-align:left}
@@ -106,4 +96,75 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 .achv .medal{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--field);color:#fff;font-weight:800}
 .achv.locked .medal{background:var(--edge);color:var(--hint)}
 .foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px;background:color-mix(in srgb,var(--panel) 92%,transparent);border-top:1px solid var(--edge);backdrop-filter:blur(10px)}
+/* Booster : packaging original PokéSpheria (aucun visuel officiel), ruban crénelé et film métallisé par ère. */
+.pk{position:relative;width:min(250px,64vw);aspect-ratio:5/8;margin:18px auto;filter:drop-shadow(0 18px 26px #0006);touch-action:none;user-select:none;-webkit-user-select:none}
+.pk.sm{width:72px;margin:0;filter:drop-shadow(0 6px 8px #0005);flex:none}
+.pk-part{position:absolute;inset:0}
+.pk-face{position:absolute;inset:0;border-radius:6% 6% 7% 7%/4% 4% 5% 5%;overflow:hidden;color:#fff;background:linear-gradient(160deg,var(--pa),color-mix(in srgb,var(--pa) 55%,#000) 55%,var(--pb));filter:hue-rotate(var(--shift,0deg))}
+.pk-face>*{filter:hue-rotate(calc(-1 * var(--shift,0deg)))}
+.pk-foil{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff0 0 14px,#ffffff1c 14px 17px),radial-gradient(120% 70% at 20% 0,#ffffff55,#fff0 55%),linear-gradient(90deg,#0000 30%,#ffffff2e 48%,#0000 66%);background-size:auto,auto,250% 100%;animation:pk-sheen 5s ease-in-out infinite;mix-blend-mode:screen;filter:none}
+@keyframes pk-sheen{0%,100%{background-position:0 0,0 0,120% 0}50%{background-position:0 0,0 0,-20% 0}}
+.pk-crimp{position:absolute;left:0;right:0;height:7%;background:linear-gradient(#ffffff80,#ffffff20),repeating-linear-gradient(90deg,#ffffff70 0 3px,#0000003a 3px 6px);background-blend-mode:overlay;opacity:.8}
+.pk-crimp.t{top:0}.pk-crimp.b{bottom:0;transform:scaleY(-1)}
+.pk-head{position:absolute;top:9%;left:8%;right:8%;height:17%;display:grid;place-items:center}
+.pk-logo{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px #000a)}
+.pk-name{font-size:15px;line-height:1.1;text-align:center;text-shadow:0 2px 6px #000a}
+.pk-window{position:absolute;top:28%;left:8%;right:8%;height:47%;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #ffffffb0,0 8px 18px #0007;background:radial-gradient(circle at 50% 35%,var(--pb),var(--pa))}
+.pk-art{position:absolute;inset:0;background-size:180% auto;background-position:50% 21%;background-repeat:no-repeat}
+.pk-emblem{position:absolute;inset:18%;border-radius:50%;border:6px solid #ffffffcc;background:conic-gradient(from 20deg,#ffffff40,#fff0 30%,#ffffff40 60%,#fff0);box-shadow:inset 0 0 22px #fff8}
+.pk-band{position:absolute;left:0;right:0;bottom:8%;display:grid;justify-items:center;gap:2px;padding:6px 4px;background:linear-gradient(90deg,#0000,#0007 20% 80%,#0000)}
+.pk-band span{font-weight:900;letter-spacing:.32em;font-size:13px;text-indent:.32em}
+.pk-band small{font-size:10px;opacity:.9;text-align:center}
+.pk-gloss{position:absolute;inset:0;border-radius:6%/4%;pointer-events:none;background:linear-gradient(105deg,#fff0 35%,#ffffff40 50%,#fff0 65%);background-size:300% 100%;opacity:.5}
+.pk-tearline{position:absolute;left:0;height:2px;width:calc(var(--tear,0) * 100%);background:#fff;box-shadow:0 0 10px 3px #fff,0 0 22px 6px var(--pb);border-radius:2px;opacity:calc(var(--tear,0) * 4)}
+.pk.sm .pk-head{top:10%;height:18%}.pk.sm .pk-name{font-size:8px}.pk.sm .pk-band span{font-size:6px;letter-spacing:.2em}.pk.sm .pk-band small{display:none}.pk.sm .pk-window{border-radius:5px;box-shadow:0 0 0 1px #ffffffb0}.pk.sm .pk-emblem{border-width:3px}.pk.sm .pk-foil{animation:none}
+.pk-slot{display:grid;place-items:center}
+.tile-pack{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;align-items:start}
+.tile-pack .pk{grid-row:1/span 3}
+/* Scène d'ouverture plein écran. */
+.op-ov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--foil) 35%,#020610),#020610f2 70%);color:#fff;opacity:0;transition:opacity .2s}
+.op-ov.in{opacity:1}.op-ov.out{opacity:0}
+.op-stage{position:relative;width:min(300px,70vw);display:grid;place-items:center}
+.op-holder{position:relative;width:100%}
+.op-stage .pk{width:100%;margin:0;cursor:grab}
+.op-stage .pk-live{animation:pk-float 2.6s ease-in-out infinite}
+@keyframes pk-float{50%{transform:translateY(-6px) rotate(.6deg)}}
+.pk-ghost{position:absolute!important;inset:0;transform:translate(calc(var(--i) * 10px),calc(var(--i) * 7px)) rotate(calc(var(--i) * 3deg));opacity:.85;filter:brightness(.75) drop-shadow(0 10px 14px #0007)}
+.op-count{position:absolute;right:-8px;top:-10px;z-index:3;background:var(--r-ultra);color:#fff;font-weight:900;border-radius:999px;padding:6px 12px;box-shadow:0 6px 14px #0007}
+.op-hint{margin:0;max-width:340px;text-align:center;font-size:14px;opacity:.9}
+.op-actions{justify-content:center}
+.op-actions .icon-btn{background:#ffffff14;color:#fff;border-color:#ffffff55}
+.op-cards{position:absolute;left:9%;right:9%;top:16%;height:64%;opacity:0}
+.op-back{position:absolute;inset:0;border-radius:8%/6%;background:radial-gradient(circle at 50% 50%,#ffffff26 0 18%,#0000 19%),repeating-conic-gradient(from 0deg,#0a3a8c 0 15deg,#082d6e 15deg 30deg);border:5px solid #eaf3ff;box-shadow:0 6px 16px #0008;transform:translateY(calc(var(--i) * -3px)) rotate(calc((var(--i) - 2) * 2deg))}
+.torn .pk-live{animation:none}
+.torn .pk-live .pk-strip{animation:pk-strip .55s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes pk-strip{to{transform:translate(38%,-120%) rotate(22deg);opacity:0}}
+.torn .pk-ghost .pk-strip{animation:pk-strip .5s ease-out forwards;animation-delay:calc(var(--i) * 70ms)}
+.op-burst{position:absolute;left:50%;top:14%;width:10px;height:10px;border-radius:50%;pointer-events:none;opacity:0;background:#fff;box-shadow:0 0 40px 20px #fff,0 0 90px 50px var(--glint)}
+.burst .op-burst{animation:op-burst .7s ease-out forwards}
+@keyframes op-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(5)}}
+.rise .op-cards{opacity:1;animation:op-rise .7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes op-rise{from{transform:translateY(10%)}to{transform:translateY(-62%) scale(1.06)}}
+.rise .pk-live,.rise .pk-ghost{animation:op-drop .7s ease-in forwards}
+@keyframes op-drop{to{transform:translateY(70%);opacity:0}}
+/* Fin d'ouverture : les nouvelles cartes rejoignent la collection. */
+.dock{position:sticky;top:64px;z-index:15;display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px 12px;border-radius:18px;border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+.dock-icon{position:relative;flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--field);text-decoration:none}
+.binder{position:relative;width:26px;height:32px;border-radius:3px 5px 5px 3px;background:#fff;box-shadow:inset 6px 0 0 #cfe3ff}
+.binder i{position:absolute;left:2px;width:6px;height:3px;border-radius:2px;background:var(--foil)}
+.binder i:nth-child(1){top:7px}.binder i:nth-child(2){top:14px}.binder i:nth-child(3){top:21px}
+.dock-plus{position:absolute;right:-8px;top:-8px;min-width:24px;padding:2px 6px;border-radius:999px;background:var(--r-ultra);color:#fff;font-size:12px;font-weight:800;text-align:center}
+.dock-info{flex:1;display:grid;gap:5px;min-width:0}
+.dock-info strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-info small{color:var(--hint)}
+.dock-bar i{transition:width .25s ease-out}
+.dock.bump .dock-icon{animation:dock-bump .35s ease-out}
+@keyframes dock-bump{40%{transform:scale(1.18) rotate(-4deg)}}
+.dock.done .dock-plus{animation:dock-bump .5s ease-out}
+.card.lifting{opacity:.25;transform:scale(.96);transition:opacity .2s,transform .2s}
+.card.fly{box-shadow:0 0 0 2px var(--r-ultra),0 0 26px color-mix(in srgb,var(--r-ultra) 60%,transparent)}
+.card.added .new{animation:new-pop .5s ease-out}
+.card .added-tag{position:absolute;right:6px;bottom:6px;z-index:2;animation:new-pop .5s ease-out;font-size:11px;font-weight:800;color:#fff;background:var(--ok);border-radius:8px;padding:2px 6px}
+@keyframes new-pop{50%{transform:scale(1.25)}}
+@media (max-width:560px){.dock{top:58px}.tile-pack .pk.sm{width:48px}.tile-pack{column-gap:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
