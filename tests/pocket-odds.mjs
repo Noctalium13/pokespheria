@@ -40,13 +40,13 @@ try{
   await page.locator('[data-pocket-set]').first().click();
   const open=async i=>page.locator('#pocketList').getByRole('button',{name:'Fiche',exact:true}).nth(i).click();
   const panel=page.locator('.pocket-odds'),n=panel.locator('input[type=number]'),pct=panel.locator('output strong');
-  const back=()=>page.locator('#pocketList>button').first().click();
+  const back=()=>page.locator('.pocket-sheet>.sheet-back').first().click();
   const shot=async label=>{
    await panel.locator('output').waitFor();
    if(process.env.PREVIEW){
-    await page.waitForFunction(()=>document.querySelector('#pocketList>img')?.naturalWidth>0);await page.locator('#pocketList>img').evaluate(img=>img.decode());
-    await page.locator('#pocketList>.generalCard').getByText(/PV/).first().waitFor();
-    await page.locator('#pocketList>h3').evaluate(h=>h.scrollIntoView({block:'start'}));
+    await page.waitForFunction(()=>document.querySelector('.pocket-sheet>img')?.naturalWidth>0);await page.locator('.pocket-sheet>img').evaluate(img=>img.decode());
+    await page.locator('.pocket-sheet>.generalCard').getByText(/PV/).first().waitFor();
+    await page.locator('.pocket-sheet>h3').evaluate(h=>h.scrollIntoView({block:'start'}));
     await page.screenshot({path:resolve(process.env.PREVIEW,label+width+'.png')});
    }
    assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
@@ -69,7 +69,7 @@ try{
   assert.notEqual(await pct.innerText(),before);
   assert.ok((await panel.locator('a').getAttribute('href')).endsWith('/A1/mewtwo.json'));
   await page.evaluate(()=>{if(pocketChance(1,1)!==1||pocketChance(0,20)!==0)throw Error('Boundary probability')});
-  await back();await open(2);await panel.getByText(/Aucun taux/).waitFor();
+  await page.mouse.click(4,240);await open(2);await panel.getByText(/Aucun taux/).waitFor();
   assert.equal(await n.count(),0);assert.equal(attempts,2);
   assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.pocket.v1')),null);
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');

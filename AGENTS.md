@@ -197,3 +197,6 @@ Tests Chromium tests/collector-odds.mjs de 320 à 1440 px, navigation Cartes et 
 
 ### PS-TCG · 2026-12-15 · Validation utilisateur PC et mobile
 Aperçus validés. Lot Cartes préparé depuis les six commits de refonte jusqu’à 687d709 sur la base de 4fc2d62, en conservant les ajouts récents de main. Tests locaux tcg-design, pocket-odds, collector-odds et smoke réussis. L’audit GitHub de 687d709 a réussi, Workers Builds en échec sans diagnostic détaillé accessible. Vérifier la publication privée séparément. Aucun changement de workflow ni de droits.
+
+### PS-TCG · 2026-12-15 · Utilisateur · Retour Extensions et fiche flottante
+Demande sur capture de l’album physique. Retour placé en haut à gauche avant les statistiques, logo centré indépendamment. Fiches physique, Live et Pocket en dialogue modal natif avec fond translucide, fermeture extérieure, bouton et Échap. La grille et les filtres restent montés. Tests locaux collector-odds, pocket-odds, tcg-design et smoke réussis de 320 à 1440 px. Aperçus à valider avant publication. Aucun changement de sauvegarde.
