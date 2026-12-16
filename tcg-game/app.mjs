@@ -3,7 +3,7 @@
 import { openPack, createRng, expectedRates, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, featuredCards, playOpening, animateCollectionAdd, collectionDock } from './fx.mjs';
+import { packEl, officialPackArts, privateImage, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -32,6 +32,11 @@ const profiles = () => getJson('tcg-game/boosters/era-profiles.json');
 const definition = id => getJson(`tcg-game/boosters/sets/${id}.json`);
 const catalogSet = id => getJson(`tcg-game/catalog/sets/intl/${id}.json`);
 const localizedSets = () => getJson('tcg-sets.json').catch(() => ({ sets: [] }));
+const packArt = () => getJson('tcg-game/boosters/pack-art.json').catch(() => ({ sets: {} }));
+// Métadonnées des visuels officiels (Poképédia) : les images elles-mêmes ne viennent que du serveur privé.
+const officialVisuals = () => getJson('tcg-game/boosters/pokepedia-visuals.json').catch(() => ({ sets: {}, eras: {} }));
+// Logo d'une extension : TCGdex, ou la copie privée pour les extensions sans logo TCGdex utilisable.
+const setLogo = (id, l, vis) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || asset(l?.fr?.logo || l?.en?.logo);
 async function imagesFor(setId) {
   try {
     const d = await getJson(`tcg-cards/set-${hex(setId)}.json`);
@@ -72,6 +77,8 @@ async function resumeInterrupted() {
 
 // --- Rendu des cartes ---
 const RARITY_CLASS = r => /Secret|Hyper|Gold|Mega Hyper|Shiny Ultra/i.test(r) ? 'secret' : /Ultra|Special illustration|Illustration|Double|V$|VMAX|VSTAR|LV\.X|LEGEND|PRIME|Radiant|Amazing|ACE/i.test(r) ? 'ultra' : /Holo|Rare/i.test(r) ? 'holo' : '';
+const tierOf = card => RARITY_CLASS(card?.rarity || '');
+const TIER_RANK = { '': 0, holo: 1, ultra: 2, secret: 3 };
 function cardEl(card, variant, { qty, isNew, missing, onclick, reveal } = {}) {
   const img = card._img ? h('img', { src: asset(card._img), alt: name(card.name), loading: reveal ? 'eager' : 'lazy', decoding: 'async', onerror: e => e.target.remove() }) : null;
   const finish = (variant || '').split(/[~+@#]/)[0];
@@ -150,80 +157,104 @@ route(/^#?\/?$/, async () => {
 const stat = (v, l) => h('div', { class: 'stat' }, h('b', {}, Number(v).toLocaleString('fr-FR')), h('span', {}, l));
 
 route(/^#\/eras$/, async () => {
-  const [idx, prof] = await Promise.all([boosterIndex(), profiles()]);
+  const [idx, prof, vis] = await Promise.all([boosterIndex(), profiles(), officialVisuals()]);
   const tiles = Object.entries(prof.profiles).map(([pid, p]) => {
     const sets = idx.sets.filter(s => s.profile === pid);
     if (!sets.length) return null;
     const years = sets.map(s => (s.releaseDate || '').slice(0, 4)).filter(Boolean).sort();
-    return h('a', { class: 'tile', href: `#/era/${pid}` }, h('strong', {}, p.label), h('small', {}, `${sets.length} extensions · ${years[0]}–${years.at(-1)}`), h('div', { class: 'row' }, badge(p.reliability)));
+    const logos = (vis.eras[pid]?.logos || []).map((_, i) => privateImage(`logos/era-${pid}-${i + 1}`)).filter(Boolean);
+    return h('a', { class: 'tile tile-era', href: `#/era/${pid}` }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} extensions · ${years[0]}–${years.at(-1)}`), h('div', { class: 'row' }, badge(p.reliability)));
   });
   return [h('h2', {}, 'Choisir une ère'), h('p', { class: 'lead' }, 'Les ères suivent l’histoire du JCC physique ; la fiabilité indique la qualité des compositions connues.'), h('div', { class: 'grid' }, tiles)];
 });
 
 route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
-  const [idx, prof, loc] = await Promise.all([boosterIndex(), profiles(), localizedSets()]);
+  const [idx, prof, loc, arts, vis] = await Promise.all([boosterIndex(), profiles(), localizedSets(), packArt(), officialVisuals()]);
   const locById = new Map(loc.sets.map(s => [s.id, s.localized]));
   const sets = idx.sets.filter(s => s.profile === pid);
-  return [h('h2', {}, prof.profiles[pid]?.label || pid), h('div', { class: 'grid' }, sets.map(s => {
+  const packSize = prof.profiles[pid]?.packSize;
+  // Rayon de boosters : un clic (ou toucher) sur un booster le choisit.
+  const shelf = h('div', { class: 'shelf' }, sets.map((s, i) => {
     const l = locById.get(s.id);
-    const logo = asset(l?.fr?.logo || l?.en?.logo);
-    const ownedSet = Object.entries(save.collection).filter(([k, e]) => e.setId === s.id && e.qty > 0).length;
+    const logo = setLogo(s.id, l, vis);
+    const ownedSet = ownedCardIds(s.id).size;
     const title = l?.fr?.name || name(s.name, s.id);
-    return h('a', { class: 'tile tile-pack', href: `#/set/${encodeURIComponent(s.id)}` }, packEl({ setId: s.id, title, logo, profile: s.profile, size: 'sm' }),
-      h('strong', {}, title), h('small', {}, `${s.releaseDate || 'date inconnue'} · ${s.coverage.cards} cartes`),
-      h('div', { class: 'row' }, badge(s.observed ? 'observed' : s.reliability), ownedSet ? h('small', {}, `${ownedSet} obtenues`) : null));
-  }))];
+    const a = arts.sets[s.id]?.[0];
+    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize, art: asset(a?.img), artFull: a?.full, size: 'md', tilt: true });
+    officialPackArts(s.id, vis.sets[s.id]?.packs).then(list => { if (list[0] && pk.parentNode) pk.replaceWith(packEl({ setId: s.id, title, logo, profile: s.profile, packSize, official: list[0].url, size: 'md', tilt: true })); });
+    return h('a', { class: 'shelf-item', href: `#/set/${encodeURIComponent(s.id)}`, style: `--d:${Math.min(i, 24)}`, 'aria-label': `Choisir le booster ${title}`, onclick: e => { e.currentTarget.querySelector('.pk').style.viewTransitionName = 'pk-active'; } }, pk,
+      h('strong', {}, title), h('small', {}, `${(s.releaseDate || '').slice(0, 4) || 'date inconnue'} · ${s.coverage.cards} cartes`),
+      h('span', { class: 'shelf-meta' }, badge(s.observed ? 'observed' : s.reliability), ownedSet ? h('small', {}, `${ownedSet} / ${s.coverage.cards}`) : null));
+  }));
+  return [h('h2', {}, prof.profiles[pid]?.label || pid), h('p', { class: 'lead' }, 'Touchez un booster pour le choisir.'), shelf];
 });
 
 route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const id = decodeURIComponent(raw);
-  const [def, loc, set] = await Promise.all([definition(id), localizedSets(), cardsWithImages(id).catch(() => null)]);
+  const [def, loc, set, artIdx, vis] = await Promise.all([definition(id), localizedSets(), cardsWithImages(id).catch(() => null), packArt(), officialVisuals()]);
   const l = loc.sets.find(s => s.id === id)?.localized;
   const title = l?.fr?.name || name(def.name);
   const editions = Object.keys(def.editions);
   let edition = editions.includes('unlimited') ? 'unlimited' : editions[0];
   let count = 1;
-  const logo = asset(l?.fr?.logo || l?.en?.logo);
-  // Visuels du booster : Pokémon mis en avant choisis parmi les cartes illustrées de l'extension (habillage original).
-  const arts = set ? featuredCards(set, 3) : [];
-  let art = arts[0]?.id || null;
-  const makePack = () => packEl({ setId: id, title, logo, profile: def.profile, packSize: def.packSize, art: asset(arts.find(c => c.id === art)?._img, 'high') });
-  let pack = makePack();
-  const packSlot = h('div', { class: 'pk-slot' }, pack);
-  const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, label)));
+  const logo = setLogo(id, l, vis);
+  const byId = new Map((set?.cards || []).map(c => [c.id, c]));
+  // Visuels : reconstitution avec les Pokémon mis en avant (pack-art.json) ; visuels officiels privés s'ils existent.
+  let arts = (artIdx.sets[id] || []).map(a => ({ key: a.card, label: name(byId.get(a.card)?.name, a.card), art: asset(a.img, 'high'), full: a.full }));
+  let art = arts[0]?.key || null;
+  const makePack = () => { const a = arts.find(x => x.key === art); const pk = packEl({ setId: id, title, logo, profile: def.profile, packSize: def.packSize, art: a?.art, artFull: a?.full, official: a?.official, tilt: true }); pk.style.viewTransitionName = 'pk-active'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', hintText()); pk.addEventListener('click', open); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); return pk; };
+  const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, label)));
   const relCounts = {};
   for (const s of def.editions[edition].slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
   const mode = save.settings.mode;
   const canOpen = () => mode !== 'progression' || save.progression.tokens >= count;
-  const label = () => (count === 1 ? 'Ouvrir le booster' : `Ouvrir ${count} boosters`);
+  const hintText = () => (count === 1 ? 'Touchez le booster pour l’ouvrir' : `Touchez les boosters pour en ouvrir ${count}`);
   let busy = false;
-  const openBtn = h('button', { class: 'cta alt', onclick: async () => {
+  // Le booster lui-même est le bouton : un clic, un toucher, Entrée ou Espace l'ouvre.
+  async function open() {
     if (busy) return; // un double clic n'ouvre pas deux fois
-    if (!canOpen()) { toast('Plus de boosters gratuits aujourd’hui : ils se rechargent chaque jour.'); return; }
-    busy = true; openBtn.disabled = true;
+    if (!canOpen()) { toast('Plus de boosters gratuits aujourd’hui : ils se rechargent chaque jour.'); pack.classList.remove('nope'); void pack.offsetWidth; pack.classList.add('nope'); return; }
+    busy = true; pack.classList.add('picked');
     // Tirage et sauvegarde d'abord (aucune perte si la page se ferme pendant l'animation), puis la scène d'ouverture.
     await startOpening(id, edition, count, title);
     preloadResultImages(id); // les images se chargent pendant la scène : pas de carte vide à la révélation
-    await playOpening({ pack, count, skip: save.settings.skipAnimations });
+    const tier = (lastResult.results.flatMap(r => r.pack.cards).map(c => tierOf(byId.get(c.cardId))).sort((x, y) => TIER_RANK[y] - TIER_RANK[x]))[0] || '';
+    await playOpening({ pack, count, skip: save.settings.skipAnimations, tier });
     location.hash = '#/reveal';
-  } }, label());
+  }
+  let pack = makePack();
+  const stack = h('div', { class: 'pk-stack', 'data-count': '1' });
+  const hint = h('p', { class: 'pk-hint' }, hintText());
+  const packSlot = h('div', { class: 'pk-slot' }, stack, pack, hint);
+  // 10 ou 36 boosters : une pile de boosters derrière celui du dessus.
+  const drawStack = () => stack.replaceChildren(...Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = pack.cloneNode(true); g.className = 'pk lg pk-back'; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; }));
+  const swapPack = () => { const next = makePack(); pack.replaceWith(next); pack = next; drawStack(); };
+  const visualRow = h('div', { class: 'row', style: 'margin-top:10px' });
+  const drawVisuals = () => visualRow.replaceChildren(...(arts.length > 1 ? [h('strong', {}, 'Visuel'), seg(arts.map(a => [a.key, a.label]), () => art, v => { art = v; swapPack(); })] : []));
+  drawVisuals();
+  officialPackArts(id, vis.sets[id]?.packs).then(list => { if (!list.length || !pack.parentNode) return; arts = [...list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })), ...arts.map(a => ({ ...a, label: `${a.label} (reconstitué)` }))]; art = arts[0].key; swapPack(); drawVisuals(); });
   return [
     h('h2', {}, title),
     h('p', { class: 'lead' }, `Booster de ${def.packSize} cartes${def.fillers.length ? ` (+ ${def.fillers.map(f => f === 'code-card' ? 'carte code' : 'Énergie de base').join(' et ')}, non collectionnées)` : ''}. Sortie : ${def.releaseDate || 'inconnue'}.`),
     packSlot,
     h('div', { class: 'panel' },
       editions.length > 1 ? h('div', { class: 'row' }, h('strong', {}, 'Édition'), seg(editions.map(e => [e, e === 'unlimited' ? 'Illimitée' : '1re édition']), () => edition, v => { edition = v; })) : null,
-      arts.length > 1 ? h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Visuel'), seg(arts.map(c => [c.id, name(c.name)]), () => art, v => { art = v; const next = makePack(); pack.replaceWith(next); pack = next; })) : null,
-      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg([[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; openBtn.textContent = label(); })),
+      visualRow,
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg([[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; stack.dataset.count = String(v); drawStack(); hint.textContent = hintText(); pack.setAttribute('aria-label', hintText()); })),
       h('p', { class: 'note' }, 'Fiabilité des emplacements : ', Object.keys(relCounts).map(r => [badge(r), ' ']), mode === 'custom' ? badge('custom') : null),
-      h('p', { class: 'note' }, 'Packaging original PokéSpheria (pas un visuel officiel) ; le visuel choisi n’influence pas le contenu du booster.')),
-    h('div', { class: 'row' }, openBtn,
-      h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(id)}`, style: 'border:1px solid var(--edge)' }, 'Voir la collection')),
+      h('p', { class: 'note' }, 'Visuels officiels des boosters affichés depuis votre serveur d’images privé ; ailleurs, booster reconstitué par PokéSpheria (illustration d’une carte et logo de l’extension). Aucune image n’est chargée depuis un site tiers pour les boosters. Le visuel choisi n’influence pas le contenu du booster.')),
+    h('div', { class: 'row' }, h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(id)}`, style: 'border:1px solid var(--edge)' }, 'Voir la collection')),
     mode === 'progression' ? h('p', { class: 'note' }, `Mode progression : ${save.progression.tokens} booster(s) gratuit(s) disponible(s).`) : null,
   ];
 });
 
+// Attend que la nouvelle page soit affichée (fin de la transition entre pages) avant de mesurer les positions.
+async function afterTransition() {
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  for (let t = 0; t < 40 && document.documentElement.classList.contains('vt-running'); t++) await new Promise(r => setTimeout(r, 50));
+}
 let lastResult = null;
+let pendingPlacement = null; // ouverture dont les nouvelles cartes doivent être rangées à l'arrivée sur la collection
 function preloadResultImages(setId) {
   cardsWithImages(setId).then(set => {
     const byId = new Map(set.cards.map(c => [c.id, c]));
@@ -235,7 +266,7 @@ function preloadResultImages(setId) {
 const ownedCardIds = setId => new Set(Object.entries(save.collection).filter(([, e]) => e.setId === setId && e.qty > 0).map(([k]) => k.split('|')[0]));
 async function startOpening(setId, edition, count, title = setId) {
   const def = await definition(setId);
-  const before = ownedCardIds(setId).size;
+  const beforeIds = ownedCardIds(setId), before = beforeIds.size;
   const custom = save.settings.mode === 'custom' ? save.settings.customWeights || {} : undefined;
   const results = [];
   for (let i = 0; i < count; i++) {
@@ -251,7 +282,8 @@ async function startOpening(setId, edition, count, title = setId) {
   }
   persist();
   unlockAchievements();
-  lastResult = { setId, edition, results, title, before, after: ownedCardIds(setId).size, animated: false };
+  const afterIds = ownedCardIds(setId);
+  lastResult = { setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false };
 }
 
 route(/^#\/reveal$/, async () => {
@@ -261,23 +293,12 @@ route(/^#\/reveal$/, async () => {
   const byId = new Map(set.cards.map(c => [c.id, c]));
   const order = c => ({ common: 0, uncommon: 1, reverse: 2, 'reverse-or-hit': 3, rare: 4 }[c.slot] ?? 2);
   if (results.length === 1 && !save.settings.skipAnimations) {
-    // Révélation progressive, carte par carte (touche, clic ou Entrée) ; « Tout révéler » pour passer.
+    // Révélation : pile face cachée ; un toucher retourne la carte, le suivant la range ; « Tout révéler » pour passer.
     const cards = [...results[0].pack.cards].sort((a, b) => order(a) - order(b));
     const newSet = new Set(results[0].newCards);
-    let i = 0;
-    const stage = h('div', { class: 'stage' });
-    const holder = h('div', { class: 'single' });
-    const counter = h('p', { class: 'note' });
-    const next = () => {
-      if (i >= cards.length) { summary(); return; }
-      const c = cards[i++];
-      holder.replaceChildren(cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key), onclick: next }));
-      counter.textContent = `Carte ${i} / ${cards.length} — toucher pour continuer`;
-    };
     const summary = () => { location.hash = '#/summary'; };
-    stage.append(holder, counter, h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: next }, 'Carte suivante'), h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')));
-    next();
-    return [h('h2', {}, 'Ouverture'), stage];
+    const stage = revealStack({ onDone: summary, cards: cards.map(c => ({ tier: tierOf(byId.get(c.cardId)), isNew: newSet.has(c.key), el: () => cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key) }) })) });
+    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')), stage];
   }
   location.hash = '#/summary';
   return [];
@@ -292,16 +313,31 @@ route(/^#\/summary$/, async () => {
   const news = new Set(results.flatMap(r => r.newCards));
   const hits = all.filter(c => /group:|other-hits|ultra|secret|prime|lvx|legend/.test(c.outcome));
   const basis = [...new Set(results.map(r => r.pack.basis))];
-  const dock = collectionDock({ title: lastResult.title || name(set.name, setId), href: `#/collection/${encodeURIComponent(setId)}` });
-  const grid = h('div', { class: 'cards' }, all.sort((a, b) => Number(b.isNew) - Number(a.isNew)).map(c => { const el = cardEl(byId.get(c.cardId), c.variant, { isNew: c.isNew, qty: save.collection[c.key]?.qty, onclick: () => showCard(setId, c.key) }); if (c.isNew) el.classList.add('incoming'); return el; }));
+  const res = lastResult;
+  const dock = collectionDock({ title: res.title || name(set.name, setId), href: `#/collection/${encodeURIComponent(setId)}` });
+  // Le classeur ouvre la collection ; tant que les nouvelles cartes n'y sont pas rangées, il lance le rangement animé.
+  dock.querySelector('.dock-icon').addEventListener('click', () => { if (!res.placed && res.newIds?.length) pendingPlacement = res; });
   // Une seule animation par ouverture : revenir sur le résumé affiche directement l'état final.
-  const replay = !lastResult.animated; lastResult.animated = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => animateCollectionAdd({ dock, cards: [...grid.querySelectorAll('.card.incoming')], before: lastResult.before ?? lastResult.after ?? 0, after: lastResult.after ?? 0, total: set.cards.length, skip: !replay || save.settings.skipAnimations })));
+  const replay = !res.animated && !save.settings.skipAnimations && !reducedMotion(); res.animated = true;
+  const grid = h('div', { class: `cards${replay ? ' deal' : ''}` }, all.sort((a, b) => Number(b.isNew) - Number(a.isNew)).map((c, i) => { const el = cardEl(byId.get(c.cardId), c.variant, { isNew: c.isNew, qty: save.collection[c.key]?.qty, onclick: () => showCard(setId, c.key) }); el.style.setProperty('--d', Math.min(i, 30)); if (c.isNew) el.classList.add('incoming'); const t = tierOf(byId.get(c.cardId)); if (t && t !== 'holo') el.classList.add(`glow-${t}`); return el; }));
+  const placing = h('p', { class: 'note placing-hint', hidden: true }, 'Rangement des nouvelles cartes dans la collection…');
+  (async () => {
+    await afterTransition();
+    if (replay) await new Promise(r => setTimeout(r, Math.min(all.length, 30) * 35 + 250)); // les cartes finissent d'être distribuées
+    const played = await animateCollectionAdd({ dock, cards: [...grid.querySelectorAll('.card.incoming')], before: res.before ?? res.after ?? 0, after: res.after ?? 0, total: set.cards.length, skip: !replay });
+    // Puis le classeur s'ouvre : les nouvelles cartes vont se ranger à leur emplacement dans la collection.
+    if (played && res.newIds?.length && !res.placed && location.hash === '#/summary') {
+      placing.hidden = false; dock.classList.add('opening');
+      await new Promise(r => setTimeout(r, 900));
+      if (location.hash === '#/summary') { pendingPlacement = res; location.hash = `#/collection/${encodeURIComponent(setId)}`; }
+    }
+  })();
   return [
     h('h2', {}, results.length > 1 ? `${results.length} boosters ouverts` : 'Résumé de l’ouverture'),
     h('div', { class: 'stats' }, stat(all.length, 'cartes'), stat(news.size, 'nouvelles cartes'), stat(all.length - all.filter(c => c.isNew).length, 'doublons'), stat(hits.length, 'cartes d’exception')),
     h('p', { class: 'note' }, 'Base de tirage : ', basis.map(b => [badge(b === 'authentic' ? 'observed' : b === 'custom' ? 'custom' : 'hypothesis'), ' ']), basis.includes('hypothetical') ? 'Certains emplacements reposent sur des hypothèses documentées : ces ouvertures sont comptées à part dans les statistiques.' : ''),
     dock,
+    placing,
     grid,
     h('div', { class: 'row', style: 'margin-top:16px' }, h('a', { class: 'cta alt', href: `#/set/${encodeURIComponent(setId)}` }, 'Ouvrir encore'), h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(setId)}`, style: 'border:1px solid var(--edge)' }, 'Collection de l’extension')),
   ];
@@ -332,7 +368,11 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   const sentinel = h('div', { class: 'sentinel' });
   let list = [], shown = 0;
   const PAGE = 48;
-  const more = () => { const slice = list.slice(shown, shown + PAGE); shown += slice.length; grid.append(...slice.map(c => { const q = ownedQty(c); const k = [...(keysByCard.get(c.id) || [`${c.id}|normal`])][0]; return cardEl(c, k.split('|')[1], { qty: q, missing: !q, onclick: () => showCard(id, ownedKey(c) || k) }); })); };
+  // Rangement animé : les nouvelles cartes de la dernière ouverture arrivent à leur emplacement (vide au départ).
+  const place = pendingPlacement?.setId === id ? pendingPlacement : null;
+  pendingPlacement = null;
+  const incoming = new Set(place ? place.newIds : []);
+  const more = () => { const slice = list.slice(shown, shown + PAGE); shown += slice.length; grid.append(...slice.map(c => { const q = ownedQty(c); const k = ownedKey(c) || [...(keysByCard.get(c.id) || [`${c.id}|normal`])][0]; const el = cardEl(c, k.split('|')[1], { qty: q, missing: !q, isNew: incoming.has(c.id), onclick: () => showCard(id, ownedKey(c) || k) }); el.dataset.card = c.id; if (incoming.has(c.id)) el.classList.add('missing', 'pending'); return el; })); };
   const ownedKey = c => [...(keysByCard.get(c.id) || [])].find(k => save.collection[k]?.qty);
   const refresh = () => {
     const q = query.trim().toLowerCase();
@@ -345,11 +385,31 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && shown < list.length) more(); }, { rootMargin: '600px' }).observe(sentinel);
   const owned = set.cards.filter(c => ownedQty(c) > 0).length;
   refresh();
-  return [h('h2', {}, name(set.name, id)), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * owned / Math.max(1, set.cards.length)).toFixed(1)}%` })), h('p', { class: 'note' }, `${owned} / ${set.cards.length} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`),
+  const total = set.cards.length;
+  const topBar = h('i', { style: `width:${(100 * (owned - incoming.size) / Math.max(1, total)).toFixed(1)}%` });
+  const topNote = h('p', { class: 'note' }, `${owned - incoming.size} / ${total} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`);
+  let placeBar = null;
+  if (place) {
+    place.placed = true;
+    while (shown < list.length && [...incoming].some(c => !grid.querySelector(`[data-card="${CSS.escape(c)}"]`))) more(); // tous les emplacements visés existent
+    const slots = list.filter(c => incoming.has(c.id)).map(c => ({ card: c, el: grid.querySelector(`[data-card="${CSS.escape(c.id)}"]`), tier: tierOf(c) })).filter(x => x.el);
+    const pileCard = k => { const c = slots[k].card; const k2 = ownedKey(c) || `${c.id}|normal`; const el = cardEl(c, k2.split('|')[1], {}); el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); return el; };
+    placeBar = h('div', { class: 'place-bar', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'place-pile' }),
+      h('div', { class: 'place-info' }, h('strong', {}, 'Rangement dans la collection'), h('div', { class: 'progress' }, h('i')), h('small', { class: 'place-count' })),
+      h('button', { class: 'icon-btn place-skip' }, 'Passer'));
+    (async () => {
+      await afterTransition();
+      await placeInCollection({ slots, pileCard, bar: placeBar, before: owned - incoming.size, total, skip: save.settings.skipAnimations });
+      topBar.style.width = `${(100 * owned / Math.max(1, total)).toFixed(1)}%`;
+      topNote.textContent = `${owned} / ${total} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`;
+      setTimeout(() => placeBar.classList.add('gone'), 2200);
+    })();
+  }
+  return [h('h2', {}, name(set.name, id)), h('div', { class: 'progress' }, topBar), topNote,
     h('div', { class: 'toolbar' }, h('input', { type: 'search', placeholder: 'Rechercher (nom, numéro)', 'aria-label': 'Rechercher', oninput: e => { query = e.target.value; refresh(); } }),
       h('select', { 'aria-label': 'Filtrer', onchange: e => { filter = e.target.value; refresh(); } }, [['all', 'Toutes'], ['owned', 'Obtenues'], ['missing', 'Manquantes'], ['dupes', 'Doublons'], ['fav', 'Favoris']].map(([v, l]) => h('option', { value: v }, l))),
       h('select', { 'aria-label': 'Trier', onchange: e => { sort = e.target.value; refresh(); } }, [['number', 'Numéro'], ['name', 'Nom'], ['rarity', 'Rareté']].map(([v, l]) => h('option', { value: v }, l)))),
-    grid, sentinel];
+    grid, sentinel, placeBar];
 });
 
 route(/^#\/binders$/, async () => {
@@ -419,6 +479,7 @@ route(/^#\/settings$/, async () => {
     h('p', { class: 'note' }, `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];
 });
 
+let vtCount = 0;
 async function render() {
   const hash = location.hash || '#/';
   for (const a of document.querySelectorAll('nav.tabs a')) a.toggleAttribute('aria-current', hash === a.getAttribute('href') || (a.getAttribute('href') !== '#/' && hash.startsWith(a.getAttribute('href'))));
@@ -426,9 +487,21 @@ async function render() {
   for (const [re, fn] of routes) {
     const m = hash.match(re);
     if (!m) continue;
-    try { const nodes = await fn(m); if (location.hash === hash || (!location.hash && hash === '#/')) view.replaceChildren(...[nodes].flat(Infinity).filter(Boolean)); }
-    catch (e) { console.error(e); view.replaceChildren(h('p', { class: 'empty' }, `Chargement impossible : ${e.message}`)); }
-    window.scrollTo(0, 0);
+    try {
+      const nodes = await fn(m);
+      if (location.hash === hash || (!location.hash && hash === '#/')) {
+        const swap = () => { view.replaceChildren(...[nodes].flat(Infinity).filter(Boolean)); window.scrollTo(0, 0); };
+        // Transition animée entre les pages (le booster choisi glisse d'une page à l'autre) quand le navigateur le permet.
+        if (document.startViewTransition && view.childElementCount && !save.settings.skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
+          // Une transition qui en interrompt une autre : la classe reste tant qu'au moins une est en cours.
+          vtCount++; document.documentElement.classList.add('vt-running');
+          const vt = document.startViewTransition(swap);
+          vt.ready.catch(() => {}); // transition abandonnée (ex. rotation de l'écran) : la page est quand même affichée
+          vt.finished.catch(() => {}).finally(() => { if (--vtCount === 0) document.documentElement.classList.remove('vt-running'); });
+          await vt.updateCallbackDone.catch(() => {});
+        } else swap();
+      }
+    } catch (e) { console.error(e); view.replaceChildren(h('p', { class: 'empty' }, `Chargement impossible : ${e.message}`)); window.scrollTo(0, 0); }
     return;
   }
   location.hash = '#/';
