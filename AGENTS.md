@@ -216,3 +216,6 @@ Jaune et noir ou jaune et blanc. Générations illustrées, jaquettes, sélecteu
 
 PS-JEUX · 2026-12-16 · Utilisateur · Refonte Jeux et consoles, en attente de validation graphique PC et mobile.
 Violet inspiré de la Master Ball, progression par onglet, région compacte sur mobile, filtres, statistiques et sauvegardes repliables. Jaquettes françaises existantes et pictogrammes SVG originaux intégrés dans index.html en repli des images distantes. Aucun changement de catalogue, de format de sauvegarde ou de synchronisation. Tests Chromium tests/jeux.mjs de 320 à 1440 px, état complet, accessoires, quantité, persistance, export et réimportation sur données locales. Vérifier CI et aperçus avant intégration sur main.
+
+PS-DEX · 2026-12-16 · Utilisateur · Refonte Living Dex, validation graphique en attente.
+Thèmes rouge et blanc ou rouge et noir, compteur des espèces complètes, grille et fiches, génération et statut repliables. Choix du Dex dans le panneau de progression. Bandeau SVG original intégré dans index.html et illustrations existantes. Aucun changement de stockage, règles, formes obligatoires ou synchronisation. Tests Chromium tests/living-dex.mjs entre 320 et 1440 px, recherche, filtres, Shiny et formes. Intégration séparée issue de main avec navigation partagée et sauvegarde à la fermeture. Vérifier la CI et les aperçus PC et mobile avant publication.
