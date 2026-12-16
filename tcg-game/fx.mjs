@@ -17,6 +17,12 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/** Attend que la page ait fini de défiler (défilement doux) : position inchangée pendant 4 images, 1,5 s au plus. */
+const scrollSettled = () => new Promise(res => {
+  let last = scrollY, still = 0; const end = performance.now() + 1500;
+  const tick = () => { if (scrollY === last) still++; else { still = 0; last = scrollY; } if (still >= 4 || performance.now() > end) res(); else requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+});
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 const markAdded = card => { if (card.classList.contains('added')) return; card.classList.add('added'); card.append(h('span', { class: 'added-tag' }, '✓ Ajoutée')); };
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -118,6 +124,22 @@ export function officialPackArts(setId, packs = []) {
     return ok ? list : [];
   })());
   return officialCache.get(setId);
+}
+/**
+ * Vrai dos des cartes (copie privée sur le serveur d'images, `backs/jcc`). Sans serveur ou s'il ne répond pas,
+ * le dos reconstitué (CSS) reste affiché. Rappelé après un changement de serveur.
+ */
+let keptBack = null;
+export async function applyRealCardBack(base = privateServer()) {
+  const root = document.documentElement, url = privateImage('backs/jcc', base);
+  const ok = !!url && await probe(url);
+  if (ok) {
+    // Image décodée et gardée en mémoire : pas de dos vide le temps du décodage à la première révélation.
+    keptBack = new Image(); keptBack.src = url; await keptBack.decode().catch(() => {});
+    root.style.setProperty('--cback-img', `url("${url}")`);
+  } else root.style.removeProperty('--cback-img');
+  root.classList.toggle('real-back', ok);
+  return ok;
 }
 /**
  * État du serveur d'images pour les vrais boosters : 'none' (adresse non réglée sur cet appareil),
@@ -378,12 +400,18 @@ export async function placeInCollection({ slots, pileCard, bar, before, total, s
   for (let k = 0; k < n && !stop; k++) {
     const s = slots[k];
     const r0 = s.el.getBoundingClientRect();
-    if (r0.top < 90 || r0.bottom > innerHeight - 150) { s.el.scrollIntoView({ block: 'center', behavior: n > 30 ? 'auto' : 'smooth' }); await wait(n > 30 ? 40 : 320); }
+    if (r0.top < 90 || r0.bottom > innerHeight - 150) {
+      // Les cartes en vol sont placées dans la page (et non dans l'écran) : elles suivent ce défilement.
+      // On repart une fois la page immobile, pour que la carte suivante parte vers un emplacement visible.
+      s.el.scrollIntoView({ block: 'center', behavior: n > 30 ? 'auto' : 'smooth' });
+      await scrollSettled();
+    }
     pile.replaceChildren(pileCard(k + 1 < n ? k + 1 : k));
     pile.classList.remove('deal'); void pile.offsetWidth; pile.classList.add('deal');
     const from = pile.getBoundingClientRect(), to = s.el.getBoundingClientRect();
     const ghost = pileCard(k); ghost.classList.add('fly', 'placing-card');
-    Object.assign(ghost.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 60, pointerEvents: 'none' });
+    // Coordonnées de la page (et non de l'écran) : si la page défile pendant le vol (doigt, molette), la carte suit son emplacement.
+    Object.assign(ghost.style, { position: 'absolute', left: `${from.left + scrollX}px`, top: `${from.top + scrollY}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 60, pointerEvents: 'none' });
     document.body.append(ghost);
     s.el.classList.add('target');
     const sx = to.width / Math.max(1, from.width), dx = to.left - from.left, dy = to.top - from.top;

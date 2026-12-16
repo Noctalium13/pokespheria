@@ -6,6 +6,7 @@ serveur d'images privé (Tailscale) de l'utilisateur, comme les images de cartes
   originals/tcg/boosters/<extension>/<n>.<ext>   fichier d'origine, vérifié par son SHA-1 Poképédia
   optimized/tcg/boosters/<extension>/<n>.webp    dérivé 600 px de large, servi à /images/tcg/boosters/<extension>/<n>.webp
   originals|optimized/tcg/logos/<clé>.*          logos des ères (era-<ère>-<n>) et des extensions sans logo TCGdex
+  originals|optimized/tcg/backs/jcc.*            dos des cartes du JCC (révélation), servi à /images/tcg/backs/jcc.webp
   manifest.json                                   provenance, SHA-1 d'origine, SHA-256 des originaux et des dérivés
 Les images restent la propriété de leurs ayants droit ; usage personnel privé uniquement.
 Usage : python3 scripts/tcg-game/fetch-private-visuals.py <destination> [--delay 1.0]
@@ -71,6 +72,8 @@ def main():
     for era, e in sorted(src["eras"].items()):
         for n, p in enumerate(e["logos"], 1):
             jobs.append((f"logos/era-{era}-{n}", p, 480, {"era": era, "n": n, "kind": "logo"}))
+    if src.get("cardBack"):
+        jobs.append(("backs/jcc", src["cardBack"], 480, {"kind": "card-back"}))
     manifest_path = dest / "manifest.json"
     done = {}
     if manifest_path.exists():

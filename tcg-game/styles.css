@@ -267,3 +267,8 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 .srv-status.ok{color:var(--ok)}
 .srv-status.none,.srv-status.checking{color:var(--hint)}
 .srv-status.unreachable{color:var(--warn)}
+/* Vrai dos des cartes (serveur d'images privé) : l'image a déjà son cadre bleu */
+.real-back .cback{background:var(--cback-img) center/100% 100% no-repeat,#1c2f6e;border:0;box-shadow:0 6px 16px #0008}
+.real-back .rv-back.pre-holo{box-shadow:0 0 22px 6px color-mix(in srgb,var(--r-holo) 70%,transparent)}
+.real-back .rv-back.pre-ultra{box-shadow:0 0 30px 10px color-mix(in srgb,var(--r-ultra) 80%,transparent)}
+.real-back .rv-back.pre-secret{box-shadow:0 0 34px 12px color-mix(in srgb,var(--r-secret) 90%,transparent)}

@@ -3,7 +3,7 @@
 import { openPack, createRng, expectedRates, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, officialPackArts, privateImage, privateServer, setPrivateServer, privateServerStatus, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
+import { packEl, officialPackArts, privateImage, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -480,17 +480,17 @@ function serverPanel() {
     status.className = 'srv-status checking'; status.textContent = 'Test du serveur…';
     const st = await privateServerStatus();
     status.className = `srv-status ${st}`;
-    status.textContent = { ok: 'Connecté : les vrais boosters et logos s’affichent.', none: 'Aucun serveur réglé sur cet appareil : boosters reconstitués.', unreachable: 'Serveur injoignable : vérifiez que Tailscale est connecté sur cet appareil et que le serveur est allumé. Boosters reconstitués en attendant.' }[st];
+    status.textContent = { ok: 'Connecté : les vrais boosters, logos et dos de cartes s’affichent.', none: 'Aucun serveur réglé sur cet appareil : boosters reconstitués.', unreachable: 'Serveur injoignable : vérifiez que Tailscale est connecté sur cet appareil et que le serveur est allumé. Boosters reconstitués en attendant.' }[st];
   };
   const save = () => {
     let base;
     try { base = setPrivateServer(input.value); } catch { toast('Impossible d’enregistrer le serveur sur cet appareil.'); return; }
     if (base === null) { toast('Adresse invalide : https://… .ts.net, sans chemin.'); return; }
-    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show();
+    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show(); applyRealCardBack();
   };
   show();
   return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Vrais boosters'),
-    h('p', { class: 'note' }, 'Les visuels officiels des boosters et les logos sont une copie privée sur votre serveur d’images (Tailscale) : ils ne sont jamais chargés depuis un site tiers. Sans ce serveur, le jeu affiche des boosters reconstitués. Le réglage est commun avec PokéSpheria.'),
+    h('p', { class: 'note' }, 'Les visuels officiels des boosters, les logos et le dos des cartes sont une copie privée sur votre serveur d’images (Tailscale) : ils ne sont jamais chargés depuis un site tiers. Sans ce serveur, le jeu affiche des boosters reconstitués. Le réglage est commun avec PokéSpheria.'),
     h('div', { class: 'row srv-row' }, input, h('button', { class: 'cta alt', onclick: save }, 'Enregistrer'), h('button', { class: 'cta alt', onclick: show }, 'Tester')),
     status);
 }
@@ -541,3 +541,4 @@ async function render() {
 $('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
 addEventListener('hashchange', render);
 resumeInterrupted().finally(render);
+applyRealCardBack(); // vrai dos des cartes si le serveur d'images répond
