@@ -109,7 +109,9 @@ if (process.argv[1]?.endsWith('build-pokepedia-visuals.mjs')) {
   const eraLogos = Object.fromEntries(Object.entries(ERA_LOGOS).map(([k, fs]) => [k, fs.map(f => `Fichier:${f}`).filter(f => logoFiles.includes(f))]).filter(([, fs]) => fs.length));
 
   const packInfo = await imageInfo(Object.values(packs).flat().map(p => p.file), 0);
-  const logoInfo = await imageInfo([...Object.values(setLogos), ...Object.values(eraLogos).flat()], 0);
+  // Dos des cartes du JCC (identique depuis 1999 hors Japon), affiché à la révélation.
+  const CARD_BACK = 'Fichier:Verso d\'une carte JCC.png';
+  const logoInfo = await imageInfo([...Object.values(setLogos), ...Object.values(eraLogos).flat(), CARD_BACK], 0);
   // Page de description : https://www.pokepedia.fr/<file>. Champs réduits pour garder le fichier léger.
   const ref = (file, info) => info && { file, original: info.url, bytes: info.size, sha1: info.sha1 };
   const sets = {};
@@ -122,10 +124,11 @@ if (process.argv[1]?.endsWith('build-pokepedia-visuals.mjs')) {
   const eras = Object.fromEntries(Object.entries(eraLogos).map(([k, fs]) => [k, { logos: fs.map(f => ref(f, logoInfo.get(f))).filter(Boolean) }]));
   const out = {
     schema: 'pokespheria.tcg-game.pokepedia-visuals/1',
-    source: 'https://www.pokepedia.fr (Catégorie:Image de booster du JCC, Catégorie:Logo d’extension du JCC)',
+    source: 'https://www.pokepedia.fr (Catégorie:Image de booster du JCC, Catégorie:Logo d’extension du JCC, Fichier:Verso d’une carte JCC.png)',
     rights: 'Images © Pokémon / Nintendo / Creatures / GAME FREAK, sans licence indiquée par Poképédia : métadonnées seulement dans le dépôt ; copie privée sur le serveur de l’utilisateur, jamais de chargement depuis Poképédia.',
     retrieved: new Date().toISOString().slice(0, 10),
     sets, eras,
+    cardBack: ref(CARD_BACK, logoInfo.get(CARD_BACK)),
     unmatched: unmatched.length,
   };
   writeFileSync(root + 'data/tcg-game/boosters/pokepedia-visuals.json', JSON.stringify(out).replace(/\{"file"/g, '\n{"file"') + '\n');
