@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { buildPackArt } from '../../scripts/tcg-game/build-pack-art.mjs';
 import { matchSet, norm } from '../../scripts/tcg-game/build-pokepedia-visuals.mjs';
-import { privateImage } from '../../tcg-game/fx.mjs';
+import { privateImage, normalizePrivateServer } from '../../tcg-game/fx.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = p => JSON.parse(readFileSync(root + p, 'utf8'));
@@ -54,4 +54,11 @@ test('adresses privées : serveur Tailscale uniquement, chemins sûrs', () => {
   assert.equal(privateImage('boosters/../secret', base), null);
   assert.equal(privateImage('boosters/a b', base), null);
   assert.equal(privateImage('boosters/sv03/1', ''), null);
+});
+
+test('réglage du serveur d’images : même règle que PokéSpheria (HTTPS Tailscale, sans chemin)', () => {
+  assert.equal(normalizePrivateServer('https://pokespheria-vnic.tail0000.ts.net'), 'https://pokespheria-vnic.tail0000.ts.net');
+  assert.equal(normalizePrivateServer(' https://pokespheria-vnic.tail0000.ts.net/ '), 'https://pokespheria-vnic.tail0000.ts.net');
+  for (const bad of ['http://pokespheria-vnic.tail0000.ts.net', 'https://exemple.com', 'https://a.b.ts.net/images', 'https://a.b.ts.net:8443', 'https://u:p@a.b.ts.net', 'https://a.b.ts.net/?x=1', '', 'n’importe quoi'])
+    assert.equal(normalizePrivateServer(bad), '', bad);
 });

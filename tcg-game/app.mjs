@@ -3,7 +3,7 @@
 import { openPack, createRng, expectedRates, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, officialPackArts, privateImage, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
+import { packEl, officialPackArts, privateImage, privateServer, setPrivateServer, privateServerStatus, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -225,14 +225,23 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   let pack = makePack();
   const stack = h('div', { class: 'pk-stack', 'data-count': '1' });
   const hint = h('p', { class: 'pk-hint' }, hintText());
-  const packSlot = h('div', { class: 'pk-slot' }, stack, pack, hint);
+  // Booster reconstitué à la place du vrai : dire pourquoi et comment l'afficher (jamais d'image chargée depuis un site tiers).
+  const srvNote = h('p', { class: 'pk-srv', hidden: true });
+  const packSlot = h('div', { class: 'pk-slot' }, stack, pack, hint, srvNote);
   // 10 ou 36 boosters : une pile de boosters derrière celui du dessus.
   const drawStack = () => stack.replaceChildren(...Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = pack.cloneNode(true); g.className = 'pk lg pk-back'; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; }));
   const swapPack = () => { const next = makePack(); pack.replaceWith(next); pack = next; drawStack(); };
   const visualRow = h('div', { class: 'row', style: 'margin-top:10px' });
   const drawVisuals = () => visualRow.replaceChildren(...(arts.length > 1 ? [h('strong', {}, 'Visuel'), seg(arts.map(a => [a.key, a.label]), () => art, v => { art = v; swapPack(); })] : []));
   drawVisuals();
-  officialPackArts(id, vis.sets[id]?.packs).then(list => { if (!list.length || !pack.parentNode) return; arts = [...list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })), ...arts.map(a => ({ ...a, label: `${a.label} (reconstitué)` }))]; art = arts[0].key; swapPack(); drawVisuals(); });
+  officialPackArts(id, vis.sets[id]?.packs).then(async list => {
+    if (!list.length && vis.sets[id]?.packs?.length && pack.parentNode) {
+      const st = await privateServerStatus();
+      if (st === 'ok') return; // la note fait partie de la page, même si elle n'est pas encore affichée
+      srvNote.replaceChildren(st === 'none' ? 'Booster reconstitué : le vrai visuel s’affiche depuis votre serveur d’images privé, à régler dans ' : 'Booster reconstitué : serveur d’images privé injoignable (Tailscale est-il connecté sur cet appareil ?). Vérifier dans ', h('a', { href: '#/settings' }, 'Paramètres'), '.');
+      srvNote.hidden = false;
+    }
+    if (!list.length || !pack.parentNode) return; arts = list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })); /* les vrais boosters remplacent les reconstitutions */ art = arts[0].key; swapPack(); drawVisuals(); });
   return [
     h('h2', {}, title),
     h('p', { class: 'lead' }, `Booster de ${def.packSize} cartes${def.fillers.length ? ` (+ ${def.fillers.map(f => f === 'code-card' ? 'carte code' : 'Énergie de base').join(' et ')}, non collectionnées)` : ''}. Sortie : ${def.releaseDate || 'inconnue'}.`),
@@ -463,6 +472,28 @@ route(/^#\/achievements$/, async () => [h('h2', {}, 'Succès'), h('p', { class: 
   return h('div', { class: `tile achv ${u ? '' : 'locked'}` }, h('div', { class: 'medal' }, u ? '★' : '?'), h('div', {}, h('strong', {}, label), h('small', { style: 'display:block' }, u ? `Obtenu le ${new Date(u.unlockedAt).toLocaleDateString('fr-FR')}` : 'À débloquer')));
 }))]);
 
+// Serveur d'images privé (Tailscale) : seule source des vrais boosters et logos ; même réglage que le reste de PokéSpheria.
+function serverPanel() {
+  const status = h('p', { class: 'srv-status', 'aria-live': 'polite' });
+  const input = h('input', { type: 'url', inputmode: 'url', placeholder: 'https://machine.nom-du-reseau.ts.net', value: privateServer(), 'aria-label': 'Adresse HTTPS Tailscale du serveur d’images', class: 'srv-input' });
+  const show = async () => {
+    status.className = 'srv-status checking'; status.textContent = 'Test du serveur…';
+    const st = await privateServerStatus();
+    status.className = `srv-status ${st}`;
+    status.textContent = { ok: 'Connecté : les vrais boosters et logos s’affichent.', none: 'Aucun serveur réglé sur cet appareil : boosters reconstitués.', unreachable: 'Serveur injoignable : vérifiez que Tailscale est connecté sur cet appareil et que le serveur est allumé. Boosters reconstitués en attendant.' }[st];
+  };
+  const save = () => {
+    let base;
+    try { base = setPrivateServer(input.value); } catch { toast('Impossible d’enregistrer le serveur sur cet appareil.'); return; }
+    if (base === null) { toast('Adresse invalide : https://… .ts.net, sans chemin.'); return; }
+    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show();
+  };
+  show();
+  return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Vrais boosters'),
+    h('p', { class: 'note' }, 'Les visuels officiels des boosters et les logos sont une copie privée sur votre serveur d’images (Tailscale) : ils ne sont jamais chargés depuis un site tiers. Sans ce serveur, le jeu affiche des boosters reconstitués. Le réglage est commun avec PokéSpheria.'),
+    h('div', { class: 'row srv-row' }, input, h('button', { class: 'cta alt', onclick: save }, 'Enregistrer'), h('button', { class: 'cta alt', onclick: show }, 'Tester')),
+    status);
+}
 route(/^#\/settings$/, async () => {
   const set = (k, v) => { save.settings[k] = v; persist(); };
   const radio = (k, opts) => h('div', { class: 'seg', role: 'radiogroup' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(save.settings[k] === v), onclick: e => { set(k, v); if (k === 'theme') location.reload(); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, l)));
@@ -474,6 +505,7 @@ route(/^#\/settings$/, async () => {
     save.settings.mode === 'custom' ? h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Taux personnalisés'), h('label', {}, 'Multiplicateur des cartes d’exception (rare, holo et mieux) ', h('input', { type: 'number', min: 0, max: 50, step: 0.5, value: save.settings.customHitBoost ?? 1, onchange: e => { const v = Math.max(0, Math.min(50, +e.target.value || 1)); save.settings.customHitBoost = v; save.settings.customWeights = Object.fromEntries(['group:double-rare', 'group:ultra-rare', 'group:illustration-rare', 'group:special-illustration-rare', 'group:hyper-rare', 'group:mega-hyper-rare', 'group:pokemon-v', 'group:pokemon-vmax', 'group:gold-rare', 'group:rainbow-rare', 'other-hits', 'rare-holo', 'ultra', 'secret', 'lvx', 'legend', 'prime'].map(k => [k, v])); persist(); } }))) : null,
     h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Affichage'), radio('theme', [['auto', 'Comme PokéSpheria'], ['light', 'Clair'], ['dark', 'Sombre']]),
       h('p', {}, h('label', {}, h('input', { type: 'checkbox', checked: save.settings.skipAnimations, onchange: e => set('skipAnimations', e.target.checked) }), ' Passer les animations d’ouverture'))),
+    serverPanel(),
     h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde locale automatique après chaque ouverture. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} écart(s)`}. Synchronisation PC/mobile : préparée (Supabase), activée après validation.`),
       h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput)),
     h('p', { class: 'note' }, `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];

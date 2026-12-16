@@ -31,7 +31,7 @@ try {
     const external = [];
     page.on('request', r => { if (/pokepedia\.fr/.test(r.url())) external.push(r.url()); });
     // Les boosters flottent (animation continue) : on touche/clique au centre plutôt que d'attendre qu'ils s'arrêtent.
-    const press = async sel => { await page.waitForSelector(sel); await page.waitForFunction(() => !document.documentElement.classList.contains('vt-running')); await page.waitForTimeout(150); /* fin de la transition entre pages */ const b = await page.locator(sel).first().boundingBox(); if (device === 'mobile') await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+    const press = async sel => { await page.waitForSelector(sel); await page.waitForFunction(() => !document.documentElement.classList.contains('vt-running')); await page.waitForTimeout(150); /* fin de la transition entre pages */ await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'instant' }); }); /* le booster bouge (animation) : défilement direct */ const b = await page.locator(sel).first().boundingBox(); if (device === 'mobile') await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
     const snap = async n => { if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${device}-${theme}-${n}.png`, fullPage: false }); } };
     const tag = `${device}/${theme}`;
     try {
@@ -47,6 +47,8 @@ try {
       await snap('3-extensions');
       await press('a.shelf-item[href="#/set/sv03.5"] .pk'); // choisir le booster en le touchant
       await page.waitForSelector('.pk-slot > .pk');
+      await page.waitForSelector('.pk-srv:not([hidden])'); // sans serveur d'images : booster reconstitué, raison et lien vers les Paramètres
+      assert.ok(/régler dans/.test(await page.textContent('.pk-srv')) && await page.$('.pk-srv a[href="#/settings"]'), `${tag} explication du booster reconstitué`);
       assert.equal(await page.$('text=Ouvrir le booster'), null, `${tag} plus de bouton d’ouverture`);
       await snap('4-booster');
       await press('.pk-slot > .pk'); // ouvrir en touchant le booster
@@ -107,7 +109,7 @@ try {
       await snap('7-collection');
       await page.goto(`${base}#/stats`); await page.waitForSelector('table');
       await snap('8-statistiques');
-      await page.goto(`${base}#/settings`); await page.waitForSelector('text=Sauvegarde');
+      await page.goto(`${base}#/settings`); await page.waitForSelector('text=Sauvegarde'); await page.waitForSelector('.srv-status.none'); /* Paramètres › Vrais boosters : aucun serveur réglé */
       assert.match(await page.textContent('main'), /Intégrité de l’historique : vérifiée/, `${tag} intégrité`);
       await snap('9-parametres');
       // Reprise après interruption : checkpoint présent mais non appliqué → restauré une seule fois.
