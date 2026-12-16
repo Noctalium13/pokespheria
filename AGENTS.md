@@ -230,3 +230,12 @@ TCG Live PC/mobile, bandeau bleu SVG intégré, logos des ères et recherche des
 
 PS-SETTINGS · 2026-12-16 · Utilisateur, suite de la refonte · validation graphique attendue.
 Paramètres et sauvegardes depuis l’accueil et le menu, préférences et compte, sélecteur pour cinq collections. Formats, contrôles et confirmations d’import conservés. Version de tcg-browser.js actualisée dans index.html et sw.js. Chromium de 320 à 1440 px, tests settings (dont restauration locale et réexport des cinq formats à 390 px), smoke, module-navigation, tcg-design et mobile-update réussis. Aucun accès aux comptes de production. Vérifier la CI et les vues avant publication.
+
+PS-ACCUEIL · 2026-12-17 · Utilisateur, suite de la refonte puis regroupement des bandeaux et remplacement du menu par Paramètres · en attente de validation graphique.
+Accueil avec logo existant, orbites et cinq pictogrammes SVG intégrés. Barre fixe unique avec réglages directs, logo, titre et apparence. Accès aux modules via les raccourcis fixes et les tuiles. Tests Chromium 320 à 1440 px, 9 routes, défilement, préférences, i18n, sauvegardes, tcg-design, mobile-update et smoke. Vérifier la CI et le PDF PC/mobile avant fusion.
+
+PS-ACCUEIL · 2026-12-17 · Demande utilisateur, accès à Collection virtuelle depuis l’accueil.
+Lien direct ./tcg-game/ après Cartes Pokémon, booster SVG original intégré, barre du bas inchangée. Test module-navigation réussi sur six configurations de 320 à 1440 px, avec chargement du module et retour. Validation graphique attendue avant fusion.
+
+PS-ACCUEIL · 2026-12-17 · Suite utilisateur, accueil personnel sur la PR 60, validation visuelle attendue.
+Carte Dresseur, reprise du dernier module ou Pokémon, raccourci virtuel dans la barre fixe, progression sur les données locales, trois objectifs, six badges, région et Pokémon du jour. Préférences locales séparées des collections. Test dashboard.mjs avec données fictives et module-navigation.mjs sur six configurations de 320 à 1440 px, i18n et mobile-update réussis. L’aperçu sans réseau utilise le numéro du compagnon. Les actualités externes, les animations du compagnon et la reprise détaillée de tous les modules restent à traiter. Vérifier CI et validation graphique avant fusion.

@@ -828,35 +828,39 @@ body:has(.explorer-map-zoom[open]){overflow:hidden}
 <style>
 /* One reserved area at each edge, including the safe areas on phones. */
 body[data-module]{
- --brandH:calc(76px + env(safe-area-inset-top));--barH:76px;
+ --barH:calc(72px + env(safe-area-inset-top));
  --navH:calc(70px + env(safe-area-inset-bottom));--shellW:1280px;
  --night:#0c1a39;--tone:#344879;--shine:#94c4ff;
- padding-top:calc(var(--brandH) + var(--barH) + 10px);padding-bottom:calc(var(--navH) + 16px)
+ padding-top:calc(var(--barH) + 10px);padding-bottom:calc(var(--navH) + 16px)
 }
 body[data-module=dex]{--night:#300b1d;--tone:#a9163a;--shine:#ff9ea9}
 body[data-module=cardsOpen]{--night:#031536;--tone:#0753bd;--shine:#64d5ff}
 body[data-module=exploreOpen]{--night:#04251d;--tone:#14623c;--shine:#8fedbc}
 body[data-module=itemsOpen]{--night:#301c08;--tone:#925202;--shine:#ffda72}
 body[data-module=physicalOpen]{--night:#22103e;--tone:#6034aa;--shine:#d5b5ff}
-html:has(body[data-module]){scroll-padding-block:calc(var(--shell-top,162px) + 8px) 90px}
-body #moduleBrand,body #explorerBottomNav,body[data-module] .app-bar{
+html:has(body[data-module]){scroll-padding-block:calc(var(--shell-top,72px) + env(safe-area-inset-top) + 8px) 90px}
+body #explorerBottomNav,body[data-module] .app-bar{
  box-sizing:border-box;position:fixed;inset:auto 0 auto;margin:0 auto;width:100%;max-width:var(--shellW);z-index:80
 }
-body #moduleBrand{
- display:flex;top:0;height:var(--brandH);padding:env(safe-area-inset-top) 22px 0;align-items:center;gap:14px;
- background:radial-gradient(ellipse at 82% 100%,color-mix(in srgb,var(--tone) 80%,transparent),transparent 60%),linear-gradient(112deg,var(--night),#050d21);
- border-bottom:1px solid #ffffff36;color:white
+body[data-module] .app-bar #moduleBrand{
+ display:flex;align-items:center;gap:10px;flex:none;padding-right:18px;border-right:1px solid #fff4
 }
-#moduleBrand img{width:58px;height:58px;border-radius:13px}
-#moduleBrand strong{color:#ffdc73;font-size:26px;line-height:1;letter-spacing:-.7px}
+body[data-module] .app-bar #moduleBrand img{width:46px;height:46px;border-radius:11px}
+body[data-module] .app-bar #moduleBrand strong{color:#ffdc73;font:800 21px/1 system-ui;letter-spacing:-.7px}
 #moduleBrand strong span{color:white}
-#moduleBrand p{margin:3px 0 0;color:#e3efff;font-size:13px}
-#moduleBrand small{margin-left:auto;color:var(--shine);font-size:13px;font-weight:650}
+body[data-module] .app-bar #moduleBrand p{margin:3px 0 0;color:#e3efff;font-size:11px}
+body[data-module] .app-bar #moduleBrand small{display:none}
+body[data-module] .app-bar :is(h1,h2){min-width:0;overflow-wrap:anywhere}
+@media(max-width:950px),(max-height:650px){
+ body[data-module] .app-bar #moduleBrand{border:0;padding:0}
+ body[data-module] .app-bar #moduleBrand div{display:none}
+ body[data-module] .app-bar #moduleBrand img{width:36px;height:36px;border-radius:8px}
+}
 body[data-module] :is(#landingBar,#homeHeader,#exploreDialog,#spheriaLanding,#pocketDialog,#physicalDialog,#itemsDialog,section.tcg-view).app-bar,
 body[data-module] :is(#exploreDialog,#spheriaLanding,#pocketDialog,#physicalDialog,#itemsDialog,section.tcg-view) .app-bar{
- position:fixed!important;top:var(--brandH)!important;left:0;right:0;margin:0 auto!important;display:flex;
+ position:fixed!important;top:0!important;left:0;right:0;margin:0 auto!important;display:flex;
  overflow:visible!important;align-items:center;text-align:left;gap:16px;box-sizing:border-box;max-width:var(--shellW);
- width:100%;min-height:0!important;height:var(--barH);padding:0 20px!important;
+ width:100%;min-height:0!important;height:var(--barH);padding:env(safe-area-inset-top) 20px 0!important;
  background:radial-gradient(circle at 85% 50%,transparent 0 17px,#fff2 18px 22px,transparent 23px 65px,#fff2 66px 70px,transparent 71px),
  linear-gradient(110deg,var(--night),var(--tone))!important;
  border:0;border-bottom:2px solid var(--shine);border-radius:0 0 18px 18px;box-shadow:0 6px 16px #00102c25;color:white;z-index:82
@@ -869,16 +873,10 @@ body[data-module] .app-bar :is(h1,h2),body[data-module] #exploreDialog .exploreH
 body[data-module] .app-bar>div{min-width:0}
 body[data-module] #homeHeader>p,body[data-module] #homeHeader h1:before,body[data-module] #homeHeader:after,#exploreDialog .app-bar .explorer-brand{display:none}
 body[data-module] #homeHeader #cloudStatus{color:white;font-size:12px;max-width:32%;overflow-wrap:anywhere}
-body[data-module] .app-bar #homeMenu{position:relative;margin:0;flex:none;width:auto;color:var(--ink);z-index:9}
-body[data-module] .app-bar #homeMenu summary,body[data-module] .app-bar button.theme-switch,body[data-module] #exploreDialog #explorerAppearance{
+body[data-module] .app-bar #settingsOpen,body[data-module] .app-bar button.theme-switch,body[data-module] #exploreDialog #explorerAppearance{
  display:flex;align-items:center;justify-content:center;cursor:pointer;background:#03153470;color:#fff;
  border:1px solid #fff6;border-radius:12px;height:44px;min-width:44px;box-sizing:border-box;padding:0 12px;gap:6px;white-space:nowrap;font-size:15px
 }
-body[data-module] .app-bar #homeMenu nav{
- width:min(320px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - var(--brandH) - var(--barH) - var(--navH) - 12px);
- left:0;right:auto;overflow:auto;background:var(--card);color:var(--ink);text-align:left
-}
-body[data-module] #homeMenu nav button[aria-current=page]{background:var(--tone);color:white}
 body[data-module] .app-bar button.theme-switch,body[data-module] #exploreDialog #explorerAppearance{margin:0 0 0 auto;flex:none;width:44px;font-size:0;padding:0}
 .app-bar .theme-switch:before{content:'◐';font-size:24px;line-height:1}
 body #explorerBottomNav{
@@ -892,7 +890,7 @@ body #explorerBottomNav button{
 body #explorerBottomNav svg{width:22px;height:22px;display:block}
 body #explorerBottomNav button:is([aria-current],:hover){color:white;background:linear-gradient(110deg,var(--night),var(--tone));border-color:var(--shine)}
 body[data-module] footer{position:static;flex-wrap:wrap}
-body[data-module] section.tcg-view{position:relative;display:block;inset:auto;overflow:visible;height:auto;min-height:calc(100dvh - var(--brandH) - var(--barH) - var(--navH));max-height:none}
+body[data-module] section.tcg-view{position:relative;display:block;inset:auto;overflow:visible;height:auto;min-height:calc(100dvh - var(--barH) - var(--navH));max-height:none}
 body[data-module] section.tcg-view[hidden],body[data-module] .modulePage button[hidden]{display:none!important}
 body[data-module] .collection-return{display:block;width:fit-content;margin:10px auto 0 max(12px,calc((100% - 1140px)/2));background:var(--deep);color:white;padding:10px 14px;border-radius:12px}
 body[data-module] #editor{z-index:120;padding:clamp(16px,3vw,26px);background:#020a1cab;backdrop-filter:blur(3px)}
@@ -902,17 +900,10 @@ body[data-module] #editor .sheet{overflow:clip;max-width:650px;margin:0 auto;box
 #dexExit button{width:44px;min-height:44px;padding:0;font-size:22px;flex:none}
 #dexExit [role=alert]:not(:empty){font-weight:700;color:var(--ink)}
 @media(max-width:700px),(max-height:650px){
- body[data-module]{--brandH:calc(46px + env(safe-area-inset-top));--barH:58px;--navH:calc(62px + env(safe-area-inset-bottom))}
- html:has(body[data-module]){--shell-top:114px}
- body #moduleBrand{padding-inline:12px;gap:8px}
- #moduleBrand img{width:36px;height:36px;border-radius:8px}
- #moduleBrand strong{font-size:19px}
- #moduleBrand p,body[data-module] #homeHeader #cloudStatus,#exploreDialog .app-bar .explorer-subtitle{display:none}
- #moduleBrand small{font-size:11px}
+ body[data-module]{--barH:calc(58px + env(safe-area-inset-top));--navH:calc(62px + env(safe-area-inset-bottom))}
+ html:has(body[data-module]){--shell-top:58px}
+ #exploreDialog .app-bar .explorer-subtitle{display:none}
  body[data-module] :is(#exploreDialog,#spheriaLanding,#pocketDialog,#physicalDialog,#itemsDialog,section.tcg-view) .app-bar,body[data-module] :is(#landingBar,#homeHeader).app-bar{padding-inline:10px!important;gap:10px}
- body[data-module] .app-bar #homeMenu summary{font-size:0;width:44px;gap:0;padding:0}
- body[data-module] .app-bar #homeMenu summary:before{content:'☰';font-size:21px}
- .app-bar #homeMenu summary span{display:none}
  body[data-module] .app-bar :is(h1,h2),body[data-module] #exploreDialog .exploreHeader h2{font-size:clamp(15px,4.4vw,20px)}
  body #explorerBottomNav{gap:2px;padding-inline:3px}
  body #explorerBottomNav button{font-size:clamp(9px,2.55vw,12px);letter-spacing:-.2px}
@@ -927,17 +918,17 @@ body[data-module=cardsOpen]{background:#f3f8ff}
 body[data-module=cardsOpen] #explorerBottomNav{background:#fff;color:#082653;border-color:#accfff}
 :root[data-spheria-theme=dark] body[data-module=cardsOpen] #explorerBottomNav{background:#070c14;border-color:#163967}
 @media(max-height:500px){
- body[data-module]{--brandH:36px;--barH:48px;--navH:50px}
- #moduleBrand img{height:30px;width:30px}
+ body[data-module]{--barH:calc(50px + env(safe-area-inset-top));--navH:50px}
+ html:has(body[data-module]){--shell-top:50px}
  body #explorerBottomNav{padding-block:2px}
  body #explorerBottomNav button{min-height:44px}
 }
 @media(max-width:700px){
- body[data-module] #homeHeader.app-bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:1fr 1fr;gap:0 10px}
- #homeHeader.app-bar #homeMenu{grid-row:1/3}
+ body[data-module] #homeHeader.app-bar{display:grid;grid-template-columns:44px 36px minmax(0,1fr) 44px;grid-template-rows:1fr 1fr;gap:0 10px}
+ #homeHeader.app-bar :is(#settingsOpen,#moduleBrand){grid-row:1/3}
  #homeHeader.app-bar h1{align-self:end}
- body[data-module] #homeHeader #cloudStatus{display:block;max-width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-column:2;align-self:start;margin:1px 0}
- #homeHeader.app-bar .theme-switch{grid-column:3;grid-row:1/3}
+ body[data-module] #homeHeader #cloudStatus{display:block;max-width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-column:3;align-self:start;margin:1px 0}
+ #homeHeader.app-bar .theme-switch{grid-column:4;grid-row:1/3}
 }
 
 </style><style>
@@ -1396,9 +1387,140 @@ html #spheriaAppearance button,#languageDialog #languageClose{background:#ffcf56
 #languageDialog #languageChoices button[aria-pressed=true]{background:#194895;color:white;border-color:#528afb}
 #cloudDialog input:focus{outline:2px solid #3884ef;outline-offset:1px}
 #settingsCenter button:disabled{opacity:.6;cursor:not-allowed}
+/* Accueil */
+body.spheria-home[data-module]{--sky:#f2f6fd;--plate:#fff;--title:#10264d;--rim:#cddbee;--detail:#425b7e;background:var(--sky)}
+:root[data-spheria-theme=dark] body.spheria-home{--sky:#040917;--plate:#0c1629;--title:#f5f8ff;--rim:#223855;--detail:#aec3e4}
+body #explorerBottomNav{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:460px){body #explorerBottomNav button{font-size:clamp(8px,2.38vw,11px);letter-spacing:-.3px}}
+body.spheria-home[data-module] #spheriaLanding{
+ display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;max-width:1220px;margin:auto;
+ min-height:0;padding:16px 20px 36px;background:none;color:var(--title);font:500 14px/1.4 system-ui
+}
+#spheriaLanding :is(section,article,.dash-card,.spheria-hero,.daily){min-width:0;border-radius:22px;border:1px solid var(--rim);box-shadow:0 6px 20px #02133009}
+#spheriaLanding :is(h2,h3,p){margin:0;color:inherit;line-height:1.25}
+#spheriaLanding h2{font:800 19px/1.3 system-ui;letter-spacing:-.5px}
+#spheriaLanding .spheria-hero{
+ position:relative;overflow:hidden;isolation:isolate;text-align:left;display:flex;align-items:center;
+ padding:25px;background:radial-gradient(ellipse at 70% 135%,var(--orbit,#235fca),transparent 64%),linear-gradient(115deg,#112c5c,#020920 65%);
+ color:white;border:1px solid #244c86;min-height:218px
+}
+#spheriaLanding .spheria-hero h1{position:absolute;right:2%;top:50%;transform:translateY(-50%);margin:0;padding:0;line-height:1;z-index:-1}
+#spheriaLanding .spheria-official-logo{display:block;width:min(17vw,224px);height:auto;mask-image:radial-gradient(ellipse 52% 56%,#000 85%,transparent);border-radius:0}
+.spheria-hero .sky-art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#spheriaLanding .idcard{max-width:68%;min-width:0}
+#spheriaLanding .kicker{color:#ffdc81;font:800 11px/1.4 system-ui;letter-spacing:1.65px;text-transform:uppercase}
+#spheriaLanding .identity{display:flex;align-items:center;gap:14px;margin:15px 0 19px}
+#spheriaLanding .identity>div{min-width:0}
+#spheriaLanding .identity h2{font-size:clamp(22px,2.3vw,34px);overflow-wrap:anywhere;line-height:1.14}
+#spheriaLanding .identity p{font-size:13px;color:#e0eaff;margin-top:5px}
+#spheriaLanding #buddy{position:relative;flex:none;width:70px;height:70px;border-radius:50%;padding:0;background:radial-gradient(#395485,#060e31);border:2px solid #ffda7c;box-shadow:0 0 0 5px #ffdc8126;color:#ffdc81;font-size:30px}
+#buddy img{position:absolute;inset:-6%;width:112%;height:112%;max-width:none;object-fit:contain;filter:drop-shadow(0 3px 4px #0006)}
+#spheriaLanding .resume,#spheriaLanding .mini,#dashPrefs button{background:#ffdb75;color:#132240;border:none;border-radius:12px;min-height:42px;font:750 14px/1.3 system-ui;padding:9px 16px;box-shadow:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
+#spheriaLanding .daily{padding:22px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:start;gap:15px;background:linear-gradient(90deg,#061938d9,transparent),linear-gradient(0deg,#081639c9,transparent),var(--map) center/cover,#113666;color:white;white-space:normal}
+#spheriaLanding .daily strong{font:850 32px/1.2 system-ui;display:block}
+#spheriaLanding .daily small{display:block;color:white;font:550 14px/1.5 system-ui}
+#spheriaLanding .daily b{color:#fff;font-size:14px;border-bottom:1px solid #ffdb75;padding-bottom:3px}
+#spheriaLanding .wide{grid-column:1/-1}
+#spheriaLanding .heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+#spheriaLanding .mini,#dashPrefs .move{background:var(--sky);color:var(--title);border:1px solid var(--rim);min-height:36px;font-size:13px;padding:7px 12px}
+#spheriaLanding #stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#spheriaLanding .dash-card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:6px;text-align:left;text-decoration:none;padding:17px;color:var(--title);background:linear-gradient(120deg,var(--plate) 26%,color-mix(in srgb,var(--hue) 16%,var(--plate)));border-color:color-mix(in srgb,var(--hue) 40%,var(--rim));white-space:normal;min-height:138px}
+#spheriaLanding .dash-card svg{position:absolute;right:3%;top:26%;width:35%;z-index:-1;filter:drop-shadow(0 6px 5px #020e3026)}
+#spheriaLanding .dash-card strong{font:750 16px/1.25 system-ui;letter-spacing:-.35px}
+#spheriaLanding .dash-card b{font:850 29px/1.3 system-ui;letter-spacing:-1px}
+#spheriaLanding .dash-card small,#spheriaLanding article small{font:550 13px/1.35 system-ui;color:var(--detail)}
+#spheriaLanding :is(.dash-card,button,a):hover{filter:brightness(1.07);box-shadow:0 3px 14px #4475b82b}
+#spheriaLanding :is(button,a):focus-visible{outline:3px solid #518efc;outline-offset:2px}
+#spheriaLanding article{background:var(--plate);padding:19px}
+#spheriaLanding .mission{display:block;width:100%;border:0;box-shadow:none;background:none;color:inherit;padding:5px 0 8px;text-align:left;white-space:normal}
+#spheriaLanding .mission span{display:flex;justify-content:space-between;gap:8px;font:650 14px/1.4 system-ui}
+#spheriaLanding .mission i{display:block;background:var(--sky);border-radius:8px;height:8px;overflow:hidden;margin-top:7px;border:1px solid var(--rim)}
+#spheriaLanding .mission i:before{content:'';display:block;width:var(--pct);height:100%;background:var(--tint);border-radius:8px}
+#medals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px}
+#spheriaLanding #medals button{min-width:0;padding:0;background:transparent;color:inherit;border:0;box-shadow:none;white-space:normal;font:650 12px/1.25 system-ui}
+#medals svg{display:block;width:46px;margin:auto auto 4px;filter:drop-shadow(0 3px 3px #011b3521)}
+#medals button.locked svg{filter:grayscale(1);opacity:.52}
+#spheriaLanding .updates{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#spheriaLanding .updates p{flex:1;min-width:170px;font-size:14px}
+#spheriaLanding [hidden],#dashPrefs [hidden]{display:none!important}
+#dashPrefs{width:min(94vw,480px);max-height:88dvh;border-radius:22px;padding:20px;overflow:auto;color:#142649;background:#fff;--sky:#f2f6fd;--rim:#cddbee;--title:#10264d}
+:root[data-spheria-theme=dark] #dashPrefs{color:#fff;background:#101b32;--sky:#081126;--rim:#324970;--title:white}
+#dashPrefs form,#dashPrefs label{display:grid;gap:7px;font:650 14px/1.3 system-ui}
+#dashPrefs form{gap:15px}
+#dashPrefs h2{margin:0;color:inherit;font-size:21px}
+#dashPrefs :is(input,select){min-width:0;width:100%;color:inherit;background:var(--sky);border:1px solid var(--rim);font-size:16px;border-radius:10px;padding:9px}
+#dashPrefs .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#dashPrefs .row label{display:flex;align-items:center;flex:1}
+#dashPrefs input[type=checkbox]{width:19px;height:19px}
+#dashPrefs .row input[type=number]{width:88px}
+#dashPrefs .row select{flex:1}
+#dashPrefs .row+.row{margin-top:7px}
+#dashPrefs .move{min-width:38px;min-height:38px}
+@media(min-width:741px) and (max-width:1000px){
+ #spheriaLanding .dash-card{padding:12px}
+ #spheriaLanding .dash-card svg{width:26%;top:36%}
+ #spheriaLanding .dash-card strong{font-size:14px}
+ #spheriaLanding .dash-card small{font-size:11px}
+}
+@media(max-width:740px){
+ body.spheria-home[data-module] #spheriaLanding{grid-template-columns:minmax(0,1fr);gap:12px;padding:4px 12px 24px}
+ #spheriaLanding :is(article,.spheria-hero,.daily){padding:15px;border-radius:17px}
+ #spheriaLanding .spheria-hero{min-height:174px}
+ #spheriaLanding .spheria-official-logo{width:31vw}
+ #spheriaLanding .identity{gap:9px;margin:11px 0 14px}
+ #spheriaLanding #buddy{width:46px;height:46px;font-size:19px}
+ #spheriaLanding .identity p{font-size:11px}
+ #spheriaLanding .identity h2{font-size:19px}
+ #spheriaLanding .kicker{font-size:10px}
+ #spheriaLanding .resume{font-size:12px;padding:9px 11px}
+ #spheriaLanding .daily{gap:4px;min-height:122px}
+ #spheriaLanding .daily strong{font-size:24px}
+ #spheriaLanding .daily small{font-size:12px}
+ #spheriaLanding #stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #spheriaLanding .dash-card{padding:12px;min-height:115px;border-radius:16px}
+ #spheriaLanding .dash-card strong{font-size:13px}
+ #spheriaLanding .dash-card b{font-size:23px}
+ #spheriaLanding .dash-card svg{width:30%;top:34%}
+ #spheriaLanding .dash-card small{font-size:11px}
+ #spheriaLanding h2{font-size:17px}
+ #spheriaLanding .mini{font-size:12px;padding:6px 9px}
+}
+@media(max-width:700px){
+ body[data-module] #homeHeader.app-bar h1{font-size:clamp(15px,4.4vw,20px);line-height:1.15;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-module] #homeHeader.app-bar{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+ body[data-module] .app-bar>h2,body[data-module] #exploreDialog .exploreHeader h2{max-height:2.3em;overflow:hidden}
+}
+#spheriaLanding .daily{margin:0}
+#spheriaLanding #badgeInfo:not(:empty){display:block;margin-top:8px}
+#spheriaLanding #buddy span{display:block;font:800 11px/1 system-ui}
+#spheriaLanding .dash-card b{max-width:73%;overflow-wrap:anywhere}
+@media(max-width:740px){
+ #spheriaLanding .updates{gap:9px}
+ #spheriaLanding .updates p{flex-basis:100%}
+ #spheriaLanding #buddy span{font-size:9px}
+}
+body[data-module] #homeMenu{display:none!important}
+body[data-module] .app-bar #settingsOpen{
+ width:44px;min-width:44px;flex:none;margin:0;padding:0;box-shadow:none
+}
+body[data-module] .app-bar #settingsOpen svg{width:24px;height:24px;display:block}
+body[data-module] .app-bar #settingsOpen:is(:hover,:focus-visible){background:#ffffff30;outline:2px solid var(--shine)}
+body[data-module] #landingBar .theme-switch{overflow:hidden;text-indent:0}
+body[data-module] .app-bar #moduleBrand{margin:0}
+@media(min-width:951px){
+ body.spheria-home[data-module] #spheriaLanding{padding-top:18px}
+}
+body[data-module] .app-bar :is(h1,h2),body[data-module] #exploreDialog .exploreHeader h2{line-height:1.35}
+@media(max-width:700px){
+ body[data-module] .app-bar>h2,body[data-module] #exploreDialog .exploreHeader h2{max-height:2.7em;font-size:clamp(14px,4vw,18px)}
+ body[data-module] #homeHeader.app-bar h1{line-height:1.35}
+}
+@media(max-height:500px){
+ body[data-module] #exploreDialog .app-bar .explorer-subtitle{display:none}
+}
 </style></head>
 <body>
-<header id="homeHeader"><h1>Mon Living Dex</h1><p>Suivi des 1 025 Pokémon · règles personnalisées</p><details id="homeMenu"><summary>☰ Menu <span aria-hidden="true">⌄</span></summary><nav aria-label="Menu principal"><button type="button" class="secondary" id="languageOpen">🌐 Langue / Language</button><button type="button" class="secondary" id="trainerOpen">Mes dresseurs</button><button type="button" class="secondary" id="exploreOpen">🗺 Explorateur de lieux</button><button type="button" class="secondary" id="pocketOpen">Pokémon TCG Pocket</button><button type="button" class="secondary" id="physicalOpen">Jeux et consoles Pokémon</button><button type="button" class="secondary" id="itemsOpen">Encyclopédie des objets</button><button type="button" class="secondary" id="showRules">Mes règles</button><button type="button" class="secondary" id="cloudOpen">☁ Sauvegarde en ligne</button></nav></details><small id="cloudStatus">Sauvegarde locale</small></header><section id="physicalDialog" class="modulePage" hidden><h2>Jeux et consoles Pokémon</h2><button id="physicalClose" class="secondary" type="button">‹ Living Dex</button><div class="arc-banner">
+<header id="homeHeader"><h1>Mon Living Dex</h1><p>Suivi des 1 025 Pokémon · règles personnalisées</p><div id="homeMenu" hidden><nav aria-label="Menu principal"><button type="button" class="secondary" id="languageOpen">🌐 Langue / Language</button><button type="button" class="secondary" id="trainerOpen">Mes dresseurs</button><button type="button" class="secondary" id="exploreOpen">🗺 Explorateur de lieux</button><button type="button" class="secondary" id="pocketOpen">Pokémon TCG Pocket</button><button type="button" class="secondary" id="physicalOpen">Jeux et consoles Pokémon</button><button type="button" class="secondary" id="itemsOpen">Encyclopédie des objets</button><button type="button" class="secondary" id="showRules">Mes règles</button><button type="button" class="secondary" id="cloudOpen">☁ Sauvegarde en ligne</button></nav></div><small id="cloudStatus">Sauvegarde locale</small></header><section id="physicalDialog" class="modulePage" hidden><h2>Jeux et consoles Pokémon</h2><button id="physicalClose" class="secondary" type="button">‹ Living Dex</button><div class="arc-banner">
  <div><strong id="arcTitle">Ma collection</strong><div id="arcNumbers"></div>
  <progress id="arcProgress" value="0" max="1"></progress><span id="arcTotal"></span></div>
  <svg viewBox="0 0 360 172" aria-hidden="true" fill="none" stroke="#200841" stroke-width="4" stroke-linejoin="round">
@@ -1456,7 +1578,7 @@ html #spheriaAppearance button,#languageDialog #languageClose{background:#ffcf56
 <use href="#pkCard" transform="translate(39 54) rotate(-17)" color="#704ae6"/><use href="#pkCard" transform="translate(162 26) rotate(23)" color="#03a7b5"/><use href="#pkCard" transform="translate(99 16) rotate(6)" color="#195fe1"/>
 <path fill="white" d="M43 14l4 14 13 4-13 4-4 14-4-14-14-4 14-4zm179 96 5 17 16 5-16 5-5 17-5-17-16-5 16-5z"/>
 </svg></div>
-<details class="pk-tools"><summary>Sauvegardes</summary><div class="exploreChoices"><button type="button" class="secondary" id="pocketExport">Exporter la collection</button><button type="button" class="secondary" id="pocketImport">Importer une sauvegarde</button><input id="pocketFile" type="file" accept=".json,application/json" hidden></div></details><p class="tcg-missing-list">Images de cartes à récupérer à la main : <a href="assets/outils/cartes-sans-image.html#pocket" target="_blank" rel="noopener">liste à cocher</a> (page temporaire).</p><div id="pocketList"></div></section><section id="itemsDialog" class="modulePage" hidden><h2 tabindex="-1" autofocus>Encyclopédie des objets</h2><button id="itemsClose" class="secondary" type="button">‹ Living Dex</button><div id="itemsSelection"><label>Génération</label><select id="itemsGen"></select><div class="exploreChoices" id="itemsGenChoices"></div><label>Jeu</label><select id="itemsGame"></select><div class="exploreChoices" id="itemsGameChoices"></div><label for="itemsTypeSearch">Recherche rapide du type</label><input id="itemsTypeSearch" type="search" placeholder="Soins, Balls, CT…"><label>Catégorie</label><div class="exploreChoices" id="itemsCategories"></div><label for="itemsSearch">Rechercher un objet</label><input id="itemsSearch" type="text" placeholder="Nom français"><p id="itemsStatus" role="status"></p><p id="itemsCount" role="status"></p><div id="itemsList"></div></div><div id="itemDetail"></div></section><section id="exploreDialog" class="modulePage" hidden><div class="explorer-desktop-brand"><img src="assets/pokespheria-logo.png" alt="" width="76" height="76"><div><strong>Poké<span>Spheria</span></strong><p>Votre univers Pokémon.</p></div><small>By Noctalium13</small></div><header class="exploreHeader"><div><small class="explorer-brand">Poké<span>Spheria</span></small><h2 tabindex="-1" autofocus>Explorateur de lieux</h2><p class="explorer-subtitle">Carte · Lieux · Pokémon · Dresseurs · Objets</p></div><button id="exploreClose" class="secondary" type="button" aria-label="Retour au Living Dex">‹ Retour</button></header><div id="exploreSelection"><div id="explorerRegionHero" hidden></div><nav id="exploreSteps" aria-label="Navigation"><button type="button" data-step="generation">1 · Génération</button><button type="button" data-step="game">2 · Jeu</button><button type="button" data-step="place">3 · Lieu</button></nav><div class="field" id="exploreGameField"><label for="exploreGen">Génération</label><select id="exploreGen"></select><div class="exploreChoices" id="exploreGenChoices"></div><label for="exploreGame">Jeu Pokémon</label><select id="exploreGame"></select><div class="explorer-games-panel"><div class="exploreChoices" id="exploreGameChoices"></div><aside id="explorerGenerationSummary" hidden aria-live="polite"></aside></div></div><div class="field" id="explorePlaceField"><div id="exploreRegionPreview" hidden><h3>Carte régionale</h3><div class="explorer-map-layout"><div id="exploreRegionMaps"></div><nav id="explorerMapActions" aria-label="Explorer la région"><button type="button" class="regional-server-btn" onclick="configureRegionalServer()">Serveur d’images</button><button type="button" data-section="map"><span aria-hidden="true">▧</span> Carte régionale</button><button type="button" data-section="places"><span aria-hidden="true">⌖</span> Liste des lieux</button><button type="button" data-section="Pokémon sauvages"><span aria-hidden="true">◉</span> Pokémon par lieu</button><button type="button" data-section="Objets et cadeaux"><span aria-hidden="true">◇</span> Objets par lieu</button><button type="button" data-section="Dresseurs et équipes"><span aria-hidden="true">♙</span> Dresseurs</button></nav></div></div><p id="explorerPlacePrompt" hidden role="status"></p><label for="exploreCategory">Catégories de lieux</label><select id="exploreCategory" disabled></select><div class="exploreChoices" id="exploreCategoryChoices"></div><label for="exploreSearch">Rechercher un lieu</label><input id="exploreSearch" type="search" placeholder="Ex. Route 12, Bourg Palette…" disabled><label for="explorePlace">Lieu</label><select id="explorePlace" disabled></select><section id="explorerPopular" hidden><h3 id="explorerPopularTitle">Lieux à découvrir</h3><div id="explorerPopularCards"></div></section><div class="exploreChoices" id="explorePlaceChoices"></div></div></div><div id="exploreDetailHeader" hidden><button type="button" class="secondary" id="exploreBack">‹ Retour aux lieux</button><h2 id="exploreDetailTitle"></h2><p id="exploreDetailGame"></p></div><p id="exploreStatus" role="status"></p><nav id="exploreTabs" aria-label="Rubriques"></nav><div id="exploreResult"></div><nav id="explorerBottomNav" aria-label="Modules PokéSpheria"><button type="button" data-target="home"><span aria-hidden="true">⌂</span>Accueil</button><button type="button" data-target="dex"><span aria-hidden="true">◉</span>Living Dex</button><button type="button" data-target="cardsOpen"><span aria-hidden="true">▤</span>Cartes</button><button type="button" aria-current="page" data-target="exploreOpen"><span aria-hidden="true">⌖</span>Lieux</button><button type="button" data-target="itemsOpen"><span aria-hidden="true">◇</span>Objets</button><button type="button" data-target="physicalOpen"><span aria-hidden="true">▣</span>Jeux</button></nav></section><dialog id="languageDialog" aria-labelledby="languageTitle"><h2 id="languageTitle">Langue / Language</h2><p id="languageNotice"></p><div class="exploreChoices" id="languageChoices"></div><button type="button" class="secondary" id="languageClose">Fermer / Close</button></dialog><dialog id="trainerDialog"><h2 tabindex="-1" autofocus>Mes dresseurs</h2><p class="notice">Enregistre les noms et ID de tes parties Pokémon.</p><label for="profileName">Nom du dresseur</label><input id="profileName" maxlength="30"><label for="profileId">ID du dresseur</label><input id="profileId" inputmode="numeric" maxlength="6"><button type="button" id="profileAdd">Ajouter</button><button type="button" class="secondary" id="profileCancel" hidden>Annuler la modification</button><p id="profileMessage" role="status"></p><div id="profileList"></div><button type="button" class="secondary" id="trainerClose">Fermer</button></dialog><dialog id="settingsCenter" aria-labelledby="prefsTitle">
+<details class="pk-tools"><summary>Sauvegardes</summary><div class="exploreChoices"><button type="button" class="secondary" id="pocketExport">Exporter la collection</button><button type="button" class="secondary" id="pocketImport">Importer une sauvegarde</button><input id="pocketFile" type="file" accept=".json,application/json" hidden></div></details><p class="tcg-missing-list">Images de cartes à récupérer à la main : <a href="assets/outils/cartes-sans-image.html#pocket" target="_blank" rel="noopener">liste à cocher</a> (page temporaire).</p><div id="pocketList"></div></section><section id="itemsDialog" class="modulePage" hidden><h2 tabindex="-1" autofocus>Encyclopédie des objets</h2><button id="itemsClose" class="secondary" type="button">‹ Living Dex</button><div id="itemsSelection"><label>Génération</label><select id="itemsGen"></select><div class="exploreChoices" id="itemsGenChoices"></div><label>Jeu</label><select id="itemsGame"></select><div class="exploreChoices" id="itemsGameChoices"></div><label for="itemsTypeSearch">Recherche rapide du type</label><input id="itemsTypeSearch" type="search" placeholder="Soins, Balls, CT…"><label>Catégorie</label><div class="exploreChoices" id="itemsCategories"></div><label for="itemsSearch">Rechercher un objet</label><input id="itemsSearch" type="text" placeholder="Nom français"><p id="itemsStatus" role="status"></p><p id="itemsCount" role="status"></p><div id="itemsList"></div></div><div id="itemDetail"></div></section><section id="exploreDialog" class="modulePage" hidden><div class="explorer-desktop-brand"><img src="assets/pokespheria-logo.png" alt="" width="76" height="76"><div><strong>Poké<span>Spheria</span></strong><p>Votre univers Pokémon.</p></div><small>By Noctalium13</small></div><header class="exploreHeader"><div><small class="explorer-brand">Poké<span>Spheria</span></small><h2 tabindex="-1" autofocus>Explorateur de lieux</h2><p class="explorer-subtitle">Carte · Lieux · Pokémon · Dresseurs · Objets</p></div><button id="exploreClose" class="secondary" type="button" aria-label="Retour au Living Dex">‹ Retour</button></header><div id="exploreSelection"><div id="explorerRegionHero" hidden></div><nav id="exploreSteps" aria-label="Navigation"><button type="button" data-step="generation">1 · Génération</button><button type="button" data-step="game">2 · Jeu</button><button type="button" data-step="place">3 · Lieu</button></nav><div class="field" id="exploreGameField"><label for="exploreGen">Génération</label><select id="exploreGen"></select><div class="exploreChoices" id="exploreGenChoices"></div><label for="exploreGame">Jeu Pokémon</label><select id="exploreGame"></select><div class="explorer-games-panel"><div class="exploreChoices" id="exploreGameChoices"></div><aside id="explorerGenerationSummary" hidden aria-live="polite"></aside></div></div><div class="field" id="explorePlaceField"><div id="exploreRegionPreview" hidden><h3>Carte régionale</h3><div class="explorer-map-layout"><div id="exploreRegionMaps"></div><nav id="explorerMapActions" aria-label="Explorer la région"><button type="button" class="regional-server-btn" onclick="configureRegionalServer()">Serveur d’images</button><button type="button" data-section="map"><span aria-hidden="true">▧</span> Carte régionale</button><button type="button" data-section="places"><span aria-hidden="true">⌖</span> Liste des lieux</button><button type="button" data-section="Pokémon sauvages"><span aria-hidden="true">◉</span> Pokémon par lieu</button><button type="button" data-section="Objets et cadeaux"><span aria-hidden="true">◇</span> Objets par lieu</button><button type="button" data-section="Dresseurs et équipes"><span aria-hidden="true">♙</span> Dresseurs</button></nav></div></div><p id="explorerPlacePrompt" hidden role="status"></p><label for="exploreCategory">Catégories de lieux</label><select id="exploreCategory" disabled></select><div class="exploreChoices" id="exploreCategoryChoices"></div><label for="exploreSearch">Rechercher un lieu</label><input id="exploreSearch" type="search" placeholder="Ex. Route 12, Bourg Palette…" disabled><label for="explorePlace">Lieu</label><select id="explorePlace" disabled></select><section id="explorerPopular" hidden><h3 id="explorerPopularTitle">Lieux à découvrir</h3><div id="explorerPopularCards"></div></section><div class="exploreChoices" id="explorePlaceChoices"></div></div></div><div id="exploreDetailHeader" hidden><button type="button" class="secondary" id="exploreBack">‹ Retour aux lieux</button><h2 id="exploreDetailTitle"></h2><p id="exploreDetailGame"></p></div><p id="exploreStatus" role="status"></p><nav id="exploreTabs" aria-label="Rubriques"></nav><div id="exploreResult"></div><nav id="explorerBottomNav" aria-label="Modules PokéSpheria"><button type="button" data-target="home"><span aria-hidden="true">⌂</span>Accueil</button><button type="button" data-target="dex"><span aria-hidden="true">◉</span>Living Dex</button><button type="button" data-target="cardsOpen"><span aria-hidden="true">▤</span>Cartes</button><button type="button" data-target="virtual" aria-label="Collection virtuelle"><span aria-hidden="true"></span>Virtuel</button><button type="button" aria-current="page" data-target="exploreOpen"><span aria-hidden="true">⌖</span>Lieux</button><button type="button" data-target="itemsOpen"><span aria-hidden="true">◇</span>Objets</button><button type="button" data-target="physicalOpen"><span aria-hidden="true">▣</span>Jeux</button></nav></section><dialog id="languageDialog" aria-labelledby="languageTitle"><h2 id="languageTitle">Langue / Language</h2><p id="languageNotice"></p><div class="exploreChoices" id="languageChoices"></div><button type="button" class="secondary" id="languageClose">Fermer / Close</button></dialog><dialog id="trainerDialog"><h2 tabindex="-1" autofocus>Mes dresseurs</h2><p class="notice">Enregistre les noms et ID de tes parties Pokémon.</p><label for="profileName">Nom du dresseur</label><input id="profileName" maxlength="30"><label for="profileId">ID du dresseur</label><input id="profileId" inputmode="numeric" maxlength="6"><button type="button" id="profileAdd">Ajouter</button><button type="button" class="secondary" id="profileCancel" hidden>Annuler la modification</button><p id="profileMessage" role="status"></p><div id="profileList"></div><button type="button" class="secondary" id="trainerClose">Fermer</button></dialog><dialog id="settingsCenter" aria-labelledby="prefsTitle">
  <div class="prefs-top">
   <div><small>POKÉSPHERIA</small><h2 id="prefsTitle">Paramètres</h2></div>
   <button type="button" aria-label="Fermer" autofocus id="prefsClose">×</button>
@@ -1479,7 +1601,7 @@ html #spheriaAppearance button,#languageDialog #languageClose{background:#ffcf56
    <h3>Préférences</h3>
    <button type="button" id="prefsTheme"><span>Apparence</span><strong></strong></button>
    <button type="button" id="prefsLang"><span>Langue</span><strong></strong></button>
-   <button type="button" id="prefsTrainer"><span>Mes dresseurs</span></button>
+   <button type="button" id="prefsHome"><span>Mon accueil</span></button><button type="button" id="prefsTrainer"><span>Mes dresseurs</span></button>
    <button type="button" id="prefsRules"><span>Règles du Living Dex</span></button>
   </section>
   <section class="prefs-panel">
@@ -1592,7 +1714,7 @@ async function getName(n){
  const task=(async()=>{try{let r=await fetch('https://pokeapi.co/api/v2/pokemon-species/'+n);if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();let fr=j.names.find(x=>x.language.name==='fr');if(!fr)return 'Pokémon #'+n;names[n]=fr.name;localStorage.setItem(NAMES,JSON.stringify(names));return names[n]}catch(e){return 'Pokémon #'+n}})();pending.set(n,task);try{return await task}finally{pending.delete(n)}
 }
 const localizedNameKey='livingDex.speciesNames.v2';let localizedNames={};try{localizedNames=JSON.parse(localStorage.getItem(localizedNameKey)||'{}')||{}}catch{}const localizedPending=new Map();
-async function loadDexNameIndex(){try{const res=await fetch('./data/species-names.json');if(!res.ok)return;const rows=await res.json();for(const [id,row] of Object.entries(rows)){if(!/^\d+$/.test(id)||!row.fr||!row.en)continue;localizedNames[id]={...localizedNames[id],...row}}render()}catch{}}
+async function loadDexNameIndex(){try{const res=await fetch('./data/species-names.json');if(!res.ok)return;const rows=await res.json();for(const [id,row] of Object.entries(rows)){if(!/^\d+$/.test(id)||!row.fr||!row.en)continue;localizedNames[id]={...localizedNames[id],...row}}render();window.dispatchEvent(new Event('dashboard-names'))}catch{}}
 window.addEventListener('DOMContentLoaded',loadDexNameIndex,{once:true});
 function dexLanguage(){return window.livingDexLanguage?.()||'fr'}
 function dexName(n,lang=dexLanguage()){const row=localizedNames[n]||{};return row[lang]||(row.fr?row.fr+(lang==='fr'?'':' [FR]'):lang==='fr'?names[n]:null)||null}
@@ -1777,7 +1899,7 @@ function showFormFields(){resetDraft();refreshGenderPicker();const d=formRecord(
 function formLabel(f,lang=dexLanguage()){const keys=lang==='zh'?['zh-hans','zh-Hans']:lang==='ja'?['ja','ja-hrkt','ja-Hrkt']:[lang];for(const k of keys){const name=f.localized?.find(x=>x.language.name===k)?.name;if(name)return name}if(f.id===0)return ({fr:'Forme principale',en:'Main form',de:'Hauptform',es:'Forma principal',it:'Forma principale',ja:'基本の姿',ko:'기본 형태',zh:'基本形态',pt:'Forma principal',pl:'Forma podstawowa'})[lang]||'Main form';return f.label+(lang==='fr'?'':' [FR / ID]')}
 function refreshFormLanguage(){for(const [i,f] of formList.entries()){const o=$('displayFormSelect').options[i],b=$('formTabs').children[i];if(o)o.textContent=formLabel(f);if(b)b.textContent=formLabel(f)+(f.optional?' ('+(({fr:'hors complétion',en:'optional',de:'optional',es:'opcional',it:'facoltativo',ja:'任意',ko:'선택',zh:'可选',pt:'opcional',pl:'opcjonalne'})[dexLanguage()]||'optional')+')':'')}}
 async function loadForms(n){const token=++formToken,bar=$('formTabs');bar.hidden=true;bar.replaceChildren();$('displayFormField').hidden=true;try{const s=await guideFetch('https://pokeapi.co/api/v2/pokemon-species/'+n);const list=await Promise.all(s.varieties.map(async v=>{const id=Number(v.pokemon.url.split('/').filter(Boolean).pop());let localized=[],label=v.is_default?'Forme principale':v.pokemon.name;try{const p=await guideFetch(v.pokemon.url);const f=await guideFetch(p.forms[0].url);localized=f.form_names||[];label=localized.find(x=>x.language.name==='fr')?.name||label}catch{}return {id:v.is_default?0:id,label,localized,key:v.pokemon.name,transform:!v.is_default&&/(?:^|-)(?:mega|gmax|gigantamax|gigamax)(?:-|$)/i.test(v.pokemon.name),optional:!v.is_default&&/(?:^|-)(?:mega|gmax|gigantamax|gigamax|tera|terastal|terastallized|teracristallisation)(?:-|$)/i.test(v.pokemon.name)}}));if(n!==327){const defaults=s.varieties.find(v=>v.is_default);if(defaults){try{const p=await guideFetch(defaults.pokemon.url);const extra=await Promise.all(p.forms.map(f=>guideFetch(f.url)));for(const f of extra){if(f.is_default||f.is_mega||f.is_battle_only||list.some(x=>x.label===f.form_names?.find(y=>y.language.name==='fr')?.name))continue;const label=f.form_names?.find(y=>y.language.name==='fr')?.name||f.form_name||f.name;list.push({id:200000+f.id,label,localized:f.form_names||[],optional:false,sprite:{normal:f.sprites?.front_default||p.sprites?.front_default,shiny:f.sprites?.front_shiny||null}})}}catch{}}}if(token!==formToken||current!==n)return;if(n===327)list.splice(1);formList=list;refreshTransformTabs();if(list.length<2)return;const ids=list.map(f=>f.id),optionalFormIds=list.filter(f=>f.optional).map(f=>f.id);if(JSON.stringify(data[n]?.formIds)!==JSON.stringify(ids)||JSON.stringify(data[n]?.optionalFormIds)!==JSON.stringify(optionalFormIds)||JSON.stringify(data[n]?.formSprites)!==JSON.stringify(Object.fromEntries(list.filter(f=>f.sprite).map(f=>[f.id,f.sprite])))){data[n]={...(data[n]||{}),formIds:ids,optionalFormIds,formSprites:Object.fromEntries(list.filter(f=>f.sprite).map(f=>[f.id,f.sprite]))};saveData()}bar.hidden=false;const select=$('displayFormSelect');select.replaceChildren();for(const f of list){const opt=document.createElement('option');opt.value=String(f.id);opt.textContent=f.label;select.append(opt)}select.value=String(data[n]?.displayForm||0);$('displayFormField').hidden=false;select.onchange=()=>{if(current!==n)return;data[n]={...(data[n]||{}),displayForm:Number(select.value)||0};saveData()};for(const f of list){const b=document.createElement('button');b.type='button';b.textContent=f.label+(f.optional?' (hors complétion)':'');b.setAttribute('aria-selected',String(f.id===activeForm));b.onclick=async()=>{if(f.id===activeForm)return;if(!commitDraft())return;activeForm=f.id;captureGender='';for(const x of bar.children)x.setAttribute('aria-selected',String(x===b));showFormFields();refreshTransformTabs();loadGeneral(n);loadEncounters(n)};bar.append(b)}refreshFormLanguage()}catch{}}
-function edit(n){resetDraft();captureGender='';activeForm=0;formList=[];refreshTransformTabs();loadForms(n);if($('editor').style.display!=='block')setSheetTab('info');current=n;renderShinyGuide();updateDexNav(n);loadGeneral(n);loadEncounters(n);$('editArt').src=artwork(n);let d=data[n]||{};$('editTitle').textContent=(dexName(n)||'Pokémon #'+n)+' · #'+n;const editLang=dexLanguage();getDexName(n,editLang).then(name=>{if(current===n&&dexLanguage()===editLang)$('editTitle').textContent=name+' · #'+n});$('editSub').textContent='Génération du Pokédex : '+genOf(n);
+function edit(n){window.dispatchEvent(new CustomEvent('dashboard-species',{detail:n}));resetDraft();captureGender='';activeForm=0;formList=[];refreshTransformTabs();loadForms(n);if($('editor').style.display!=='block')setSheetTab('info');current=n;renderShinyGuide();updateDexNav(n);loadGeneral(n);loadEncounters(n);$('editArt').src=artwork(n);let d=data[n]||{};$('editTitle').textContent=(dexName(n)||'Pokémon #'+n)+' · #'+n;const editLang=dexLanguage();getDexName(n,editLang).then(name=>{if(current===n&&dexLanguage()===editLang)$('editTitle').textContent=name+' · #'+n});$('editSub').textContent='Génération du Pokédex : '+genOf(n);
  for(let id of ['obt','sex','ball','form','evolution','notes','level','shiny','shinyLevel','actualName','showShiny','nature','captureLocation','trainerName','trainerId'])$(id).value=id==='evolution'?(['Oui','Non'].includes(d[id])?d[id]:''):id==='actualName'?(['yes','no'].includes(d[id])?d[id]:''):(d[id]|| (id==='obt'?'not':id==='shiny'?'no':''));
  updateShinyPreview();updateLevelBadge();refreshGenderPicker();if(captureGender)showFormFields();applyGender(n);loadGender(n);$('editor').style.display='block';$('editor').scrollTop=0;getName(n).then(()=>{if(current===n)updateVerdict()})}
 const verdictTranslations={"fr":["Évaluation indicative : "," — Nom différent du nom français officiel",". Vérifie les exceptions propres à cette espèce et à ton règlement avant de valider."],"en":["Indicative assessment: "," — Name differs from the official French name",". Check species-specific exceptions and your rules before saving."],"es":["Evaluación orientativa: "," — Nombre distinto del nombre oficial francés",". Comprueba las excepciones de la especie y tus reglas antes de guardar."],"de":["Vorläufige Bewertung: "," — Name weicht vom offiziellen französischen Namen ab",". Prüfe artspezifische Ausnahmen und deine Regeln vor dem Speichern."],"it":["Valutazione indicativa: "," — Nome diverso dal nome ufficiale francese",". Verifica le eccezioni della specie e le tue regole prima di salvare."],"pt":["Avaliação indicativa: "," — Nome diferente do nome oficial francês",". Verifique as exceções da espécie e suas regras antes de salvar."],"pl":["Ocena orientacyjna: "," — Nazwa różni się od oficjalnej francuskiej nazwy",". Sprawdź wyjątki dla gatunku i swoje zasady przed zapisaniem."],"ja":["参考評価："," — フランス語の公式名と異なります","。保存前に種族固有の例外とルールを確認してください。"],"ko":["참고 평가: "," — 프랑스어 공식 이름과 다름",". 저장 전에 종별 예외와 규칙을 확인하세요."],"zh":["参考评估："," — 名称与法语官方名称不同","。保存前请核实物种特有的例外和你的规则。"]};
@@ -2534,7 +2656,7 @@ const itemDetailTranslations={"fr":["Non disponible","Description d’une autre 
 function itemDetailText(i){return (itemDetailTranslations[window.livingDexLanguage?.()||'fr']||itemDetailTranslations.fr)[i]}
 async function showItem(d){selectedItemDetail=d;const box=$('itemDetail'),y=window.scrollY;box.replaceChildren();$('itemsSelection').hidden=true;window.scrollTo(0,0);const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='‹ '+(window.livingDexModuleText?.('Retour aux objets')||'Retour aux objets');back.onclick=()=>{selectedItemDetail=null;box.replaceChildren();$('itemsSelection').hidden=false;window.scrollTo(0,y)};box.append(back);back.focus({preventScroll:true});const h=document.createElement('h2');h.textContent=itemDisplay(d);box.append(h);if(d.sprites?.default){const img=document.createElement('img');img.src=d.sprites.default;img.alt=itemDisplay(d);img.style.cssText='width:96px;height:96px;object-fit:contain;image-rendering:pixelated';box.append(img)}explorerText(box,'Pokémon '+gameDisplay($('itemsGame').value));const section=(title,value)=>{const h=document.createElement('h3');h.textContent=title;box.append(h);explorerText(box,value)};const fr=localizedEntries(d.flavor_text_entries,e=>e.version_group.name===itemGroup)[0];const other=localizedEntries(d.flavor_text_entries)[0];if(d.machineMove){const move=await loadHistoricalMoveName(d);if(!box.contains(h))return;section(window.livingDexModuleText?.('Technique contenue')||'Technique contenue',move)}else if(/^(tm|hm|tr)[0-9]+$/.test(d.name)){const target=d.machines?.find(m=>m.version_group.name===itemGroup);if(target){try{const m=await guideFetch(target.machine.url);if(box.contains(h))section(window.livingDexModuleText?.('Technique contenue')||'Technique contenue',await localizedGeneralResource(m.move))}catch{if(box.contains(h))section(window.livingDexModuleText?.('Technique contenue')||'Technique contenue',itemDetailText(0))}}}if(!box.contains(h))return;section(window.livingDexModuleText?.('Description')||'Description',fr?.text?fr.text+(fr.language.name==='fr'&&!displayLanguageCodes().includes('fr')?' [FR]':''):(other?itemDetailText(1)+other.text+(other.language.name==='fr'&&!displayLanguageCodes().includes('fr')?' [FR]':''):itemDetailText(2)));section(window.livingDexModuleText?.('Type d’objet')||'Type d’objet',itemTypeDisplay(itemType(d)));section(window.livingDexModuleText?.('Prix')||'Prix',d.cost?d.cost+itemDetailText(3):itemDetailText(4));section(window.livingDexModuleText?.('Obtention')||'Obtention',itemDetailText(5));explorerLink(box,itemDetailText(6),'https://www.pokepedia.fr/Special:Recherche?search='+encodeURIComponent(itemFrench(d)));window.scrollTo(0,0)}
 $('itemsSearch').addEventListener('input',()=>{$('itemsList').hidden=false;$('itemDetail').replaceChildren()});
-const homeMenu=$('homeMenu');homeMenu.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('button'))homeMenu.open=false});document.addEventListener('click',e=>{if(!homeMenu.contains(e.target))homeMenu.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&homeMenu.open){homeMenu.open=false;homeMenu.querySelector('summary').focus()}});
+
 const modulePages={lieux:'exploreDialog',objets:'itemsDialog',physical:'physicalDialog',pocket:'pocketDialog',cartes:'cartes','tcg-physical':'tcg-physical','tcg-live':'tcg-live'};
 function applyModuleRoute(){
  const route=location.hash.slice(1),page=Object.hasOwn(modulePages,route)?modulePages[route]:'';
@@ -3080,7 +3202,7 @@ for(const id of ['itemsGen','itemsGame','exploreGame']){const el=document.getEle
 const guideLabels={fr:['Où obtenir ce Pokémon ?','Choisir un jeu'],en:['Where to obtain this Pokémon?','Choose a game'],es:['¿Dónde conseguir este Pokémon?','Elegir un juego'],de:['Wo ist dieses Pokémon erhältlich?','Spiel auswählen'],it:['Dove ottenere questo Pokémon?','Scegli un gioco'],pt:['Onde obter este Pokémon?','Escolher um jogo'],pl:['Gdzie zdobyć tego Pokémona?','Wybierz grę'],ja:['このポケモンの入手場所','ゲームを選択'],ko:['이 포켓몬의 획득 장소','게임 선택'],zh:['在哪里获得这只宝可梦？','选择游戏']};
 const captureLabels={"fr":["Statut d'obtention","Sexe","Forme obtenue","Nature","Enregistrer","Annuler","Mâle","Femelle","Asexué","Forme de base","Déjà évolué","Bébé obtenu par reproduction"],"en":["Acquisition status","Gender","Obtained form","Nature","Save","Cancel","Male","Female","Genderless","Base form","Already evolved","Baby obtained by breeding"],"es":["Estado de obtención","Sexo","Forma obtenida","Naturaleza","Guardar","Cancelar","Macho","Hembra","Sin género","Forma base","Ya evolucionado","Bebé obtenido por crianza"],"de":["Erhaltungsstatus","Geschlecht","Erhaltene Form","Wesen","Speichern","Abbrechen","Männlich","Weiblich","Geschlechtslos","Grundform","Bereits entwickelt","Baby durch Zucht"],"it":["Stato di ottenimento","Sesso","Forma ottenuta","Natura","Salva","Annulla","Maschio","Femmina","Asessuato","Forma base","Già evoluto","Baby ottenuto tramite allevamento"],"pt":["Estado de obtenção","Sexo","Forma obtida","Natureza","Salvar","Cancelar","Macho","Fêmea","Sem gênero","Forma base","Já evoluído","Bebê obtido por reprodução"],"pl":["Status zdobycia","Płeć","Zdobyta forma","Natura","Zapisz","Anuluj","Samiec","Samica","Bez płci","Forma podstawowa","Już ewoluowany","Baby z hodowli"],"ja":["入手状況","性別","入手した姿","性格","保存","キャンセル","オス","メス","性別不明","基本形","進化済み","タマゴから入手したベイビィ"],"ko":["획득 상태","성별","획득한 형태","성격","저장","취소","수컷","암컷","무성","기본 형태","이미 진화함","교배로 얻은 아기 포켓몬"],"zh":["获取状态","性别","获得的形态","性格","保存","取消","雄性","雌性","无性别","基础形态","已进化","通过孵蛋获得的幼年宝可梦"]};
 function applyCaptureLabels(){const t=captureLabels[language]||captureLabels.fr;for(const [id,i] of [['obt',0],['sex',1],['form',2],['nature',3]]){const el=document.getElementById(id);const label=el.closest('.field')?.querySelector('label');if(label)label.textContent=t[i]}for(const [id,indices] of [['sex',[6,7,8]],['form',[9,10,11]]]){const select=document.getElementById(id);for(const option of select.options){const value=option.value;const i=indices.find(i=>captureLabels.fr[i]===value);if(i!==undefined){option.value=value;option.textContent=t[i]}}}for(const id of ['gen','status','obt','actualName','evolution','sex','form']){const select=document.getElementById(id);const group=document.querySelector('.symbolChoices[data-field="'+id+'"]');if(!group)continue;for(const button of group.querySelectorAll('button[data-value]')){const option=[...select.options].find(o=>o.value===button.dataset.value);if(!option)continue;const label=button.querySelector('.symbolLabel');if(label)label.textContent=option.textContent;button.setAttribute('aria-label',option.textContent);button.title=option.textContent}}}
-function applyNavigation(){applyModuleLabels();const g=general[language]||general.fr;const guide=guideLabels[language]||guideLabels.fr;const heading=document.querySelector('#obtainPanel h3');if(heading)heading.textContent=guide[0];const label=document.querySelector('#obtainPanel .field label');if(label)label.textContent=guide[1];document.getElementById('encGame').setAttribute('aria-label',guide[1]);const c=controls[language]||controls.fr;document.getElementById('search').placeholder=language==='fr'?'Nom ou numéro…':c[0];for(const o of document.getElementById('gen').options)o.textContent=o.value==='all'?c[1]:c[2]+' '+o.value;const statusKeys=['all','ok','warn','bad','empty','partial'];for(const o of document.getElementById('status').options){const i=statusKeys.indexOf(o.value);if(i>=0)o.textContent=c[i+3]}document.getElementById('export').textContent=c[9];document.getElementById('import').textContent=c[10];const tab=tabs[language]||tabs.fr;['infoTab','obtainTab','captureTab','personalTab','shinyTab'].forEach((id,i)=>document.getElementById(id).textContent=tab[i]);for(const [id,values] of [['obt',{captured:5,not:6}],['actualName',{yes:7,no:8}],['evolution',{'Oui':7,'Non':8}]]){for(const option of document.getElementById(id).options){const value=option.value;if(Object.hasOwn(values,value)){option.value=value;option.textContent=tab[values[value]]}}}document.documentElement.lang=language==='zh'?'zh-Hans':language;const h=headings[language]||headings.fr;['trainerDialog','itemsDialog','exploreDialog','cloudDialog','rulesDialog'].forEach((id,i)=>{const el=document.querySelector('#'+id+' h2');if(el)el.textContent=h[i]});['trainerClose','cloudClose','closeRules'].forEach(id=>{document.getElementById(id).textContent=g[6]});const menu=document.querySelector('#homeMenu summary');menu.firstChild.textContent='☰ '+g[0]+' ';document.querySelectorAll('.stats .stat span').forEach((el,i)=>{if(i<3)el.textContent=g[i+1]});const progress=document.querySelector('main details.panel summary');if(progress){progress.textContent=g[4];progress.dataset.short=language==='fr'?'Ma collection':g[3]};document.getElementById('languageOpen').textContent='🌐 '+g[5];const t=navigation[language]||navigation.fr;document.title="PokéSpheria";document.querySelector('#homeHeader h1').textContent=t[0];['trainerOpen','exploreOpen','itemsOpen','showRules','cloudOpen'].forEach((id,i)=>document.getElementById(id).textContent=t[i+1]);applyCaptureLabels();}
+function applyNavigation(){applyModuleLabels();const g=general[language]||general.fr;const guide=guideLabels[language]||guideLabels.fr;const heading=document.querySelector('#obtainPanel h3');if(heading)heading.textContent=guide[0];const label=document.querySelector('#obtainPanel .field label');if(label)label.textContent=guide[1];document.getElementById('encGame').setAttribute('aria-label',guide[1]);const c=controls[language]||controls.fr;document.getElementById('search').placeholder=language==='fr'?'Nom ou numéro…':c[0];for(const o of document.getElementById('gen').options)o.textContent=o.value==='all'?c[1]:c[2]+' '+o.value;const statusKeys=['all','ok','warn','bad','empty','partial'];for(const o of document.getElementById('status').options){const i=statusKeys.indexOf(o.value);if(i>=0)o.textContent=c[i+3]}document.getElementById('export').textContent=c[9];document.getElementById('import').textContent=c[10];const tab=tabs[language]||tabs.fr;['infoTab','obtainTab','captureTab','personalTab','shinyTab'].forEach((id,i)=>document.getElementById(id).textContent=tab[i]);for(const [id,values] of [['obt',{captured:5,not:6}],['actualName',{yes:7,no:8}],['evolution',{'Oui':7,'Non':8}]]){for(const option of document.getElementById(id).options){const value=option.value;if(Object.hasOwn(values,value)){option.value=value;option.textContent=tab[values[value]]}}}document.documentElement.lang=language==='zh'?'zh-Hans':language;const h=headings[language]||headings.fr;['trainerDialog','itemsDialog','exploreDialog','cloudDialog','rulesDialog'].forEach((id,i)=>{const el=document.querySelector('#'+id+' h2');if(el)el.textContent=h[i]});['trainerClose','cloudClose','closeRules'].forEach(id=>{document.getElementById(id).textContent=g[6]});document.querySelectorAll('.stats .stat span').forEach((el,i)=>{if(i<3)el.textContent=g[i+1]});const progress=document.querySelector('main details.panel summary');if(progress){progress.textContent=g[4];progress.dataset.short=language==='fr'?'Ma collection':g[3]};document.getElementById('languageOpen').textContent='🌐 '+g[5];const t=navigation[language]||navigation.fr;document.title="PokéSpheria";document.querySelector('#homeHeader h1').textContent=t[0];['trainerOpen','exploreOpen','itemsOpen','showRules','cloudOpen'].forEach((id,i)=>document.getElementById(id).textContent=t[i+1]);applyCaptureLabels();}
  function render(){applyNavigation();const t=labels[language]||labels.en;document.getElementById('languageTitle').textContent=general[language][5];document.getElementById('languageClose').textContent=general[language][6];document.getElementById('languageNotice').textContent=t[2];choices.replaceChildren();for(const [id,name] of Object.entries(languages)){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.lang=id;b.setAttribute('aria-pressed',String(id===language));b.onclick=()=>window.setLivingDexLanguage(id,true);choices.append(b)}}
  document.getElementById('languageOpen').onclick=()=>{render();dialog.showModal()};document.getElementById('languageClose').onclick=()=>dialog.close();
  window.livingDexLanguage=()=>language;
@@ -3293,6 +3415,7 @@ function generationFacts(){
 }
 new MutationObserver(generationFacts).observe(document.getElementById('explorerGenerationSummary'),{childList:true});
 const navIcons={
+ virtual:'M5 2H19V22H5ZM5 5H19M5 19H19M12 7L13.5 10.5 17 12 13.5 13.5 12 17 10.5 13.5 7 12 10.5 10.5Z',
  home:'M3 11 12 3 21 11V21H15V14H9V21H3Z',
  dex:'M3 4H9Q12 4 12 7Q12 4 15 4H21V20H15Q12 20 12 22Q12 20 9 20H3ZM12 7V21',
  cardsOpen:'M7 3H20V18H7ZM4 6V21H17M10 7H17M10 11H15',
@@ -3348,13 +3471,21 @@ gen.addEventListener('change',()=>{step('game');preview()});game.addEventListene
 step('generation');
 })();
 
-// One menu, one brand and one row of shortcuts for all top-level routes.
+// One settings button, one brand and one row of shortcuts for all top-level routes.
 (()=>{
  const byId=id=>document.getElementById(id);
  const brand=document.querySelector('.explorer-desktop-brand'),dock=byId('explorerBottomNav'),menu=byId('homeMenu');
  if(!brand||!dock||!byId('cartes'))return;
- document.body.prepend(brand);document.body.append(dock);
+ brand.classList.remove('explorer-desktop-brand');document.body.append(dock);
  brand.id='moduleBrand';
+ const settings=document.createElement('button');
+ settings.id='settingsOpen';settings.type='button';settings.title='Paramètres';
+ settings.setAttribute('aria-label','Paramètres et sauvegardes');
+ settings.setAttribute('aria-haspopup','dialog');settings.setAttribute('aria-controls','settingsCenter');
+ settings.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.6 2 .9 2.4-1.1 2.4 3.4-1.8 2 .3 2.2 2 1.8-1.5 3.8-2.7-.3-1.6 1.6-.3 2.7-3.9.4-1.3-2.4-2.2-.6-2.3 1.3-2.9-2.9 1.3-2.3-.6-2.2-2.4-1.3.5-3.9 2.7-.3 1.6-1.6-.3-2.7L10 2Z" transform="translate(1 1) scale(.91)"/><circle cx="12" cy="12" r="3.6"/></svg>';
+ const landing=byId('spheriaLanding'),landingBar=byId('landingBar');
+ const theme=landing.querySelector(':scope > button');
+ theme.classList.add('theme-switch');landingBar.append(theme);landing.prepend(landingBar);
  const dex=byId('homeHeader');
  const targets={lieux:'exploreOpen',objets:'itemsOpen',physical:'physicalOpen',pocket:'cardsOpen',cartes:'cardsOpen','tcg-physical':'cardsOpen','tcg-live':'cardsOpen',dex:'dex'};
  const bars={home:byId('landingBar'),dex,lieux:document.querySelector('.exploreHeader')};
@@ -3390,8 +3521,7 @@ step('generation');
   const route=location.hash.slice(1)||'home',current=Object.hasOwn(targets,route)?targets[route]:'home';
   document.body.dataset.module=current;
   const bar=Object.hasOwn(bars,route)?bars[route]:dex;
-  menu.open=false;
-  if(menu.parentNode!==bar)bar.prepend(menu);
+  if(settings.parentNode!==bar)bar.prepend(settings,brand);
   const active=current==='home'?byId('spheriaHomeOpen'):current==='dex'?menu.querySelector('.home-current'):byId(current);
   for(const node of [...dock.querySelectorAll('button'),...menu.querySelectorAll('button')]){
    if(node===active||node.dataset.target===current)node.setAttribute('aria-current','page');
@@ -3498,12 +3628,215 @@ step('generation');
  for(const [i,id] of ['prefsExport','prefsImport'].entries())get(id).onclick=()=>{
   notice.textContent='';get(actions[picker.value][i]).click();
  };
- const entry=document.createElement('button');entry.type='button';entry.id='settingsOpen';
- entry.className='secondary home-menu-entry';entry.textContent='Paramètres et sauvegardes';
- entry.setAttribute('aria-haspopup','dialog');entry.onclick=openSettings;
- entry.style.setProperty('--menu-icon',get('cloudOpen').style.getPropertyValue('--menu-icon'));
- get('languageOpen').before(entry);
- const home=entry.cloneNode(true);home.id='settingsHome';home.className='secondary';home.onclick=openSettings;
- get('spheriaLanding').append(home);
+ get('settingsOpen').onclick=openSettings;
+})();
+// Home artwork is local, so it remains visible without a network connection.
+(()=>{
+ const home=document.getElementById('spheriaLanding');
+ const sky=home.querySelector('.spheria-hero');
+ sky.insertAdjacentHTML('beforeend',`<svg class="sky-art" aria-hidden="true" viewBox="0 0 1100 280" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <pattern id="starsHome" width="157" height="121" patternUnits="userSpaceOnUse" fill="#c6ecff">
+   <circle cx="7" cy="93" r="1.2"/><circle cx="121" cy="27" r="1"/><circle cx="36" cy="58" r=".7"/><circle cx="54" cy="86" r=".8"/><circle cx="89" cy="12" r="1.4"/><circle cx="140" cy="111" r=".7"/>
+  </pattern>
+  <linearGradient id="homeOrbit"><stop stop-color="#7798ff" stop-opacity=".1"/><stop offset=".26" stop-color="#85d7ff"/><stop offset=".7" stop-color="#ffe4a3"/><stop offset="1" stop-color="#ffbf53" stop-opacity=".05"/></linearGradient>
+  <radialGradient id="homePlanet" cx=".28" cy=".2" r=".78"><stop stop-color="#a7eaff"/><stop offset=".42" stop-color="#3573db"/><stop offset="1" stop-color="#051b51"/></radialGradient>
+  <path id="homeSpark" d="M0-12 2-2 12 0 2 2 0 12-2 2-12 0-2-2Z"/>
+ </defs>
+ <rect width="1100" height="280" fill="url(#starsHome)" opacity=".7"/>
+ <g fill="none" stroke="url(#homeOrbit)" transform="rotate(-9 550 140)">
+  <ellipse cx="550" cy="140" rx="520" ry="76" stroke-width="2"/>
+  <ellipse cx="550" cy="140" rx="570" ry="99" opacity=".5"/>
+  <ellipse cx="550" cy="140" rx="400" ry="118" opacity=".4"/>
+ </g>
+ <circle cx="150" cy="163" r="29" fill="url(#homePlanet)"/>
+ <ellipse cx="150" cy="163" rx="45" ry="9" stroke="#90d5ff" stroke-width="2" fill="none" transform="rotate(-23 150 163)"/>
+ <circle cx="912" cy="134" r="17" fill="url(#homePlanet)"/>
+ <g fill="#ffdb83"><use href="#homeSpark" x="326" y="95"/><use href="#homeSpark" x="815" y="185"/><use href="#homeSpark" x="1030" y="46"/></g>
+ <g fill="#b5ecff"><use href="#homeSpark" x="235" y="226"/><use href="#homeSpark" x="739" y="48"/><use href="#homeSpark" x="86" y="52"/></g>
+ </svg>`);
+ const art=[
+ ['Captures et formes',`<rect x="30" y="8" width="57" height="77" rx="9" fill="#f34155"/><path d="M30 33h26l9-8h22M78 26v58" fill="none"/><circle cx="45" cy="21" r="9" fill="#75deff"/><circle cx="43" cy="19" r="3" fill="white" stroke="none"/><path d="M39 41h31v23H45l-6-6Z" fill="#c4fcff"/><path d="M49 73h12m4-3v6" stroke="#63122a"/><circle cx="65" cy="17" r="3" fill="#ffd65d"/>`],
+ ['Physique, Pocket et Live',`<rect x="20" y="18" width="44" height="60" rx="5" transform="rotate(-18 42 48)" fill="#764de4"/><rect x="55" y="17" width="44" height="60" rx="5" transform="rotate(18 77 47)" fill="#15c9b2"/><rect x="37" y="9" width="46" height="67" rx="5" fill="#3786ff"/><path d="M43 15h34v55H43z" stroke="white" stroke-width="2" fill="none"/><circle cx="60" cy="42" r="13" fill="white"/><path d="M47 42h26"/><circle cx="60" cy="42" r="4" fill="white"/>`],
+ ['Régions et cartes',`<path d="M18 29 45 18l30 11 27-9v50L75 81 45 70 18 80Z" fill="#8de3a5"/><path d="M22 60l24-14 23 14 29-8" stroke="#349ffe" stroke-width="8" fill="none"/><path d="M45 20v49m30-39v48" opacity=".38"/><path d="M62 57Q42 35 42 25a20 20 0 0 1 40 0Q82 35 62 57Z" fill="#19b480"/><circle cx="62" cy="25" r="8" fill="white"/>`],
+ ['Objets et catégories',`<rect x="48" y="7" width="24" height="19" rx="7" fill="#ed9822"/><rect x="25" y="39" width="70" height="38" rx="9" fill="#ef9821"/><rect x="32" y="16" width="56" height="68" rx="15" fill="#ffca30"/><path d="M33 35q27 15 54 0" fill="none"/><rect x="40" y="55" width="40" height="21" rx="6" fill="#fc9429"/><circle cx="60" cy="42" r="10" fill="white"/><path d="M50 42h20"/><circle cx="60" cy="42" r="3" fill="white"/>`],
+ ['Jeux, consoles et accessoires',`<rect x="12" y="20" width="96" height="55" rx="13" fill="#ab80ff"/><rect x="30" y="20" width="60" height="55" fill="#383054"/><rect x="36" y="27" width="48" height="40" rx="3" fill="#8ce5ff"/><path d="M40 60 58 31h9L49 60z" fill="#fff9" stroke="none"/><path d="M17 44h8m-4-4v8"/><circle cx="99" cy="39" r="3" fill="#ffbf4a"/><circle cx="98" cy="53" r="3" fill="#fb709c"/>`]
+ ];
+ const get=id=>document.getElementById(id);
+ const key='pokespheria.dashboard.v1', lastKey=key+'.recent';
+ const load=(k,fallback={})=>{try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}};
+ const save=(k,value)=>{try{localStorage.setItem(k,JSON.stringify(value));return true}catch{return false}};
+ const fmt=n=>n.toLocaleString('fr-FR');
+ const routes={dex:'Living Dex',cartes:'Cartes Pokémon','tcg-physical':'JCC physique','tcg-live':'TCG Live',pocket:'Pocket',physical:'Jeux et consoles',lieux:'Lieux',objets:'Objets',virtual:'Collection virtuelle'};
+ const sections={statsBlock:'Mes collections',goalsBlock:'Mes objectifs',badgesBlock:'Mes badges',newsBlock:'À découvrir'};
+ const regions=['Kanto','Johto','Hoenn','Sinnoh','Unys','Kalos','Alola','Galar','Paldea'];
+ const limits=[0,151,251,386,493,649,721,809,905,1025];
+ const metrics={dex:['Espèces complètes',1025,'dex','#f45b76'],shiny:['Espèces chromatiques',1025,'dex','#e4a328'],cards:['Cartes physiques',999999,'tcg-physical','#488bf5'],virtual:['Cartes virtuelles différentes',999999,'virtual','#d360c1'],games:['Jeux et consoles',99999,'physical','#8c69ec']};
+ regions.forEach((name,i)=>metrics['gen'+i]=['Gén. '+(i+1)+' · '+name,limits[i+1]-limits[i],'dex','#35b58c']);
+ const defaultGoals=[['gen0',151],['shiny',10],['cards',100]];
+ const themes={auto:'Selon l’heure',blue:'Orbite bleue',pink:'Nébuleuse rose',green:'Aurore boréale'};
+ const validId=n=>Number.isInteger(n)&&n>=1&&n<=1025;
+ let prefs=load(key);
+ if(!prefs||typeof prefs!=='object'||Array.isArray(prefs))prefs={};
+ const goals=()=>Array.isArray(prefs.goals)&&prefs.goals.length===3&&prefs.goals.every(g=>Array.isArray(g)&&Object.hasOwn(metrics,g[0])&&Number.isInteger(g[1])&&g[1]>0&&g[1]<=metrics[g[0]][1])?prefs.goals:defaultGoals;
+ const order=()=>[...new Set([...(Array.isArray(prefs.order)?prefs.order:[]),...Object.keys(sections)])].filter(k=>Object.hasOwn(sections,k));
+ const visible=k=>!Array.isArray(prefs.hidden)||!prefs.hidden.includes(k);
+ const remember=(route,n)=>save(lastKey,{route,n});
+ const go=route=>{if(route==='virtual'){remember(route);location.assign('./tcg-game/')}else navigateModule(route)};
+ function openDex(n){
+  if(location.hash==='#dex')edit(n);
+  else {window.addEventListener('hashchange',()=>{if(location.hash==='#dex')edit(n)},{once:true});go('dex')}
+ }
+ window.addEventListener('dashboard-species',e=>{if(validId(e.detail))remember('dex',e.detail)});
+ get('explorerBottomNav').querySelector('[data-target=virtual]').onclick=()=>go('virtual');
+ sky.insertAdjacentHTML('beforeend',`<div class="idcard">
+ <div class="kicker">✦ &nbsp; Carte de Dresseur</div>
+ <div class="identity"><button id="buddy" type="button" aria-label="Choisir mon compagnon">✦</button><div><h2 id="dashName"></h2><p id="rank"></p></div></div>
+ <button class="resume" id="resume"></button></div>`);
+ home.querySelector('.spheria-grid').remove();
+ home.insertAdjacentHTML('beforeend',`
+ <button class="daily" id="daily"><span class="kicker">Région du jour</span><span><strong></strong><small></small></span><b>Explorer la région →</b></button>
+ <div class="wide" id="statsBlock"><div class="heading"><h2>Mes collections</h2><button class="mini" id="customize">Personnaliser</button></div><div id="stats"></div></div>
+ <article id="goalsBlock"><div class="heading"><h2>Mes objectifs</h2><button class="mini" id="changeGoals">Modifier</button></div><div id="missions"></div></article>
+ <article id="badgesBlock"><div class="heading"><h2>Mes badges</h2><small id="badgeCount"></small></div><div id="medals"></div><small id="badgeInfo" role="status"></small></article>
+ <article class="wide updates" id="newsBlock"><h2>À découvrir</h2><p id="tip"></p><button class="mini" id="tipGo"></button></article>`);
+ const booster=`<path d="M34 8h52v78H34z" fill="#ec509b"/><path d="M34 17h52v59H34z" fill="#8251df"/><path d="M36 64 84 26v14L36 74Z" fill="#ff91ce" stroke="none"/><path d="M60 25 66 40 80 46 66 52 60 67 54 52 40 46 54 40Z" fill="#ffdc60"/><path d="M96 10v16m-8-8h16M21 54v12m-6-6h12" stroke="#f4b530"/>`;
+ function counts(){
+  const states=Array.from({length:1025},(_,i)=>collectionState(i+1));
+  const game=load('pokespheria.tcgGame.v1');
+  const owned=k=>Object.values(load(k)).filter(v=>v>0).length;
+  const c={lastSet:Array.isArray(game.openings)?game.openings.at(-1)?.setId:null,dex:states.filter(s=>s.complete).length,shiny:0,cards:owned('livingdex.tcg.physical.v1'),live:owned('livingdex.tcg.live.v1'),pocket:owned('livingDex.pocket.v1'),
+   games:Object.values(load('livingDex.physical.v1')).filter(v=>v?.owned).length,
+   virtual:Object.values(game.collection||{}).filter(v=>v?.qty>0).length,packs:Number(game.stats?.packs)||0};
+  for(let n=1;n<=1025;n++){
+   const d=data[n];if(!d)continue;
+   if([d,...Object.values(d.forms||{})].some(f=>[f,...Object.values(f?.genderCaptures||{})].some(x=>x?.shiny==='yes')))c.shiny++;
+  }
+  regions.forEach((_,i)=>c['gen'+i]=states.slice(limits[i],limits[i+1]).filter(x=>x.complete).length);
+  return c;
+ }
+ function dashboard(){
+  const route=location.hash.slice(1);
+  if(route){if(Object.hasOwn(routes,route)&&!(route==='dex'&&get('editor').style.display==='block'))remember(route);return}
+  const c=counts(),now=new Date(),hour=now.getHours(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  const i=day%9,region=regions[i],daily=get('daily');
+  daily.style.setProperty('--map','url("./assets/explorer/regions/'+region.toLowerCase()+'.webp")');
+  daily.querySelector('strong').textContent=region;
+  daily.querySelector('small').textContent='Génération '+(i+1)+' · '+fmt(c['gen'+i])+' / '+metrics['gen'+i][1]+' espèces complètes';
+  daily.onclick=()=>{go('lieux');const gen=get('exploreGen');gen.value=String(i);gen.dispatchEvent(new Event('change',{bubbles:true}))};
+  const items=[
+   ['dex','Mon Living Dex',c.dex,'Sur 1 025 · '+fmt(c.shiny)+' shiny','#fa5065',art[0][1]],
+   ['cartes','Cartes Pokémon',c.cards,'Physiques · '+fmt(c.pocket)+' Pocket · '+fmt(c.live)+' Live','#4287fc',art[1][1]],
+   ['virtual','Collection virtuelle',c.virtual,fmt(c.packs)+' booster'+(c.packs===1?' ouvert':'s ouverts'),'#ef519e',booster],
+   ['physical','Jeux et consoles',c.games,'Références possédées','#9560f1',art[4][1]]
+  ];
+  get('stats').replaceChildren();
+  for(const [route,title,total,note,hue,picture] of items){
+   const b=document.createElement(route==='virtual'?'a':'button');b.className='dash-card';b.style.setProperty('--hue',hue);
+   if(route==='virtual'){b.href='./tcg-game/';b.onclick=()=>remember(route)}else b.onclick=()=>go(route);
+   b.innerHTML=`<svg viewBox="0 0 120 94" aria-hidden="true" stroke="#112043" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><g transform="rotate(-8 60 47)">${picture}</g></svg><strong>${title}</strong><b>${fmt(total)}</b><small>${note}</small>`;
+   get('stats').append(b);
+  }
+  const badges=[['Premier pas','dex',1,'#ef5d6e'],['Kanto','gen0',151,'#40c799'],['Étoile','shiny',1,'#f2bd47'],['Cartophile','cards',100,'#509efa'],['Virtuose','virtual',50,'#ea6aac'],['Rétro','games',5,'#a479ea']];
+  const symbols=['M17 31a15 15 0 1 0 30 0a15 15 0 1 0-30 0M18 31h9m10 0h9M27 31a5 5 0 1 0 10 0a5 5 0 1 0-10 0','M18 42l11-22 8 15 4-6 7 13ZM25 28l5 3 4-2','M32 17l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z','M26 18h16v23H26ZM21 23v22h16M30 25h8m-8 5h5','M20 20h24v23H20ZM21 25h22M21 38h22M32 28v7m-4-3h8','M20 26Q32 21 44 26L48 40 39 36H25L16 40ZM23 31h6m-3-3v6m12-3h2'];
+  const unlocked=badges.filter(([,k,n])=>c[k]>=n).length;
+  get('badgeCount').textContent=unlocked+' / '+badges.length;
+  get('medals').replaceChildren();get('badgeInfo').textContent='';
+  for(const [index,[label,k,n,color]] of badges.entries()){
+   const b=document.createElement('button'),earned=c[k]>=n;
+   const info=(earned?'Obtenu':'À débloquer')+' · '+metrics[k][0]+' ≥ '+n;
+   b.title=info;b.setAttribute('aria-label',label+' · '+info);b.classList.toggle('locked',!earned);
+   b.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="${color}" stroke="#273d6a" stroke-width="2" d="M32 2 58 16v30L32 62 6 46V16Z"/><circle cx="32" cy="31" r="20" fill="#132449" stroke="#fff"/><path fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="${symbols[index]}"/></svg>${label}`;
+   b.onclick=()=>get('badgeInfo').textContent=info;get('medals').append(b);
+  }
+  sky.style.setProperty('--orbit',({blue:'#235fca',pink:'#ae358b',green:'#128e87'})[prefs.theme]||(hour<7||hour>19?'#563fba':'#235fca'));
+  get('dashName').textContent=prefs.name||trainerProfiles[0]?.name||'Dresseur';
+  get('rank').textContent='Niveau '+(1+unlocked)+' · '+unlocked+(unlocked===1?' badge obtenu':' badges obtenus');
+  const buddy=get('buddy'),id=validId(prefs.buddy)?prefs.buddy:197;
+  if(buddy.dataset.id!==String(id)){
+   buddy.dataset.id=id;buddy.textContent='✦';const number=document.createElement('span');number.textContent='#'+id;buddy.append(number);
+   const image=new Image();image.alt='';image.onload=()=>{if(buddy.dataset.id===String(id))buddy.replaceChildren(image)};image.src=artwork(id,{});
+  }
+  buddy.title=(dexName(id)||'#'+id)+' · Personnaliser';
+  const recent=load(lastKey),known=Object.hasOwn(routes,recent.route),species=recent.route==='dex'&&validId(recent.n);
+  const lastBooster=recent.route==='virtual'&&typeof c.lastSet==='string'&&/^[a-zA-Z0-9._-]+$/.test(c.lastSet);
+  get('resume').textContent=lastBooster?'Revoir la dernière extension →':(known?'Reprendre · '+(species?dexName(recent.n)||'N° '+recent.n:routes[recent.route]):'Commencer mon Dex')+'  →';
+  get('resume').onclick=()=>lastBooster?location.assign('./tcg-game/#/set/'+encodeURIComponent(c.lastSet)):species?openDex(recent.n):go(known?recent.route:'dex');
+  get('missions').replaceChildren();
+  for(const [k,target] of goals()){
+   const [label,,route,color]=metrics[k],b=document.createElement('button');
+   b.className='mission';b.style.setProperty('--pct',Math.min(100,c[k]/target*100)+'%');b.style.setProperty('--tint',color);
+   b.innerHTML=`<span>${c[k]>=target?'✓ ':''}${label}<b>${fmt(c[k])} / ${fmt(target)}</b></span><i></i>`;
+   b.onclick=()=>{go(route);if(k.startsWith('gen')){get('gen').value=String(+k.slice(3)+1);get('search').value='';setCompletion('all')}};
+   get('missions').append(b);
+  }
+  const n=1+day%1025;
+  get('tip').textContent='Pokémon du jour · '+(dexName(n)||'N° '+n)+' — génération '+genOf(n)+'. Découvre ses évolutions et ses lieux de capture.';
+  get('tipGo').textContent='Voir la fiche →';get('tipGo').onclick=()=>openDex(n);
+  for(const k of order()){
+   const block=get(k);home.append(block);block.hidden=!visible(k);
+   block.classList.toggle('wide',!['goalsBlock','badgesBlock'].includes(k)||!visible('goalsBlock')||!visible('badgesBlock')||Math.abs(order().indexOf('goalsBlock')-order().indexOf('badgesBlock'))!==1);
+  }
+  daily.hidden=!visible('daily');sky.classList.toggle('wide',daily.hidden);
+ }
+ const modal=document.createElement('dialog');modal.id='dashPrefs';modal.setAttribute('aria-labelledby','dashTitle');
+ modal.innerHTML=`<form><div class="row"><h2 id="dashTitle">Mon accueil</h2><button class="move" type="button" aria-label="Fermer">×</button></div>
+ <label>Pseudo<input maxlength="24" id="alias" placeholder="Dresseur"></label>
+ <label>Compagnon<select id="partner"></select></label>
+ <label>Décor<select id="backdrop"></select></label>
+ <div><strong>Mes objectifs</strong><div id="targetsList"></div></div>
+ <div><strong>Blocs visibles et ordre</strong><div id="blocksList"></div></div>
+ <small id="localNotice" role="status">Ces préférences restent sur cet appareil. Chaque badge ajoute un niveau.</small>
+ <button type="submit">Appliquer</button></form>`;
+ document.body.append(modal);
+ modal.querySelector('button').onclick=()=>modal.close();
+ function preferences(focus){
+  get('alias').value=prefs.name||'';
+  const partner=get('partner'),theme=get('backdrop');
+  partner.replaceChildren(...Array.from({length:1025},(_,i)=>new Option('#'+(i+1)+' '+(dexName(i+1)||''),i+1)));
+  partner.value=String(prefs.buddy||197);
+  theme.replaceChildren(...Object.entries(themes).map(([v,t])=>new Option(t,v)));theme.value=prefs.theme||'auto';
+  const targets=get('targetsList');targets.replaceChildren();
+  goals().forEach(([k,n],index)=>{
+   const row=document.createElement('div');row.className='row';
+   row.innerHTML=`<select aria-label="Objectif ${index+1}"></select><input required aria-label="Cible ${index+1}" type="number" step="1" min="1" value="${n}">`;
+   const select=row.firstChild,input=row.lastChild;
+   for(const [id,[label]] of Object.entries(metrics))select.add(new Option(label,id));
+   select.value=k;input.max=metrics[k][1];select.onchange=()=>{input.max=metrics[select.value][1];input.value=select.value.startsWith('gen')?input.max:Math.min(+input.max,100)};
+   targets.append(row);
+  });
+  const blocks=get('blocksList');blocks.replaceChildren();
+  for(const k of ['daily',...order()]){
+   const label=k==='daily'?'Région du jour':sections[k],row=document.createElement('div');row.className='row';row.dataset.key=k;
+   row.innerHTML=`<label><input type="checkbox">${label}</label>`;
+   row.querySelector('input').checked=visible(k);
+   if(k!=='daily')for(const [dir,arrow] of [[-1,'↑'],[1,'↓']]){
+    const b=document.createElement('button');b.type='button';b.className='move';b.textContent=arrow;b.setAttribute('aria-label',(dir<0?'Monter ':'Descendre ')+label);
+    b.onclick=()=>{const other=dir<0?row.previousElementSibling:row.nextElementSibling;if(!other||other.dataset.key==='daily')return;if(dir<0)other.before(row);else other.after(row);b.focus()};
+    row.append(b);
+   }
+   blocks.append(row);
+  }
+  modal.showModal();modal.scrollTop=0;get(focus).focus();
+ }
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const blocks=[...get('blocksList').children];
+  const next={name:get('alias').value.trim(),buddy:+get('partner').value,theme:get('backdrop').value,
+   goals:[...get('targetsList').children].map(r=>[r.firstChild.value,+r.lastChild.value]),
+   hidden:blocks.filter(r=>!r.querySelector('input').checked).map(r=>r.dataset.key),
+   order:blocks.slice(1).map(r=>r.dataset.key)};
+  if(!save(key,next)){get('localNotice').textContent='Stockage indisponible. Modifications non enregistrées.';return}
+  prefs=next;modal.close();if(!location.hash)dashboard();
+ };
+ get('customize').onclick=get('prefsHome').onclick=()=>preferences('alias');
+ get('buddy').onclick=()=>preferences('partner');
+ get('changeGoals').onclick=()=>{preferences('alias');get('targetsList').querySelector('select').focus()};
+ for(const event of ['hashchange','popstate','pageshow','storage','dashboard-names'])window.addEventListener(event,e=>{
+  if(location.hash&&event!=='hashchange'&&event!=='popstate')return;
+  if(event==='storage'||event==='pageshow')prefs=load(key);
+  dashboard();
+ });
+ dashboard();
 })();
 </script></body></html>

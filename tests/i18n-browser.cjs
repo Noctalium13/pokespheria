@@ -15,15 +15,15 @@ assert.equal(await page.locator('#physicalGames').textContent(),label);
 assert.equal(await page.evaluate(()=>window.livingDexLanguage()),lang);
 assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.physical.v1')),before);
 }
-// Return home through the module router and verify that the shared menu follows.
-await page.evaluate(()=>navigateModule(''));await page.locator('#homeMenu summary').waitFor();
-await page.locator('#homeMenu summary').click();
-await page.locator('#languageOpen').click();
+// Return home through the module router and open the shared settings panel.
+await page.evaluate(()=>navigateModule(''));await page.locator('#landingBar #settingsOpen').click();
+await page.locator('#prefsLang').click();
 await page.locator('#languageChoices button[lang="en"]').click();
 assert.equal(await page.evaluate(()=>window.livingDexLanguage()),'en');
 assert.equal(await page.evaluate(()=>localStorage.getItem('living-dex-ui-language')),'en');
 await page.locator('#languageChoices button[lang="fr"]').click();
 await page.locator('#languageClose').click();
+await page.locator('#prefsClose').click();
 assert.equal(await page.evaluate(()=>window.livingDexLanguage()),'fr');
 assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.physical.v1')),before);
 await page.locator('#explorerBottomNav [data-target=dex]').click();
