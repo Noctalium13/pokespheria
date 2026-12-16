@@ -76,18 +76,33 @@ export function featuredCards(set, max = 3) {
 
 // --- Visuels officiels sur le serveur d'images privé (même réglage que le module Cartes, jamais d'adresse publique) ---
 const PRIVATE_KEY = 'pokespheria.regionalServer.v1';
-export function privateServer() {
+/** Origine HTTPS Tailscale valide (même règle que le reste de PokéSpheria), ou chaîne vide. */
+export function normalizePrivateServer(value) {
   try {
-    const u = new URL(localStorage.getItem(PRIVATE_KEY) || '');
+    const u = new URL(String(value || '').trim());
     return u.protocol === 'https:' && /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(u.hostname) && !u.username && !u.password && !u.port && u.pathname === '/' && !u.search && !u.hash ? u.origin : '';
   } catch { return ''; }
+}
+export function privateServer() {
+  try { return normalizePrivateServer(localStorage.getItem(PRIVATE_KEY) || ''); } catch { return ''; }
+}
+/** Enregistre l'adresse du serveur d'images sur cet appareil (vide : la retire). Renvoie l'origine retenue, ou null si invalide. */
+export function setPrivateServer(value) {
+  const base = normalizePrivateServer(value);
+  if (String(value || '').trim() && !base) return null;
+  if (base) localStorage.setItem(PRIVATE_KEY, base); else localStorage.removeItem(PRIVATE_KEY);
+  officialCache.clear();
+  return base;
 }
 /** Adresse d'une image copiée sur le serveur privé (chemin relatif à /images/tcg/, sans extension), ou null. */
 export function privateImage(path, base = privateServer()) {
   if (!base || !/^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+){0,2}$/.test(path) || path.split('/').some(x => x === '..' || x === '.')) return null;
   return `${base}/images/tcg/${path.split('/').map(encodeURIComponent).join('/')}.webp`;
 }
-const probe = url => new Promise(res => { if (!url) return res(false); const i = new Image(); const t = setTimeout(() => { i.src = ''; res(false); }, 2500); i.onload = () => { clearTimeout(t); res(i.naturalWidth > 0); }; i.onerror = () => { clearTimeout(t); res(false); }; i.src = url; });
+// Délai généreux : la première connexion Tailscale d'un téléphone qui sort de veille dépasse souvent 2,5 s.
+// Le booster reconstitué reste affiché pendant ce temps, puis il est remplacé.
+const PROBE_MS = 8000;
+const probe = url => new Promise(res => { if (!url) return res(false); const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => { i.src = ''; res(false); }, PROBE_MS); i.onload = () => { clearTimeout(t); res(i.naturalWidth > 0); }; i.onerror = () => { clearTimeout(t); res(false); }; i.src = url; });
 const officialCache = new Map();
 /**
  * Visuels officiels d'une extension copiés sur le serveur privé (liste `packs` du manifeste pokepedia-visuals.json).
@@ -98,9 +113,19 @@ export function officialPackArts(setId, packs = []) {
   if (!packs.length || !privateServer()) return Promise.resolve([]);
   if (!officialCache.has(setId)) officialCache.set(setId, (async () => {
     const list = packs.map((p, i) => ({ url: privateImage(`boosters/${setId}/${i + 1}`), label: p.label || '' })).filter(x => x.url);
-    return list.length && await probe(list[0].url) ? list : [];
+    const ok = list.length && await probe(list[0].url);
+    if (!ok) setTimeout(() => officialCache.delete(setId), 30000); // un échec n'est pas retenu : nouvel essai à la visite suivante
+    return ok ? list : [];
   })());
   return officialCache.get(setId);
+}
+/**
+ * État du serveur d'images pour les vrais boosters : 'none' (adresse non réglée sur cet appareil),
+ * 'ok' (le booster de test s'affiche) ou 'unreachable' (Tailscale déconnecté, serveur arrêté, fichier absent).
+ */
+export async function privateServerStatus(base = privateServer()) {
+  if (!base) return 'none';
+  return await probe(privateImage('boosters/base1/1', base)) ? 'ok' : 'unreachable';
 }
 
 /** Inclinaison et reflet qui suivent le pointeur (souris ou doigt). */
@@ -121,9 +146,11 @@ export function packEl(o) {
   const shift = (hash(o.setId) % 40) - 20;
   const edge = tearEdge(o.setId);
   const tex = crinkle();
+  let pk = null;
   const face = () => h('div', { class: `pk-face${o.official ? ' official' : ''}` },
     h('div', { class: 'pk-film' }),
-    o.official ? h('img', { class: 'pk-official', src: o.official, alt: '', draggable: 'false' }) : [
+    // Le vrai booster garde ses proportions (sachet ou blister) : rien n'est rogné ni déformé.
+    o.official ? h('img', { class: 'pk-official', src: o.official, alt: '', draggable: 'false', onload: e => { const { naturalWidth: w, naturalHeight: ht } = e.target; if (w && ht && pk) pk.style.aspectRatio = `${w} / ${ht}`; } }) : [
       o.art && !o.artFull ? h('div', { class: 'pk-art-blur', style: `background-image:url("${encodeURI(o.art)}")` }) : null,
       o.art ? h('div', { class: `pk-art ${o.artFull ? 'full' : 'win'}`, style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' }),
       h('div', { class: 'pk-vignette' }),
@@ -136,7 +163,7 @@ export function packEl(o) {
   const top = teeth(0, 1), bottom = teeth(100, -1);
   const strip = h('div', { class: 'pk-part pk-strip', style: `clip-path:${poly([...top, ...edge.slice().reverse()])}` }, face());
   const rest = h('div', { class: 'pk-part pk-rest', style: `clip-path:${poly([...edge, ...bottom.reverse()])}` }, face());
-  const pk = h('div', { class: `pk ${o.size || 'lg'}`, style: `--pa:${a};--pb:${b};--shift:${shift}deg`, 'data-set': o.setId },
+  pk = h('div', { class: `pk ${o.size || 'lg'}`, style: `--pa:${a};--pb:${b};--shift:${shift}deg`, 'data-set': o.setId },
     h('div', { class: 'pk-body' }, rest, strip, h('div', { class: 'pk-shine', style: `clip-path:${OUTLINE}` }), h('div', { class: 'pk-tearline', style: `top:${edge[0][1]}%` })));
   if (o.tilt) attachTilt(pk);
   return pk;
