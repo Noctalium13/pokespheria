@@ -237,7 +237,7 @@
  ],
  "base": "origin/main 4883a3e42f74657a00510257a18a841c9cd601b5",
  "branch": "ia/tcg-virtual-collection",
- "commits": [
+ "branchCommits": [
   "fb5efd096d7741ba0eb5bcab36b1d6a3e28ae9c2 PS-TCGV · Branche ia/ pour Dev Center et workflow proposé hors .github",
   "f571d41c9f8145c20fbcd8d5b06571090f96edc3 PS-TCGV · Journal du chantier mis à jour",
   "177c8e28a2f0cd388d43100b1d7fe801f5d3b9a5 PS-TCGV · Révélation : images chargées immédiatement et cartes à largeur fixe",
@@ -247,6 +247,7 @@
   "2153084e8a6b74e5b1396298973601f8b17194a2 PS-TCGV · Moteur de boosters piloté par les données et validation statistique",
   "bf41cd8283958f6dee32517f4e1725895581aa03 PS-TCGV · Collecte : catalogue TCGdex (555 extensions, 40 338 cartes) et registre Poké Life"
  ],
+ "commits": [],
  "conflictRisks": [
   {
    "file": "index.html, tcg-browser.js, tcg-catalog.js, sw.js",
@@ -295,6 +296,38 @@
    "title": "Édition « sans ombre » du Set de Base"
   }
  ],
+ "deliveries": [
+  {
+   "date": "2026-12-15",
+   "pr": 44,
+   "title": "Jeu privé de collection virtuelle des boosters du JCC physique"
+  },
+  {
+   "date": "2026-12-15",
+   "pr": 45,
+   "title": "Corriger le test de migration sur l’exécuteur GitHub"
+  },
+  {
+   "date": "2026-12-15",
+   "pr": 48,
+   "title": "Packaging des boosters, scène d’ouverture et ajout animé à la collection"
+  },
+  {
+   "date": "2026-12-16",
+   "pr": 50,
+   "title": "Boosters réalistes, ouverture au clic sur le booster et rangement animé dans la collection"
+  },
+  {
+   "date": "2026-12-16",
+   "pr": 53,
+   "title": "Vrais boosters : réglage du serveur d’images, diagnostic et proportions réelles"
+  },
+  {
+   "date": "2026-12-16",
+   "pr": 54,
+   "title": "Vrai dos des cartes et rangement animé qui suit le défilement"
+  }
+ ],
  "dependencies": [
   {
    "file": "wrangler.jsonc",
@@ -326,11 +359,8 @@
   }
  ],
  "humanTasks": [
-  "Lier le compte GitHub à Claude pour pousser la branche et lire le dépôt privé dev-center",
-  "Donner accès à Dev Center (ou importer ce fichier) et confirmer le protocole de synchronisation",
-  "Valider graphiquement les maquettes PC/mobile clair/sombre",
-  "Autoriser l'application de la migration Supabase (après sauvegarde)",
-  "Accès au serveur Oracle pour l'inventaire de /srv/pokespheria"
+  "Valider graphiquement les maquettes PC/mobile clair/sombre (étape ps-tcgv-p8)",
+  "Autoriser l’application de la migration Supabase (après sauvegarde)"
  ],
  "id": "PS-TCGV",
  "objective": "Ouvrir virtuellement les boosters du JCC physique depuis 1999 avec les probabilités les plus réalistes possibles, sans combat, sans achat, sans publicité, sans perturber la refonte ni les modules existants.",
@@ -338,7 +368,7 @@
  "phases": [
   {
    "id": "PS-TCGV-P1",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "AGENTS.md, PHASE5_HANDOFF.md, docs/physical-odds.md, docs/pocket-odds.md, docs/tcg-live.md, docs/cloudflare-private-deployment.md lus",
@@ -347,16 +377,15 @@
      "title": "Lecture des instructions du dépôt (AGENTS.md, docs)"
     },
     {
-     "blocker": "Dev Center derrière Cloudflare Access (302) ; dépôt privé Noctalium13/dev-center illisible : compte GitHub non lié à la session Claude",
-     "humanAction": "Lier le compte GitHub à Claude (claude.ai/connect-github) ou fournir un accès autorisé ; ne pas contourner Cloudflare Access",
+     "evidence": "Accès IA Dev Center accordé par l’utilisateur ; protocole docs/github-sync.md appliqué ; étapes ps-tcgv-* créées et suivies dans Dev Center",
      "id": "PS-TCGV-P1.2",
-     "status": "bloqué",
+     "status": "fait-vérifié",
      "title": "Connexion à Dev Center et lecture du protocole docs/github-sync.md"
     },
     {
-     "evidence": "branche locale depuis origin/main 4883a3e ; push impossible tant que le compte GitHub n'est pas lié",
+     "evidence": "Branche poussée par Dev Center (repo-write) puis livrée : PR #44 fusionnée le 15/12/2026 avec l’accord de l’utilisateur",
      "id": "PS-TCGV-P1.3",
-     "status": "fait-à-vérifier-CI",
+     "status": "fait-vérifié",
      "title": "Branche indépendante ia/tcg-virtual-collection (préfixe ia/ imposé par Dev Center)"
     },
     {
@@ -370,7 +399,7 @@
   },
   {
    "id": "PS-TCGV-P2",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "424 extensions × 10 langues TCGdex, sans rareté ni variantes ; 128 451 entrées-langue dont 25 578 sans image",
@@ -391,10 +420,9 @@
      "title": "Schéma Supabase existant"
     },
     {
-     "blocker": "Aucun accès au serveur depuis cette session (Tailscale/SSH non disponibles)",
-     "humanAction": "Fournir un accès autorisé ou exécuter le script d'inventaire qui sera préparé",
+     "evidence": "Inventaire en lecture seule par l’agent Dev Center d’Oracle le 16/12/2026 : docs/tcg-game/oracle-inventory.md",
      "id": "PS-TCGV-P2.4",
-     "status": "bloqué",
+     "status": "fait-vérifié",
      "title": "Serveur Oracle /srv/pokespheria"
     },
     {
@@ -408,7 +436,7 @@
   },
   {
    "id": "PS-TCGV-P3",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "scripts/tcg-game/extract-tcgdex-catalog.mjs ; 555 extensions, 40 338 cartes ; 2 exécutions identiques ; 7 doublons d'identifiants consignés",
@@ -425,25 +453,26 @@
     {
      "evidence": "data/tcg-game/research/booster-compositions.research.json : 16 entrées ère/langue, sources citées ; pages Bulbapedia, Elite Fourum, PokeBeach, support.pokemon.com bloquées par le réseau de session",
      "id": "PS-TCGV-P3.3",
+     "note": "Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "status": "en-cours",
      "title": "Compositions historiques des boosters par ère"
     },
     {
      "id": "PS-TCGV-P3.4",
-     "note": "Champs disponibles via api.tcgdex.net ; collecte datée en instantanés, sans effet automatique sur les probabilités",
+     "note": "Champs disponibles via api.tcgdex.net ; collecte datée en instantanés, sans effet automatique sur les probabilités — Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "status": "à-faire",
      "title": "Prix et historique (TCGdex pricing : Cardmarket avg1/7/30, TCGplayer)"
     },
     {
      "id": "PS-TCGV-P3.5",
-     "note": "Vérifier existence, méthode, licence et conditions avant toute collecte",
+     "note": "Vérifier existence, méthode, licence et conditions avant toute collecte — Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "status": "à-faire",
      "title": "Sources supplémentaires (TCGplayer, TCGROI, Elite Fourum, sources japonaises…)"
     },
     {
+     "evidence": "Copie privée (Poképédia, politique d’usage personnel privé du 02/12/2026) : 519 boosters, 12 logos, dos des cartes, sur le serveur d’images privé, jamais dans Git ; PR #50, #53, #54",
      "id": "PS-TCGV-P3.6",
-     "note": "Réutiliser l'existant ; visuels de booster originaux ; aucune copie de visuels officiels sans droits",
-     "status": "à-faire",
+     "status": "fait-vérifié",
      "title": "Ressources graphiques (logos, dos, visuels de booster)"
     }
    ],
@@ -451,7 +480,7 @@
   },
   {
    "id": "PS-TCGV-P4",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "variantKey sans séparateur ambigu ; test dédié",
@@ -467,6 +496,7 @@
     },
     {
      "id": "PS-TCGV-P4.3",
+     "note": "Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "status": "à-faire",
      "title": "Rapprochement catalogue TCGdex ↔ catalogue multilingue existant ↔ variantes physiques existantes"
     }
@@ -475,7 +505,7 @@
   },
   {
    "id": "PS-TCGV-P5",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "126 extensions jouables, 136 éditions ; 22 observées, 12 par médiane statistique, 92 hypothétiques (étiquetées)",
@@ -491,6 +521,7 @@
     },
     {
      "id": "PS-TCGV-P5.3",
+     "note": "Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "priority": "haute",
      "status": "à-faire",
      "title": "Taux observés pour les ères sans comptage (WotC → XY, SL)"
@@ -506,7 +537,7 @@
   },
   {
    "id": "PS-TCGV-P6",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "tcg-game/engine/booster-engine.mjs ; tests unitaires",
@@ -521,16 +552,16 @@
      "title": "Validation statistique massive"
     },
     {
-     "evidence": "testée sur PostgreSQL 16 local : idempotence, RLS, anonyme refusé, atomicité, non-régression, annulation",
-     "humanAction": "Autoriser l'application sur Supabase (après sauvegarde)",
+     "evidence": "Migration testée en CI (job migration vert, PR #45) : idempotence, RLS, anonyme refusé, atomicité, annulation",
+     "humanAction": "Autoriser l’application sur Supabase (après sauvegarde)",
      "id": "PS-TCGV-P6.3",
-     "status": "fait-à-vérifier-CI",
+     "status": "fait-vérifié",
      "title": "Migration Supabase tcg_game_* (brouillon)"
     },
     {
-     "blocker": "voir PS-TCGV-P2.4",
+     "evidence": "optimized/tcg/{boosters,logos,backs} et originals/tcg/… sur Oracle, manifestes SHA-256 vérifiés (docs/tcg-game/oracle-inventory.md)",
      "id": "PS-TCGV-P6.4",
-     "status": "bloqué",
+     "status": "fait-vérifié",
      "title": "Organisation des ressources sur Oracle"
     }
    ],
@@ -538,7 +569,7 @@
   },
   {
    "id": "PS-TCGV-P7",
-   "status": "en-cours",
+   "status": "fait-vérifié",
    "steps": [
     {
      "evidence": "collection-store.mjs ; 7 tests",
@@ -551,11 +582,13 @@
       "PS-TCGV-P6.3"
      ],
      "id": "PS-TCGV-P7.2",
+     "note": "Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "status": "à-faire",
      "title": "Synchronisation Supabase PC/mobile"
     },
     {
      "id": "PS-TCGV-P7.3",
+     "note": "Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog",
      "status": "à-faire",
      "title": "Classeurs paginés et succès étendus"
     }
@@ -567,8 +600,8 @@
    "status": "en-cours",
    "steps": [
     {
-     "evidence": "tests/tcg-game/ui-journey.mjs OK sur 4 combinaisons ; captures transmises à l'utilisateur",
-     "humanAction": "Validation graphique des maquettes",
+     "evidence": "Interface en ligne (PR #44 à #54) ; parcours tests/tcg-game/ui-journey.mjs vert sur PC et mobile, clair et sombre",
+     "humanAction": "Validation graphique des maquettes par l’utilisateur",
      "id": "PS-TCGV-P8.1",
      "status": "fait-à-vérifier-CI",
      "title": "Prototype fonctionnel et maquettes PC/mobile clair/sombre"
@@ -578,18 +611,25 @@
   },
   {
    "id": "PS-TCGV-P9",
-   "status": "à-faire",
-   "steps": [],
+   "status": "fait-vérifié",
+   "steps": [
+    {
+     "evidence": "Workflow TCG virtual collection (PS-TCGV) vert sur main (jobs data-and-engine, migration, browser) ; 00 - Vérification PokéSpheria vert sur chaque PR",
+     "id": "PS-TCGV-P9.1",
+     "status": "fait-vérifié",
+     "title": "Tests unitaires, validation statistique, migration et parcours navigateur"
+    }
+   ],
    "title": "Validation"
   },
   {
    "id": "PS-TCGV-P10",
-   "status": "à-faire",
+   "status": "fait-vérifié",
    "steps": [
     {
-     "humanAction": "Validation explicite avant toute exposition ; aucun déploiement en production",
+     "evidence": "Livraison privée après accord explicite de l’utilisateur (PR #44) ; déploiement Cloudflare automatique après chaque fusion validée",
      "id": "PS-TCGV-P10.1",
-     "status": "à-faire",
+     "status": "fait-vérifié",
      "title": "Exposition privée (wrangler.jsonc + Cloudflare Access)"
     }
    ],
@@ -654,6 +694,6 @@
   "reporté",
   "abandonné"
  ],
- "syncStatus": "NON SYNCHRONISÉ — Dev Center inaccessible depuis cette session (Cloudflare Access, dépôt privé dev-center illisible sans compte GitHub lié). À importer sous le parent PokéSpheria avec create_and_report, identifiants stables ci-dessous, puis vérifier les reçus.",
+ "syncStatus": "SYNCHRONISÉ — suivi dans Dev Center, projet PokéSpheria, étape ps-tcgv et sous-étapes ps-tcgv-p1 à ps-tcgv-p10 (accès IA Dev Center, commandes et reçus vérifiés). Ce fichier reste le journal détaillé du dépôt.",
  "title": "Jeu privé de collection virtuelle TCG (boosters physiques depuis 1999)"
 }
