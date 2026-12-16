@@ -33,7 +33,8 @@ test('pokepedia-visuals.json : métadonnées complètes, sources Poképédia uni
   const v = read('data/tcg-game/boosters/pokepedia-visuals.json');
   const idx = read('data/tcg-game/boosters/index.json');
   for (const s of idx.sets) assert.ok(v.sets[s.id]?.packs.length, `visuel pour ${s.id}`);
-  const refs = [...Object.values(v.sets).flatMap(s => [...s.packs, s.logo].filter(Boolean)), ...Object.values(v.eras).flatMap(e => e.logos)];
+  assert.ok(v.cardBack, 'dos des cartes');
+  const refs = [...Object.values(v.sets).flatMap(s => [...s.packs, s.logo].filter(Boolean)), ...Object.values(v.eras).flatMap(e => e.logos), v.cardBack];
   for (const r of refs) {
     assert.match(r.original, /^https:\/\/www\.pokepedia\.fr\/images\//);
     assert.match(r.sha1, /^[0-9a-f]{40}$/);
@@ -51,6 +52,7 @@ test('adresses privées : serveur Tailscale uniquement, chemins sûrs', () => {
   const base = 'https://maison.tailnet.ts.net';
   assert.equal(privateImage('boosters/sv03.5/1', base), `${base}/images/tcg/boosters/sv03.5/1.webp`);
   assert.equal(privateImage('logos/era-sv-1', base), `${base}/images/tcg/logos/era-sv-1.webp`);
+  assert.equal(privateImage('backs/jcc', base), `${base}/images/tcg/backs/jcc.webp`);
   assert.equal(privateImage('boosters/../secret', base), null);
   assert.equal(privateImage('boosters/a b', base), null);
   assert.equal(privateImage('boosters/sv03/1', ''), null);
