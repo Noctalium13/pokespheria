@@ -258,3 +258,12 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 @keyframes new-pop{50%{transform:scale(1.25)}}
 @media (max-width:560px){.dock{top:58px}.shelf{grid-template-columns:repeat(2,1fr);gap:18px 10px;padding:12px 6px 22px}.shelf-item .pk{width:min(132px,100%)}.rv-mini{width:40px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Vrais boosters : réglage du serveur d'images privé et diagnostic */
+.pk-srv{margin:6px auto 0;max-width:34em;text-align:center;font-size:.9rem;color:var(--hint)}
+.srv-row{flex-wrap:wrap;gap:8px;align-items:center}
+.srv-input{flex:1 1 18em;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--outline);background:var(--field);color:inherit;font:inherit}
+.srv-status{margin:10px 0 0;font-weight:600}
+.srv-status.ok{color:var(--ok)}
+.srv-status.none,.srv-status.checking{color:var(--hint)}
+.srv-status.unreachable{color:var(--warn)}
