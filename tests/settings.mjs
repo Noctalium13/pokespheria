@@ -15,7 +15,7 @@ try{
   });
   await page.goto('http://localhost/index.html');
   const el=id=>page.locator('#'+id);
-  await el('settingsHome').click();
+  await el('settingsOpen').click();
   const shot=async id=>{
    await el(id).waitFor();
    assert.ok(await el(id).evaluate(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().right<=innerWidth+1));
@@ -51,7 +51,7 @@ try{
    }
   }
   await el('prefsClose').click();
-  await page.locator('#homeMenu summary').first().click();await el('settingsOpen').click();
+  await el('settingsOpen').click();
   await el('settingsCenter').waitFor();
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }

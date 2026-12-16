@@ -828,35 +828,39 @@ body:has(.explorer-map-zoom[open]){overflow:hidden}
 <style>
 /* One reserved area at each edge, including the safe areas on phones. */
 body[data-module]{
- --brandH:calc(76px + env(safe-area-inset-top));--barH:76px;
+ --barH:calc(72px + env(safe-area-inset-top));
  --navH:calc(70px + env(safe-area-inset-bottom));--shellW:1280px;
  --night:#0c1a39;--tone:#344879;--shine:#94c4ff;
- padding-top:calc(var(--brandH) + var(--barH) + 10px);padding-bottom:calc(var(--navH) + 16px)
+ padding-top:calc(var(--barH) + 10px);padding-bottom:calc(var(--navH) + 16px)
 }
 body[data-module=dex]{--night:#300b1d;--tone:#a9163a;--shine:#ff9ea9}
 body[data-module=cardsOpen]{--night:#031536;--tone:#0753bd;--shine:#64d5ff}
 body[data-module=exploreOpen]{--night:#04251d;--tone:#14623c;--shine:#8fedbc}
 body[data-module=itemsOpen]{--night:#301c08;--tone:#925202;--shine:#ffda72}
 body[data-module=physicalOpen]{--night:#22103e;--tone:#6034aa;--shine:#d5b5ff}
-html:has(body[data-module]){scroll-padding-block:calc(var(--shell-top,162px) + 8px) 90px}
-body #moduleBrand,body #explorerBottomNav,body[data-module] .app-bar{
+html:has(body[data-module]){scroll-padding-block:calc(var(--shell-top,72px) + env(safe-area-inset-top) + 8px) 90px}
+body #explorerBottomNav,body[data-module] .app-bar{
  box-sizing:border-box;position:fixed;inset:auto 0 auto;margin:0 auto;width:100%;max-width:var(--shellW);z-index:80
 }
-body #moduleBrand{
- display:flex;top:0;height:var(--brandH);padding:env(safe-area-inset-top) 22px 0;align-items:center;gap:14px;
- background:radial-gradient(ellipse at 82% 100%,color-mix(in srgb,var(--tone) 80%,transparent),transparent 60%),linear-gradient(112deg,var(--night),#050d21);
- border-bottom:1px solid #ffffff36;color:white
+body[data-module] .app-bar #moduleBrand{
+ display:flex;align-items:center;gap:10px;flex:none;padding-right:18px;border-right:1px solid #fff4
 }
-#moduleBrand img{width:58px;height:58px;border-radius:13px}
-#moduleBrand strong{color:#ffdc73;font-size:26px;line-height:1;letter-spacing:-.7px}
+body[data-module] .app-bar #moduleBrand img{width:46px;height:46px;border-radius:11px}
+body[data-module] .app-bar #moduleBrand strong{color:#ffdc73;font:800 21px/1 system-ui;letter-spacing:-.7px}
 #moduleBrand strong span{color:white}
-#moduleBrand p{margin:3px 0 0;color:#e3efff;font-size:13px}
-#moduleBrand small{margin-left:auto;color:var(--shine);font-size:13px;font-weight:650}
+body[data-module] .app-bar #moduleBrand p{margin:3px 0 0;color:#e3efff;font-size:11px}
+body[data-module] .app-bar #moduleBrand small{display:none}
+body[data-module] .app-bar :is(h1,h2){min-width:0;overflow-wrap:anywhere}
+@media(max-width:950px),(max-height:650px){
+ body[data-module] .app-bar #moduleBrand{border:0;padding:0}
+ body[data-module] .app-bar #moduleBrand div{display:none}
+ body[data-module] .app-bar #moduleBrand img{width:36px;height:36px;border-radius:8px}
+}
 body[data-module] :is(#landingBar,#homeHeader,#exploreDialog,#spheriaLanding,#pocketDialog,#physicalDialog,#itemsDialog,section.tcg-view).app-bar,
 body[data-module] :is(#exploreDialog,#spheriaLanding,#pocketDialog,#physicalDialog,#itemsDialog,section.tcg-view) .app-bar{
- position:fixed!important;top:var(--brandH)!important;left:0;right:0;margin:0 auto!important;display:flex;
+ position:fixed!important;top:0!important;left:0;right:0;margin:0 auto!important;display:flex;
  overflow:visible!important;align-items:center;text-align:left;gap:16px;box-sizing:border-box;max-width:var(--shellW);
- width:100%;min-height:0!important;height:var(--barH);padding:0 20px!important;
+ width:100%;min-height:0!important;height:var(--barH);padding:env(safe-area-inset-top) 20px 0!important;
  background:radial-gradient(circle at 85% 50%,transparent 0 17px,#fff2 18px 22px,transparent 23px 65px,#fff2 66px 70px,transparent 71px),
  linear-gradient(110deg,var(--night),var(--tone))!important;
  border:0;border-bottom:2px solid var(--shine);border-radius:0 0 18px 18px;box-shadow:0 6px 16px #00102c25;color:white;z-index:82
@@ -869,16 +873,10 @@ body[data-module] .app-bar :is(h1,h2),body[data-module] #exploreDialog .exploreH
 body[data-module] .app-bar>div{min-width:0}
 body[data-module] #homeHeader>p,body[data-module] #homeHeader h1:before,body[data-module] #homeHeader:after,#exploreDialog .app-bar .explorer-brand{display:none}
 body[data-module] #homeHeader #cloudStatus{color:white;font-size:12px;max-width:32%;overflow-wrap:anywhere}
-body[data-module] .app-bar #homeMenu{position:relative;margin:0;flex:none;width:auto;color:var(--ink);z-index:9}
-body[data-module] .app-bar #homeMenu summary,body[data-module] .app-bar button.theme-switch,body[data-module] #exploreDialog #explorerAppearance{
+body[data-module] .app-bar #settingsOpen,body[data-module] .app-bar button.theme-switch,body[data-module] #exploreDialog #explorerAppearance{
  display:flex;align-items:center;justify-content:center;cursor:pointer;background:#03153470;color:#fff;
  border:1px solid #fff6;border-radius:12px;height:44px;min-width:44px;box-sizing:border-box;padding:0 12px;gap:6px;white-space:nowrap;font-size:15px
 }
-body[data-module] .app-bar #homeMenu nav{
- width:min(320px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - var(--brandH) - var(--barH) - var(--navH) - 12px);
- left:0;right:auto;overflow:auto;background:var(--card);color:var(--ink);text-align:left
-}
-body[data-module] #homeMenu nav button[aria-current=page]{background:var(--tone);color:white}
 body[data-module] .app-bar button.theme-switch,body[data-module] #exploreDialog #explorerAppearance{margin:0 0 0 auto;flex:none;width:44px;font-size:0;padding:0}
 .app-bar .theme-switch:before{content:'◐';font-size:24px;line-height:1}
 body #explorerBottomNav{
@@ -892,7 +890,7 @@ body #explorerBottomNav button{
 body #explorerBottomNav svg{width:22px;height:22px;display:block}
 body #explorerBottomNav button:is([aria-current],:hover){color:white;background:linear-gradient(110deg,var(--night),var(--tone));border-color:var(--shine)}
 body[data-module] footer{position:static;flex-wrap:wrap}
-body[data-module] section.tcg-view{position:relative;display:block;inset:auto;overflow:visible;height:auto;min-height:calc(100dvh - var(--brandH) - var(--barH) - var(--navH));max-height:none}
+body[data-module] section.tcg-view{position:relative;display:block;inset:auto;overflow:visible;height:auto;min-height:calc(100dvh - var(--barH) - var(--navH));max-height:none}
 body[data-module] section.tcg-view[hidden],body[data-module] .modulePage button[hidden]{display:none!important}
 body[data-module] .collection-return{display:block;width:fit-content;margin:10px auto 0 max(12px,calc((100% - 1140px)/2));background:var(--deep);color:white;padding:10px 14px;border-radius:12px}
 body[data-module] #editor{z-index:120;padding:clamp(16px,3vw,26px);background:#020a1cab;backdrop-filter:blur(3px)}
@@ -902,17 +900,10 @@ body[data-module] #editor .sheet{overflow:clip;max-width:650px;margin:0 auto;box
 #dexExit button{width:44px;min-height:44px;padding:0;font-size:22px;flex:none}
 #dexExit [role=alert]:not(:empty){font-weight:700;color:var(--ink)}
 @media(max-width:700px),(max-height:650px){
- body[data-module]{--brandH:calc(46px + env(safe-area-inset-top));--barH:58px;--navH:calc(62px + env(safe-area-inset-bottom))}
- html:has(body[data-module]){--shell-top:114px}
- body #moduleBrand{padding-inline:12px;gap:8px}
- #moduleBrand img{width:36px;height:36px;border-radius:8px}
- #moduleBrand strong{font-size:19px}
- #moduleBrand p,body[data-module] #homeHeader #cloudStatus,#exploreDialog .app-bar .explorer-subtitle{display:none}
- #moduleBrand small{font-size:11px}
+ body[data-module]{--barH:calc(58px + env(safe-area-inset-top));--navH:calc(62px + env(safe-area-inset-bottom))}
+ html:has(body[data-module]){--shell-top:58px}
+ #exploreDialog .app-bar .explorer-subtitle{display:none}
  body[data-module] :is(#exploreDialog,#spheriaLanding,#pocketDialog,#physicalDialog,#itemsDialog,section.tcg-view) .app-bar,body[data-module] :is(#landingBar,#homeHeader).app-bar{padding-inline:10px!important;gap:10px}
- body[data-module] .app-bar #homeMenu summary{font-size:0;width:44px;gap:0;padding:0}
- body[data-module] .app-bar #homeMenu summary:before{content:'☰';font-size:21px}
- .app-bar #homeMenu summary span{display:none}
  body[data-module] .app-bar :is(h1,h2),body[data-module] #exploreDialog .exploreHeader h2{font-size:clamp(15px,4.4vw,20px)}
  body #explorerBottomNav{gap:2px;padding-inline:3px}
  body #explorerBottomNav button{font-size:clamp(9px,2.55vw,12px);letter-spacing:-.2px}
@@ -927,17 +918,17 @@ body[data-module=cardsOpen]{background:#f3f8ff}
 body[data-module=cardsOpen] #explorerBottomNav{background:#fff;color:#082653;border-color:#accfff}
 :root[data-spheria-theme=dark] body[data-module=cardsOpen] #explorerBottomNav{background:#070c14;border-color:#163967}
 @media(max-height:500px){
- body[data-module]{--brandH:36px;--barH:48px;--navH:50px}
- #moduleBrand img{height:30px;width:30px}
+ body[data-module]{--barH:calc(50px + env(safe-area-inset-top));--navH:50px}
+ html:has(body[data-module]){--shell-top:50px}
  body #explorerBottomNav{padding-block:2px}
  body #explorerBottomNav button{min-height:44px}
 }
 @media(max-width:700px){
- body[data-module] #homeHeader.app-bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:1fr 1fr;gap:0 10px}
- #homeHeader.app-bar #homeMenu{grid-row:1/3}
+ body[data-module] #homeHeader.app-bar{display:grid;grid-template-columns:44px 36px minmax(0,1fr) 44px;grid-template-rows:1fr 1fr;gap:0 10px}
+ #homeHeader.app-bar :is(#settingsOpen,#moduleBrand){grid-row:1/3}
  #homeHeader.app-bar h1{align-self:end}
- body[data-module] #homeHeader #cloudStatus{display:block;max-width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-column:2;align-self:start;margin:1px 0}
- #homeHeader.app-bar .theme-switch{grid-column:3;grid-row:1/3}
+ body[data-module] #homeHeader #cloudStatus{display:block;max-width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-column:3;align-self:start;margin:1px 0}
+ #homeHeader.app-bar .theme-switch{grid-column:4;grid-row:1/3}
 }
 
 </style><style>
@@ -1396,9 +1387,92 @@ html #spheriaAppearance button,#languageDialog #languageClose{background:#ffcf56
 #languageDialog #languageChoices button[aria-pressed=true]{background:#194895;color:white;border-color:#528afb}
 #cloudDialog input:focus{outline:2px solid #3884ef;outline-offset:1px}
 #settingsCenter button:disabled{opacity:.6;cursor:not-allowed}
+/* Accueil */
+body.spheria-home[data-module]{--sky:#f2f6fd;--plate:#fff;--title:#10264d;--rim:#cddbee;--detail:#425b7e;background:var(--sky)}
+:root[data-spheria-theme=dark] body.spheria-home{--sky:#040917;--plate:#0c1629;--title:#f5f8ff;--rim:#223855;--detail:#aec3e4}
+body.spheria-home[data-module] #spheriaLanding{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;max-width:1220px;margin:auto;
+ min-height:0;padding:12px 20px;background:none;color:var(--title)
+}
+#spheriaLanding .spheria-hero{
+ position:relative;overflow:hidden;isolation:isolate;border-radius:26px;grid-column:1/-1;
+ padding:0;background:radial-gradient(ellipse at 70% 135%,#235fca,transparent 58%),radial-gradient(ellipse at 12% 0%,#153b7f,transparent 53%),#010822;
+ border:1px solid #244c86;box-shadow:0 10px 24px #0001
+}
+#spheriaLanding .spheria-hero h1{margin:0;padding:0;line-height:1}
+#spheriaLanding .spheria-official-logo{display:block;width:clamp(210px,35dvh,350px);margin:auto;height:auto;mask-image:radial-gradient(ellipse 52% 56%,#000 85%,transparent);border-radius:0}
+.spheria-hero .sky-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#spheriaLanding .spheria-grid{grid-column:1/-1;margin:0;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#spheriaLanding .spheria-grid button.spheria-ball-tile{
+ --hue:var(--module-color);grid-column:auto;width:100%;min-width:0;min-height:0;margin:0;position:relative;
+ display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:5px;
+ padding:14px 8px 18px;font:750 clamp(15px,1.3vw,18px)/1.22 system-ui;letter-spacing:-.35px;white-space:normal;
+ border-radius:21px;border:1px solid color-mix(in srgb,var(--hue) 36%,var(--rim));box-shadow:0 4px 10px #02133009;
+ color:var(--title);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--hue) 21%,transparent),transparent 68%),var(--plate);
+ transition:transform .18s,border-color .18s
+}
+#spheriaLanding .spheria-grid button.spheria-ball-tile:before{display:none}
+#spheriaLanding .spheria-grid button.spheria-ball-tile:hover{transform:translateY(-3px);border-color:var(--hue)}
+#spheriaLanding .spheria-grid svg{width:100%;height:clamp(82px,13dvh,132px);color:var(--hue);filter:drop-shadow(0 6px 5px #020e3026)}
+#spheriaLanding .spheria-grid strong{font:inherit;text-wrap:balance}
+#spheriaLanding .spheria-grid small{font:500 13px/1.35 system-ui;color:var(--detail);letter-spacing:0;text-wrap:balance}
+@media(max-width:950px){
+ #spheriaLanding .spheria-grid{gap:8px}
+ #spheriaLanding .spheria-grid small{font-size:12px}
+ body.spheria-home[data-module] #spheriaLanding{padding:4px 10px;gap:12px 8px}
+}
+@media(max-width:740px){
+ body.spheria-home[data-module] #spheriaLanding{grid-template-columns:1fr;gap:10px 8px;padding:2px 10px}
+ #spheriaLanding .spheria-grid{grid-template-columns:1fr}
+ #spheriaLanding .spheria-hero{border-radius:18px}
+ #spheriaLanding .spheria-official-logo{width:clamp(128px,21dvh,190px)}
+ #spheriaLanding .spheria-grid button.spheria-ball-tile{
+  display:grid;grid-template-columns:22% 1fr 18px;gap:1px 9px;padding:6px 11px 6px 4px;text-align:left;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--hue) 19%,var(--plate)),var(--plate) 66%);border-radius:16px
+ }
+ #spheriaLanding .spheria-grid svg{height:clamp(52px,7dvh,68px);grid-row:1/3}
+ #spheriaLanding .spheria-grid strong{align-self:end;font-size:16px}
+ #spheriaLanding .spheria-grid small{grid-column:2;align-self:start}
+ #spheriaLanding .spheria-grid button:after{content:'';grid-column:3;grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);border:solid var(--detail);border-width:2px 2px 0 0}
+}
+@media(max-height:500px) and (min-width:741px){
+ #spheriaLanding .spheria-official-logo{width:130px}
+ #spheriaLanding .spheria-grid svg{height:58px}
+}
+@media(max-width:700px){
+ body[data-module] #homeHeader.app-bar h1{font-size:clamp(15px,4.4vw,20px);line-height:1.15;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-module] #homeHeader.app-bar{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+ body[data-module] .app-bar>h2,body[data-module] #exploreDialog .exploreHeader h2{max-height:2.3em;overflow:hidden}
+}
+@media(max-height:680px) and (max-width:740px){
+ #spheriaLanding .spheria-official-logo{width:110px}
+ #spheriaLanding .spheria-grid svg{height:42px}
+ #spheriaLanding .spheria-grid button.spheria-ball-tile{padding-block:4px}
+ #spheriaLanding .spheria-grid strong{font-size:14px}
+ #spheriaLanding .spheria-grid small{font-size:11px}
+}
+body[data-module] #homeMenu{display:none!important}
+body[data-module] .app-bar #settingsOpen{
+ width:44px;min-width:44px;flex:none;margin:0;padding:0;box-shadow:none
+}
+body[data-module] .app-bar #settingsOpen svg{width:24px;height:24px;display:block}
+body[data-module] .app-bar #settingsOpen:is(:hover,:focus-visible){background:#ffffff30;outline:2px solid var(--shine)}
+body[data-module] #landingBar .theme-switch{overflow:hidden;text-indent:0}
+body[data-module] .app-bar #moduleBrand{margin:0}
+@media(min-width:951px){
+ body.spheria-home[data-module] #spheriaLanding{padding-top:clamp(14px,3vh,42px);gap:clamp(18px,3vh,36px)}
+}
+body[data-module] .app-bar :is(h1,h2),body[data-module] #exploreDialog .exploreHeader h2{line-height:1.35}
+@media(max-width:700px){
+ body[data-module] .app-bar>h2,body[data-module] #exploreDialog .exploreHeader h2{max-height:2.7em;font-size:clamp(14px,4vw,18px)}
+ body[data-module] #homeHeader.app-bar h1{line-height:1.35}
+}
+@media(max-height:500px){
+ body[data-module] #exploreDialog .app-bar .explorer-subtitle{display:none}
+}
 </style></head>
 <body>
-<header id="homeHeader"><h1>Mon Living Dex</h1><p>Suivi des 1 025 Pokémon · règles personnalisées</p><details id="homeMenu"><summary>☰ Menu <span aria-hidden="true">⌄</span></summary><nav aria-label="Menu principal"><button type="button" class="secondary" id="languageOpen">🌐 Langue / Language</button><button type="button" class="secondary" id="trainerOpen">Mes dresseurs</button><button type="button" class="secondary" id="exploreOpen">🗺 Explorateur de lieux</button><button type="button" class="secondary" id="pocketOpen">Pokémon TCG Pocket</button><button type="button" class="secondary" id="physicalOpen">Jeux et consoles Pokémon</button><button type="button" class="secondary" id="itemsOpen">Encyclopédie des objets</button><button type="button" class="secondary" id="showRules">Mes règles</button><button type="button" class="secondary" id="cloudOpen">☁ Sauvegarde en ligne</button></nav></details><small id="cloudStatus">Sauvegarde locale</small></header><section id="physicalDialog" class="modulePage" hidden><h2>Jeux et consoles Pokémon</h2><button id="physicalClose" class="secondary" type="button">‹ Living Dex</button><div class="arc-banner">
+<header id="homeHeader"><h1>Mon Living Dex</h1><p>Suivi des 1 025 Pokémon · règles personnalisées</p><div id="homeMenu" hidden><nav aria-label="Menu principal"><button type="button" class="secondary" id="languageOpen">🌐 Langue / Language</button><button type="button" class="secondary" id="trainerOpen">Mes dresseurs</button><button type="button" class="secondary" id="exploreOpen">🗺 Explorateur de lieux</button><button type="button" class="secondary" id="pocketOpen">Pokémon TCG Pocket</button><button type="button" class="secondary" id="physicalOpen">Jeux et consoles Pokémon</button><button type="button" class="secondary" id="itemsOpen">Encyclopédie des objets</button><button type="button" class="secondary" id="showRules">Mes règles</button><button type="button" class="secondary" id="cloudOpen">☁ Sauvegarde en ligne</button></nav></div><small id="cloudStatus">Sauvegarde locale</small></header><section id="physicalDialog" class="modulePage" hidden><h2>Jeux et consoles Pokémon</h2><button id="physicalClose" class="secondary" type="button">‹ Living Dex</button><div class="arc-banner">
  <div><strong id="arcTitle">Ma collection</strong><div id="arcNumbers"></div>
  <progress id="arcProgress" value="0" max="1"></progress><span id="arcTotal"></span></div>
  <svg viewBox="0 0 360 172" aria-hidden="true" fill="none" stroke="#200841" stroke-width="4" stroke-linejoin="round">
@@ -2534,7 +2608,7 @@ const itemDetailTranslations={"fr":["Non disponible","Description d’une autre 
 function itemDetailText(i){return (itemDetailTranslations[window.livingDexLanguage?.()||'fr']||itemDetailTranslations.fr)[i]}
 async function showItem(d){selectedItemDetail=d;const box=$('itemDetail'),y=window.scrollY;box.replaceChildren();$('itemsSelection').hidden=true;window.scrollTo(0,0);const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='‹ '+(window.livingDexModuleText?.('Retour aux objets')||'Retour aux objets');back.onclick=()=>{selectedItemDetail=null;box.replaceChildren();$('itemsSelection').hidden=false;window.scrollTo(0,y)};box.append(back);back.focus({preventScroll:true});const h=document.createElement('h2');h.textContent=itemDisplay(d);box.append(h);if(d.sprites?.default){const img=document.createElement('img');img.src=d.sprites.default;img.alt=itemDisplay(d);img.style.cssText='width:96px;height:96px;object-fit:contain;image-rendering:pixelated';box.append(img)}explorerText(box,'Pokémon '+gameDisplay($('itemsGame').value));const section=(title,value)=>{const h=document.createElement('h3');h.textContent=title;box.append(h);explorerText(box,value)};const fr=localizedEntries(d.flavor_text_entries,e=>e.version_group.name===itemGroup)[0];const other=localizedEntries(d.flavor_text_entries)[0];if(d.machineMove){const move=await loadHistoricalMoveName(d);if(!box.contains(h))return;section(window.livingDexModuleText?.('Technique contenue')||'Technique contenue',move)}else if(/^(tm|hm|tr)[0-9]+$/.test(d.name)){const target=d.machines?.find(m=>m.version_group.name===itemGroup);if(target){try{const m=await guideFetch(target.machine.url);if(box.contains(h))section(window.livingDexModuleText?.('Technique contenue')||'Technique contenue',await localizedGeneralResource(m.move))}catch{if(box.contains(h))section(window.livingDexModuleText?.('Technique contenue')||'Technique contenue',itemDetailText(0))}}}if(!box.contains(h))return;section(window.livingDexModuleText?.('Description')||'Description',fr?.text?fr.text+(fr.language.name==='fr'&&!displayLanguageCodes().includes('fr')?' [FR]':''):(other?itemDetailText(1)+other.text+(other.language.name==='fr'&&!displayLanguageCodes().includes('fr')?' [FR]':''):itemDetailText(2)));section(window.livingDexModuleText?.('Type d’objet')||'Type d’objet',itemTypeDisplay(itemType(d)));section(window.livingDexModuleText?.('Prix')||'Prix',d.cost?d.cost+itemDetailText(3):itemDetailText(4));section(window.livingDexModuleText?.('Obtention')||'Obtention',itemDetailText(5));explorerLink(box,itemDetailText(6),'https://www.pokepedia.fr/Special:Recherche?search='+encodeURIComponent(itemFrench(d)));window.scrollTo(0,0)}
 $('itemsSearch').addEventListener('input',()=>{$('itemsList').hidden=false;$('itemDetail').replaceChildren()});
-const homeMenu=$('homeMenu');homeMenu.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('button'))homeMenu.open=false});document.addEventListener('click',e=>{if(!homeMenu.contains(e.target))homeMenu.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&homeMenu.open){homeMenu.open=false;homeMenu.querySelector('summary').focus()}});
+
 const modulePages={lieux:'exploreDialog',objets:'itemsDialog',physical:'physicalDialog',pocket:'pocketDialog',cartes:'cartes','tcg-physical':'tcg-physical','tcg-live':'tcg-live'};
 function applyModuleRoute(){
  const route=location.hash.slice(1),page=Object.hasOwn(modulePages,route)?modulePages[route]:'';
@@ -3080,7 +3154,7 @@ for(const id of ['itemsGen','itemsGame','exploreGame']){const el=document.getEle
 const guideLabels={fr:['Où obtenir ce Pokémon ?','Choisir un jeu'],en:['Where to obtain this Pokémon?','Choose a game'],es:['¿Dónde conseguir este Pokémon?','Elegir un juego'],de:['Wo ist dieses Pokémon erhältlich?','Spiel auswählen'],it:['Dove ottenere questo Pokémon?','Scegli un gioco'],pt:['Onde obter este Pokémon?','Escolher um jogo'],pl:['Gdzie zdobyć tego Pokémona?','Wybierz grę'],ja:['このポケモンの入手場所','ゲームを選択'],ko:['이 포켓몬의 획득 장소','게임 선택'],zh:['在哪里获得这只宝可梦？','选择游戏']};
 const captureLabels={"fr":["Statut d'obtention","Sexe","Forme obtenue","Nature","Enregistrer","Annuler","Mâle","Femelle","Asexué","Forme de base","Déjà évolué","Bébé obtenu par reproduction"],"en":["Acquisition status","Gender","Obtained form","Nature","Save","Cancel","Male","Female","Genderless","Base form","Already evolved","Baby obtained by breeding"],"es":["Estado de obtención","Sexo","Forma obtenida","Naturaleza","Guardar","Cancelar","Macho","Hembra","Sin género","Forma base","Ya evolucionado","Bebé obtenido por crianza"],"de":["Erhaltungsstatus","Geschlecht","Erhaltene Form","Wesen","Speichern","Abbrechen","Männlich","Weiblich","Geschlechtslos","Grundform","Bereits entwickelt","Baby durch Zucht"],"it":["Stato di ottenimento","Sesso","Forma ottenuta","Natura","Salva","Annulla","Maschio","Femmina","Asessuato","Forma base","Già evoluto","Baby ottenuto tramite allevamento"],"pt":["Estado de obtenção","Sexo","Forma obtida","Natureza","Salvar","Cancelar","Macho","Fêmea","Sem gênero","Forma base","Já evoluído","Bebê obtido por reprodução"],"pl":["Status zdobycia","Płeć","Zdobyta forma","Natura","Zapisz","Anuluj","Samiec","Samica","Bez płci","Forma podstawowa","Już ewoluowany","Baby z hodowli"],"ja":["入手状況","性別","入手した姿","性格","保存","キャンセル","オス","メス","性別不明","基本形","進化済み","タマゴから入手したベイビィ"],"ko":["획득 상태","성별","획득한 형태","성격","저장","취소","수컷","암컷","무성","기본 형태","이미 진화함","교배로 얻은 아기 포켓몬"],"zh":["获取状态","性别","获得的形态","性格","保存","取消","雄性","雌性","无性别","基础形态","已进化","通过孵蛋获得的幼年宝可梦"]};
 function applyCaptureLabels(){const t=captureLabels[language]||captureLabels.fr;for(const [id,i] of [['obt',0],['sex',1],['form',2],['nature',3]]){const el=document.getElementById(id);const label=el.closest('.field')?.querySelector('label');if(label)label.textContent=t[i]}for(const [id,indices] of [['sex',[6,7,8]],['form',[9,10,11]]]){const select=document.getElementById(id);for(const option of select.options){const value=option.value;const i=indices.find(i=>captureLabels.fr[i]===value);if(i!==undefined){option.value=value;option.textContent=t[i]}}}for(const id of ['gen','status','obt','actualName','evolution','sex','form']){const select=document.getElementById(id);const group=document.querySelector('.symbolChoices[data-field="'+id+'"]');if(!group)continue;for(const button of group.querySelectorAll('button[data-value]')){const option=[...select.options].find(o=>o.value===button.dataset.value);if(!option)continue;const label=button.querySelector('.symbolLabel');if(label)label.textContent=option.textContent;button.setAttribute('aria-label',option.textContent);button.title=option.textContent}}}
-function applyNavigation(){applyModuleLabels();const g=general[language]||general.fr;const guide=guideLabels[language]||guideLabels.fr;const heading=document.querySelector('#obtainPanel h3');if(heading)heading.textContent=guide[0];const label=document.querySelector('#obtainPanel .field label');if(label)label.textContent=guide[1];document.getElementById('encGame').setAttribute('aria-label',guide[1]);const c=controls[language]||controls.fr;document.getElementById('search').placeholder=language==='fr'?'Nom ou numéro…':c[0];for(const o of document.getElementById('gen').options)o.textContent=o.value==='all'?c[1]:c[2]+' '+o.value;const statusKeys=['all','ok','warn','bad','empty','partial'];for(const o of document.getElementById('status').options){const i=statusKeys.indexOf(o.value);if(i>=0)o.textContent=c[i+3]}document.getElementById('export').textContent=c[9];document.getElementById('import').textContent=c[10];const tab=tabs[language]||tabs.fr;['infoTab','obtainTab','captureTab','personalTab','shinyTab'].forEach((id,i)=>document.getElementById(id).textContent=tab[i]);for(const [id,values] of [['obt',{captured:5,not:6}],['actualName',{yes:7,no:8}],['evolution',{'Oui':7,'Non':8}]]){for(const option of document.getElementById(id).options){const value=option.value;if(Object.hasOwn(values,value)){option.value=value;option.textContent=tab[values[value]]}}}document.documentElement.lang=language==='zh'?'zh-Hans':language;const h=headings[language]||headings.fr;['trainerDialog','itemsDialog','exploreDialog','cloudDialog','rulesDialog'].forEach((id,i)=>{const el=document.querySelector('#'+id+' h2');if(el)el.textContent=h[i]});['trainerClose','cloudClose','closeRules'].forEach(id=>{document.getElementById(id).textContent=g[6]});const menu=document.querySelector('#homeMenu summary');menu.firstChild.textContent='☰ '+g[0]+' ';document.querySelectorAll('.stats .stat span').forEach((el,i)=>{if(i<3)el.textContent=g[i+1]});const progress=document.querySelector('main details.panel summary');if(progress){progress.textContent=g[4];progress.dataset.short=language==='fr'?'Ma collection':g[3]};document.getElementById('languageOpen').textContent='🌐 '+g[5];const t=navigation[language]||navigation.fr;document.title="PokéSpheria";document.querySelector('#homeHeader h1').textContent=t[0];['trainerOpen','exploreOpen','itemsOpen','showRules','cloudOpen'].forEach((id,i)=>document.getElementById(id).textContent=t[i+1]);applyCaptureLabels();}
+function applyNavigation(){applyModuleLabels();const g=general[language]||general.fr;const guide=guideLabels[language]||guideLabels.fr;const heading=document.querySelector('#obtainPanel h3');if(heading)heading.textContent=guide[0];const label=document.querySelector('#obtainPanel .field label');if(label)label.textContent=guide[1];document.getElementById('encGame').setAttribute('aria-label',guide[1]);const c=controls[language]||controls.fr;document.getElementById('search').placeholder=language==='fr'?'Nom ou numéro…':c[0];for(const o of document.getElementById('gen').options)o.textContent=o.value==='all'?c[1]:c[2]+' '+o.value;const statusKeys=['all','ok','warn','bad','empty','partial'];for(const o of document.getElementById('status').options){const i=statusKeys.indexOf(o.value);if(i>=0)o.textContent=c[i+3]}document.getElementById('export').textContent=c[9];document.getElementById('import').textContent=c[10];const tab=tabs[language]||tabs.fr;['infoTab','obtainTab','captureTab','personalTab','shinyTab'].forEach((id,i)=>document.getElementById(id).textContent=tab[i]);for(const [id,values] of [['obt',{captured:5,not:6}],['actualName',{yes:7,no:8}],['evolution',{'Oui':7,'Non':8}]]){for(const option of document.getElementById(id).options){const value=option.value;if(Object.hasOwn(values,value)){option.value=value;option.textContent=tab[values[value]]}}}document.documentElement.lang=language==='zh'?'zh-Hans':language;const h=headings[language]||headings.fr;['trainerDialog','itemsDialog','exploreDialog','cloudDialog','rulesDialog'].forEach((id,i)=>{const el=document.querySelector('#'+id+' h2');if(el)el.textContent=h[i]});['trainerClose','cloudClose','closeRules'].forEach(id=>{document.getElementById(id).textContent=g[6]});document.querySelectorAll('.stats .stat span').forEach((el,i)=>{if(i<3)el.textContent=g[i+1]});const progress=document.querySelector('main details.panel summary');if(progress){progress.textContent=g[4];progress.dataset.short=language==='fr'?'Ma collection':g[3]};document.getElementById('languageOpen').textContent='🌐 '+g[5];const t=navigation[language]||navigation.fr;document.title="PokéSpheria";document.querySelector('#homeHeader h1').textContent=t[0];['trainerOpen','exploreOpen','itemsOpen','showRules','cloudOpen'].forEach((id,i)=>document.getElementById(id).textContent=t[i+1]);applyCaptureLabels();}
  function render(){applyNavigation();const t=labels[language]||labels.en;document.getElementById('languageTitle').textContent=general[language][5];document.getElementById('languageClose').textContent=general[language][6];document.getElementById('languageNotice').textContent=t[2];choices.replaceChildren();for(const [id,name] of Object.entries(languages)){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.lang=id;b.setAttribute('aria-pressed',String(id===language));b.onclick=()=>window.setLivingDexLanguage(id,true);choices.append(b)}}
  document.getElementById('languageOpen').onclick=()=>{render();dialog.showModal()};document.getElementById('languageClose').onclick=()=>dialog.close();
  window.livingDexLanguage=()=>language;
@@ -3348,13 +3422,21 @@ gen.addEventListener('change',()=>{step('game');preview()});game.addEventListene
 step('generation');
 })();
 
-// One menu, one brand and one row of shortcuts for all top-level routes.
+// One settings button, one brand and one row of shortcuts for all top-level routes.
 (()=>{
  const byId=id=>document.getElementById(id);
  const brand=document.querySelector('.explorer-desktop-brand'),dock=byId('explorerBottomNav'),menu=byId('homeMenu');
  if(!brand||!dock||!byId('cartes'))return;
- document.body.prepend(brand);document.body.append(dock);
+ brand.classList.remove('explorer-desktop-brand');document.body.append(dock);
  brand.id='moduleBrand';
+ const settings=document.createElement('button');
+ settings.id='settingsOpen';settings.type='button';settings.title='Paramètres';
+ settings.setAttribute('aria-label','Paramètres et sauvegardes');
+ settings.setAttribute('aria-haspopup','dialog');settings.setAttribute('aria-controls','settingsCenter');
+ settings.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.6 2 .9 2.4-1.1 2.4 3.4-1.8 2 .3 2.2 2 1.8-1.5 3.8-2.7-.3-1.6 1.6-.3 2.7-3.9.4-1.3-2.4-2.2-.6-2.3 1.3-2.9-2.9 1.3-2.3-.6-2.2-2.4-1.3.5-3.9 2.7-.3 1.6-1.6-.3-2.7L10 2Z" transform="translate(1 1) scale(.91)"/><circle cx="12" cy="12" r="3.6"/></svg>';
+ const landing=byId('spheriaLanding'),landingBar=byId('landingBar');
+ const theme=landing.querySelector(':scope > button');
+ theme.classList.add('theme-switch');landingBar.append(theme);landing.prepend(landingBar);
  const dex=byId('homeHeader');
  const targets={lieux:'exploreOpen',objets:'itemsOpen',physical:'physicalOpen',pocket:'cardsOpen',cartes:'cardsOpen','tcg-physical':'cardsOpen','tcg-live':'cardsOpen',dex:'dex'};
  const bars={home:byId('landingBar'),dex,lieux:document.querySelector('.exploreHeader')};
@@ -3390,8 +3472,7 @@ step('generation');
   const route=location.hash.slice(1)||'home',current=Object.hasOwn(targets,route)?targets[route]:'home';
   document.body.dataset.module=current;
   const bar=Object.hasOwn(bars,route)?bars[route]:dex;
-  menu.open=false;
-  if(menu.parentNode!==bar)bar.prepend(menu);
+  if(settings.parentNode!==bar)bar.prepend(settings,brand);
   const active=current==='home'?byId('spheriaHomeOpen'):current==='dex'?menu.querySelector('.home-current'):byId(current);
   for(const node of [...dock.querySelectorAll('button'),...menu.querySelectorAll('button')]){
    if(node===active||node.dataset.target===current)node.setAttribute('aria-current','page');
@@ -3498,12 +3579,45 @@ step('generation');
  for(const [i,id] of ['prefsExport','prefsImport'].entries())get(id).onclick=()=>{
   notice.textContent='';get(actions[picker.value][i]).click();
  };
- const entry=document.createElement('button');entry.type='button';entry.id='settingsOpen';
- entry.className='secondary home-menu-entry';entry.textContent='Paramètres et sauvegardes';
- entry.setAttribute('aria-haspopup','dialog');entry.onclick=openSettings;
- entry.style.setProperty('--menu-icon',get('cloudOpen').style.getPropertyValue('--menu-icon'));
- get('languageOpen').before(entry);
- const home=entry.cloneNode(true);home.id='settingsHome';home.className='secondary';home.onclick=openSettings;
- get('spheriaLanding').append(home);
+ get('settingsOpen').onclick=openSettings;
+})();
+// Home artwork is local, so it remains visible without a network connection.
+(()=>{
+ const home=document.getElementById('spheriaLanding');
+ const sky=home.querySelector('.spheria-hero');
+ sky.insertAdjacentHTML('beforeend',`<svg class="sky-art" aria-hidden="true" viewBox="0 0 1100 280" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <pattern id="starsHome" width="157" height="121" patternUnits="userSpaceOnUse" fill="#c6ecff">
+   <circle cx="7" cy="93" r="1.2"/><circle cx="121" cy="27" r="1"/><circle cx="36" cy="58" r=".7"/><circle cx="54" cy="86" r=".8"/><circle cx="89" cy="12" r="1.4"/><circle cx="140" cy="111" r=".7"/>
+  </pattern>
+  <linearGradient id="homeOrbit"><stop stop-color="#7798ff" stop-opacity=".1"/><stop offset=".26" stop-color="#85d7ff"/><stop offset=".7" stop-color="#ffe4a3"/><stop offset="1" stop-color="#ffbf53" stop-opacity=".05"/></linearGradient>
+  <radialGradient id="homePlanet" cx=".28" cy=".2" r=".78"><stop stop-color="#a7eaff"/><stop offset=".42" stop-color="#3573db"/><stop offset="1" stop-color="#051b51"/></radialGradient>
+  <path id="homeSpark" d="M0-12 2-2 12 0 2 2 0 12-2 2-12 0-2-2Z"/>
+ </defs>
+ <rect width="1100" height="280" fill="url(#starsHome)" opacity=".7"/>
+ <g fill="none" stroke="url(#homeOrbit)" transform="rotate(-9 550 140)">
+  <ellipse cx="550" cy="140" rx="520" ry="76" stroke-width="2"/>
+  <ellipse cx="550" cy="140" rx="570" ry="99" opacity=".5"/>
+  <ellipse cx="550" cy="140" rx="400" ry="118" opacity=".4"/>
+ </g>
+ <circle cx="150" cy="163" r="29" fill="url(#homePlanet)"/>
+ <ellipse cx="150" cy="163" rx="45" ry="9" stroke="#90d5ff" stroke-width="2" fill="none" transform="rotate(-23 150 163)"/>
+ <circle cx="912" cy="134" r="17" fill="url(#homePlanet)"/>
+ <g fill="#ffdb83"><use href="#homeSpark" x="326" y="95"/><use href="#homeSpark" x="815" y="185"/><use href="#homeSpark" x="1030" y="46"/></g>
+ <g fill="#b5ecff"><use href="#homeSpark" x="235" y="226"/><use href="#homeSpark" x="739" y="48"/><use href="#homeSpark" x="86" y="52"/></g>
+ </svg>`);
+ const art=[
+ ['Captures et formes',`<rect x="30" y="8" width="57" height="77" rx="9" fill="#f34155"/><path d="M30 33h26l9-8h22M78 26v58" fill="none"/><circle cx="45" cy="21" r="9" fill="#75deff"/><circle cx="43" cy="19" r="3" fill="white" stroke="none"/><path d="M39 41h31v23H45l-6-6Z" fill="#c4fcff"/><path d="M49 73h12m4-3v6" stroke="#63122a"/><circle cx="65" cy="17" r="3" fill="#ffd65d"/>`],
+ ['Physique, Pocket et Live',`<rect x="20" y="18" width="44" height="60" rx="5" transform="rotate(-18 42 48)" fill="#764de4"/><rect x="55" y="17" width="44" height="60" rx="5" transform="rotate(18 77 47)" fill="#15c9b2"/><rect x="37" y="9" width="46" height="67" rx="5" fill="#3786ff"/><path d="M43 15h34v55H43z" stroke="white" stroke-width="2" fill="none"/><circle cx="60" cy="42" r="13" fill="white"/><path d="M47 42h26"/><circle cx="60" cy="42" r="4" fill="white"/>`],
+ ['Régions et cartes',`<path d="M18 29 45 18l30 11 27-9v50L75 81 45 70 18 80Z" fill="#8de3a5"/><path d="M22 60l24-14 23 14 29-8" stroke="#349ffe" stroke-width="8" fill="none"/><path d="M45 20v49m30-39v48" opacity=".38"/><path d="M62 57Q42 35 42 25a20 20 0 0 1 40 0Q82 35 62 57Z" fill="#19b480"/><circle cx="62" cy="25" r="8" fill="white"/>`],
+ ['Objets et catégories',`<rect x="48" y="7" width="24" height="19" rx="7" fill="#ed9822"/><rect x="25" y="39" width="70" height="38" rx="9" fill="#ef9821"/><rect x="32" y="16" width="56" height="68" rx="15" fill="#ffca30"/><path d="M33 35q27 15 54 0" fill="none"/><rect x="40" y="55" width="40" height="21" rx="6" fill="#fc9429"/><circle cx="60" cy="42" r="10" fill="white"/><path d="M50 42h20"/><circle cx="60" cy="42" r="3" fill="white"/>`],
+ ['Jeux, consoles et accessoires',`<rect x="12" y="20" width="96" height="55" rx="13" fill="#ab80ff"/><rect x="30" y="20" width="60" height="55" fill="#383054"/><rect x="36" y="27" width="48" height="40" rx="3" fill="#8ce5ff"/><path d="M40 60 58 31h9L49 60z" fill="#fff9" stroke="none"/><path d="M17 44h8m-4-4v8"/><circle cx="99" cy="39" r="3" fill="#ffbf4a"/><circle cx="98" cy="53" r="3" fill="#fb709c"/>`]
+ ];
+ home.querySelectorAll('.spheria-ball-tile').forEach((b,i)=>{
+  const title=b.textContent;
+  const [detail,graphic]=art[i];
+  b.innerHTML=`<svg viewBox="0 0 120 94" aria-hidden="true" stroke="#112043" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><g transform="rotate(-8 60 47)">${graphic}</g></svg><strong></strong><small></small>`;
+  b.querySelector('strong').textContent=title;b.querySelector('small').textContent=detail;
+ });
 })();
 </script></body></html>
