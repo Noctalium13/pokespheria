@@ -95,7 +95,7 @@ jobs:
               if(covers.length!==3||covers.some(c=>!c.loaded))throw Error('Missing Gen 1 covers: '+device+' '+theme+' '+JSON.stringify(covers));
               await page.locator('#exploreGameChoices button').first().click();
               await page.waitForFunction(()=>document.querySelector('#explorePlace')?.options.length>1,{},{timeout:90000});
-              const dashboard=await page.evaluate(()=>{const visible=id=>{const el=document.getElementById(id);return !!(el&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height&&getComputedStyle(el).visibility!=='hidden')};return {game:document.getElementById('exploreGame')?.value,locations:document.getElementById('explorePlace')?.options.length-1,brand:!!document.querySelector('.explorer-desktop-brand')?.getBoundingClientRect().width,logoLoaded:!!document.querySelector('.explorer-desktop-brand img')?.naturalWidth,map:visible('exploreRegionMaps'),mapActions:visible('explorerMapActions'),popular:visible('explorerPopular'),popularCount:document.querySelectorAll('#explorerPopularCards button').length,bottomNav:visible('explorerBottomNav'),overflow:document.documentElement.scrollWidth>innerWidth+2}});
+              const dashboard=await page.evaluate(()=>{const visible=id=>{const el=document.getElementById(id);return !!(el&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height&&getComputedStyle(el).visibility!=='hidden')};return {game:document.getElementById('exploreGame')?.value,locations:document.getElementById('explorePlace')?.options.length-1,brand:!!document.querySelector('#exploreDialog .exploreHeader #moduleBrand')?.getBoundingClientRect().width,logoLoaded:!!document.querySelector('#exploreDialog .exploreHeader #moduleBrand img')?.naturalWidth,map:visible('exploreRegionMaps'),mapActions:visible('explorerMapActions'),popular:visible('explorerPopular'),popularCount:document.querySelectorAll('#explorerPopularCards button').length,bottomNav:visible('explorerBottomNav'),overflow:document.documentElement.scrollWidth>innerWidth+2}});
               console.log('Dashboard',device,theme,JSON.stringify(dashboard));
               fs.writeFileSync('visual-checks/'+device+'-'+theme+'-dashboard.json',JSON.stringify(dashboard,null,2));
               await page.screenshot({path:'visual-checks/'+device+'-'+theme+'-dashboard.png',fullPage:true});
@@ -194,9 +194,9 @@ jobs:
           const errors=[];
           page.on('pageerror',e=>errors.push(e.message));
           await page.goto('file://'+process.cwd()+'/index.html');
-          await page.waitForSelector('#spheriaLanding .spheria-ball-tile');
+          await page.waitForSelector('#spheriaLanding .dash-card');
           await page.waitForFunction(()=>{const img=document.querySelector('.spheria-official-logo');return img?.complete && img.naturalWidth>0});
-          await page.locator('#spheriaLanding button').filter({hasText:'Apparence'}).click();
+          await page.getByRole('button',{name:'Apparence',exact:true}).click();
           for(const mode of ['light','dark','system']){
             await page.locator('#spheriaAppearance input[value="'+mode+'"]').check();
             const expected=mode==='system'?await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;
@@ -206,13 +206,17 @@ jobs:
           await page.locator('#spheriaAppearance input[value="dark"]').check();
           await page.locator('#spheriaAppearance button').click();
           await page.reload();
-          await page.waitForSelector('#spheriaLanding .spheria-ball-tile');
+          await page.waitForSelector('#spheriaLanding .dash-card');
           if(await page.evaluate(()=>document.documentElement.dataset.spheriaTheme)!=='dark')throw Error('Appearance persistence');
-          await page.locator('#spheriaLanding button').filter({hasText:'Apparence'}).click();
+          await page.getByRole('button',{name:'Apparence',exact:true}).click();
           await page.locator('#spheriaAppearance input[value="system"]').check();
           await page.locator('#spheriaAppearance button').click();
-          if(await page.locator('#spheriaLanding .spheria-ball-tile').count()!==5)throw Error('Expected five module tiles');
-          await page.locator('#spheriaLanding .spheria-ball-tile').filter({hasText:'Mon Living Dex'}).click();
+          if(await page.locator('#spheriaLanding .dash-card').count()!==4)throw Error('Expected four collection counters');
+          for(const id of ['resume','daily','missions','medals','tipGo','settingsOpen']){
+            if(!await page.locator('#'+id).isVisible())throw Error('Missing dashboard control: '+id);
+          }
+          if(await page.locator('#explorerBottomNav button').count()!==7)throw Error('Expected seven fixed shortcuts');
+          await page.locator('#spheriaLanding .dash-card').filter({hasText:'Mon Living Dex'}).click();
           await page.waitForFunction(()=>location.hash==='#dex');
           await page.waitForSelector('#list .entry',{timeout:30000});
           const count=await page.locator('#list .entry').count();
