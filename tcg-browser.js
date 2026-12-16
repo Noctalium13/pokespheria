@@ -197,7 +197,47 @@ let era='',catalogRows=[],catalogMeta=new Map();
 const nav=make('section'),logo=make('div');nav.className='tcg-grid';logo.style.cssText='text-align:center';body.insertBefore(nav,grid);body.insertBefore(logo,controls);
 function eraOf(id){const x=id.toLowerCase();if(/^(base|gym|neo|ecard|lc|bog|pmcg|web|vs)/.test(x))return '01 · Wizards Era';if(/^(ex|adv|pcg|pop[1-5]|tk-ex)/.test(x))return '02 · EX';if(/^(dp|pop[6-9]|tk-dp)/.test(x))return '03 · Diamant et Perle';if(/^pl/.test(x))return '04 · Platine';if(/^(hgss|col|l[123]|ll|tk-hs)/.test(x))return '05 · HeartGold et SoulSilver';if(/^(bw|20(11|12|13)bw|tk-bw|ebb)/.test(x))return '06 · Noir et Blanc';if(/^(xy|cp|20(14|15|16)xy|tk-xy)/.test(x))return '07 · XY';if(/^(sm|20(17|18|19)sm|tk-sm)/.test(x))return '08 · Soleil et Lune';if(/^(swsh|s[0-9]|202[12]swsh|cel25)/.test(x))return '09 · Épée et Bouclier';if(/^(sv|202[34]sv)/.test(x))return '10 · Écarlate et Violet';if(/^(me|m[0-9]|m-p)/.test(x))return '11 · Méga-Évolution';return '12 · Autres extensions';}
 function artwork(id,host){const m=catalogMeta.get(id);if(!m?.logo)return;const img=make('img');img.alt=m.name||id;img.style.cssText='width:100%;max-width:260px;height:95px;object-fit:contain';img.src=m.logo.match(/\.(png|webp|jpg)$/i)?m.logo:m.logo+'.png';img.onerror=()=>img.remove();host.append(img);}
-function browse(){window.scrollTo(0,0);++token;activeSheet?.close();cards=[];candidates=[];grid.replaceChildren();candidateSection.replaceChildren();extensionBack.hidden=true;logo.replaceChildren();nav.replaceChildren();set.hidden=true;filter.hidden=true;searchRow.hidden=true;summary.textContent='';status.textContent='';search.value='';filter.value='all';const groups=[...new Set(catalogRows.map(x=>eraOf(x.id)))].sort();if(era){const back=make('button','‹ Ères');back.onclick=()=>{era='';browse()};nav.append(back);for(const x of catalogRows.filter(x=>eraOf(x.id)===era)){const b=make('button');b.className='secondary';artwork(x.id,b);b.append(make('strong',catalogMeta.get(x.id)?.name||x.id));b.onclick=()=>{window.scrollTo(0,0);set.value=x.id;nav.replaceChildren();extensionBack.hidden=false;logo.replaceChildren();artwork(x.id,logo);logo.append(make('h3',catalogMeta.get(x.id)?.name||x.id));filter.hidden=false;searchRow.hidden=false;loadCards()};nav.append(b);}}else for(const g of groups){
+const liveSearch=make('input'),liveTitle=make('strong'),liveCount=make('span');
+if(live){
+ liveSearch.placeholder='Nom ou code de l’extension';
+ liveSearch.setAttribute('aria-label',liveSearch.placeholder);
+ liveSearch.className='live-search';liveSearch.hidden=true;
+ controls.append(liveSearch);
+ liveSearch.oninput=()=>drawLiveSets();
+ nav.classList.add('live-nav');
+}
+function openSet(x){
+ window.scrollTo(0,0);set.value=x.id;nav.replaceChildren();extensionBack.hidden=false;
+ logo.replaceChildren();artwork(x.id,logo);logo.append(make('h3',catalogMeta.get(x.id)?.name||x.id));
+ filter.hidden=false;searchRow.hidden=false;liveSearch.hidden=true;loadCards();
+}
+function drawLiveSets(){
+ nav.replaceChildren();
+ const q=normalize(liveSearch.value.trim());
+ const rows=catalogRows.filter(x=>(!era||eraOf(x.id)===era)&&normalize(x.id+' '+(catalogMeta.get(x.id)?.name||'')).includes(q));
+ const back=make('button',era?'‹ Ères':'Effacer la recherche');
+ back.className='live-back';
+ back.onclick=()=>{era='';browse()};
+ nav.append(back);
+ status.textContent=rows.length?rows.length+' extension'+(rows.length===1?'':'s')+(era?' · '+era.slice(5):''):'Aucune extension trouvée';
+ if(!era&&!q){browse();return}
+ for(const x of rows){
+  const b=make('button');b.className='live-set';
+  const code=make('small',x.id.toUpperCase());code.className='live-code';
+  b.append(code);artwork(x.id,b);
+  b.append(make('strong',catalogMeta.get(x.id)?.name||x.id),make('span',x.liveEligibility==='verified'?'Confirmée':'À vérifier'));
+  b.onclick=()=>openSet(x);nav.append(b);
+ }
+}
+function browse(){window.scrollTo(0,0);++token;activeSheet?.close();cards=[];candidates=[];grid.replaceChildren();candidateSection.replaceChildren();extensionBack.hidden=true;logo.replaceChildren();nav.replaceChildren();set.hidden=true;filter.hidden=true;searchRow.hidden=true;summary.textContent='';status.textContent='';search.value='';filter.value='all';const groups=[...new Set(catalogRows.map(x=>eraOf(x.id)))].sort();
+if(live){
+ liveSearch.value='';liveSearch.hidden=!catalogRows.length;
+ liveTitle.textContent='Catalogue Live';
+ const pending=catalogRows.filter(x=>x.liveEligibility!=='verified').length;
+ liveCount.textContent=groups.length+' ère'+(groups.length>1?'s':'')+' · '+catalogRows.length+' extension'+(catalogRows.length>1?'s':'')+(pending?(pending===catalogRows.length?' à vérifier':' · '+pending+' à vérifier'):'');
+ if(era){drawLiveSets();return}
+}
+if(era){const back=make('button','‹ Ères');back.onclick=()=>{era='';browse()};nav.append(back);for(const x of catalogRows.filter(x=>eraOf(x.id)===era)){const b=make('button');b.className='secondary';artwork(x.id,b);b.append(make('strong',catalogMeta.get(x.id)?.name||x.id));b.onclick=()=>openSet(x);nav.append(b);}}else for(const g of groups){
  const b=make('button'),count=catalogRows.filter(x=>eraOf(x.id)===g).length;
  b.className='era-card';const mascot=[25,382,483,487,250,643,716,791,888,1007,10059,151][Number(g.slice(0,2))-1];
  if(mascot)b.append(mark(eraMarks[Number(g.slice(0,2))],()=>albumMascot(mascot)));
@@ -271,7 +311,31 @@ const key=c=>JSON.stringify([lang.value,set.value,c.id]);
 const quantity=c=>owned[key(c)]||0;
 const filter=make('select');for(const [v,n] of [['all','Toutes les cartes'],['owned','Obtenues'],['missing','Non obtenues']])filter.add(new Option(n,v));filter.setAttribute('aria-label','Statut de collection');controls.insertBefore(filter,searchRow);filter.onchange=()=>render();
 const globalSummary=make('p');const stats=make('section'),track=make('div'),fill=make('span');stats.className='tcg-stats';track.className='tcg-track';track.append(fill);stats.append(globalSummary,track);body.prepend(stats);let statsToken=0;
-async function refreshGlobal(){const t=++statsToken;if(storageError){globalSummary.textContent='Collection globale : sauvegarde inaccessible';return;}globalSummary.textContent='Calcul de la collection globale…';try{const d=await LivingDexTCGCatalog.collectionStats(collection,lang.value,owned);if(t!==statsToken)return;const pct=d.total?Math.round(d.obtained/d.total*100):0;globalSummary.textContent='Collection : '+d.obtained.toLocaleString('fr-FR')+' / '+d.total.toLocaleString('fr-FR')+' cartes · '+pct+' %';fill.style.width=pct+'%';globalSummary.title=d.missing+' manquantes · '+d.copies+' exemplaires · '+d.sets+' extensions';}catch(e){if(t===statsToken)globalSummary.textContent='Statistiques globales indisponibles : '+e.message;}}
+if(live){
+ const panel=make('div');panel.className='live-heading';
+ panel.innerHTML=`<small>JCC POKÉMON &nbsp; / &nbsp; LIVE</small>
+ <svg aria-hidden="true" viewBox="0 0 310 160">
+ <defs>
+ <linearGradient id="liveShell" x2="0.8" y2="1"><stop stop-color="#bafffe"/><stop offset=".43" stop-color="#13caff"/><stop offset="1" stop-color="#273ce1"/></linearGradient>
+ <linearGradient id="liveSilver" x2="0.4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a1c8ff"/></linearGradient>
+ </defs>
+ <g fill="none" stroke="#76eaff" opacity=".7"><path d="M5 38h75l30 30h170l24-24M30 118h60l25-25h130l32 32h33M40 78h250" stroke-width="2"/>
+ <circle cx="181" cy="80" r="73" stroke-width="3" stroke-dasharray="48 6 3 6"/>
+ <circle cx="181" cy="80" r="88" stroke-dasharray="2 6" stroke-width="6"/></g>
+ <g transform="translate(181 80) rotate(-23)">
+ <circle r="57" fill="#041743" stroke="#91ffff" stroke-width="2"/>
+ <path d="M-52 -5a52 52 0 0 1 104 0Z" fill="url(#liveShell)"/>
+ <path d="M-52 5a52 52 0 0 0 104 0Z" fill="url(#liveSilver)"/>
+ <path d="M-37 -25Q-24 -47 5 -45" fill="none" stroke="white" opacity=".8" stroke-linecap="round" stroke-width="5"/>
+ <circle r="21" fill="#051d52"/><circle r="14" stroke="#56efff" fill="#1053c6" stroke-width="4"/><circle r="8" fill="white"/>
+ </g><path fill="white" d="M96 16l3 11 11 3-11 3-3 11-3-11-11-3 11-3zm164 76 4 14 14 4-14 4-4 14-4-14-14-4 14-4z"/></svg>`;
+ panel.append(liveTitle,liveCount);stats.prepend(panel);
+}
+async function refreshGlobal(){const t=++statsToken;
+if(live){track.hidden=true;globalSummary.title=''}
+if(storageError){globalSummary.textContent='Collection globale : sauvegarde inaccessible';return;}globalSummary.textContent='Calcul de la collection globale…';try{const d=await LivingDexTCGCatalog.collectionStats(collection,lang.value,owned);if(t!==statsToken)return;if(live&&!d.sets){globalSummary.textContent='Seules les extensions confirmées comptent dans la progression.';return}
+if(live)track.hidden=false;
+const pct=d.total?Math.round(d.obtained/d.total*100):0;globalSummary.textContent='Collection : '+d.obtained.toLocaleString('fr-FR')+' / '+d.total.toLocaleString('fr-FR')+' cartes · '+pct+' %';fill.style.width=pct+'%';globalSummary.title=d.missing+' manquantes · '+d.copies+' exemplaires · '+d.sets+' extensions';}catch(e){if(t===statsToken)globalSummary.textContent='Statistiques globales indisponibles : '+e.message;}}
 const summary=make('p');summary.setAttribute('aria-live','polite');stats.append(summary);
 const clearSearch=make('button','Effacer la recherche');clearSearch.onclick=()=>{search.value='';render();};clearSearch.textContent='×';clearSearch.setAttribute('aria-label','Effacer la recherche');searchRow.append(clearSearch);clearSearch.hidden=true;
 const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -305,7 +369,9 @@ detail.append(label,notice);renderCollectorOdds(detail,c,set.value,lang.value,li
 function renderCandidates(q){candidateSection.replaceChildren();if(!candidates.length)return;candidateSection.append(make('h3','Variantes supplémentaires à vérifier ('+candidates.length+')'),make('p','Non incluses dans les compteurs ni dans la collection principale.'));for(const c of candidates.filter(c=>normalize(c.name).includes(q)||normalize(c.localId).includes(q))){const item=make('p',String(c.name||c.id)+' · '+String(c.localId||c.id));candidateSection.append(item);}}
 function render(){clearSearch.hidden=!search.value;const q=normalize(search.value.trim());const found=cards.filter(c=>(normalize(c.name).includes(q)||normalize(c.localId).includes(q))&&(filter.value==='all'||(filter.value==='owned'?quantity(c)>0:quantity(c)===0)));const obtained=cards.filter(c=>quantity(c)>0).length;const total=cards.reduce((n,c)=>n+quantity(c),0);summary.textContent=unverified?'Catalogue indicatif — exclu des statistiques Live':'Extension : '+obtained+' / '+cards.length+' obtenues · '+total+' exemplaires';grid.replaceChildren();renderCandidates(q);status.textContent=(partial?'Catalogue partiel — exhaustivité non confirmée · ':'')+(unverified?'Disponibilité non confirmée · ':'')+found.length+' cartes affichées';for(const c of found){const tile=make('button');tile.type='button';tile.className='secondary tcg-tile';tile.dataset.owned=String(quantity(c)>0&&!unverified);tile.onclick=()=>showDetail(c);if(c.image){const img=make('img');img.alt=c.name;img.loading='lazy';img.style.width='100%';img.onerror=()=>{const placeholder=make('div','Illustration indisponible');placeholder.className='tcg-placeholder';img.replaceWith(placeholder);tile.querySelector('.tcg-image-lang')?.remove();};LivingDexTCGCatalog.setCardImage(img,c.image);tile.append(img);if(c.imageFallback||c.imageBaseCard||c.imageOriginCard){const note=make('small',c.imageBaseCard?(c.imageFallback?'Format normal, en anglais':'Image au format normal'):c.imageOriginCard?(c.imageFallback?'Carte d’origine, en anglais':'Image de la carte d’origine'):'Image en anglais');note.className='tcg-image-lang';tile.append(note);}}if(c.variant==='jumbo')tile.append(make('p','Jumbo · '+c.baseSet));if(!c.image){const placeholder=make('div','Illustration indisponible');placeholder.className='tcg-placeholder';tile.prepend(placeholder);}tile.append(make('strong',c.name),make('p',String(c.localId)),make('p',unverified?'À vérifier':quantity(c)>0?'Obtenu × '+quantity(c):'Non obtenu'));grid.append(tile);}}
 async function loadCards(){const t=++token;partial=false;activeSheet?.close();summary.textContent='';cards=[];candidates=[];candidateSection.replaceChildren();grid.replaceChildren();status.textContent='Chargement…';if(!set.value){status.textContent=live?'Aucune extension Live vérifiée pour cette langue. Le catalogue physique ne sera pas utilisé comme substitut.':'Aucune extension';return;}try{const d=await LivingDexTCGCatalog.cards(set.value,lang.value,collection,live);if(t!==token)return;unverified=live&&d.liveEligibility!=='verified';partial=d.status==='partial-reviewed-scope';cards=d.cards;candidates=d.candidates||[];render();}catch(e){if(t===token)status.textContent='Chargement impossible : '+e.message;}}
-async function loadSets(){extensionBack.hidden=true;nav.replaceChildren();logo.replaceChildren();filter.hidden=true;set.hidden=true;searchRow.hidden=true;refreshGlobal();const t=++token;activeSheet?.close();summary.textContent='';set.replaceChildren();grid.replaceChildren();cards=[];candidates=[];candidateSection.replaceChildren();status.textContent='Chargement…';try{const [list,cat]=await Promise.all([LivingDexTCGCatalog.sets(collection,lang.value,live),fetch('data/tcg-sets.json').then(r=>{if(!r.ok)throw Error('Catalogue');return r.json()})]);if(t!==token)return;const names=new Map(cat.sets.map(s=>[s.id,s.localized[lang.value]?.name]));for(const s of list.filter(s=>s.localized))set.add(new Option((names.get(s.id)||s.id)+(live&&s.liveEligibility!=='verified'?' — à vérifier':''),s.id));catalogRows=list.filter(s=>s.localized);catalogMeta=new Map(cat.sets.map(s=>[s.id,s.localized[lang.value]]));era='';browse();if(!catalogRows.length)status.textContent='Aucune extension disponible dans cette langue.';}catch(e){if(t===token)status.textContent='Chargement impossible : '+e.message;}}
+async function loadSets(){
+if(live){liveSearch.hidden=true;liveTitle.textContent='Catalogue Live';liveCount.textContent=''}
+extensionBack.hidden=true;nav.replaceChildren();logo.replaceChildren();filter.hidden=true;set.hidden=true;searchRow.hidden=true;refreshGlobal();const t=++token;activeSheet?.close();summary.textContent='';set.replaceChildren();grid.replaceChildren();cards=[];candidates=[];candidateSection.replaceChildren();status.textContent='Chargement…';try{const [list,cat]=await Promise.all([LivingDexTCGCatalog.sets(collection,lang.value,live),fetch('data/tcg-sets.json').then(r=>{if(!r.ok)throw Error('Catalogue');return r.json()})]);if(t!==token)return;const names=new Map(cat.sets.map(s=>[s.id,s.localized[lang.value]?.name]));for(const s of list.filter(s=>s.localized))set.add(new Option((names.get(s.id)||s.id)+(live&&s.liveEligibility!=='verified'?' — à vérifier':''),s.id));catalogRows=list.filter(s=>s.localized);catalogMeta=new Map(cat.sets.map(s=>[s.id,s.localized[lang.value]]));era='';browse();if(!catalogRows.length)status.textContent='Aucune extension disponible dans cette langue.';}catch(e){if(t===token)status.textContent='Chargement impossible : '+e.message;}}
 button.onclick=()=>navigateModule(dialog.id);
 dialog.onEnter=()=>{backupMenu.open=false;window.scrollTo(0,0);loadSets();if(auto.checked&&localStorage.getItem(dirtyKey))queueSync();};lang.onchange=loadSets;set.onchange=loadCards;search.oninput=render;
 }
@@ -660,6 +726,47 @@ section.tcg-view .tcg-head summary,#pocketDialog .module-menu summary{border-col
 :root[data-spheria-theme=light] :is(.tcg-view .tcg-grid>button.era-card,#pocketDialog #pocketList button[data-pocket-series]):after{background:linear-gradient(100deg,#fff8,transparent 70%)}
 :root[data-spheria-theme=light] :is(.era-card,[data-pocket-series]):before{color:#167cff}
 :root[data-spheria-theme=light] :is(.tcg-view .tcg-body .tcg-stats,#pocketDialog.modulePage>h2){background:repeating-radial-gradient(circle at 90% 120%,transparent 0 16px,#ffffff20 17px 18px),linear-gradient(110deg,#01399d,#0570ed)}
+#tcg-live .tcg-body .tcg-stats{padding:24px 32% 24px 26px;background:linear-gradient(112deg,#061944,#0544bf 55%,#148dfd);border-radius:22px;color:white;isolation:isolate}
+#tcg-live .tcg-stats:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(125deg,#fff1 0 1px,transparent 1px 18px);mask-image:linear-gradient(90deg,transparent,#000)}
+#tcg-live .live-heading{display:grid;gap:5px}
+#tcg-live .live-heading small{font-weight:800;letter-spacing:2px;color:#90f5ff;font-size:11px}
+#tcg-live .live-heading strong{font-size:clamp(23px,3vw,34px);line-height:1.2}
+#tcg-live .live-heading span{font-size:14px;color:#e3faff}
+#tcg-live .live-heading svg{position:absolute;height:100%;width:35%;right:1%;top:0;z-index:-1}
+#tcg-live .tcg-stats p{margin:6px 0 0;font-size:14px;color:white}
+#tcg-live .tcg-controls:has(.live-search:not([hidden])){padding:0;background:none;border:none;display:grid;grid-template-columns:1fr 3fr;gap:10px}
+#tcg-live .tcg-controls :is(select,.live-search){min-width:0;width:100%;margin:0}
+#tcg-live .live-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#tcg-live .live-back{grid-column:1/-1;width:fit-content}
+#tcg-live .live-nav button:is(.era-card,.live-set){border:1px solid var(--edge);background:radial-gradient(ellipse at 85% 20%,color-mix(in srgb,var(--flash,#2387ff) 21%,transparent),transparent 80%),var(--panel);color:var(--text);border-radius:18px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:188px;gap:4px;padding:12px;text-align:center;transition:border-color .15s,transform .15s}
+#tcg-live .live-nav button:nth-child(4n+2){--flash:#9c69fc}
+#tcg-live .live-nav button:nth-child(4n+3){--flash:#09caba}
+#tcg-live .live-nav button:nth-child(4n){--flash:#ed8e31}
+#tcg-live .live-nav button:is(.era-card,.live-set):hover{border-color:var(--foil);transform:translateY(-2px)}
+#tcg-live .live-nav button.era-card:before{opacity:.07;right:calc(50% - 65px);width:130px}
+#tcg-live .live-nav button.era-card:after{content:none}
+#tcg-live .live-nav button.era-card :is(.album-mark,.album-mascot){position:static;width:92%;object-fit:contain;height:82px;z-index:0;order:1}
+#tcg-live .live-nav button.era-card .era-tag,#tcg-live .live-set small{order:0;position:static;align-self:start;margin:0;color:var(--foil);font-size:11px;letter-spacing:1px;font-weight:800;text-transform:uppercase}
+#tcg-live .live-nav button:is(.era-card,.live-set) strong{order:2;max-width:100%;font-size:16px;line-height:1.15;text-shadow:none;overflow-wrap:anywhere}
+#tcg-live .live-nav button:is(.era-card,.live-set) span:last-child{order:3;color:var(--hint);font-size:13px}
+#tcg-live .live-set:not(:has(img)) small{align-self:center;background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:9px;margin:6px;font-size:15px}
+@media(max-width:900px){#tcg-live .live-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ #tcg-live .live-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #tcg-live .tcg-body .tcg-stats{padding:17px 26% 17px 15px}
+ #tcg-live .live-heading svg{width:37%;right:-3%;top:-12%}
+ #tcg-live .live-heading small{font-size:9px}
+ #tcg-live .tcg-stats p,#tcg-live .live-heading span{font-size:12px}
+ #tcg-live .tcg-controls:has(.live-search:not([hidden])){grid-template-columns:36% 1fr;gap:6px}
+ #tcg-live .tcg-controls :is(select,.live-search){font-size:14px;padding:7px}
+ #tcg-live .live-nav button:is(.era-card,.live-set){padding:9px;min-height:150px}
+ #tcg-live .live-nav button.era-card :is(.album-mark,.album-mascot){height:62px}
+ #tcg-live .live-nav button:is(.era-card,.live-set) strong{font-size:14px}
+}
+#tcg-live .live-nav button.live-back{display:block;min-height:44px;padding:8px 14px;background:var(--panel);color:var(--foil);border:1px solid var(--edge);border-radius:12px}
+:root[data-spheria-theme] #tcg-live .live-nav button.era-card{background:radial-gradient(ellipse at 85% 20%,color-mix(in srgb,var(--flash,#2387ff) 21%,transparent),transparent 80%),var(--panel);color:var(--text)}
+#tcg-live .live-nav button.era-card:only-child{width:100%}
+#tcg-live .live-search::placeholder{color:var(--hint);opacity:1}
 `;document.head.append(style);
 })();
 (()=>{
