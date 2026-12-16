@@ -1,6 +1,7 @@
-// Packaging des boosters, effet d'ouverture et animation d'ajout des nouvelles cartes à la collection.
-// Visuels 100 % originaux (CSS/SVG) : aucun visuel officiel de booster n'est reproduit. Seules l'illustration
-// d'une carte de l'extension (déjà affichée par le jeu) et le logo de l'extension servent d'habillage.
+// Boosters, scène d'ouverture, révélation et rangement animé des nouvelles cartes dans la collection.
+// Visuels officiels des boosters : copie privée sur le serveur d'images de l'utilisateur (Tailscale), jamais dans le
+// dépôt ni chargée depuis un site tiers. Sans ce serveur, le booster est reconstitué en CSS (film métallisé froissé,
+// soudures crantées, illustration d'une carte de l'extension, logo de l'extension).
 // Toutes les animations sont passables et respectent « Passer les animations » et prefers-reduced-motion.
 
 const h = (tag, attrs = {}, ...kids) => {
@@ -16,10 +17,11 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 const markAdded = card => { if (card.classList.contains('added')) return; card.classList.add('added'); card.append(h('span', { class: 'added-tag' }, '✓ Ajoutée')); };
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Couleurs par ère (inspirées de l'époque, sans reprendre de visuel) ; légère variation par extension.
+// Couleurs de film par ère (inspirées de l'époque) ; légère variation de teinte par extension.
 const ERA = {
   wotc: ['#1f4fbf', '#f4c430', 'Wizards'], lc: ['#23307f', '#d9b44a', 'Legendary'], ecard: ['#0f6b5c', '#8fe3c4', 'e-Card'],
   ex: ['#8e1b2d', '#f5a524', 'EX'], dp: ['#262c6e', '#8fb4ff', 'Diamant & Perle'], bwxy: ['#1b2433', '#9fb6d8', 'Noir & Blanc · XY'],
@@ -27,19 +29,41 @@ const ERA = {
 };
 const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const eraLabel = profile => ERA[profile]?.[2] || '';
+const TIER_COLORS = { secret: ['#ffd75e', '#fff3c4', '#f5a524'], ultra: ['#ff5fa2', '#ffd1e6', '#b46bff'], holo: ['#8fd3ff', '#d9c2ff', '#ffffff'], '': ['#ffffff', '#cfe6ff', '#9fd0ff'] };
 
-// Bord déchiré commun à la bande supérieure et au corps du booster (dents régulières, légèrement aléatoires).
-function tearEdge(seed, y = 13) {
-  const pts = [];
-  let r = hash(seed);
-  for (let x = 0; x <= 100; x += 5) { r = (r * 1103515245 + 12345) >>> 0; pts.push([x, y + ((x / 5) % 2 ? 1.6 : -1.2) + ((r % 100) / 100 - .5)]); }
+// --- Géométrie du booster : soudures crantées en haut et en bas, ligne de déchirure sous la soudure du haut ---
+const TEAR_Y = 9.6;
+function teeth(y, dir) { const pts = []; for (let x = 0; x <= 100; x += 2.5) pts.push([x, y + ((x / 2.5) % 2 ? dir * 1.1 : 0)]); return pts; }
+function tearEdge(seed) {
+  const pts = []; let r = hash(seed);
+  for (let x = 0; x <= 100; x += 4) { r = (r * 1103515245 + 12345) >>> 0; pts.push([x, TEAR_Y + ((x / 4) % 2 ? .7 : -.5) + ((r % 100) / 100 - .5) * .9]); }
   return pts;
 }
 const poly = pts => `polygon(${pts.map(([x, y]) => `${x}% ${y.toFixed(2)}%`).join(',')})`;
+const OUTLINE = poly([...teeth(0, 1), ...teeth(100, -1).reverse()]);
 
-// Rang des raretés pour choisir les Pokémon mis en avant sur le packaging.
+// Texture de film froissé, calculée une fois (canvas) : plis verticaux près des soudures, quelques plis obliques, grain.
+let crinkleUrl = null;
+function crinkle() {
+  if (crinkleUrl !== null) return crinkleUrl;
+  try {
+    const W = 180, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+    let r = 12345; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) % 10000) / 10000;
+    const line = (x1, y1, x2, y2, light, a) => { g.strokeStyle = light ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    for (const [y0, y1] of [[H * .1, H * .2], [H * .82, H * .91]]) for (let i = 0; i < 34; i++) { const x = rnd() * W, len = (y1 - y0) * (.4 + rnd() * .6), y = y0 + rnd() * (y1 - y0 - len) , k = (rnd() - .5) * 6; line(x, y, x + k, y + len, true, .35); line(x + 1, y, x + k + 1, y + len, false, .3); }
+    for (let i = 0; i < 7; i++) { const x = rnd() * W, y = H * (.25 + rnd() * .5), dx = (rnd() - .5) * W * .8, dy = (rnd() - .5) * H * .25; line(x, y, x + dx, y + dy, true, .18); line(x + 1, y + 1, x + dx + 1, y + dy + 1, false, .14); }
+    const img = g.getImageData(0, 0, W, H); for (let i = 0; i < img.data.length; i += 4) { const n = (rnd() - .5) * 18; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
+    crinkleUrl = c.toDataURL('image/png');
+  } catch { crinkleUrl = ''; }
+  return crinkleUrl;
+}
+
+// Rang des raretés pour choisir les Pokémon mis en avant sur le booster ; les illustrations pleine carte d'abord.
 const ART_RANK = [[/Special illustration/i, 9], [/^Illustration rare/i, 8], [/Hyper|Secret|Gold|Rainbow/i, 6], [/Ultra|VMAX|VSTAR|EX|GX|LV\.X|LEGEND|PRIME|Star|Holo Rare V|ex$/i, 5], [/Holo|Double/i, 4], [/Rare/i, 2]];
 const artRank = r => (ART_RANK.find(([re]) => re.test(r || '')) || [null, 0])[1];
+const FULL_ART = /Special illustration|Illustration rare|Ultra Rare|Hyper|Secret|Rainbow|Gold|Full/i;
+export const isFullArt = rarity => FULL_ART.test(rarity || '');
 
 /** Choisit jusqu'à `max` cartes Pokémon illustrées, les plus marquantes de l'extension, sans doublon de Pokémon. */
 export function featuredCards(set, max = 3) {
@@ -50,73 +74,201 @@ export function featuredCards(set, max = 3) {
   return out;
 }
 
+// --- Visuels officiels sur le serveur d'images privé (même réglage que le module Cartes, jamais d'adresse publique) ---
+const PRIVATE_KEY = 'pokespheria.regionalServer.v1';
+export function privateServer() {
+  try {
+    const u = new URL(localStorage.getItem(PRIVATE_KEY) || '');
+    return u.protocol === 'https:' && /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(u.hostname) && !u.username && !u.password && !u.port && u.pathname === '/' && !u.search && !u.hash ? u.origin : '';
+  } catch { return ''; }
+}
+/** Adresse d'une image copiée sur le serveur privé (chemin relatif à /images/tcg/, sans extension), ou null. */
+export function privateImage(path, base = privateServer()) {
+  if (!base || !/^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+){0,2}$/.test(path) || path.split('/').some(x => x === '..' || x === '.')) return null;
+  return `${base}/images/tcg/${path.split('/').map(encodeURIComponent).join('/')}.webp`;
+}
+const probe = url => new Promise(res => { if (!url) return res(false); const i = new Image(); const t = setTimeout(() => { i.src = ''; res(false); }, 2500); i.onload = () => { clearTimeout(t); res(i.naturalWidth > 0); }; i.onerror = () => { clearTimeout(t); res(false); }; i.src = url; });
+const officialCache = new Map();
 /**
- * Booster original : ruban crénelé, film métallisé coloré selon l'ère, logo de l'extension, fenêtre d'illustration.
- * @param {{setId:string,title:string,logo?:string|null,art?:string|null,profile?:string,packSize?:number,size?:'lg'|'sm'}} o
+ * Visuels officiels d'une extension copiés sur le serveur privé (liste `packs` du manifeste pokepedia-visuals.json).
+ * Vide hors Tailscale ou si les fichiers n'y sont pas : le jeu ne charge jamais ces images depuis un site tiers.
+ * @returns {Promise<{url:string,label:string}[]>}
  */
-export function packEl(o) {
-  const [a, b] = ERA[o.profile] || ['#1f4fbf', '#76cfff'];
-  const shift = (hash(o.setId) % 50) - 25;
-  const edge = tearEdge(o.setId);
-  const face = () => h('div', { class: 'pk-face' },
-    h('div', { class: 'pk-foil' }), h('div', { class: 'pk-crimp t' }),
-    h('div', { class: 'pk-head' }, o.logo ? h('img', { class: 'pk-logo', src: o.logo, alt: '', onerror: e => { e.target.replaceWith(h('b', { class: 'pk-name' }, o.title)); } }) : h('b', { class: 'pk-name' }, o.title)),
-    h('div', { class: 'pk-window' }, o.art ? h('div', { class: 'pk-art', style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' })),
-    h('div', { class: 'pk-band' }, h('span', {}, 'BOOSTER'), h('small', {}, [o.packSize ? `${o.packSize} cartes` : null, eraLabel(o.profile)].filter(Boolean).join(' · '))),
-    h('div', { class: 'pk-crimp b' }));
-  const strip = h('div', { class: 'pk-part pk-strip', style: `clip-path:${poly([[0, 0], [100, 0], ...edge.slice().reverse()])}` }, face());
-  const rest = h('div', { class: 'pk-part pk-rest', style: `clip-path:${poly([...edge, [100, 100], [0, 100]])}` }, face());
-  return h('div', { class: `pk ${o.size || 'lg'}`, style: `--pa:${a};--pb:${b};--shift:${shift}deg`, 'data-set': o.setId },
-    rest, strip, h('div', { class: 'pk-tearline', style: `top:${edge[0][1]}%` }), h('div', { class: 'pk-gloss' }));
+export function officialPackArts(setId, packs = []) {
+  if (!packs.length || !privateServer()) return Promise.resolve([]);
+  if (!officialCache.has(setId)) officialCache.set(setId, (async () => {
+    const list = packs.map((p, i) => ({ url: privateImage(`boosters/${setId}/${i + 1}`), label: p.label || '' })).filter(x => x.url);
+    return list.length && await probe(list[0].url) ? list : [];
+  })());
+  return officialCache.get(setId);
+}
+
+/** Inclinaison et reflet qui suivent le pointeur (souris ou doigt). */
+export function attachTilt(pk) {
+  const set = (x, y) => { pk.style.setProperty('--rx', `${((.5 - y) * 16).toFixed(2)}deg`); pk.style.setProperty('--ry', `${((x - .5) * 22).toFixed(2)}deg`); pk.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`); pk.style.setProperty('--my', `${(y * 100).toFixed(1)}%`); };
+  pk.addEventListener('pointermove', e => { const r = pk.getBoundingClientRect(); if (!r.width) return; pk.classList.add('tilting'); set(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); });
+  pk.addEventListener('pointerleave', () => { pk.classList.remove('tilting'); for (const k of ['--rx', '--ry', '--mx', '--my']) pk.style.removeProperty(k); });
+  return pk;
 }
 
 /**
- * Scène d'ouverture plein écran. L'utilisateur déchire le haut du booster (glisser, toucher, Entrée ou bouton) ;
- * « Passer » termine immédiatement. Les cartes sont déjà tirées et sauvegardées avant cette scène.
+ * Booster réaliste. `official` : visuel officiel privé (remplace la reconstitution) ; sinon illustration `art`
+ * (`artFull` : illustration pleine carte, sinon cadrage sur la zone d'illustration) et logo de l'extension.
+ * @param {{setId:string,title:string,logo?:string|null,art?:string|null,artFull?:boolean,official?:string|null,profile?:string,packSize?:number,size?:'lg'|'md'|'sm',tilt?:boolean}} o
+ */
+export function packEl(o) {
+  const [a, b] = ERA[o.profile] || ['#1f4fbf', '#76cfff'];
+  const shift = (hash(o.setId) % 40) - 20;
+  const edge = tearEdge(o.setId);
+  const tex = crinkle();
+  const face = () => h('div', { class: `pk-face${o.official ? ' official' : ''}` },
+    h('div', { class: 'pk-film' }),
+    o.official ? h('img', { class: 'pk-official', src: o.official, alt: '', draggable: 'false' }) : [
+      o.art && !o.artFull ? h('div', { class: 'pk-art-blur', style: `background-image:url("${encodeURI(o.art)}")` }) : null,
+      o.art ? h('div', { class: `pk-art ${o.artFull ? 'full' : 'win'}`, style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' }),
+      h('div', { class: 'pk-vignette' }),
+      h('div', { class: 'pk-head' }, o.logo ? h('img', { class: 'pk-logo', src: o.logo, alt: '', draggable: 'false', onerror: e => { e.target.replaceWith(h('b', { class: 'pk-name' }, o.title)); } }) : h('b', { class: 'pk-name' }, o.title)),
+      h('div', { class: 'pk-foot' }, h('span', {}, o.packSize ? `${o.packSize} cartes de jeu` : 'Booster'), h('small', {}, eraLabel(o.profile) || 'JCC')),
+      h('div', { class: 'pk-seal t' }), h('div', { class: 'pk-seal b' }),
+    ],
+    tex ? h('div', { class: 'pk-crinkle', style: `background-image:url(${tex})` }) : null,
+    h('div', { class: 'pk-edge' }));
+  const top = teeth(0, 1), bottom = teeth(100, -1);
+  const strip = h('div', { class: 'pk-part pk-strip', style: `clip-path:${poly([...top, ...edge.slice().reverse()])}` }, face());
+  const rest = h('div', { class: 'pk-part pk-rest', style: `clip-path:${poly([...edge, ...bottom.reverse()])}` }, face());
+  const pk = h('div', { class: `pk ${o.size || 'lg'}`, style: `--pa:${a};--pb:${b};--shift:${shift}deg`, 'data-set': o.setId },
+    h('div', { class: 'pk-body' }, rest, strip, h('div', { class: 'pk-shine', style: `clip-path:${OUTLINE}` }), h('div', { class: 'pk-tearline', style: `top:${edge[0][1]}%` })));
+  if (o.tilt) attachTilt(pk);
+  return pk;
+}
+
+// --- Éclats (particules DOM animées) ---
+export function burst(x, y, { count = 24, colors = TIER_COLORS[''], spread = 160, size = 8, duration = 900, shapes = ['dot', 'foil'] } = {}) {
+  if (reducedMotion()) return;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2, dist = spread * (.35 + Math.random() * .65), s = size * (.5 + Math.random());
+    const p = h('i', { class: `spark ${shapes[i % shapes.length]}`, style: `left:${x}px;top:${y}px;width:${s}px;height:${s * (shapes[i % shapes.length] === 'foil' ? 1.8 : 1)}px;background:${colors[i % colors.length]}` });
+    document.body.append(p);
+    p.animate([
+      { transform: 'translate(-50%,-50%) rotate(0) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px),calc(-50% + ${Math.sin(ang) * dist + spread * .35}px)) rotate(${(Math.random() - .5) * 720}deg) scale(.4)`, opacity: 0 },
+    ], { duration: duration * (.7 + Math.random() * .5), easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' }).finished.then(() => p.remove(), () => p.remove());
+  }
+}
+
+/**
+ * Scène d'ouverture plein écran. Un clic (ou toucher) sur le booster le déchire ; glisser le long du haut aussi.
+ * « Passer » ou Échap termine immédiatement. Les cartes sont déjà tirées et sauvegardées avant cette scène.
+ * `tier` (meilleure rareté obtenue) colore la lumière et fait vibrer le booster pour les cartes d'exception.
  * @returns {Promise<void>}
  */
-export function playOpening({ pack, count = 1, skip = false }) {
+export function playOpening({ pack, count = 1, skip = false, tier = '' }) {
   if (skip || reducedMotion()) return Promise.resolve();
   return new Promise(resolve => {
     let done = false, torn = false;
+    const fromRect = pack.getBoundingClientRect();
     const big = pack.cloneNode(true);
-    big.classList.remove('sm'); big.classList.add('lg', 'pk-live');
-    big.tabIndex = 0; big.setAttribute('role', 'button'); big.setAttribute('aria-label', 'Déchirer le haut du booster');
-    const ghosts = Array.from({ length: Math.min(count, 6) - 1 }, (_, i) => { const g = pack.cloneNode(true); g.classList.remove('sm'); g.classList.add('lg', 'pk-ghost'); g.style.setProperty('--i', i + 1); return g; });
-    const cards = h('div', { class: 'op-cards' }, Array.from({ length: 5 }, (_, i) => h('div', { class: 'op-back', style: `--i:${i}` })));
-    const burst = h('div', { class: 'op-burst' });
-    const stage = h('div', { class: 'op-stage' }, ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big), burst,
+    big.className = big.className.replace(/\b(sm|md|lg)\b/g, '').trim() + ' lg pk-live';
+    big.style.viewTransitionName = 'none';
+    big.tabIndex = 0; big.setAttribute('role', 'button'); big.setAttribute('aria-label', 'Déchirer le booster');
+    attachTilt(big);
+    if (tier === 'ultra' || tier === 'secret') big.classList.add('charged');
+    const ghosts = Array.from({ length: Math.min(count, 6) - 1 }, (_, i) => { const g = pack.cloneNode(true); g.className = 'pk lg pk-ghost'; g.style.viewTransitionName = 'none'; g.style.setProperty('--i', i + 1); return g; });
+    const cards = h('div', { class: 'op-cards' }, Array.from({ length: 5 }, (_, i) => h('div', { class: 'cback', style: `--i:${i}` })));
+    const glow = h('div', { class: 'op-glow' });
+    const stage = h('div', { class: `op-stage tier-${tier || 'base'}` }, h('div', { class: 'op-rays' }), ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big, glow),
       count > 1 ? h('span', { class: 'op-count' }, `×${count}`) : null);
-    const hint = h('p', { class: 'op-hint' }, count > 1 ? `Déchirez le haut du booster pour ouvrir les ${count} boosters` : 'Glissez le long du haut du booster pour le déchirer, ou touchez-le');
-    const tearBtn = h('button', { class: 'cta alt', onclick: () => tear() }, 'Déchirer');
-    const skipBtn = h('button', { class: 'icon-btn', onclick: () => finish() }, 'Passer');
-    const ov = h('div', { class: 'op-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ouverture du booster' }, stage, hint, h('div', { class: 'row op-actions' }, tearBtn, skipBtn));
+    const hint = h('p', { class: 'op-hint' }, count > 1 ? `Touchez le booster pour ouvrir les ${count} boosters` : 'Touchez le booster pour le déchirer, ou glissez le long du haut');
+    const skipBtn = h('button', { class: 'op-skip', onclick: () => finish() }, 'Passer');
+    const ov = h('div', { class: 'op-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ouverture du booster' }, stage, hint, skipBtn);
     document.body.append(ov);
+    pack.classList.add('pk-away');
+    // Le booster quitte sa place et vient au centre de l'écran (transition FLIP).
+    const to = big.getBoundingClientRect();
+    if (fromRect.width && to.width) big.animate([{ transform: `translate(${fromRect.left - to.left + (fromRect.width - to.width) / 2}px,${fromRect.top - to.top + (fromRect.height - to.height) / 2}px) scale(${fromRect.width / to.width})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
     requestAnimationFrame(() => ov.classList.add('in'));
     big.focus({ preventScroll: true });
-    const finish = () => { if (done) return; done = true; removeEventListener('keydown', onKey); ov.classList.add('out'); setTimeout(() => { ov.remove(); resolve(); }, 220); };
+    const finish = () => { if (done) return; done = true; removeEventListener('keydown', onKey); ov.classList.add('out'); setTimeout(() => { ov.remove(); pack.classList.remove('pk-away'); resolve(); }, 240); };
     const onKey = e => { if (e.key === 'Escape') finish(); else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === big) { e.preventDefault(); tear(); } };
     addEventListener('keydown', onKey);
-    // Geste : glisser horizontalement sur le haut du booster ; la ligne de déchirure suit le doigt.
+    // Geste : glisser horizontalement le long du haut ; la ligne de déchirure suit le doigt. Un simple toucher déchire aussi.
     let start = null;
     big.addEventListener('pointerdown', e => { if (torn) return; start = { x: e.clientX, y: e.clientY, w: big.getBoundingClientRect().width }; big.setPointerCapture?.(e.pointerId); });
     big.addEventListener('pointermove', e => { if (!start || torn) return; const p = Math.min(1, Math.abs(e.clientX - start.x) / start.w); big.style.setProperty('--tear', p.toFixed(3)); if (p > .55) tear(); });
-    big.addEventListener('pointerup', e => { if (!start || torn) return; const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y); start = null; if (moved < 8) tear(); else big.style.setProperty('--tear', '0'); });
+    big.addEventListener('pointerup', e => { if (!start || torn) return; const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y); start = null; if (moved < 10) tear(); else big.style.setProperty('--tear', '0'); });
     big.addEventListener('pointercancel', () => { start = null; big.style.setProperty('--tear', '0'); });
     async function tear() {
       if (torn || done) return; torn = true;
-      tearBtn.disabled = true; hint.textContent = count > 1 ? `Ouverture de ${count} boosters…` : 'Ouverture…';
+      hint.textContent = count > 1 ? `Ouverture de ${count} boosters…` : 'Ouverture…';
+      big.classList.remove('charged');
       big.style.setProperty('--tear', '1');
-      stage.classList.add('torn'); await wait(420);
-      stage.classList.add('burst'); await wait(380);
-      stage.classList.add('rise'); await wait(count > 1 ? 900 : 780);
+      const r = big.getBoundingClientRect();
+      stage.classList.add('torn');
+      const colors = TIER_COLORS[tier] || TIER_COLORS[''];
+      burst(r.left + r.width / 2, r.top + r.height * TEAR_Y / 100, { count: 28, colors: [getComputedStyle(big).getPropertyValue('--pa').trim() || '#fff', '#ffffff', '#c9d6e6', ...colors], spread: r.width * .9, size: 7 });
+      await wait(380);
+      stage.classList.add('glow'); await wait(420);
+      stage.classList.add('rise');
+      if (tier === 'ultra' || tier === 'secret') burst(r.left + r.width / 2, r.top + r.height * .25, { count: 40, colors, spread: r.width * 1.3, size: 9, duration: 1300 });
+      await wait(count > 1 ? 1000 : 880);
       finish();
     }
   });
 }
 
 /**
- * Animation de fin d'ouverture : chaque nouvelle carte visible s'envole vers la collection, le compteur et la
+ * Révélation carte par carte d'un booster : une pile face cachée ; un clic retourne la carte du dessus,
+ * le suivant la range dans la rangée des cartes vues. Les cartes d'exception s'annoncent (lueur, tremblement, éclats).
+ * @param {{cards:{el:()=>HTMLElement,tier:string,isNew:boolean}[], onDone:()=>void}} o
+ */
+export function revealStack({ cards, onDone }) {
+  let i = 0, faceUp = false, busy = false;
+  const top = h('div', { class: 'rv-top', role: 'button', tabindex: '0', 'aria-label': 'Retourner la carte' });
+  const pile = h('div', { class: 'rv-pile' }, Array.from({ length: Math.min(4, cards.length) }, (_, k) => h('div', { class: 'cback', style: `--i:${k}` })));
+  const spread = h('div', { class: 'rv-spread', 'aria-label': 'Cartes révélées' });
+  const counter = h('p', { class: 'note rv-count' });
+  const stage = h('div', { class: 'stage rv' }, h('div', { class: 'rv-table' }, pile, top), counter, spread);
+  const showBack = () => {
+    const c = cards[i];
+    top.replaceChildren(h('div', { class: `cback rv-back ${c.tier ? `pre-${c.tier}` : ''}` }));
+    top.setAttribute('aria-label', `Retourner la carte ${i + 1} sur ${cards.length}`);
+    counter.textContent = `Carte ${i + 1} / ${cards.length} — touchez pour retourner`;
+    const left = cards.length - i - 1; for (const [k, b] of [...pile.children].entries()) b.hidden = k >= left;
+  };
+  const flip = async () => {
+    const c = cards[i];
+    if (c.tier === 'ultra' || c.tier === 'secret') { top.firstChild?.classList.add('shake'); await wait(reducedMotion() ? 0 : 520); }
+    const el = c.el(); el.classList.add('rv-face'); el.tabIndex = -1;
+    top.replaceChildren(el);
+    if (c.tier) { const r = top.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { count: c.tier === 'holo' ? 16 : 34, colors: TIER_COLORS[c.tier], spread: r.width * (c.tier === 'holo' ? .9 : 1.4), size: c.tier === 'holo' ? 6 : 9 }); }
+    counter.textContent = `Carte ${i + 1} / ${cards.length} — touchez pour continuer`;
+    faceUp = true;
+  };
+  const stash = async () => {
+    const el = top.firstChild; const slot = h('div', { class: 'rv-mini' });
+    spread.append(slot);
+    if (!reducedMotion() && el) {
+      const from = el.getBoundingClientRect(), to = slot.getBoundingClientRect();
+      const ghost = el.cloneNode(true); Object.assign(ghost.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 40, pointerEvents: 'none' });
+      document.body.append(ghost); top.replaceChildren();
+      await ghost.animate([{ transform: 'none' }, { transform: `translate(${to.left - from.left}px,${to.top - from.top}px) scale(${to.width / from.width})` }], { duration: 380, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+      ghost.remove();
+    }
+    if (el) { el.classList.remove('rv-face', 'reveal'); slot.append(el); }
+    faceUp = false; i++;
+    if (i >= cards.length) { onDone(); return; }
+    showBack();
+  };
+  const step = async () => { if (busy) return; busy = true; try { if (faceUp) await stash(); else await flip(); } finally { busy = false; } };
+  top.addEventListener('click', step);
+  top.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+  showBack();
+  queueMicrotask(() => top.focus({ preventScroll: true }));
+  return stage;
+}
+
+/**
+ * Animation de fin d'ouverture : chaque nouvelle carte visible s'envole vers le classeur, le compteur et la
  * progression de l'extension avancent. Les cartes hors écran sont comptées sans animation.
  * @param {{dock:HTMLElement, cards:HTMLElement[], before:number, after:number, total:number, skip?:boolean}} o
  */
@@ -129,7 +281,7 @@ export async function animateCollectionAdd({ dock, cards, before, after, total, 
   };
   const finalize = () => { show(after, cards.length); for (const c of cards) markAdded(c); dock.classList.add('done'); };
   show(before, 0);
-  if (skip || reducedMotion() || !cards.length) { finalize(); return; }
+  if (skip || reducedMotion() || !cards.length) { finalize(); return false; }
   let stop = false;
   const skipBtn = dock.querySelector('.dock-skip');
   if (skipBtn) { skipBtn.hidden = false; skipBtn.onclick = () => { stop = true; }; }
@@ -144,7 +296,7 @@ export async function animateCollectionAdd({ dock, cards, before, after, total, 
     const from = card.getBoundingClientRect(), to = dock.querySelector('.dock-icon').getBoundingClientRect();
     const ghost = card.cloneNode(true);
     ghost.classList.add('fly'); ghost.removeAttribute('aria-label');
-    Object.assign(ghost.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 60, pointerEvents: 'none' });
+    Object.assign(ghost.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 60, pointerEvents: 'none', animation: 'none' });
     document.body.append(ghost);
     card.classList.add('lifting');
     const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
@@ -165,6 +317,7 @@ export async function animateCollectionAdd({ dock, cards, before, after, total, 
   await Promise.all(flights);
   if (skipBtn) skipBtn.hidden = true;
   finalize();
+  return !stop;
 }
 
 /** Bandeau « collection » de l'écran de fin, cible des cartes qui s'envolent. */
@@ -174,4 +327,51 @@ export function collectionDock({ title, href }) {
       h('span', { class: 'binder', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'dock-plus' }, '+0')),
     h('div', { class: 'dock-info' }, h('strong', {}, `Collection · ${title}`), h('div', { class: 'progress dock-bar' }, h('i')), h('small', { class: 'dock-count' })),
     h('button', { class: 'icon-btn dock-skip', hidden: true }, 'Passer'));
+}
+
+/**
+ * Rangement : chaque nouvelle carte part de la pile et se place à son emplacement (numéro) dans la grille de la
+ * collection ; l'emplacement vide se remplit, s'illumine, et la progression avance.
+ * @param {{slots:{el:HTMLElement,tier:string}[], pileCard:(i:number)=>HTMLElement, bar:HTMLElement, before:number, total:number, skip?:boolean}} o
+ */
+export async function placeInCollection({ slots, pileCard, bar, before, total, skip = false }) {
+  const prog = bar.querySelector('.progress i'), label = bar.querySelector('.place-count'), skipBtn = bar.querySelector('.place-skip');
+  const pile = bar.querySelector('.place-pile');
+  const show = n => { prog.style.width = `${(100 * (before + n) / Math.max(1, total)).toFixed(1)}%`; label.textContent = `${n} / ${slots.length} nouvelles cartes rangées · ${before + n} / ${total}`; };
+  const land = s => { s.el.classList.remove('missing', 'pending'); s.el.classList.add('placed'); if (s.tier) s.el.classList.add(`glow-${s.tier}`); };
+  const finalize = () => { for (const s of slots) land(s); show(slots.length); bar.classList.add('done'); if (skipBtn) skipBtn.hidden = true; pile.replaceChildren(); };
+  show(0);
+  if (skip || reducedMotion() || !slots.length) { finalize(); return; }
+  let stop = false;
+  if (skipBtn) skipBtn.onclick = () => { stop = true; };
+  const n = slots.length;
+  const step = Math.max(110, Math.min(420, 4200 / n)), dur = n > 30 ? 520 : 680;
+  const flights = [];
+  await wait(350);
+  for (let k = 0; k < n && !stop; k++) {
+    const s = slots[k];
+    const r0 = s.el.getBoundingClientRect();
+    if (r0.top < 90 || r0.bottom > innerHeight - 150) { s.el.scrollIntoView({ block: 'center', behavior: n > 30 ? 'auto' : 'smooth' }); await wait(n > 30 ? 40 : 320); }
+    pile.replaceChildren(pileCard(k + 1 < n ? k + 1 : k));
+    pile.classList.remove('deal'); void pile.offsetWidth; pile.classList.add('deal');
+    const from = pile.getBoundingClientRect(), to = s.el.getBoundingClientRect();
+    const ghost = pileCard(k); ghost.classList.add('fly', 'placing-card');
+    Object.assign(ghost.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 60, pointerEvents: 'none' });
+    document.body.append(ghost);
+    s.el.classList.add('target');
+    const sx = to.width / Math.max(1, from.width), dx = to.left - from.left, dy = to.top - from.top;
+    const anim = ghost.animate([
+      { transform: 'translate(0,0) rotate(0) scale(1)', transformOrigin: '0 0' },
+      { transform: `translate(${dx * .5}px,${dy * .5 - 60}px) rotate(${k % 2 ? 8 : -8}deg) scale(${(1 + sx) / 2 * 1.15})`, transformOrigin: '0 0', offset: .55 },
+      { transform: `translate(${dx}px,${dy}px) rotate(0) scale(${sx})`, transformOrigin: '0 0' },
+    ], { duration: dur, easing: 'cubic-bezier(.5,.05,.3,1)', fill: 'forwards' });
+    flights.push(anim.finished.then(() => {
+      ghost.remove(); s.el.classList.remove('target'); land(s);
+      const r = s.el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { count: s.tier ? 18 : 8, colors: TIER_COLORS[s.tier] || TIER_COLORS[''], spread: r.width * .8, size: 6, duration: 700 });
+      show(slots.filter(x => x.el.classList.contains('placed')).length);
+    }).catch(() => ghost.remove()));
+    await wait(step);
+  }
+  await Promise.all(flights);
+  finalize();
 }
