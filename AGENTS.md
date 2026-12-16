@@ -222,3 +222,5 @@ Thèmes rouge et blanc ou rouge et noir, compteur des espèces complètes, grill
 
 PS-POCKET · 2026-12-16 · Utilisateur, poursuite de la refonte · validation graphique attendue.
 TCG Pocket, bandeau bleu et cartes SVG originales intégrées, séries A/B/C et groupe spécial, sauvegardes repliables, logos existants avec codes en repli. Tests Chromium pocket-design (catalogue simulé puis 28 extensions de dist/sets.json de flibustier/pokemon-tcg-pocket-database), pocket-odds et module-navigation, de 320 à 1440 px. Aucun changement de stockage ni de probabilités. Contrôler la CI et les vues avant publication.
+
+PS-POCKET · 2026-12-16 · Validation utilisateur et fusion #55 (43cff3b). Initiative de correction du test mobile suite au run 49919563157. Déplier Sauvegardes avant de tester le téléchargement, puis vérifier export et réimportation comme auparavant. Aucun changement de déclencheur ni de condition de publication. Vérifier le nouveau run global et la publication Cloudflare.

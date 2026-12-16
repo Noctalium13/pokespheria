@@ -287,6 +287,7 @@ jobs:
           await page.locator('#pocketList [data-pocket-set]').first().click();
           await page.waitForSelector('#pocketList button[aria-label="Ajouter Bulbizarre"]');
           assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('livingDex.pocket.v1'))['A1:1'])===2,'Pocket persistence');
+          await page.locator('#pocketDialog .pk-tools > summary').click();
           const pocketDownload=page.waitForEvent('download');
           await page.locator('#pocketExport').click();
           const pocketBackup=JSON.parse(fs.readFileSync(await (await pocketDownload).path(),'utf8'));
