@@ -2,8 +2,10 @@
 // Usage : node tests/tcg-game/ui-journey.mjs [dossier-captures]
 // Vérifie : chargement sans erreur JS, ouverture d'un booster, révélation, résumé, collection, persistance,
 // reprise d'une ouverture interrompue, export/restauration, thème appliqué, absence de débordement horizontal,
-// packaging, scène d'ouverture (geste, toucher, Passer), animation d'ajout des nouvelles cartes à la collection,
-// réglage « Passer les animations » et absence de perte si la page est rechargée pendant la scène.
+// rayon de boosters (choix par clic sur le booster), ouverture par clic sur le booster (sans bouton), scène
+// d'ouverture (geste, toucher, Passer), révélation carte par carte, envol vers le classeur, rangement animé des
+// nouvelles cartes à leur emplacement dans la collection, réglage « Passer les animations », absence de perte si la
+// page est rechargée pendant la scène, et aucune image chargée depuis Poképédia.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -26,6 +28,10 @@ try {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+    const external = [];
+    page.on('request', r => { if (/pokepedia\.fr/.test(r.url())) external.push(r.url()); });
+    // Les boosters flottent (animation continue) : on touche/clique au centre plutôt que d'attendre qu'ils s'arrêtent.
+    const press = async sel => { await page.waitForSelector(sel); await page.waitForFunction(() => !document.documentElement.classList.contains('vt-running')); await page.waitForTimeout(150); /* fin de la transition entre pages */ const b = await page.locator(sel).first().boundingBox(); if (device === 'mobile') await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
     const snap = async n => { if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${device}-${theme}-${n}.png`, fullPage: false }); } };
     const tag = `${device}/${theme}`;
     try {
@@ -37,12 +43,13 @@ try {
       await page.waitForSelector('a.tile[href="#/era/sv"]');
       await snap('2-eres');
       await page.click('a.tile[href="#/era/sv"]');
-      await page.waitForSelector('a.tile[href="#/set/sv03.5"] .pk');
+      await page.waitForSelector('a.shelf-item[href="#/set/sv03.5"] .pk');
       await snap('3-extensions');
-      await page.click('a.tile[href="#/set/sv03.5"]');
-      await page.waitForSelector('.pk-slot .pk');
+      await press('a.shelf-item[href="#/set/sv03.5"] .pk'); // choisir le booster en le touchant
+      await page.waitForSelector('.pk-slot > .pk');
+      assert.equal(await page.$('text=Ouvrir le booster'), null, `${tag} plus de bouton d’ouverture`);
       await snap('4-booster');
-      await page.click('text=Ouvrir le booster');
+      await press('.pk-slot > .pk'); // ouvrir en touchant le booster
       await page.waitForSelector('.op-ov.in .pk-live');
       // Les cartes sont tirées et sauvegardées avant la scène.
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs), 1, `${tag} tirage sauvegardé avant la scène`);
@@ -55,12 +62,14 @@ try {
         await page.mouse.up();
       }
       await page.waitForSelector('.op-stage.torn');
-      await page.waitForSelector('.stage .card', { timeout: 10000 });
+      await page.waitForSelector('.rv-top .cback', { timeout: 10000 });
       assert.equal(await page.$('.op-ov'), null, `${tag} scène fermée`);
-      await page.waitForFunction(() => { const i = document.querySelector('.stage .card img'); return !i || i.complete; }, null, { timeout: 10000 }).catch(() => {});
+      await press('.rv-top'); // retourner la première carte
+      await page.waitForSelector('.rv-top .card');
+      await page.waitForFunction(() => { const i = document.querySelector('.rv-top .card img'); return !i || i.complete; }, null, { timeout: 10000 }).catch(() => {});
       await page.waitForTimeout(600);
       await snap('5-revelation');
-      for (let i = 0; i < 12 && await page.$('.stage'); i++) { await page.click('text=Carte suivante'); await page.waitForTimeout(60); }
+      for (let i = 0; i < 80 && await page.$('.rv-top'); i++) { await page.click('.rv-top', { force: true }).catch(() => {}); await page.waitForTimeout(140); }
       await page.waitForSelector('text=Résumé de l’ouverture');
       assert.equal(await page.locator('.cards .card').count(), 10, `${tag} 10 cartes au résumé`);
       await page.waitForSelector('.dock.done', { timeout: 15000 });
@@ -70,14 +79,28 @@ try {
       assert.match(dock.count, /^\d+ \/ \d+ cartes différentes$/, `${tag} progression de l’extension`);
       assert.equal(dock.flying, 0, `${tag} aucune carte restée en vol`);
       await snap('6-resume');
+      // Puis le classeur s'ouvre : les nouvelles cartes se rangent à leur emplacement dans la collection.
+      await page.waitForSelector('.place-bar', { timeout: 8000 });
+      assert.match(await page.evaluate(() => location.hash), /^#\/collection\/sv03\.5$/, `${tag} collection ouverte pour le rangement`);
+      await page.waitForTimeout(900); await snap('6b-rangement');
+      await page.waitForSelector('.place-bar.done', { timeout: 20000 });
+      const placed = await page.evaluate(() => ({ placed: document.querySelectorAll('.cards .card.placed').length, pending: document.querySelectorAll('.cards .card.pending').length, label: document.querySelector('.place-count').textContent, flying: document.querySelectorAll('.card.fly').length }));
+      assert.ok(placed.placed > 0, `${tag} cartes rangées`);
+      assert.equal(placed.pending, 0, `${tag} aucun emplacement resté vide`);
+      assert.equal(placed.flying, 0, `${tag} aucune carte restée en vol (rangement)`);
+      assert.match(placed.label, new RegExp(`^${placed.placed} / ${placed.placed} nouvelles cartes rangées`), `${tag} compteur de rangement`);
+      await snap('6c-range');
       // Ouverture de 10 boosters sans animation pour peupler la collection.
-      await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pk-slot .pk');
-      await page.click('.seg button:text-is("10")'); await page.click('text=Ouvrir 10 boosters');
+      await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pk-slot > .pk');
+      await page.click('.seg button:text-is("10")');
+      assert.equal(await page.locator('.pk-stack .pk-back').count(), 3, `${tag} pile de boosters affichée`);
+      await press('.pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .op-count');
       assert.equal(await page.textContent('.op-count'), '×10', `${tag} pile de 10 boosters`);
-      await page.click('.op-actions >> text=Passer');
+      await page.click('.op-skip');
       await page.waitForSelector('text=10 boosters ouverts');
       await page.waitForSelector('.dock.done', { timeout: 15000 });
+      await page.waitForSelector('.place-bar.done', { timeout: 30000 });
       const packs = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(packs, 11, `${tag} 11 boosters enregistrés`);
       await page.goto(`${base}#/collection/sv01`); await page.waitForSelector('.cards .card');
@@ -94,23 +117,26 @@ try {
       const after = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(after, 12, `${tag} reprise appliquée exactement une fois`);
       // Rechargement pendant la scène : le booster est déjà compté, rien n'est perdu ni doublé.
-      await page.goto(`${base}#/set/sv02`); await page.waitForSelector('.pk-slot .pk');
-      await page.click('text=Ouvrir le booster'); await page.waitForSelector('.op-ov.in');
-      await page.reload(); await page.waitForSelector('.pk-slot .pk');
+      await page.goto(`${base}#/set/sv02`); await page.waitForSelector('.pk-slot > .pk');
+      await press('.pk-slot > .pk'); await page.waitForSelector('.op-ov.in');
+      await page.reload(); await page.waitForSelector('.pk-slot > .pk');
       const reloaded = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')));
       assert.equal(reloaded.stats.packs, 13, `${tag} booster conservé malgré le rechargement`);
       assert.equal(reloaded.inProgress, undefined, `${tag} aucune ouverture en suspens`);
       // « Passer les animations » : ni scène ni envol, état final immédiat.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.settings.skipAnimations = true; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
-      await page.goto(`${base}#/set/sv03`); await page.reload(); await page.waitForSelector('.pk-slot .pk');
-      await page.click('text=Ouvrir le booster');
+      await page.goto(`${base}#/set/sv03`); await page.reload(); await page.waitForSelector('.pk-slot > .pk');
+      await press('.pk-slot > .pk');
       await page.waitForSelector('.dock.done', { timeout: 5000 });
       assert.equal(await page.$('.op-ov'), null, `${tag} pas de scène quand les animations sont passées`);
+      await page.waitForTimeout(1200);
+      assert.equal(await page.evaluate(() => location.hash), '#/summary', `${tag} pas de rangement animé quand les animations sont passées`);
+      assert.deepEqual(external, [], `${tag} aucune image chargée depuis Poképédia`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, `${tag} débordement horizontal ${overflow}px`);
       assert.deepEqual(errors, [], `${tag} erreurs JS`);
       console.log(`OK ${tag}`);
-    } catch (e) { failures.push(`${tag}: ${e.message}`); console.log(`ÉCHEC ${tag}: ${e.message}`); }
+    } catch (e) { if (shots) await page.screenshot({ path: `${shots}/${device}-${theme}-ECHEC.png` }).catch(() => {}); failures.push(`${tag}: ${e.message}`); console.log(`ÉCHEC ${tag}: ${e.message.split("\n")[0]} @ ${page.url()} erreurs=${JSON.stringify(errors)}`); }
     await ctx.close();
   }
 } finally { await browser.close(); server.kill(); }
