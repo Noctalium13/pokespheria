@@ -56,7 +56,10 @@ try {
       // Les cartes sont tirées et sauvegardées avant la scène.
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs), 1, `${tag} tirage sauvegardé avant la scène`);
       await snap('4b-scene');
-      const box = await page.locator('.op-ov .pk-live').boundingBox();
+      // Attendre que le booster soit arrivé au centre (animations finies) avant de mesurer sa position pour le geste.
+      await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true })
+        .every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+      const box =await page.locator('.op-ov .pk-live').boundingBox();
       if (device === 'mobile') await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); // toucher le booster
       else { // geste : glisser le long du haut du booster
         await page.mouse.move(box.x + 10, box.y + box.height * .1); await page.mouse.down();
