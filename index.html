@@ -1402,17 +1402,17 @@ body.spheria-home[data-module] #spheriaLanding{
 #spheriaLanding .spheria-hero h1{margin:0;padding:0;line-height:1}
 #spheriaLanding .spheria-official-logo{display:block;width:clamp(210px,35dvh,350px);margin:auto;height:auto;mask-image:radial-gradient(ellipse 52% 56%,#000 85%,transparent);border-radius:0}
 .spheria-hero .sky-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#spheriaLanding .spheria-grid{grid-column:1/-1;margin:0;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr))}
-#spheriaLanding .spheria-grid button.spheria-ball-tile{
- --hue:var(--module-color);grid-column:auto;width:100%;min-width:0;min-height:0;margin:0;position:relative;
+#spheriaLanding .spheria-grid{grid-column:1/-1;margin:0;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#spheriaLanding .spheria-grid .spheria-ball-tile{
+ --hue:var(--module-color);text-decoration:none;box-sizing:border-box;grid-column:auto;width:100%;min-width:0;min-height:0;margin:0;position:relative;
  display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:5px;
  padding:14px 8px 18px;font:750 clamp(15px,1.3vw,18px)/1.22 system-ui;letter-spacing:-.35px;white-space:normal;
  border-radius:21px;border:1px solid color-mix(in srgb,var(--hue) 36%,var(--rim));box-shadow:0 4px 10px #02133009;
  color:var(--title);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--hue) 21%,transparent),transparent 68%),var(--plate);
  transition:transform .18s,border-color .18s
 }
-#spheriaLanding .spheria-grid button.spheria-ball-tile:before{display:none}
-#spheriaLanding .spheria-grid button.spheria-ball-tile:hover{transform:translateY(-3px);border-color:var(--hue)}
+#spheriaLanding .spheria-grid .spheria-ball-tile:before{display:none}
+#spheriaLanding .spheria-grid .spheria-ball-tile:hover{transform:translateY(-3px);border-color:var(--hue)}
 #spheriaLanding .spheria-grid svg{width:100%;height:clamp(82px,13dvh,132px);color:var(--hue);filter:drop-shadow(0 6px 5px #020e3026)}
 #spheriaLanding .spheria-grid strong{font:inherit;text-wrap:balance}
 #spheriaLanding .spheria-grid small{font:500 13px/1.35 system-ui;color:var(--detail);letter-spacing:0;text-wrap:balance}
@@ -1425,15 +1425,15 @@ body.spheria-home[data-module] #spheriaLanding{
  body.spheria-home[data-module] #spheriaLanding{grid-template-columns:1fr;gap:10px 8px;padding:2px 10px}
  #spheriaLanding .spheria-grid{grid-template-columns:1fr}
  #spheriaLanding .spheria-hero{border-radius:18px}
- #spheriaLanding .spheria-official-logo{width:clamp(128px,21dvh,190px)}
- #spheriaLanding .spheria-grid button.spheria-ball-tile{
+ #spheriaLanding .spheria-official-logo{width:clamp(128px,19dvh,190px)}
+ #spheriaLanding .spheria-grid .spheria-ball-tile{
   display:grid;grid-template-columns:22% 1fr 18px;gap:1px 9px;padding:6px 11px 6px 4px;text-align:left;
   background:linear-gradient(100deg,color-mix(in srgb,var(--hue) 19%,var(--plate)),var(--plate) 66%);border-radius:16px
  }
- #spheriaLanding .spheria-grid svg{height:clamp(52px,7dvh,68px);grid-row:1/3}
+ #spheriaLanding .spheria-grid svg{height:clamp(52px,6.6dvh,68px);grid-row:1/3}
  #spheriaLanding .spheria-grid strong{align-self:end;font-size:16px}
  #spheriaLanding .spheria-grid small{grid-column:2;align-self:start}
- #spheriaLanding .spheria-grid button:after{content:'';grid-column:3;grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);border:solid var(--detail);border-width:2px 2px 0 0}
+ #spheriaLanding .spheria-grid .spheria-ball-tile:after{content:'';grid-column:3;grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);border:solid var(--detail);border-width:2px 2px 0 0}
 }
 @media(max-height:500px) and (min-width:741px){
  #spheriaLanding .spheria-official-logo{width:130px}
@@ -1447,9 +1447,15 @@ body.spheria-home[data-module] #spheriaLanding{
 @media(max-height:680px) and (max-width:740px){
  #spheriaLanding .spheria-official-logo{width:110px}
  #spheriaLanding .spheria-grid svg{height:42px}
- #spheriaLanding .spheria-grid button.spheria-ball-tile{padding-block:4px}
+ #spheriaLanding .spheria-grid .spheria-ball-tile{padding-block:4px}
  #spheriaLanding .spheria-grid strong{font-size:14px}
  #spheriaLanding .spheria-grid small{font-size:11px}
+}
+
+#spheriaLanding .spheria-grid a:focus-visible{outline:3px solid var(--hue);outline-offset:2px}
+@media(min-width:741px) and (max-width:1000px) and (min-height:501px){
+ #spheriaLanding .spheria-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #spheriaLanding .spheria-official-logo{width:clamp(128px,23dvh,210px)}
 }
 body[data-module] #homeMenu{display:none!important}
 body[data-module] .app-bar #settingsOpen{
@@ -3619,5 +3625,18 @@ step('generation');
   b.innerHTML=`<svg viewBox="0 0 120 94" aria-hidden="true" stroke="#112043" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><g transform="rotate(-8 60 47)">${graphic}</g></svg><strong></strong><small></small>`;
   b.querySelector('strong').textContent=title;b.querySelector('small').textContent=detail;
  });
+ const game=document.createElement('a');
+ game.href='./tcg-game/';
+ game.className='spheria-ball-tile';
+ game.style.setProperty('--module-color','#e753a3');
+ game.innerHTML=`<svg viewBox="0 0 120 94" aria-hidden="true" stroke="#112043" stroke-linejoin="round" stroke-width="3.5">
+  <g transform="rotate(-10 60 47)">
+   <path d="M34 8h52v78H34z" fill="#ec509b"/>
+   <path d="M34 17h52v59H34z" fill="#8251df"/>
+   <path d="M36 64 84 26v14L36 74Z" fill="#ff91ce" stroke="none"/>
+   <path d="M60 25 66 40 80 46 66 52 60 67 54 52 40 46 54 40Z" fill="#ffdc60"/>
+  </g><path d="M96 10v16m-8-8h16M21 54v12m-6-6h12" stroke="#f4b530" stroke-linecap="round"/>
+ </svg><strong>Collection virtuelle</strong><small>Ouvrir des boosters</small>`;
+ home.querySelector('.spheria-grid').children[1].after(game);
 })();
 </script></body></html>

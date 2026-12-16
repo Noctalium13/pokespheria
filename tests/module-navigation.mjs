@@ -9,7 +9,8 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname;
-   if(url.origin==='http://localhost'&&/^\/(index.html|tcg-[\w-]+.js|assets\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
+   if(url.href==='http://localhost/tcg-game/')return r.fulfill({path:resolve('tcg-game/index.html')});
+   if(url.origin==='http://localhost'&&/^\/(index.html|tcg-[\w-]+.js|(?:assets|tcg-game|data\/tcg-game)\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
    return r.abort();
   });
   const click=selector=>page.locator(selector).click();
@@ -49,7 +50,7 @@ try{
    await click(dock+'[data-target='+target+']');await check(route);
    if(!route){
     await page.locator('.spheria-official-logo').evaluate(img=>img.decode());
-    assert.equal(await page.locator('.spheria-ball-tile svg').count(),5);
+    assert.equal(await page.locator('.spheria-ball-tile svg').count(),6);
     assert.equal(await page.locator('#homeMenu summary').count(),0);
    }
    await shot(route||'home');
@@ -71,6 +72,11 @@ try{
   await click('#close');assert.equal((await stored()).level,'55');
   await click(dock+'[data-target=cardsOpen]');await check('cartes');
   await page.goBack();await check('dex');
+  await click(dock+'[data-target=home]');await check('');
+  await page.getByRole('link',{name:/Collection virtuelle/}).click();
+  await page.waitForURL('http://localhost/tcg-game/');
+  await page.locator('#view a').first().waitFor();
+  await click('#back');await page.waitForSelector('#spheriaLanding a');
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }
 }finally{await browser.close()}
