@@ -25,7 +25,7 @@ ${chantier.objective}
 
 - Branche : \`${chantier.branch}\` (base ${chantier.base})
 - **Synchronisation Dev Center : ${chantier.syncStatus}**
-- Paquet à importer : \`data/tcg-game/devcenter/sync-bundle.json\` (régénéré par \`node scripts/tcg-game/devcenter-export.mjs\`)
+- ${chantier.syncStatus.startsWith('NON') ? 'Paquet à importer' : 'Paquet de synchronisation (archive)'} : \`data/tcg-game/devcenter/sync-bundle.json\` (régénéré par \`node scripts/tcg-game/devcenter-export.mjs\`)
 
 ## Arbre des phases
 
@@ -44,7 +44,11 @@ ${chantier.conflictRisks.map(r => `- \`${r.file}\` — risque ${r.risk} : ${r.no
 ${validation ? `- Validation du moteur : ${validation.totalPacks.toLocaleString('fr-FR')} boosters, ${validation.totalTests} tests, ${validation.flaggedTests} écart(s), ${validation.structuralErrors} erreur(s), verdict **${validation.verdict}**.` : '- Validation du moteur : non exécutée.'}
 ${coverage ? `- Couverture : ${coverage.totals.boosterSets} extensions jouables, ${coverage.totals.cards} cartes internationales, taux individuels ${JSON.stringify(coverage.totals.rates)}.` : ''}
 
-## Actions nécessitant une intervention humaine
+${chantier.deliveries?.length ? `## Livraisons (fusionnées dans main avec l’accord de l’utilisateur)
+
+${chantier.deliveries.map(d => `- PR #${d.pr} (${d.date}) — ${d.title}`).join('\n')}
+
+` : ''}## Actions nécessitant une intervention humaine
 
 ${chantier.humanTasks.map(t => `- ${t}`).join('\n')}
 
@@ -58,7 +62,7 @@ ${chantier.deferredIdeas.map(i => `- ${i.id} — ${i.title} : ${i.status}, ${i.r
 
 ## Commits de la branche
 
-${commits.length ? commits.map(c => `- ${c}`).join('\n') : '- (aucun au moment de la génération)'}
+${commits.length ? commits.map(c => `- ${c}`).join('\n') : chantier.branchCommits?.length ? `Branche \`${chantier.branch}\`, livrée par la PR #44 :\n\n${chantier.branchCommits.map(c => `- ${c}`).join('\n')}` : '- (aucun au moment de la génération)'}
 `;
 writeFileSync('docs/tcg-game/CHANTIER.md', md);
 console.log(`paquet Dev Center : ${chantier.phases.length} phases, ${backlog.length} actions de backlog, ${commits.length} commits`);
