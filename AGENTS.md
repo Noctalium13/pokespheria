@@ -205,3 +205,6 @@ Tests Chromium tests/collector-odds.mjs de 320 à 1440 px, navigation Cartes et 
 
 PS-OBJ · 2026-12-16 · Utilisateur · Refonte de l’Encyclopédie des objets, en attente de validation visuelle.
 Jaune et noir ou jaune et blanc. Générations illustrées, jaquettes, sélecteurs repliables, recherche et retour à la liste. Informations Pokémon réservées au Living Dex. Illustration du sac originale en SVG intégrée dans index.html. Réutilisation des visuels existants du module Lieux. Aucun changement de sauvegarde. Tests Chromium tests/objets.mjs réussis sur cette branche de 320 à 1440 px. La PR 49 basée sur main conserve aussi les bandeaux et raccourcis partagés. Validation graphique attendue avant publication.
+
+PS-JEUX · 2026-12-16 · Utilisateur · Refonte Jeux et consoles, en attente de validation graphique PC et mobile.
+Violet inspiré de la Master Ball, progression par onglet, région compacte sur mobile, filtres, statistiques et sauvegardes repliables. Jaquettes françaises existantes et pictogrammes SVG originaux intégrés dans index.html en repli des images distantes. Aucun changement de catalogue, de format de sauvegarde ou de synchronisation. Tests Chromium tests/jeux.mjs de 320 à 1440 px, état complet, accessoires, quantité, persistance, export et réimportation sur données locales. Vérifier CI et aperçus avant intégration sur main.
