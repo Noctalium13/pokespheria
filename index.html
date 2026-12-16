@@ -1333,6 +1333,69 @@ body[data-module] #pocketDialog.modulePage #pocketList button[data-pocket-series
 #pocketDialog #pocketList [data-pocket-set]:not(:has(img)) small{display:grid;place-items:center;min-width:50px;height:53px;color:white;font-size:16px;background:linear-gradient(145deg,#349cfc,#1342bf);border:2px solid #95d7ff;box-shadow:4px 3px 0 #67caff55;transform:rotate(-5deg);margin:2px 0 6px}
 #pocketDialog #pocketList [data-pocket-set]:nth-child(3n+2):not(:has(img)) small{background:linear-gradient(145deg,#9254ff,#4127b4);border-color:#c3b9ff}
 #pocketDialog #pocketList [data-pocket-set]:nth-child(3n):not(:has(img)) small{background:linear-gradient(145deg,#009ba3,#055d71);border-color:#92ebe6}
+#settingsCenter,#cloudDialog,#spheriaAppearance,#languageDialog{
+ --pref-bg:#f2f6fc;--pref-panel:white;--pref-ink:#10244a;--pref-note:#465e83;--pref-border:#cedbef;
+ box-sizing:border-box;border:1px solid var(--pref-border);border-radius:22px;box-shadow:0 20px 70px #0005;
+ background:var(--pref-bg);color:var(--pref-ink);padding:20px;max-width:calc(100vw - 22px);max-height:92dvh;overscroll-behavior:contain
+}
+:root[data-spheria-theme=dark] :is(#settingsCenter,#cloudDialog,#spheriaAppearance,#languageDialog){
+ --pref-bg:#080e1a;--pref-panel:#111c30;--pref-ink:#f3f7ff;--pref-note:#aec3e2;--pref-border:#2a3c59
+}
+:is(#settingsCenter,#cloudDialog,#spheriaAppearance,#languageDialog)::backdrop{background:#010719a8;backdrop-filter:blur(5px)}
+html:has(#settingsCenter[open]){overflow:hidden}
+#settingsCenter{width:820px;padding:0;max-width:calc(100vw - 22px)}
+#settingsCenter .prefs-top{background:var(--pref-bg);display:flex;justify-content:space-between;align-items:center;padding:18px 24px;position:sticky;top:0;z-index:2}
+.prefs-top small{letter-spacing:2px;color:var(--pref-note);font-size:10px;font-weight:800}
+#settingsCenter h2{margin:2px 0 0;font-size:26px;line-height:1.15}
+#settingsCenter button,#settingsCenter select{margin:0;min-height:44px;font-size:15px;cursor:pointer;border:1px solid var(--pref-border);color:var(--pref-ink);background:var(--pref-panel);border-radius:12px;padding:10px 12px;box-shadow:none}
+#settingsCenter #prefsClose{border-radius:50%;width:44px;height:44px;font-size:26px;line-height:1;padding:0}
+#settingsCenter :is(button,select):focus-visible{outline:3px solid #3884ef;outline-offset:1px}
+#settingsCenter button:hover{border-color:#639bfb}
+.prefs-content{padding:0 24px 24px;display:grid;grid-template-columns:1fr 1.15fr;gap:14px}
+.prefs-content section{min-width:0;margin:0;padding:20px;border-radius:18px;background:var(--pref-panel);border:1px solid var(--pref-border)}
+.prefs-content .prefs-banner{grid-column:1/-1;position:relative;overflow:hidden;padding:24px 33% 24px 24px;color:white;background:repeating-radial-gradient(circle at 85% 50%,transparent 0 14px,#ffffff12 15px 16px),linear-gradient(112deg,#061737,#163e85 60%,#255dae);border:none}
+.prefs-banner svg{position:absolute;height:100%;width:32%;right:2%;top:0}
+#prefsState{display:block;font-size:21px;font-weight:750;margin:0 0 12px;overflow-wrap:anywhere}
+#settingsCenter #prefsCloud,#settingsCenter #prefsExport,#cloudDialog :is(#cloudSignIn,#cloudSync){background:#ffcf56;border:1px solid #ffcf56;color:#102040;font-weight:750}
+#settingsCenter #prefsCloud{width:auto;display:inline-flex;align-items:center;gap:10px}
+#prefsCloud span{font-size:21px;line-height:1}
+#settingsCenter h3{margin:0 0 12px;font-size:19px;color:inherit}
+#settingsCenter .prefs-panel>button{display:flex;width:100%;align-items:center;text-align:left;border:none;border-top:1px solid var(--pref-border);border-radius:0;padding:14px 0;gap:10px}
+#settingsCenter .prefs-panel>button span{flex:1}
+#settingsCenter .prefs-panel>button:after{content:'›';font-size:20px;color:var(--pref-note)}
+#settingsCenter .prefs-panel>button:hover{color:#478aff}
+.prefs-panel strong,.prefs-panel label,#settingsCenter .prefs-panel p{color:var(--pref-note);font-size:14px;line-height:1.45}
+#settingsCenter select{display:block;width:100%;background:var(--pref-bg);margin-top:5px;font-size:16px}
+#settingsCenter .prefs-panel p{margin:10px 0;overflow-wrap:anywhere}
+#settingsCenter .prefs-panel p:empty{display:none}
+.prefs-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#cloudDialog{width:440px;overflow-wrap:anywhere}
+#cloudDialog h2{margin:0 0 16px}
+#cloudDialog input,#cloudDialog button{width:100%;font-size:16px;margin:6px 0;min-height:44px;padding:10px;border-radius:12px;background:var(--pref-panel);color:var(--pref-ink);border:1px solid var(--pref-border)}
+#cloudDialog label{color:var(--pref-note)}
+#cloudDialog p:empty{display:none}
+#spheriaAppearance label{cursor:pointer;border-top:1px solid var(--pref-border)}
+#spheriaAppearance input{accent-color:#eaa618}
+@media(max-width:680px){
+ #settingsCenter .prefs-top{padding:12px 16px}
+ #settingsCenter h2{font-size:22px}
+ .prefs-content{grid-template-columns:1fr;padding:0 10px 12px;gap:10px}
+ .prefs-content section{padding:14px}
+ .prefs-content .prefs-banner{padding:16px 27% 16px 14px}
+ .prefs-banner svg{width:29%;right:0}
+ #prefsState{font-size:17px}
+ #settingsCenter #prefsCloud{font-size:13px;padding:8px;gap:5px}
+ #settingsCenter .prefs-panel>button{padding:6px 0}
+ #settingsCenter h3{font-size:17px;margin-bottom:8px}
+}
+html #spheriaAppearance,html #languageDialog{background:var(--pref-bg);color:var(--pref-ink);border:1px solid var(--pref-border);border-radius:20px}
+html #spheriaAppearance label{padding:14px 0}
+html #spheriaAppearance input{accent-color:#2670df}
+html #spheriaAppearance button,#languageDialog #languageClose{background:#ffcf56;color:#102040;border:0;border-radius:12px;width:100%;margin-top:12px;min-height:44px}
+#languageDialog #languageChoices button{background:var(--pref-panel);color:var(--pref-ink);border:1px solid var(--pref-border)}
+#languageDialog #languageChoices button[aria-pressed=true]{background:#194895;color:white;border-color:#528afb}
+#cloudDialog input:focus{outline:2px solid #3884ef;outline-offset:1px}
+#settingsCenter button:disabled{opacity:.6;cursor:not-allowed}
 </style></head>
 <body>
 <header id="homeHeader"><h1>Mon Living Dex</h1><p>Suivi des 1 025 Pokémon · règles personnalisées</p><details id="homeMenu"><summary>☰ Menu <span aria-hidden="true">⌄</span></summary><nav aria-label="Menu principal"><button type="button" class="secondary" id="languageOpen">🌐 Langue / Language</button><button type="button" class="secondary" id="trainerOpen">Mes dresseurs</button><button type="button" class="secondary" id="exploreOpen">🗺 Explorateur de lieux</button><button type="button" class="secondary" id="pocketOpen">Pokémon TCG Pocket</button><button type="button" class="secondary" id="physicalOpen">Jeux et consoles Pokémon</button><button type="button" class="secondary" id="itemsOpen">Encyclopédie des objets</button><button type="button" class="secondary" id="showRules">Mes règles</button><button type="button" class="secondary" id="cloudOpen">☁ Sauvegarde en ligne</button></nav></details><small id="cloudStatus">Sauvegarde locale</small></header><section id="physicalDialog" class="modulePage" hidden><h2>Jeux et consoles Pokémon</h2><button id="physicalClose" class="secondary" type="button">‹ Living Dex</button><div class="arc-banner">
@@ -1393,7 +1456,47 @@ body[data-module] #pocketDialog.modulePage #pocketList button[data-pocket-series
 <use href="#pkCard" transform="translate(39 54) rotate(-17)" color="#704ae6"/><use href="#pkCard" transform="translate(162 26) rotate(23)" color="#03a7b5"/><use href="#pkCard" transform="translate(99 16) rotate(6)" color="#195fe1"/>
 <path fill="white" d="M43 14l4 14 13 4-13 4-4 14-4-14-14-4 14-4zm179 96 5 17 16 5-16 5-5 17-5-17-16-5 16-5z"/>
 </svg></div>
-<details class="pk-tools"><summary>Sauvegardes</summary><div class="exploreChoices"><button type="button" class="secondary" id="pocketExport">Exporter la collection</button><button type="button" class="secondary" id="pocketImport">Importer une sauvegarde</button><input id="pocketFile" type="file" accept=".json,application/json" hidden></div></details><p class="tcg-missing-list">Images de cartes à récupérer à la main : <a href="assets/outils/cartes-sans-image.html#pocket" target="_blank" rel="noopener">liste à cocher</a> (page temporaire).</p><div id="pocketList"></div></section><section id="itemsDialog" class="modulePage" hidden><h2 tabindex="-1" autofocus>Encyclopédie des objets</h2><button id="itemsClose" class="secondary" type="button">‹ Living Dex</button><div id="itemsSelection"><label>Génération</label><select id="itemsGen"></select><div class="exploreChoices" id="itemsGenChoices"></div><label>Jeu</label><select id="itemsGame"></select><div class="exploreChoices" id="itemsGameChoices"></div><label for="itemsTypeSearch">Recherche rapide du type</label><input id="itemsTypeSearch" type="search" placeholder="Soins, Balls, CT…"><label>Catégorie</label><div class="exploreChoices" id="itemsCategories"></div><label for="itemsSearch">Rechercher un objet</label><input id="itemsSearch" type="text" placeholder="Nom français"><p id="itemsStatus" role="status"></p><p id="itemsCount" role="status"></p><div id="itemsList"></div></div><div id="itemDetail"></div></section><section id="exploreDialog" class="modulePage" hidden><div class="explorer-desktop-brand"><img src="assets/pokespheria-logo.png" alt="" width="76" height="76"><div><strong>Poké<span>Spheria</span></strong><p>Votre univers Pokémon.</p></div><small>By Noctalium13</small></div><header class="exploreHeader"><div><small class="explorer-brand">Poké<span>Spheria</span></small><h2 tabindex="-1" autofocus>Explorateur de lieux</h2><p class="explorer-subtitle">Carte · Lieux · Pokémon · Dresseurs · Objets</p></div><button id="exploreClose" class="secondary" type="button" aria-label="Retour au Living Dex">‹ Retour</button></header><div id="exploreSelection"><div id="explorerRegionHero" hidden></div><nav id="exploreSteps" aria-label="Navigation"><button type="button" data-step="generation">1 · Génération</button><button type="button" data-step="game">2 · Jeu</button><button type="button" data-step="place">3 · Lieu</button></nav><div class="field" id="exploreGameField"><label for="exploreGen">Génération</label><select id="exploreGen"></select><div class="exploreChoices" id="exploreGenChoices"></div><label for="exploreGame">Jeu Pokémon</label><select id="exploreGame"></select><div class="explorer-games-panel"><div class="exploreChoices" id="exploreGameChoices"></div><aside id="explorerGenerationSummary" hidden aria-live="polite"></aside></div></div><div class="field" id="explorePlaceField"><div id="exploreRegionPreview" hidden><h3>Carte régionale</h3><div class="explorer-map-layout"><div id="exploreRegionMaps"></div><nav id="explorerMapActions" aria-label="Explorer la région"><button type="button" class="regional-server-btn" onclick="configureRegionalServer()">Serveur d’images</button><button type="button" data-section="map"><span aria-hidden="true">▧</span> Carte régionale</button><button type="button" data-section="places"><span aria-hidden="true">⌖</span> Liste des lieux</button><button type="button" data-section="Pokémon sauvages"><span aria-hidden="true">◉</span> Pokémon par lieu</button><button type="button" data-section="Objets et cadeaux"><span aria-hidden="true">◇</span> Objets par lieu</button><button type="button" data-section="Dresseurs et équipes"><span aria-hidden="true">♙</span> Dresseurs</button></nav></div></div><p id="explorerPlacePrompt" hidden role="status"></p><label for="exploreCategory">Catégories de lieux</label><select id="exploreCategory" disabled></select><div class="exploreChoices" id="exploreCategoryChoices"></div><label for="exploreSearch">Rechercher un lieu</label><input id="exploreSearch" type="search" placeholder="Ex. Route 12, Bourg Palette…" disabled><label for="explorePlace">Lieu</label><select id="explorePlace" disabled></select><section id="explorerPopular" hidden><h3 id="explorerPopularTitle">Lieux à découvrir</h3><div id="explorerPopularCards"></div></section><div class="exploreChoices" id="explorePlaceChoices"></div></div></div><div id="exploreDetailHeader" hidden><button type="button" class="secondary" id="exploreBack">‹ Retour aux lieux</button><h2 id="exploreDetailTitle"></h2><p id="exploreDetailGame"></p></div><p id="exploreStatus" role="status"></p><nav id="exploreTabs" aria-label="Rubriques"></nav><div id="exploreResult"></div><nav id="explorerBottomNav" aria-label="Modules PokéSpheria"><button type="button" data-target="home"><span aria-hidden="true">⌂</span>Accueil</button><button type="button" data-target="dex"><span aria-hidden="true">◉</span>Living Dex</button><button type="button" data-target="cardsOpen"><span aria-hidden="true">▤</span>Cartes</button><button type="button" aria-current="page" data-target="exploreOpen"><span aria-hidden="true">⌖</span>Lieux</button><button type="button" data-target="itemsOpen"><span aria-hidden="true">◇</span>Objets</button><button type="button" data-target="physicalOpen"><span aria-hidden="true">▣</span>Jeux</button></nav></section><dialog id="languageDialog" aria-labelledby="languageTitle"><h2 id="languageTitle">Langue / Language</h2><p id="languageNotice"></p><div class="exploreChoices" id="languageChoices"></div><button type="button" class="secondary" id="languageClose">Fermer / Close</button></dialog><dialog id="trainerDialog"><h2 tabindex="-1" autofocus>Mes dresseurs</h2><p class="notice">Enregistre les noms et ID de tes parties Pokémon.</p><label for="profileName">Nom du dresseur</label><input id="profileName" maxlength="30"><label for="profileId">ID du dresseur</label><input id="profileId" inputmode="numeric" maxlength="6"><button type="button" id="profileAdd">Ajouter</button><button type="button" class="secondary" id="profileCancel" hidden>Annuler la modification</button><p id="profileMessage" role="status"></p><div id="profileList"></div><button type="button" class="secondary" id="trainerClose">Fermer</button></dialog><dialog id="cloudDialog"><h2>Sauvegarde en ligne</h2><p id="cloudAccount"></p><div id="cloudLogin"><label for="cloudEmail">Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email"><label for="cloudPassword">Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudSignIn">Connexion</button><button id="cloudSignUp">Créer un compte</button></div><div id="cloudActions" hidden><button id="cloudSync">Synchroniser maintenant</button><button id="cloudLogout">Déconnexion</button></div><p id="cloudMessage" aria-live="polite"></p><button id="cloudClose" class="secondary">Fermer</button></dialog><dialog id="rulesDialog" aria-labelledby="rulesTitle"><h2 id="rulesTitle">Mes règles du Living Dex</h2><div id="ruleSettings"></div><button type="button" class="secondary" id="resetRules">Rétablir les règles initiales</button><details><summary>Règlement initial</summary><ol><li>Obtenir les 1 025 Pokémon en version normale. Les Shiny sont des bonus indépendants.</li><li>Utiliser une Poké Ball classique.</li><li>Privilégier les mâles ; vérifier les exceptions propres aux espèces.</li><li>Obtenir le Pokémon dans sa génération d’origine. Pour les 151 Pokémon de Kanto, Rouge, Bleu, Jaune, Rouge Feu et Vert Feuille sont autorisés pour la capture et l’évolution. Pour les 100 Pokémon de Johto, Or, Argent, Cristal, Or HeartGold et Argent SoulSilver sont autorisés pour la capture et l’évolution.</li><li>Obtenir la forme de base ou le bébé par reproduction, puis effectuer les évolutions dans la bonne génération.</li><li>Privilégier les méthodes légitimes et le matériel externe officiel ; vérifier les événements et les exceptions.</li><li>Le Pokémon doit porter son nom officiel français, sans surnom ni nom étranger.</li><li>Le nom et l’ID du dresseur d’origine doivent correspondre exactement à un profil enregistré dans Mes dresseurs. Plusieurs noms sont autorisés.</li><li>Toute la lignée vient de la génération de l’évolution visée : pour Magnézone (génération 4), Magnéti est lui aussi capturé en génération 4.</li><li>Bébés : la reproduction avec un parent d’une génération antérieure est permise, l’œuf éclôt dans la génération du bébé. La reproduction est aussi permise pour obtenir une Poké Ball (Pokémon du Parc Safari).</li><li>Cadeaux, fossiles, Pokémon de départ et événements officiels comptent s’ils respectent les autres règles. Les générations 1 et 2 ne mémorisent pas la Ball : le Pokémon compte en Poké Ball.</li><li>Refusés : Console virtuelle, Pokémon GO, Pokémon Let’s Go, remakes autres que ceux de Kanto et Johto, et tout Pokémon généré, cloné ou modifié.</li><li>Glitch : admis seulement s’il débloque, sur la vraie console, un événement officiel déjà programmé dans le jeu, et si le Pokémon est ensuite obtenu normalement (exemple : Mew de l’Île Lointaine). Ces Pokémon restent « À vérifier ».</li></ol></details><button type="button" id="closeRules">Fermer</button></dialog>
+<details class="pk-tools"><summary>Sauvegardes</summary><div class="exploreChoices"><button type="button" class="secondary" id="pocketExport">Exporter la collection</button><button type="button" class="secondary" id="pocketImport">Importer une sauvegarde</button><input id="pocketFile" type="file" accept=".json,application/json" hidden></div></details><p class="tcg-missing-list">Images de cartes à récupérer à la main : <a href="assets/outils/cartes-sans-image.html#pocket" target="_blank" rel="noopener">liste à cocher</a> (page temporaire).</p><div id="pocketList"></div></section><section id="itemsDialog" class="modulePage" hidden><h2 tabindex="-1" autofocus>Encyclopédie des objets</h2><button id="itemsClose" class="secondary" type="button">‹ Living Dex</button><div id="itemsSelection"><label>Génération</label><select id="itemsGen"></select><div class="exploreChoices" id="itemsGenChoices"></div><label>Jeu</label><select id="itemsGame"></select><div class="exploreChoices" id="itemsGameChoices"></div><label for="itemsTypeSearch">Recherche rapide du type</label><input id="itemsTypeSearch" type="search" placeholder="Soins, Balls, CT…"><label>Catégorie</label><div class="exploreChoices" id="itemsCategories"></div><label for="itemsSearch">Rechercher un objet</label><input id="itemsSearch" type="text" placeholder="Nom français"><p id="itemsStatus" role="status"></p><p id="itemsCount" role="status"></p><div id="itemsList"></div></div><div id="itemDetail"></div></section><section id="exploreDialog" class="modulePage" hidden><div class="explorer-desktop-brand"><img src="assets/pokespheria-logo.png" alt="" width="76" height="76"><div><strong>Poké<span>Spheria</span></strong><p>Votre univers Pokémon.</p></div><small>By Noctalium13</small></div><header class="exploreHeader"><div><small class="explorer-brand">Poké<span>Spheria</span></small><h2 tabindex="-1" autofocus>Explorateur de lieux</h2><p class="explorer-subtitle">Carte · Lieux · Pokémon · Dresseurs · Objets</p></div><button id="exploreClose" class="secondary" type="button" aria-label="Retour au Living Dex">‹ Retour</button></header><div id="exploreSelection"><div id="explorerRegionHero" hidden></div><nav id="exploreSteps" aria-label="Navigation"><button type="button" data-step="generation">1 · Génération</button><button type="button" data-step="game">2 · Jeu</button><button type="button" data-step="place">3 · Lieu</button></nav><div class="field" id="exploreGameField"><label for="exploreGen">Génération</label><select id="exploreGen"></select><div class="exploreChoices" id="exploreGenChoices"></div><label for="exploreGame">Jeu Pokémon</label><select id="exploreGame"></select><div class="explorer-games-panel"><div class="exploreChoices" id="exploreGameChoices"></div><aside id="explorerGenerationSummary" hidden aria-live="polite"></aside></div></div><div class="field" id="explorePlaceField"><div id="exploreRegionPreview" hidden><h3>Carte régionale</h3><div class="explorer-map-layout"><div id="exploreRegionMaps"></div><nav id="explorerMapActions" aria-label="Explorer la région"><button type="button" class="regional-server-btn" onclick="configureRegionalServer()">Serveur d’images</button><button type="button" data-section="map"><span aria-hidden="true">▧</span> Carte régionale</button><button type="button" data-section="places"><span aria-hidden="true">⌖</span> Liste des lieux</button><button type="button" data-section="Pokémon sauvages"><span aria-hidden="true">◉</span> Pokémon par lieu</button><button type="button" data-section="Objets et cadeaux"><span aria-hidden="true">◇</span> Objets par lieu</button><button type="button" data-section="Dresseurs et équipes"><span aria-hidden="true">♙</span> Dresseurs</button></nav></div></div><p id="explorerPlacePrompt" hidden role="status"></p><label for="exploreCategory">Catégories de lieux</label><select id="exploreCategory" disabled></select><div class="exploreChoices" id="exploreCategoryChoices"></div><label for="exploreSearch">Rechercher un lieu</label><input id="exploreSearch" type="search" placeholder="Ex. Route 12, Bourg Palette…" disabled><label for="explorePlace">Lieu</label><select id="explorePlace" disabled></select><section id="explorerPopular" hidden><h3 id="explorerPopularTitle">Lieux à découvrir</h3><div id="explorerPopularCards"></div></section><div class="exploreChoices" id="explorePlaceChoices"></div></div></div><div id="exploreDetailHeader" hidden><button type="button" class="secondary" id="exploreBack">‹ Retour aux lieux</button><h2 id="exploreDetailTitle"></h2><p id="exploreDetailGame"></p></div><p id="exploreStatus" role="status"></p><nav id="exploreTabs" aria-label="Rubriques"></nav><div id="exploreResult"></div><nav id="explorerBottomNav" aria-label="Modules PokéSpheria"><button type="button" data-target="home"><span aria-hidden="true">⌂</span>Accueil</button><button type="button" data-target="dex"><span aria-hidden="true">◉</span>Living Dex</button><button type="button" data-target="cardsOpen"><span aria-hidden="true">▤</span>Cartes</button><button type="button" aria-current="page" data-target="exploreOpen"><span aria-hidden="true">⌖</span>Lieux</button><button type="button" data-target="itemsOpen"><span aria-hidden="true">◇</span>Objets</button><button type="button" data-target="physicalOpen"><span aria-hidden="true">▣</span>Jeux</button></nav></section><dialog id="languageDialog" aria-labelledby="languageTitle"><h2 id="languageTitle">Langue / Language</h2><p id="languageNotice"></p><div class="exploreChoices" id="languageChoices"></div><button type="button" class="secondary" id="languageClose">Fermer / Close</button></dialog><dialog id="trainerDialog"><h2 tabindex="-1" autofocus>Mes dresseurs</h2><p class="notice">Enregistre les noms et ID de tes parties Pokémon.</p><label for="profileName">Nom du dresseur</label><input id="profileName" maxlength="30"><label for="profileId">ID du dresseur</label><input id="profileId" inputmode="numeric" maxlength="6"><button type="button" id="profileAdd">Ajouter</button><button type="button" class="secondary" id="profileCancel" hidden>Annuler la modification</button><p id="profileMessage" role="status"></p><div id="profileList"></div><button type="button" class="secondary" id="trainerClose">Fermer</button></dialog><dialog id="settingsCenter" aria-labelledby="prefsTitle">
+ <div class="prefs-top">
+  <div><small>POKÉSPHERIA</small><h2 id="prefsTitle">Paramètres</h2></div>
+  <button type="button" aria-label="Fermer" autofocus id="prefsClose">×</button>
+ </div>
+ <div class="prefs-content">
+  <section class="prefs-banner">
+   <svg viewBox="0 0 170 130" aria-hidden="true">
+    <g fill="none" stroke="#90c8ff" opacity=".7"><ellipse cx="83" cy="68" rx="76" ry="38" transform="rotate(-27 83 68)"/><circle cx="83" cy="68" r="57" stroke-dasharray="3 7" stroke-width="2"/></g>
+    <path d="M47 93a24 24 0 1 1 3-48 34 34 0 0 1 66 8 20 20 0 1 1 3 40Z" fill="#badcff" stroke="#f8fbff" stroke-width="4"/>
+    <path d="M27 67q41 16 111-3c5 11-2 28-19 28H49Q30 92 27 67" fill="#6ba6ed"/>
+    <g transform="translate(82 77) rotate(-17)" stroke="#0c2450" stroke-width="5">
+     <circle r="33" fill="white"/><path d="M-33 0a33 33 0 0 1 66 0Z" fill="#ffca43"/>
+     <circle r="11" fill="white"/></g>
+    <path d="M125 13l4 14 14 4-14 4-4 14-4-14-14-4 14-4ZM25 85l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#ffda76"/>
+   </svg>
+   <span id="prefsState"></span>
+   <button id="prefsCloud" type="button">Sauvegarde en ligne <span aria-hidden="true">›</span></button>
+  </section>
+  <section class="prefs-panel">
+   <h3>Préférences</h3>
+   <button type="button" id="prefsTheme"><span>Apparence</span><strong></strong></button>
+   <button type="button" id="prefsLang"><span>Langue</span><strong></strong></button>
+   <button type="button" id="prefsTrainer"><span>Mes dresseurs</span></button>
+   <button type="button" id="prefsRules"><span>Règles du Living Dex</span></button>
+  </section>
+  <section class="prefs-panel">
+   <h3>Sauvegardes</h3>
+   <label for="prefsModule">Collection</label>
+   <select id="prefsModule">
+    <option value="dex">Living Dex</option><option value="physical">TCG physique</option>
+    <option value="pocket">TCG Pocket</option><option value="live">TCG Live</option>
+    <option value="games">Jeux et consoles</option>
+   </select>
+   <p id="prefsInfo"></p>
+   <div class="prefs-actions"><button type="button" id="prefsExport">Exporter</button><button type="button" id="prefsImport">Importer</button></div>
+   <p id="prefsFeedback" role="status"></p>
+  </section>
+ </div>
+</dialog>
+<dialog id="cloudDialog" aria-labelledby="cloudTitle"><h2 id="cloudTitle">Sauvegarde en ligne</h2><p id="cloudAccount"></p><div id="cloudLogin"><label for="cloudEmail">Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email"><label for="cloudPassword">Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudSignIn">Connexion</button><button id="cloudSignUp">Créer un compte</button></div><div id="cloudActions" hidden><button id="cloudSync">Synchroniser maintenant</button><button id="cloudLogout">Déconnexion</button></div><p id="cloudMessage" aria-live="polite"></p><button id="cloudClose" class="secondary">Fermer</button></dialog><dialog id="rulesDialog" aria-labelledby="rulesTitle"><h2 id="rulesTitle">Mes règles du Living Dex</h2><div id="ruleSettings"></div><button type="button" class="secondary" id="resetRules">Rétablir les règles initiales</button><details><summary>Règlement initial</summary><ol><li>Obtenir les 1 025 Pokémon en version normale. Les Shiny sont des bonus indépendants.</li><li>Utiliser une Poké Ball classique.</li><li>Privilégier les mâles ; vérifier les exceptions propres aux espèces.</li><li>Obtenir le Pokémon dans sa génération d’origine. Pour les 151 Pokémon de Kanto, Rouge, Bleu, Jaune, Rouge Feu et Vert Feuille sont autorisés pour la capture et l’évolution. Pour les 100 Pokémon de Johto, Or, Argent, Cristal, Or HeartGold et Argent SoulSilver sont autorisés pour la capture et l’évolution.</li><li>Obtenir la forme de base ou le bébé par reproduction, puis effectuer les évolutions dans la bonne génération.</li><li>Privilégier les méthodes légitimes et le matériel externe officiel ; vérifier les événements et les exceptions.</li><li>Le Pokémon doit porter son nom officiel français, sans surnom ni nom étranger.</li><li>Le nom et l’ID du dresseur d’origine doivent correspondre exactement à un profil enregistré dans Mes dresseurs. Plusieurs noms sont autorisés.</li><li>Toute la lignée vient de la génération de l’évolution visée : pour Magnézone (génération 4), Magnéti est lui aussi capturé en génération 4.</li><li>Bébés : la reproduction avec un parent d’une génération antérieure est permise, l’œuf éclôt dans la génération du bébé. La reproduction est aussi permise pour obtenir une Poké Ball (Pokémon du Parc Safari).</li><li>Cadeaux, fossiles, Pokémon de départ et événements officiels comptent s’ils respectent les autres règles. Les générations 1 et 2 ne mémorisent pas la Ball : le Pokémon compte en Poké Ball.</li><li>Refusés : Console virtuelle, Pokémon GO, Pokémon Let’s Go, remakes autres que ceux de Kanto et Johto, et tout Pokémon généré, cloné ou modifié.</li><li>Glitch : admis seulement s’il débloque, sur la vraie console, un événement officiel déjà programmé dans le jeu, et si le Pokémon est ensuite obtenu normalement (exemple : Mew de l’Île Lointaine). Ces Pokémon restent « À vérifier ».</li></ol></details><button type="button" id="closeRules">Fermer</button></dialog>
 <main>
 <div class="dex-dashboard">
  <div class="dex-score">
@@ -3116,7 +3219,7 @@ async function syncPhysical(uid){
 }
 
 if(location.hash==='#physical')loadPhysical();
-</script><script src="tcg-catalog.js"></script><script src="tcg-sync.js"></script><script src="tcg-browser.js?v=0453daf3"></script><script>
+</script><script src="tcg-catalog.js"></script><script src="tcg-sync.js"></script><script src="tcg-browser.js?v=f2731f0a"></script><script>
 (()=>{const root=document.getElementById('exploreSelection'),nav=document.getElementById('exploreSteps'),gen=document.getElementById('exploreGen'),game=document.getElementById('exploreGame');if(!root||!nav)return;
 const appearance=document.getElementById('spheriaAppearance');
 if(appearance){
@@ -3355,4 +3458,52 @@ step('generation');
  document.addEventListener('living-dex-language',()=>queueMicrotask(sync));sync();
 })();
 
+(()=>{
+ const get=id=>document.getElementById(id);
+ const modal=get('settingsCenter'),picker=get('prefsModule'),notice=get('prefsFeedback');
+ const actions={
+  dex:['export','import'],games:['physicalExport','physicalImport','physicalBackupStatus'],
+  pocket:['pocketExport','pocketImport'],physical:['tcg-physical-export','tcg-physical-import','tcg-physical-notice'],
+  live:['tcg-live-export','tcg-live-import','tcg-live-notice']
+ };
+ const refresh=()=>{
+  get('prefsState').textContent=get('cloudStatus').textContent;
+  const mode=get('spheriaAppearance').querySelector('input:checked')?.value;
+  get('prefsTheme').querySelector('strong').textContent=({light:'Clair',dark:'Sombre',system:'Système'})[mode]||'Système';
+  get('prefsLang').querySelector('strong').textContent=get('languageChoices').querySelector('[aria-pressed=true]')?.textContent||window.livingDexLanguage?.();
+ };
+ const update=()=>{
+  notice.textContent='';
+  const dex=get('collectionSelect').selectedOptions[0]?.textContent;
+  get('prefsInfo').textContent=(picker.value==='dex'?dex+' · ':'')+'Fichier JSON. L’import remplace la collection sélectionnée après confirmation.';
+  const [exp,imp]=actions[picker.value];
+  get('prefsExport').disabled=!get(exp);get('prefsImport').disabled=!get(imp);
+  if(!get(exp)||!get(imp))notice.textContent='Recharge la page pour accéder à cette collection.';
+ };
+ function openSettings(){
+  picker.value=({'tcg-physical':'physical','tcg-live':'live',physical:'games',pocket:'pocket'})[location.hash.slice(1)]||'dex';
+  refresh();update();modal.showModal();modal.scrollTop=0;
+ }
+ for(const [id,target] of [['Theme','spheriaAppearanceOpen'],['Lang','languageOpen'],['Trainer','trainerOpen'],['Rules','showRules'],['Cloud','cloudOpen']]){
+  get('prefs'+id).onclick=()=>get(target).click();
+ }
+ for(const id of ['spheriaAppearance','languageDialog','cloudDialog'])get(id).addEventListener('close',refresh);
+ new MutationObserver(refresh).observe(get('cloudStatus'),{childList:true});
+ picker.onchange=update;
+ get('prefsClose').onclick=()=>modal.close();
+ for(const [key,[,,status]] of Object.entries(actions)){
+  if(!status||!get(status))continue;
+  new MutationObserver(()=>{if(modal.open&&picker.value===key)notice.textContent=get(status).textContent}).observe(get(status),{childList:true});
+ }
+ for(const [i,id] of ['prefsExport','prefsImport'].entries())get(id).onclick=()=>{
+  notice.textContent='';get(actions[picker.value][i]).click();
+ };
+ const entry=document.createElement('button');entry.type='button';entry.id='settingsOpen';
+ entry.className='secondary home-menu-entry';entry.textContent='Paramètres et sauvegardes';
+ entry.setAttribute('aria-haspopup','dialog');entry.onclick=openSettings;
+ entry.style.setProperty('--menu-icon',get('cloudOpen').style.getPropertyValue('--menu-icon'));
+ get('languageOpen').before(entry);
+ const home=entry.cloneNode(true);home.id='settingsHome';home.className='secondary';home.onclick=openSettings;
+ get('spheriaLanding').append(home);
+})();
 </script></body></html>
