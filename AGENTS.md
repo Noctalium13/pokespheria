@@ -219,3 +219,6 @@ Violet inspiré de la Master Ball, progression par onglet, région compacte sur 
 
 PS-DEX · 2026-12-16 · Utilisateur · Refonte Living Dex, validation graphique en attente.
 Thèmes rouge et blanc ou rouge et noir, compteur des espèces complètes, grille et fiches, génération et statut repliables. Choix du Dex dans le panneau de progression. Bandeau SVG original intégré dans index.html et illustrations existantes. Aucun changement de stockage, règles, formes obligatoires ou synchronisation. Tests Chromium tests/living-dex.mjs entre 320 et 1440 px, recherche, filtres, Shiny et formes. Intégration séparée issue de main avec navigation partagée et sauvegarde à la fermeture. Vérifier la CI et les aperçus PC et mobile avant publication.
+
+PS-POCKET · 2026-12-16 · Utilisateur, poursuite de la refonte · validation graphique attendue.
+TCG Pocket, bandeau bleu et cartes SVG originales intégrées, séries A/B/C et groupe spécial, sauvegardes repliables, logos existants avec codes en repli. Tests Chromium pocket-design (catalogue simulé puis 28 extensions de dist/sets.json de flibustier/pokemon-tcg-pocket-database), pocket-odds et module-navigation, de 320 à 1440 px. Aucun changement de stockage ni de probabilités. Contrôler la CI et les vues avant publication.
