@@ -1,0 +1,2114 @@
+{
+ "schema": "pokespheria.tcg-game.pack-art/1",
+ "note": "Références TCGdex (affichage uniquement, non copiées). Choix : scripts/tcg-game/build-pack-art.mjs",
+ "sets": {
+  "base1": [
+   {
+    "card": "base1-10",
+    "img": "https://assets.tcgdex.net/fr/base/base1/10",
+    "full": false
+   },
+   {
+    "card": "base1-11",
+    "img": "https://assets.tcgdex.net/fr/base/base1/11",
+    "full": false
+   },
+   {
+    "card": "base1-12",
+    "img": "https://assets.tcgdex.net/fr/base/base1/12",
+    "full": false
+   }
+  ],
+  "base2": [
+   {
+    "card": "base2-10",
+    "img": "https://assets.tcgdex.net/fr/base/base2/10",
+    "full": false
+   },
+   {
+    "card": "base2-11",
+    "img": "https://assets.tcgdex.net/fr/base/base2/11",
+    "full": false
+   },
+   {
+    "card": "base2-12",
+    "img": "https://assets.tcgdex.net/fr/base/base2/12",
+    "full": false
+   }
+  ],
+  "base3": [
+   {
+    "card": "base3-1",
+    "img": "https://assets.tcgdex.net/fr/base/base3/1",
+    "full": false
+   },
+   {
+    "card": "base3-2",
+    "img": "https://assets.tcgdex.net/fr/base/base3/2",
+    "full": false
+   },
+   {
+    "card": "base3-3",
+    "img": "https://assets.tcgdex.net/fr/base/base3/3",
+    "full": false
+   }
+  ],
+  "base4": [
+   {
+    "card": "base4-1",
+    "img": "https://assets.tcgdex.net/en/base/base4/1",
+    "full": false
+   },
+   {
+    "card": "base4-2",
+    "img": "https://assets.tcgdex.net/en/base/base4/2",
+    "full": false
+   },
+   {
+    "card": "base4-3",
+    "img": "https://assets.tcgdex.net/en/base/base4/3",
+    "full": false
+   }
+  ],
+  "base5": [
+   {
+    "card": "base5-1",
+    "img": "https://assets.tcgdex.net/fr/base/base5/1",
+    "full": false
+   },
+   {
+    "card": "base5-2",
+    "img": "https://assets.tcgdex.net/fr/base/base5/2",
+    "full": false
+   },
+   {
+    "card": "base5-3",
+    "img": "https://assets.tcgdex.net/fr/base/base5/3",
+    "full": false
+   }
+  ],
+  "gym1": [
+   {
+    "card": "gym1-1",
+    "img": "https://assets.tcgdex.net/en/gym/gym1/1",
+    "full": false
+   },
+   {
+    "card": "gym1-2",
+    "img": "https://assets.tcgdex.net/en/gym/gym1/2",
+    "full": false
+   },
+   {
+    "card": "gym1-3",
+    "img": "https://assets.tcgdex.net/en/gym/gym1/3",
+    "full": false
+   }
+  ],
+  "gym2": [
+   {
+    "card": "gym2-10",
+    "img": "https://assets.tcgdex.net/en/gym/gym2/10",
+    "full": false
+   },
+   {
+    "card": "gym2-11",
+    "img": "https://assets.tcgdex.net/en/gym/gym2/11",
+    "full": false
+   },
+   {
+    "card": "gym2-12",
+    "img": "https://assets.tcgdex.net/en/gym/gym2/12",
+    "full": false
+   }
+  ],
+  "neo1": [
+   {
+    "card": "neo1-10",
+    "img": "https://assets.tcgdex.net/fr/neo/neo1/10",
+    "full": false
+   },
+   {
+    "card": "neo1-12",
+    "img": "https://assets.tcgdex.net/fr/neo/neo1/12",
+    "full": false
+   },
+   {
+    "card": "neo1-13",
+    "img": "https://assets.tcgdex.net/fr/neo/neo1/13",
+    "full": false
+   }
+  ],
+  "neo2": [
+   {
+    "card": "neo2-10",
+    "img": "https://assets.tcgdex.net/fr/neo/neo2/10",
+    "full": false
+   },
+   {
+    "card": "neo2-11",
+    "img": "https://assets.tcgdex.net/fr/neo/neo2/11",
+    "full": false
+   },
+   {
+    "card": "neo2-12",
+    "img": "https://assets.tcgdex.net/fr/neo/neo2/12",
+    "full": false
+   }
+  ],
+  "neo3": [
+   {
+    "card": "neo3-1",
+    "img": "https://assets.tcgdex.net/fr/neo/neo3/1",
+    "full": false
+   },
+   {
+    "card": "neo3-2",
+    "img": "https://assets.tcgdex.net/fr/neo/neo3/2",
+    "full": false
+   },
+   {
+    "card": "neo3-3",
+    "img": "https://assets.tcgdex.net/fr/neo/neo3/3",
+    "full": false
+   }
+  ],
+  "neo4": [
+   {
+    "card": "neo4-1",
+    "img": "https://assets.tcgdex.net/fr/neo/neo4/1",
+    "full": false
+   },
+   {
+    "card": "neo4-2",
+    "img": "https://assets.tcgdex.net/fr/neo/neo4/2",
+    "full": false
+   },
+   {
+    "card": "neo4-3",
+    "img": "https://assets.tcgdex.net/fr/neo/neo4/3",
+    "full": false
+   }
+  ],
+  "lc": [
+   {
+    "card": "lc-1",
+    "img": "https://assets.tcgdex.net/en/lc/lc/1",
+    "full": false
+   },
+   {
+    "card": "lc-2",
+    "img": "https://assets.tcgdex.net/en/lc/lc/2",
+    "full": false
+   },
+   {
+    "card": "lc-3",
+    "img": "https://assets.tcgdex.net/en/lc/lc/3",
+    "full": false
+   }
+  ],
+  "ecard1": [
+   {
+    "card": "ecard1-10",
+    "img": "https://assets.tcgdex.net/fr/ecard/ecard1/10",
+    "full": false
+   },
+   {
+    "card": "ecard1-11",
+    "img": "https://assets.tcgdex.net/fr/ecard/ecard1/11",
+    "full": false
+   },
+   {
+    "card": "ecard1-12",
+    "img": "https://assets.tcgdex.net/fr/ecard/ecard1/12",
+    "full": false
+   }
+  ],
+  "ecard2": [
+   {
+    "card": "ecard2-H10",
+    "img": "https://assets.tcgdex.net/fr/ecard/ecard2/H10",
+    "full": false
+   },
+   {
+    "card": "ecard2-H11",
+    "img": "https://assets.tcgdex.net/fr/ecard/ecard2/H11",
+    "full": false
+   },
+   {
+    "card": "ecard2-H12",
+    "img": "https://assets.tcgdex.net/fr/ecard/ecard2/H12",
+    "full": false
+   }
+  ],
+  "ecard3": [
+   {
+    "card": "ecard3-10",
+    "img": "https://assets.tcgdex.net/en/ecard/ecard3/10",
+    "full": false
+   },
+   {
+    "card": "ecard3-11",
+    "img": "https://assets.tcgdex.net/en/ecard/ecard3/11",
+    "full": false
+   },
+   {
+    "card": "ecard3-12",
+    "img": "https://assets.tcgdex.net/en/ecard/ecard3/12",
+    "full": false
+   }
+  ],
+  "ex1": [
+   {
+    "card": "ex1-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex1/1",
+    "full": false
+   },
+   {
+    "card": "ex1-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex1/2",
+    "full": false
+   },
+   {
+    "card": "ex1-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex1/3",
+    "full": false
+   }
+  ],
+  "ex2": [
+   {
+    "card": "ex2-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex2/1",
+    "full": false
+   },
+   {
+    "card": "ex2-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex2/2",
+    "full": false
+   },
+   {
+    "card": "ex2-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex2/3",
+    "full": false
+   }
+  ],
+  "ex3": [
+   {
+    "card": "ex3-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex3/10",
+    "full": false
+   },
+   {
+    "card": "ex3-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex3/11",
+    "full": false
+   },
+   {
+    "card": "ex3-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex3/12",
+    "full": false
+   }
+  ],
+  "ex4": [
+   {
+    "card": "ex4-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex4/1",
+    "full": false
+   },
+   {
+    "card": "ex4-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex4/2",
+    "full": false
+   },
+   {
+    "card": "ex4-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex4/3",
+    "full": false
+   }
+  ],
+  "ex5": [
+   {
+    "card": "ex5-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex5/1",
+    "full": false
+   },
+   {
+    "card": "ex5-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex5/2",
+    "full": false
+   },
+   {
+    "card": "ex5-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex5/3",
+    "full": false
+   }
+  ],
+  "ex6": [
+   {
+    "card": "ex6-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex6/1",
+    "full": false
+   },
+   {
+    "card": "ex6-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex6/2",
+    "full": false
+   },
+   {
+    "card": "ex6-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex6/3",
+    "full": false
+   }
+  ],
+  "ex7": [
+   {
+    "card": "ex7-1",
+    "img": "https://assets.tcgdex.net/en/ex/ex7/1",
+    "full": false
+   },
+   {
+    "card": "ex7-2",
+    "img": "https://assets.tcgdex.net/en/ex/ex7/2",
+    "full": false
+   },
+   {
+    "card": "ex7-3",
+    "img": "https://assets.tcgdex.net/en/ex/ex7/3",
+    "full": false
+   }
+  ],
+  "ex8": [
+   {
+    "card": "ex8-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex8/10",
+    "full": false
+   },
+   {
+    "card": "ex8-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex8/11",
+    "full": false
+   },
+   {
+    "card": "ex8-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex8/12",
+    "full": false
+   }
+  ],
+  "ex9": [
+   {
+    "card": "ex9-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex9/1",
+    "full": false
+   },
+   {
+    "card": "ex9-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex9/2",
+    "full": false
+   },
+   {
+    "card": "ex9-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex9/3",
+    "full": false
+   }
+  ],
+  "ex10": [
+   {
+    "card": "ex10-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex10/10",
+    "full": false
+   },
+   {
+    "card": "ex10-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex10/11",
+    "full": false
+   },
+   {
+    "card": "ex10-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex10/12",
+    "full": false
+   }
+  ],
+  "ex11": [
+   {
+    "card": "ex11-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex11/10",
+    "full": false
+   },
+   {
+    "card": "ex11-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex11/11",
+    "full": false
+   },
+   {
+    "card": "ex11-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex11/12",
+    "full": false
+   }
+  ],
+  "ex12": [
+   {
+    "card": "ex12-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex12/10",
+    "full": false
+   },
+   {
+    "card": "ex12-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex12/11",
+    "full": false
+   },
+   {
+    "card": "ex12-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex12/12",
+    "full": false
+   }
+  ],
+  "ex13": [
+   {
+    "card": "ex13-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex13/1",
+    "full": false
+   },
+   {
+    "card": "ex13-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex13/2",
+    "full": false
+   },
+   {
+    "card": "ex13-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex13/3",
+    "full": false
+   }
+  ],
+  "ex14": [
+   {
+    "card": "ex14-1",
+    "img": "https://assets.tcgdex.net/fr/ex/ex14/1",
+    "full": false
+   },
+   {
+    "card": "ex14-2",
+    "img": "https://assets.tcgdex.net/fr/ex/ex14/2",
+    "full": false
+   },
+   {
+    "card": "ex14-3",
+    "img": "https://assets.tcgdex.net/fr/ex/ex14/3",
+    "full": false
+   }
+  ],
+  "ex15": [
+   {
+    "card": "ex15-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex15/10",
+    "full": false
+   },
+   {
+    "card": "ex15-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex15/11",
+    "full": false
+   },
+   {
+    "card": "ex15-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex15/12",
+    "full": false
+   }
+  ],
+  "ex16": [
+   {
+    "card": "ex16-10",
+    "img": "https://assets.tcgdex.net/fr/ex/ex16/10",
+    "full": false
+   },
+   {
+    "card": "ex16-11",
+    "img": "https://assets.tcgdex.net/fr/ex/ex16/11",
+    "full": false
+   },
+   {
+    "card": "ex16-12",
+    "img": "https://assets.tcgdex.net/fr/ex/ex16/12",
+    "full": false
+   }
+  ],
+  "dp1": [
+   {
+    "card": "dp1-120",
+    "img": "https://assets.tcgdex.net/en/dp/dp1/120",
+    "full": false
+   },
+   {
+    "card": "dp1-121",
+    "img": "https://assets.tcgdex.net/en/dp/dp1/121",
+    "full": false
+   },
+   {
+    "card": "dp1-122",
+    "img": "https://assets.tcgdex.net/en/dp/dp1/122",
+    "full": false
+   }
+  ],
+  "dp2": [
+   {
+    "card": "dp2-121",
+    "img": "https://assets.tcgdex.net/en/dp/dp2/121",
+    "full": false
+   },
+   {
+    "card": "dp2-122",
+    "img": "https://assets.tcgdex.net/en/dp/dp2/122",
+    "full": false
+   },
+   {
+    "card": "dp2-123",
+    "img": "https://assets.tcgdex.net/en/dp/dp2/123",
+    "full": false
+   }
+  ],
+  "dp3": [
+   {
+    "card": "dp3-131",
+    "img": "https://assets.tcgdex.net/fr/dp/dp3/131",
+    "full": false
+   },
+   {
+    "card": "dp3-132",
+    "img": "https://assets.tcgdex.net/fr/dp/dp3/132",
+    "full": false
+   },
+   {
+    "card": "dp3-1",
+    "img": "https://assets.tcgdex.net/fr/dp/dp3/1",
+    "full": false
+   }
+  ],
+  "dp4": [
+   {
+    "card": "dp4-103",
+    "img": "https://assets.tcgdex.net/en/dp/dp4/103",
+    "full": false
+   },
+   {
+    "card": "dp4-104",
+    "img": "https://assets.tcgdex.net/en/dp/dp4/104",
+    "full": false
+   },
+   {
+    "card": "dp4-105",
+    "img": "https://assets.tcgdex.net/en/dp/dp4/105",
+    "full": false
+   }
+  ],
+  "dp5": [
+   {
+    "card": "dp5-100",
+    "img": "https://assets.tcgdex.net/en/dp/dp5/100",
+    "full": false
+   },
+   {
+    "card": "dp5-97",
+    "img": "https://assets.tcgdex.net/en/dp/dp5/97",
+    "full": false
+   },
+   {
+    "card": "dp5-98",
+    "img": "https://assets.tcgdex.net/en/dp/dp5/98",
+    "full": false
+   }
+  ],
+  "dp6": [
+   {
+    "card": "dp6-140",
+    "img": "https://assets.tcgdex.net/en/dp/dp6/140",
+    "full": false
+   },
+   {
+    "card": "dp6-141",
+    "img": "https://assets.tcgdex.net/en/dp/dp6/141",
+    "full": false
+   },
+   {
+    "card": "dp6-142",
+    "img": "https://assets.tcgdex.net/en/dp/dp6/142",
+    "full": false
+   }
+  ],
+  "dp7": [
+   {
+    "card": "dp7-96",
+    "img": "https://assets.tcgdex.net/en/dp/dp7/96",
+    "full": false
+   },
+   {
+    "card": "dp7-97",
+    "img": "https://assets.tcgdex.net/en/dp/dp7/97",
+    "full": false
+   },
+   {
+    "card": "dp7-98",
+    "img": "https://assets.tcgdex.net/en/dp/dp7/98",
+    "full": false
+   }
+  ],
+  "pl1": [
+   {
+    "card": "pl1-122",
+    "img": "https://assets.tcgdex.net/fr/pl/pl1/122",
+    "full": false
+   },
+   {
+    "card": "pl1-123",
+    "img": "https://assets.tcgdex.net/fr/pl/pl1/123",
+    "full": false
+   },
+   {
+    "card": "pl1-124",
+    "img": "https://assets.tcgdex.net/fr/pl/pl1/124",
+    "full": false
+   }
+  ],
+  "pl2": [
+   {
+    "card": "pl2-103",
+    "img": "https://assets.tcgdex.net/fr/pl/pl2/103",
+    "full": false
+   },
+   {
+    "card": "pl2-104",
+    "img": "https://assets.tcgdex.net/fr/pl/pl2/104",
+    "full": false
+   },
+   {
+    "card": "pl2-105",
+    "img": "https://assets.tcgdex.net/fr/pl/pl2/105",
+    "full": false
+   }
+  ],
+  "pl3": [
+   {
+    "card": "pl3-141",
+    "img": "https://assets.tcgdex.net/fr/pl/pl3/141",
+    "full": false
+   },
+   {
+    "card": "pl3-142",
+    "img": "https://assets.tcgdex.net/fr/pl/pl3/142",
+    "full": false
+   },
+   {
+    "card": "pl3-143",
+    "img": "https://assets.tcgdex.net/fr/pl/pl3/143",
+    "full": false
+   }
+  ],
+  "pl4": [
+   {
+    "card": "pl4-94",
+    "img": "https://assets.tcgdex.net/en/pl/pl4/94",
+    "full": false
+   },
+   {
+    "card": "pl4-97",
+    "img": "https://assets.tcgdex.net/en/pl/pl4/97",
+    "full": false
+   },
+   {
+    "card": "pl4-98",
+    "img": "https://assets.tcgdex.net/en/pl/pl4/98",
+    "full": false
+   }
+  ],
+  "hgss1": [
+   {
+    "card": "hgss1-105",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss1/105",
+    "full": false
+   },
+   {
+    "card": "hgss1-106",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss1/106",
+    "full": false
+   },
+   {
+    "card": "hgss1-107",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss1/107",
+    "full": false
+   }
+  ],
+  "hgss2": [
+   {
+    "card": "hgss2-84",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss2/84",
+    "full": false
+   },
+   {
+    "card": "hgss2-85",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss2/85",
+    "full": false
+   },
+   {
+    "card": "hgss2-86",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss2/86",
+    "full": false
+   }
+  ],
+  "hgss3": [
+   {
+    "card": "hgss3-81",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss3/81",
+    "full": false
+   },
+   {
+    "card": "hgss3-82",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss3/82",
+    "full": false
+   },
+   {
+    "card": "hgss3-83",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss3/83",
+    "full": false
+   }
+  ],
+  "hgss4": [
+   {
+    "card": "hgss4-91",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss4/91",
+    "full": false
+   },
+   {
+    "card": "hgss4-92",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss4/92",
+    "full": false
+   },
+   {
+    "card": "hgss4-93",
+    "img": "https://assets.tcgdex.net/fr/hgss/hgss4/93",
+    "full": false
+   }
+  ],
+  "col1": [
+   {
+    "card": "col1-SL1",
+    "img": "https://assets.tcgdex.net/en/col/col1/SL1",
+    "full": false
+   },
+   {
+    "card": "col1-SL2",
+    "img": "https://assets.tcgdex.net/en/col/col1/SL2",
+    "full": false
+   },
+   {
+    "card": "col1-SL3",
+    "img": "https://assets.tcgdex.net/en/col/col1/SL3",
+    "full": false
+   }
+  ],
+  "bw1": [
+   {
+    "card": "bw1-115",
+    "img": "https://assets.tcgdex.net/fr/bw/bw1/115",
+    "full": true
+   },
+   {
+    "card": "bw1-113",
+    "img": "https://assets.tcgdex.net/fr/bw/bw1/113",
+    "full": true
+   },
+   {
+    "card": "bw1-114",
+    "img": "https://assets.tcgdex.net/fr/bw/bw1/114",
+    "full": true
+   }
+  ],
+  "bw2": [
+   {
+    "card": "bw2-97",
+    "img": "https://assets.tcgdex.net/fr/bw/bw2/97",
+    "full": true
+   },
+   {
+    "card": "bw2-98",
+    "img": "https://assets.tcgdex.net/fr/bw/bw2/98",
+    "full": true
+   },
+   {
+    "card": "bw2-12",
+    "img": "https://assets.tcgdex.net/fr/bw/bw2/12",
+    "full": false
+   }
+  ],
+  "bw3": [
+   {
+    "card": "bw3-102",
+    "img": "https://assets.tcgdex.net/fr/bw/bw3/102",
+    "full": true
+   },
+   {
+    "card": "bw3-100",
+    "img": "https://assets.tcgdex.net/fr/bw/bw3/100",
+    "full": true
+   },
+   {
+    "card": "bw3-97",
+    "img": "https://assets.tcgdex.net/fr/bw/bw3/97",
+    "full": true
+   }
+  ],
+  "bw4": [
+   {
+    "card": "bw4-100",
+    "img": "https://assets.tcgdex.net/fr/bw/bw4/100",
+    "full": true
+   },
+   {
+    "card": "bw4-101",
+    "img": "https://assets.tcgdex.net/fr/bw/bw4/101",
+    "full": true
+   },
+   {
+    "card": "bw4-102",
+    "img": "https://assets.tcgdex.net/fr/bw/bw4/102",
+    "full": true
+   }
+  ],
+  "bw5": [
+   {
+    "card": "bw5-109",
+    "img": "https://assets.tcgdex.net/fr/bw/bw5/109",
+    "full": true
+   },
+   {
+    "card": "bw5-110",
+    "img": "https://assets.tcgdex.net/fr/bw/bw5/110",
+    "full": true
+   },
+   {
+    "card": "bw5-103",
+    "img": "https://assets.tcgdex.net/fr/bw/bw5/103",
+    "full": true
+   }
+  ],
+  "bw6": [
+   {
+    "card": "bw6-125",
+    "img": "https://assets.tcgdex.net/fr/bw/bw6/125",
+    "full": true
+   },
+   {
+    "card": "bw6-126",
+    "img": "https://assets.tcgdex.net/fr/bw/bw6/126",
+    "full": true
+   },
+   {
+    "card": "bw6-127",
+    "img": "https://assets.tcgdex.net/fr/bw/bw6/127",
+    "full": true
+   }
+  ],
+  "bw7": [
+   {
+    "card": "bw7-150",
+    "img": "https://assets.tcgdex.net/fr/bw/bw7/150",
+    "full": true
+   },
+   {
+    "card": "bw7-151",
+    "img": "https://assets.tcgdex.net/fr/bw/bw7/151",
+    "full": true
+   },
+   {
+    "card": "bw7-152",
+    "img": "https://assets.tcgdex.net/fr/bw/bw7/152",
+    "full": true
+   }
+  ],
+  "bw8": [
+   {
+    "card": "bw8-136",
+    "img": "https://assets.tcgdex.net/fr/bw/bw8/136",
+    "full": true
+   },
+   {
+    "card": "bw8-137",
+    "img": "https://assets.tcgdex.net/fr/bw/bw8/137",
+    "full": true
+   },
+   {
+    "card": "bw8-131",
+    "img": "https://assets.tcgdex.net/fr/bw/bw8/131",
+    "full": true
+   }
+  ],
+  "bw9": [
+   {
+    "card": "bw9-117",
+    "img": "https://assets.tcgdex.net/fr/bw/bw9/117",
+    "full": true
+   },
+   {
+    "card": "bw9-118",
+    "img": "https://assets.tcgdex.net/fr/bw/bw9/118",
+    "full": true
+   },
+   {
+    "card": "bw9-119",
+    "img": "https://assets.tcgdex.net/fr/bw/bw9/119",
+    "full": true
+   }
+  ],
+  "bw10": [
+   {
+    "card": "bw10-102",
+    "img": "https://assets.tcgdex.net/fr/bw/bw10/102",
+    "full": true
+   },
+   {
+    "card": "bw10-103",
+    "img": "https://assets.tcgdex.net/fr/bw/bw10/103",
+    "full": true
+   },
+   {
+    "card": "bw10-104",
+    "img": "https://assets.tcgdex.net/fr/bw/bw10/104",
+    "full": true
+   }
+  ],
+  "bw11": [
+   {
+    "card": "bw11-114",
+    "img": "https://assets.tcgdex.net/en/bw/bw11/114",
+    "full": true
+   },
+   {
+    "card": "bw11-115",
+    "img": "https://assets.tcgdex.net/en/bw/bw11/115",
+    "full": true
+   },
+   {
+    "card": "bw11-RC21",
+    "img": "https://assets.tcgdex.net/en/bw/bw11/RC21",
+    "full": true
+   }
+  ],
+  "xy1": [
+   {
+    "card": "xy1-1",
+    "img": "https://assets.tcgdex.net/fr/xy/xy1/1",
+    "full": true
+   },
+   {
+    "card": "xy1-142",
+    "img": "https://assets.tcgdex.net/fr/xy/xy1/142",
+    "full": true
+   },
+   {
+    "card": "xy1-143",
+    "img": "https://assets.tcgdex.net/fr/xy/xy1/143",
+    "full": true
+   }
+  ],
+  "xy2": [
+   {
+    "card": "xy2-107",
+    "img": "https://assets.tcgdex.net/fr/xy/xy2/107",
+    "full": true
+   },
+   {
+    "card": "xy2-109",
+    "img": "https://assets.tcgdex.net/fr/xy/xy2/109",
+    "full": true
+   },
+   {
+    "card": "xy2-35",
+    "img": "https://assets.tcgdex.net/fr/xy/xy2/35",
+    "full": true
+   }
+  ],
+  "xy3": [
+   {
+    "card": "xy3-112",
+    "img": "https://assets.tcgdex.net/fr/xy/xy3/112",
+    "full": true
+   },
+   {
+    "card": "xy3-113",
+    "img": "https://assets.tcgdex.net/fr/xy/xy3/113",
+    "full": true
+   },
+   {
+    "card": "xy3-20",
+    "img": "https://assets.tcgdex.net/fr/xy/xy3/20",
+    "full": true
+   }
+  ],
+  "xy4": [
+   {
+    "card": "xy4-120",
+    "img": "https://assets.tcgdex.net/fr/xy/xy4/120",
+    "full": true
+   },
+   {
+    "card": "xy4-121",
+    "img": "https://assets.tcgdex.net/fr/xy/xy4/121",
+    "full": true
+   },
+   {
+    "card": "xy4-122",
+    "img": "https://assets.tcgdex.net/fr/xy/xy4/122",
+    "full": true
+   }
+  ],
+  "xy5": [
+   {
+    "card": "xy5-19",
+    "img": "https://assets.tcgdex.net/fr/xy/xy5/19",
+    "full": true
+   },
+   {
+    "card": "xy5-29",
+    "img": "https://assets.tcgdex.net/fr/xy/xy5/29",
+    "full": true
+   },
+   {
+    "card": "xy5-38",
+    "img": "https://assets.tcgdex.net/fr/xy/xy5/38",
+    "full": true
+   }
+  ],
+  "dc1": [
+   {
+    "card": "dc1-6",
+    "img": "https://assets.tcgdex.net/fr/xy/dc1/6",
+    "full": true
+   },
+   {
+    "card": "dc1-15",
+    "img": "https://assets.tcgdex.net/fr/xy/dc1/15",
+    "full": true
+   },
+   {
+    "card": "dc1-2",
+    "img": "https://assets.tcgdex.net/fr/xy/dc1/2",
+    "full": false
+   }
+  ],
+  "xy6": [
+   {
+    "card": "xy6-100",
+    "img": "https://assets.tcgdex.net/fr/xy/xy6/100",
+    "full": true
+   },
+   {
+    "card": "xy6-101",
+    "img": "https://assets.tcgdex.net/fr/xy/xy6/101",
+    "full": true
+   },
+   {
+    "card": "xy6-103",
+    "img": "https://assets.tcgdex.net/fr/xy/xy6/103",
+    "full": true
+   }
+  ],
+  "xy7": [
+   {
+    "card": "xy7-96",
+    "img": "https://assets.tcgdex.net/fr/xy/xy7/96",
+    "full": true
+   },
+   {
+    "card": "xy7-97",
+    "img": "https://assets.tcgdex.net/fr/xy/xy7/97",
+    "full": true
+   },
+   {
+    "card": "xy7-98",
+    "img": "https://assets.tcgdex.net/fr/xy/xy7/98",
+    "full": true
+   }
+  ],
+  "xy8": [
+   {
+    "card": "xy8-163",
+    "img": "https://assets.tcgdex.net/fr/xy/xy8/163",
+    "full": true
+   },
+   {
+    "card": "xy8-12",
+    "img": "https://assets.tcgdex.net/fr/xy/xy8/12",
+    "full": true
+   },
+   {
+    "card": "xy8-21",
+    "img": "https://assets.tcgdex.net/fr/xy/xy8/21",
+    "full": true
+   }
+  ],
+  "xy9": [
+   {
+    "card": "xy9-123",
+    "img": "https://assets.tcgdex.net/fr/xy/xy9/123",
+    "full": true
+   },
+   {
+    "card": "xy9-116",
+    "img": "https://assets.tcgdex.net/fr/xy/xy9/116",
+    "full": true
+   },
+   {
+    "card": "xy9-117",
+    "img": "https://assets.tcgdex.net/fr/xy/xy9/117",
+    "full": true
+   }
+  ],
+  "g1": [
+   {
+    "card": "g1-1",
+    "img": "https://assets.tcgdex.net/fr/xy/g1/1",
+    "full": true
+   },
+   {
+    "card": "g1-10",
+    "img": "https://assets.tcgdex.net/fr/xy/g1/10",
+    "full": true
+   },
+   {
+    "card": "g1-11",
+    "img": "https://assets.tcgdex.net/fr/xy/g1/11",
+    "full": true
+   }
+  ],
+  "xy10": [
+   {
+    "card": "xy10-125",
+    "img": "https://assets.tcgdex.net/fr/xy/xy10/125",
+    "full": true
+   },
+   {
+    "card": "xy10-116",
+    "img": "https://assets.tcgdex.net/fr/xy/xy10/116",
+    "full": true
+   },
+   {
+    "card": "xy10-119",
+    "img": "https://assets.tcgdex.net/fr/xy/xy10/119",
+    "full": true
+   }
+  ],
+  "xy11": [
+   {
+    "card": "xy11-115",
+    "img": "https://assets.tcgdex.net/fr/xy/xy11/115",
+    "full": true
+   },
+   {
+    "card": "xy11-116",
+    "img": "https://assets.tcgdex.net/fr/xy/xy11/116",
+    "full": true
+   },
+   {
+    "card": "xy11-21",
+    "img": "https://assets.tcgdex.net/fr/xy/xy11/21",
+    "full": true
+   }
+  ],
+  "xy12": [
+   {
+    "card": "xy12-109",
+    "img": "https://assets.tcgdex.net/fr/xy/xy12/109",
+    "full": true
+   },
+   {
+    "card": "xy12-110",
+    "img": "https://assets.tcgdex.net/fr/xy/xy12/110",
+    "full": true
+   },
+   {
+    "card": "xy12-112",
+    "img": "https://assets.tcgdex.net/fr/xy/xy12/112",
+    "full": true
+   }
+  ],
+  "sm1": [
+   {
+    "card": "sm1-150",
+    "img": "https://assets.tcgdex.net/fr/sm/sm1/150",
+    "full": true
+   },
+   {
+    "card": "sm1-151",
+    "img": "https://assets.tcgdex.net/fr/sm/sm1/151",
+    "full": true
+   },
+   {
+    "card": "sm1-152",
+    "img": "https://assets.tcgdex.net/fr/sm/sm1/152",
+    "full": true
+   }
+  ],
+  "sm2": [
+   {
+    "card": "sm2-146",
+    "img": "https://assets.tcgdex.net/fr/sm/sm2/146",
+    "full": true
+   },
+   {
+    "card": "sm2-147",
+    "img": "https://assets.tcgdex.net/fr/sm/sm2/147",
+    "full": true
+   },
+   {
+    "card": "sm2-148",
+    "img": "https://assets.tcgdex.net/fr/sm/sm2/148",
+    "full": true
+   }
+  ],
+  "sm3": [
+   {
+    "card": "sm3-148",
+    "img": "https://assets.tcgdex.net/fr/sm/sm3/148",
+    "full": true
+   },
+   {
+    "card": "sm3-149",
+    "img": "https://assets.tcgdex.net/fr/sm/sm3/149",
+    "full": true
+   },
+   {
+    "card": "sm3-150",
+    "img": "https://assets.tcgdex.net/fr/sm/sm3/150",
+    "full": true
+   }
+  ],
+  "sm4": [
+   {
+    "card": "sm4-112",
+    "img": "https://assets.tcgdex.net/fr/sm/sm4/112",
+    "full": true
+   },
+   {
+    "card": "sm4-113",
+    "img": "https://assets.tcgdex.net/fr/sm/sm4/113",
+    "full": true
+   },
+   {
+    "card": "sm4-114",
+    "img": "https://assets.tcgdex.net/fr/sm/sm4/114",
+    "full": true
+   }
+  ],
+  "sm5": [
+   {
+    "card": "sm5-157",
+    "img": "https://assets.tcgdex.net/fr/sm/sm5/157",
+    "full": true
+   },
+   {
+    "card": "sm5-158",
+    "img": "https://assets.tcgdex.net/fr/sm/sm5/158",
+    "full": true
+   },
+   {
+    "card": "sm5-159",
+    "img": "https://assets.tcgdex.net/fr/sm/sm5/159",
+    "full": true
+   }
+  ],
+  "sm6": [
+   {
+    "card": "sm6-132",
+    "img": "https://assets.tcgdex.net/fr/sm/sm6/132",
+    "full": true
+   },
+   {
+    "card": "sm6-133",
+    "img": "https://assets.tcgdex.net/fr/sm/sm6/133",
+    "full": true
+   },
+   {
+    "card": "sm6-134",
+    "img": "https://assets.tcgdex.net/fr/sm/sm6/134",
+    "full": true
+   }
+  ],
+  "sm7": [
+   {
+    "card": "sm7-169",
+    "img": "https://assets.tcgdex.net/fr/sm/sm7/169",
+    "full": true
+   },
+   {
+    "card": "sm7-170",
+    "img": "https://assets.tcgdex.net/fr/sm/sm7/170",
+    "full": true
+   },
+   {
+    "card": "sm7-171",
+    "img": "https://assets.tcgdex.net/fr/sm/sm7/171",
+    "full": true
+   }
+  ],
+  "sm8": [
+   {
+    "card": "sm8-215",
+    "img": "https://assets.tcgdex.net/fr/sm/sm8/215",
+    "full": true
+   },
+   {
+    "card": "sm8-216",
+    "img": "https://assets.tcgdex.net/fr/sm/sm8/216",
+    "full": true
+   },
+   {
+    "card": "sm8-217",
+    "img": "https://assets.tcgdex.net/fr/sm/sm8/217",
+    "full": true
+   }
+  ],
+  "sm9": [
+   {
+    "card": "sm9-182",
+    "img": "https://assets.tcgdex.net/fr/sm/sm9/182",
+    "full": true
+   },
+   {
+    "card": "sm9-183",
+    "img": "https://assets.tcgdex.net/fr/sm/sm9/183",
+    "full": true
+   },
+   {
+    "card": "sm9-184",
+    "img": "https://assets.tcgdex.net/fr/sm/sm9/184",
+    "full": true
+   }
+  ],
+  "sm10": [
+   {
+    "card": "sm10-215",
+    "img": "https://assets.tcgdex.net/fr/sm/sm10/215",
+    "full": true
+   },
+   {
+    "card": "sm10-216",
+    "img": "https://assets.tcgdex.net/fr/sm/sm10/216",
+    "full": true
+   },
+   {
+    "card": "sm10-217",
+    "img": "https://assets.tcgdex.net/fr/sm/sm10/217",
+    "full": true
+   }
+  ],
+  "sm11": [
+   {
+    "card": "sm11-237",
+    "img": "https://assets.tcgdex.net/fr/sm/sm11/237",
+    "full": true
+   },
+   {
+    "card": "sm11-238",
+    "img": "https://assets.tcgdex.net/fr/sm/sm11/238",
+    "full": true
+   },
+   {
+    "card": "sm11-239",
+    "img": "https://assets.tcgdex.net/fr/sm/sm11/239",
+    "full": true
+   }
+  ],
+  "sm115": [
+   {
+    "card": "sm115-69",
+    "img": "https://assets.tcgdex.net/en/sm/sm115/69",
+    "full": true
+   },
+   {
+    "card": "sm115-14",
+    "img": "https://assets.tcgdex.net/en/sm/sm115/14",
+    "full": true
+   },
+   {
+    "card": "sm115-16",
+    "img": "https://assets.tcgdex.net/en/sm/sm115/16",
+    "full": true
+   }
+  ],
+  "sm12": [
+   {
+    "card": "sm12-237",
+    "img": "https://assets.tcgdex.net/fr/sm/sm12/237",
+    "full": true
+   },
+   {
+    "card": "sm12-238",
+    "img": "https://assets.tcgdex.net/fr/sm/sm12/238",
+    "full": true
+   },
+   {
+    "card": "sm12-239",
+    "img": "https://assets.tcgdex.net/fr/sm/sm12/239",
+    "full": true
+   }
+  ],
+  "swsh1": [
+   {
+    "card": "swsh1-203",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh1/203",
+    "full": true
+   },
+   {
+    "card": "swsh1-204",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh1/204",
+    "full": true
+   },
+   {
+    "card": "swsh1-205",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh1/205",
+    "full": true
+   }
+  ],
+  "swsh2": [
+   {
+    "card": "swsh2-193",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh2/193",
+    "full": true
+   },
+   {
+    "card": "swsh2-194",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh2/194",
+    "full": true
+   },
+   {
+    "card": "swsh2-195",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh2/195",
+    "full": true
+   }
+  ],
+  "swsh3": [
+   {
+    "card": "swsh3-190",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh3/190",
+    "full": true
+   },
+   {
+    "card": "swsh3-191",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh3/191",
+    "full": true
+   },
+   {
+    "card": "swsh3-192",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh3/192",
+    "full": true
+   }
+  ],
+  "swsh3.5": [
+   {
+    "card": "swsh3.5-74",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh3.5/74",
+    "full": true
+   },
+   {
+    "card": "swsh3.5-75",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh3.5/75",
+    "full": true
+   },
+   {
+    "card": "swsh3.5-76",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh3.5/76",
+    "full": true
+   }
+  ],
+  "swsh4": [
+   {
+    "card": "swsh4-186",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh4/186",
+    "full": true
+   },
+   {
+    "card": "swsh4-187",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh4/187",
+    "full": true
+   },
+   {
+    "card": "swsh4-188",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh4/188",
+    "full": true
+   }
+  ],
+  "swsh4.5": [
+   {
+    "card": "swsh4.5-73",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh4.5/73",
+    "full": true
+   },
+   {
+    "card": "swsh4.5-10",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh4.5/10",
+    "full": true
+   },
+   {
+    "card": "swsh4.5-18",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh4.5/18",
+    "full": false
+   }
+  ],
+  "swsh5": [
+   {
+    "card": "swsh5-164",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh5/164",
+    "full": true
+   },
+   {
+    "card": "swsh5-165",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh5/165",
+    "full": true
+   },
+   {
+    "card": "swsh5-166",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh5/166",
+    "full": true
+   }
+  ],
+  "swsh6": [
+   {
+    "card": "swsh6-199",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh6/199",
+    "full": true
+   },
+   {
+    "card": "swsh6-200",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh6/200",
+    "full": true
+   },
+   {
+    "card": "swsh6-202",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh6/202",
+    "full": true
+   }
+  ],
+  "swsh7": [
+   {
+    "card": "swsh7-204",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh7/204",
+    "full": true
+   },
+   {
+    "card": "swsh7-206",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh7/206",
+    "full": true
+   },
+   {
+    "card": "swsh7-207",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh7/207",
+    "full": true
+   }
+  ],
+  "swsh8": [
+   {
+    "card": "swsh8-265",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh8/265",
+    "full": true
+   },
+   {
+    "card": "swsh8-266",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh8/266",
+    "full": true
+   },
+   {
+    "card": "swsh8-267",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh8/267",
+    "full": true
+   }
+  ],
+  "swsh9": [
+   {
+    "card": "swsh9-173",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh9/173",
+    "full": true
+   },
+   {
+    "card": "swsh9-174",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh9/174",
+    "full": true
+   },
+   {
+    "card": "swsh9-175",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh9/175",
+    "full": true
+   }
+  ],
+  "swsh10": [
+   {
+    "card": "swsh10-190",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh10/190",
+    "full": true
+   },
+   {
+    "card": "swsh10-191",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh10/191",
+    "full": true
+   },
+   {
+    "card": "swsh10-192",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh10/192",
+    "full": true
+   }
+  ],
+  "swsh10.5": [
+   {
+    "card": "swsh10.5-079",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh10.5/079",
+    "full": true
+   },
+   {
+    "card": "swsh10.5-080",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh10.5/080",
+    "full": true
+   },
+   {
+    "card": "swsh10.5-081",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh10.5/081",
+    "full": true
+   }
+  ],
+  "swsh11": [
+   {
+    "card": "swsh11-197",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh11/197",
+    "full": true
+   },
+   {
+    "card": "swsh11-198",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh11/198",
+    "full": true
+   },
+   {
+    "card": "swsh11-199",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh11/199",
+    "full": true
+   }
+  ],
+  "swsh12": [
+   {
+    "card": "swsh12-196",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh12/196",
+    "full": true
+   },
+   {
+    "card": "swsh12-197",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh12/197",
+    "full": true
+   },
+   {
+    "card": "swsh12-198",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh12/198",
+    "full": true
+   }
+  ],
+  "swsh12.5": [
+   {
+    "card": "swsh12.5-160",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh12.5/160",
+    "full": true
+   },
+   {
+    "card": "swsh12.5-013",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh12.5/013",
+    "full": false
+   },
+   {
+    "card": "swsh12.5-018",
+    "img": "https://assets.tcgdex.net/fr/swsh/swsh12.5/018",
+    "full": false
+   }
+  ],
+  "sv01": [
+   {
+    "card": "sv01-243",
+    "img": "https://assets.tcgdex.net/fr/sv/sv01/243",
+    "full": true
+   },
+   {
+    "card": "sv01-244",
+    "img": "https://assets.tcgdex.net/fr/sv/sv01/244",
+    "full": true
+   },
+   {
+    "card": "sv01-245",
+    "img": "https://assets.tcgdex.net/fr/sv/sv01/245",
+    "full": true
+   }
+  ],
+  "sv02": [
+   {
+    "card": "sv02-256",
+    "img": "https://assets.tcgdex.net/fr/sv/sv02/256",
+    "full": true
+   },
+   {
+    "card": "sv02-257",
+    "img": "https://assets.tcgdex.net/fr/sv/sv02/257",
+    "full": true
+   },
+   {
+    "card": "sv02-258",
+    "img": "https://assets.tcgdex.net/fr/sv/sv02/258",
+    "full": true
+   }
+  ],
+  "sv03": [
+   {
+    "card": "sv03-222",
+    "img": "https://assets.tcgdex.net/fr/sv/sv03/222",
+    "full": true
+   },
+   {
+    "card": "sv03-223",
+    "img": "https://assets.tcgdex.net/fr/sv/sv03/223",
+    "full": true
+   },
+   {
+    "card": "sv03-224",
+    "img": "https://assets.tcgdex.net/fr/sv/sv03/224",
+    "full": true
+   }
+  ],
+  "sv03.5": [
+   {
+    "card": "sv03.5-198",
+    "img": "https://assets.tcgdex.net/fr/sv/sv03.5/198",
+    "full": true
+   },
+   {
+    "card": "sv03.5-199",
+    "img": "https://assets.tcgdex.net/fr/sv/sv03.5/199",
+    "full": true
+   },
+   {
+    "card": "sv03.5-200",
+    "img": "https://assets.tcgdex.net/fr/sv/sv03.5/200",
+    "full": true
+   }
+  ],
+  "sv04": [
+   {
+    "card": "sv04-245",
+    "img": "https://assets.tcgdex.net/fr/sv/sv04/245",
+    "full": true
+   },
+   {
+    "card": "sv04-246",
+    "img": "https://assets.tcgdex.net/fr/sv/sv04/246",
+    "full": true
+   },
+   {
+    "card": "sv04-247",
+    "img": "https://assets.tcgdex.net/fr/sv/sv04/247",
+    "full": true
+   }
+  ],
+  "sv04.5": [
+   {
+    "card": "sv04.5-232",
+    "img": "https://assets.tcgdex.net/fr/sv/sv04.5/232",
+    "full": true
+   },
+   {
+    "card": "sv04.5-233",
+    "img": "https://assets.tcgdex.net/fr/sv/sv04.5/233",
+    "full": true
+   },
+   {
+    "card": "sv04.5-234",
+    "img": "https://assets.tcgdex.net/fr/sv/sv04.5/234",
+    "full": true
+   }
+  ],
+  "sv05": [
+   {
+    "card": "sv05-203",
+    "img": "https://assets.tcgdex.net/fr/sv/sv05/203",
+    "full": true
+   },
+   {
+    "card": "sv05-204",
+    "img": "https://assets.tcgdex.net/fr/sv/sv05/204",
+    "full": true
+   },
+   {
+    "card": "sv05-205",
+    "img": "https://assets.tcgdex.net/fr/sv/sv05/205",
+    "full": true
+   }
+  ],
+  "sv06": [
+   {
+    "card": "sv06-210",
+    "img": "https://assets.tcgdex.net/fr/sv/sv06/210",
+    "full": true
+   },
+   {
+    "card": "sv06-211",
+    "img": "https://assets.tcgdex.net/fr/sv/sv06/211",
+    "full": true
+   },
+   {
+    "card": "sv06-214",
+    "img": "https://assets.tcgdex.net/fr/sv/sv06/214",
+    "full": true
+   }
+  ],
+  "sv06.5": [
+   {
+    "card": "sv06.5-090",
+    "img": "https://assets.tcgdex.net/fr/sv/sv06.5/090",
+    "full": true
+   },
+   {
+    "card": "sv06.5-091",
+    "img": "https://assets.tcgdex.net/fr/sv/sv06.5/091",
+    "full": true
+   },
+   {
+    "card": "sv06.5-092",
+    "img": "https://assets.tcgdex.net/fr/sv/sv06.5/092",
+    "full": true
+   }
+  ],
+  "sv07": [
+   {
+    "card": "sv07-167",
+    "img": "https://assets.tcgdex.net/fr/sv/sv07/167",
+    "full": true
+   },
+   {
+    "card": "sv07-168",
+    "img": "https://assets.tcgdex.net/fr/sv/sv07/168",
+    "full": true
+   },
+   {
+    "card": "sv07-169",
+    "img": "https://assets.tcgdex.net/fr/sv/sv07/169",
+    "full": true
+   }
+  ],
+  "sv08": [
+   {
+    "card": "sv08-236",
+    "img": "https://assets.tcgdex.net/fr/sv/sv08/236",
+    "full": true
+   },
+   {
+    "card": "sv08-237",
+    "img": "https://assets.tcgdex.net/fr/sv/sv08/237",
+    "full": true
+   },
+   {
+    "card": "sv08-238",
+    "img": "https://assets.tcgdex.net/fr/sv/sv08/238",
+    "full": true
+   }
+  ],
+  "sv08.5": [
+   {
+    "card": "sv08.5-144",
+    "img": "https://assets.tcgdex.net/fr/sv/sv08.5/144",
+    "full": true
+   },
+   {
+    "card": "sv08.5-145",
+    "img": "https://assets.tcgdex.net/fr/sv/sv08.5/145",
+    "full": true
+   },
+   {
+    "card": "sv08.5-146",
+    "img": "https://assets.tcgdex.net/fr/sv/sv08.5/146",
+    "full": true
+   }
+  ],
+  "sv09": [
+   {
+    "card": "sv09-182",
+    "img": "https://assets.tcgdex.net/fr/sv/sv09/182",
+    "full": true
+   },
+   {
+    "card": "sv09-183",
+    "img": "https://assets.tcgdex.net/fr/sv/sv09/183",
+    "full": true
+   },
+   {
+    "card": "sv09-184",
+    "img": "https://assets.tcgdex.net/fr/sv/sv09/184",
+    "full": true
+   }
+  ],
+  "sv10": [
+   {
+    "card": "sv10-228",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10/228",
+    "full": true
+   },
+   {
+    "card": "sv10-229",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10/229",
+    "full": true
+   },
+   {
+    "card": "sv10-230",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10/230",
+    "full": true
+   }
+  ],
+  "sv10.5b": [
+   {
+    "card": "sv10.5b-164",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10.5b/164",
+    "full": true
+   },
+   {
+    "card": "sv10.5b-165",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10.5b/165",
+    "full": true
+   },
+   {
+    "card": "sv10.5b-166",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10.5b/166",
+    "full": true
+   }
+  ],
+  "sv10.5w": [
+   {
+    "card": "sv10.5w-165",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10.5w/165",
+    "full": true
+   },
+   {
+    "card": "sv10.5w-166",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10.5w/166",
+    "full": true
+   },
+   {
+    "card": "sv10.5w-167",
+    "img": "https://assets.tcgdex.net/fr/sv/sv10.5w/167",
+    "full": true
+   }
+  ],
+  "me01": [
+   {
+    "card": "me01-177",
+    "img": "https://assets.tcgdex.net/fr/me/me01/177",
+    "full": true
+   },
+   {
+    "card": "me01-178",
+    "img": "https://assets.tcgdex.net/fr/me/me01/178",
+    "full": true
+   },
+   {
+    "card": "me01-179",
+    "img": "https://assets.tcgdex.net/fr/me/me01/179",
+    "full": true
+   }
+  ],
+  "me02": [
+   {
+    "card": "me02-125",
+    "img": "https://assets.tcgdex.net/fr/me/me02/125",
+    "full": true
+   },
+   {
+    "card": "me02-126",
+    "img": "https://assets.tcgdex.net/fr/me/me02/126",
+    "full": true
+   },
+   {
+    "card": "me02-127",
+    "img": "https://assets.tcgdex.net/fr/me/me02/127",
+    "full": true
+   }
+  ],
+  "me02.5": [
+   {
+    "card": "me02.5-272",
+    "img": "https://assets.tcgdex.net/fr/me/me02.5/272",
+    "full": true
+   },
+   {
+    "card": "me02.5-273",
+    "img": "https://assets.tcgdex.net/fr/me/me02.5/273",
+    "full": true
+   },
+   {
+    "card": "me02.5-274",
+    "img": "https://assets.tcgdex.net/fr/me/me02.5/274",
+    "full": true
+   }
+  ],
+  "me03": [
+   {
+    "card": "me03-118",
+    "img": "https://assets.tcgdex.net/fr/me/me03/118",
+    "full": true
+   },
+   {
+    "card": "me03-119",
+    "img": "https://assets.tcgdex.net/fr/me/me03/119",
+    "full": true
+   },
+   {
+    "card": "me03-120",
+    "img": "https://assets.tcgdex.net/fr/me/me03/120",
+    "full": true
+   }
+  ],
+  "me04": [
+   {
+    "card": "me04-116",
+    "img": "https://assets.tcgdex.net/fr/me/me04/116",
+    "full": true
+   },
+   {
+    "card": "me04-117",
+    "img": "https://assets.tcgdex.net/fr/me/me04/117",
+    "full": true
+   },
+   {
+    "card": "me04-118",
+    "img": "https://assets.tcgdex.net/fr/me/me04/118",
+    "full": true
+   }
+  ],
+  "me05": [
+   {
+    "card": "me05-114",
+    "img": "https://assets.tcgdex.net/fr/me/me05/114",
+    "full": true
+   },
+   {
+    "card": "me05-115",
+    "img": "https://assets.tcgdex.net/fr/me/me05/115",
+    "full": true
+   },
+   {
+    "card": "me05-116",
+    "img": "https://assets.tcgdex.net/fr/me/me05/116",
+    "full": true
+   }
+  ],
+  "me06": [
+   {
+    "card": "me06-135",
+    "img": "https://assets.tcgdex.net/fr/me/me06/135",
+    "full": true
+   },
+   {
+    "card": "me06-136",
+    "img": "https://assets.tcgdex.net/fr/me/me06/136",
+    "full": true
+   },
+   {
+    "card": "me06-137",
+    "img": "https://assets.tcgdex.net/fr/me/me06/137",
+    "full": true
+   }
+  ]
+ }
+}
