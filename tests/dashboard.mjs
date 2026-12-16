@@ -1,0 +1,49 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try{
+ for(const [width,height,theme] of [[390,844,'dark'],[1440,920,'light'],[390,844,'light'],[1440,920,'dark'],[320,600,'light'],[844,390,'dark']]){
+  const page=await browser.newPage({viewport:{width,height},colorScheme:theme,serviceWorkers:'block'});
+  page.setDefaultTimeout(5000);
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{
+   const url=new URL(r.request().url()),path=url.pathname;
+   if(url.origin==='http://localhost'&&/^\/(index.html|data\/species-names.json|tcg-[\w-]+.js|assets\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
+   return r.abort();
+  });
+  const click=s=>page.locator(s).click();
+  const shot=async label=>{if(process.env.PREVIEW)await page.screenshot({path:label+'-'+width+'-'+theme+'.png'})};
+  await page.goto('http://localhost/index.html');
+  await page.waitForSelector('#stats b');
+  assert.deepEqual(await page.locator('#stats b').allTextContents(),['0','0','0','0']);
+  await page.evaluate(()=>{
+   const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+   save('livingDex.v1',Object.fromEntries(Array.from({length:72},(_,i)=>[i+1,{obt:'captured',shiny:i<4?'yes':'no',formIds:[0]}])));
+   save('livingdex.tcg.physical.v1',Object.fromEntries(Array.from({length:65},(_,i)=>[JSON.stringify(['fr','base1',String(i+1)]),3])));
+   save('livingDex.physical.v1',{'gb-1':{owned:true},'gb-2':{owned:true},'gb-3':{owned:false}});
+   save('pokespheria.tcgGame.v1',{collection:{a:{qty:4},b:{qty:1}},stats:{packs:2}});
+   save('pokespheria.dashboard.v1.recent',{route:'dex',n:197});
+  });
+  await page.reload();await click('#customize');await page.locator('#alias').fill('Noctalium13');
+  await page.locator('#partner').selectOption('197');await shot('options');
+  await click('#dashPrefs [type=submit]');await page.reload();
+  await page.waitForFunction(()=>document.querySelector('#dashName')?.textContent==='Noctalium13');
+  const vals=await page.locator('#stats b').allTextContents();
+  assert.deepEqual(vals,['72','65','2','2']);
+  assert.match(await page.locator('#stats small').first().textContent(),/4 shiny/);
+  assert.equal(await page.locator('#badgeCount').textContent(),'2 / 6');
+  await shot('board');
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await shot('goals');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('#newsBlock').getBoundingClientRect().bottom<=document.querySelector('#explorerBottomNav').getBoundingClientRect().top+1));
+  await click('#changeGoals');await page.locator('#targetsList input').first().fill('70');await click('#dashPrefs [type=submit]');
+  assert.match(await page.locator('.mission').first().textContent(),/✓/);
+  await click('#resume');await page.waitForSelector('#editor');assert.equal(await page.evaluate(()=>current),197);
+  await click('#close');await click('[data-target=home]');await click('#daily');await page.waitForURL('**/index.html#lieux');
+  assert.notEqual(await page.locator('#exploreGen').inputValue(),'all');
+  await click('[data-target=home]');await click('#settingsOpen');await click('#prefsHome');
+  await page.locator('[data-key=statsBlock] input').uncheck();await click('#dashPrefs [type=submit]');await click('#prefsClose');
+  assert.ok(await page.locator('#statsBlock').isHidden());
+  assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
+ }
+}finally{await browser.close()}
