@@ -210,3 +210,6 @@ PS-NAV · 2026-12-15 · Correction IA après le contrôle i18n de la PR 46. Le r
 
 PS-NAV · 2026-12-15 · Utilisateur · Publication GitHub et application mobile
 Validation graphique et publication de la PR 46 (a6b5352). Ancien cache v114 susceptible de conserver le script de navigation. Correctif v115 avec URL versionnée et revalidation des scripts, sans effacement des collections. Test local de mise à jour automatique sur Chromium mobile avec la version précédente, navigation hors ligne et conservation des trois sauvegardes. Vérifier les déploiements Pages et Workers. Aucune modification des droits ou des déclencheurs.
+
+PS-OBJ · 2026-12-16 · Utilisateur · Refonte de l’Encyclopédie des objets, en attente de validation visuelle.
+Jaune et noir ou jaune et blanc. Générations illustrées, jaquettes, sélecteurs repliables, recherche et retour à la liste. Informations Pokémon réservées au Living Dex. Illustration du sac originale en SVG intégrée dans index.html. Réutilisation des visuels existants du module Lieux. Aucun changement de sauvegarde. Tests Chromium tests/objets.mjs de 320 à 1440 px, navigation, cartes, cache et smoke réussis localement. Vérifier la CI et les aperçus avant intégration. Branche d’intégration séparée issue de main pour conserver le bandeau et les raccourcis communs sans écraser la branche historique divergente.
