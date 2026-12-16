@@ -227,3 +227,6 @@ PS-POCKET · 2026-12-16 · Validation utilisateur et fusion #55 (43cff3b). Initi
 
 PS-LIVE · 2026-12-16 · Utilisateur, suite de la refonte · validation graphique attendue.
 TCG Live PC/mobile, bandeau bleu SVG intégré, logos des ères et recherche des extensions par code ou nom. Le catalogue français contient 100 extensions candidates et aucune vérifiée. Elles restent hors progression. Aucun changement de classification, stockage ou synchronisation. URL du script versionnée dans index.html et sw.js. Chromium de 320 à 1440 px, tests tcg-live, tcg-design, collector-odds, module-navigation et mobile-update réussis. Vérifier la CI et les vues avant publication.
+
+PS-SETTINGS · 2026-12-16 · Utilisateur, suite de la refonte · validation graphique attendue.
+Paramètres et sauvegardes depuis l’accueil et le menu, préférences et compte, sélecteur pour cinq collections. Formats, contrôles et confirmations d’import conservés. Version de tcg-browser.js actualisée dans index.html et sw.js. Chromium de 320 à 1440 px, tests settings (dont restauration locale et réexport des cinq formats à 390 px), smoke, module-navigation, tcg-design et mobile-update réussis. Aucun accès aux comptes de production. Vérifier la CI et les vues avant publication.
