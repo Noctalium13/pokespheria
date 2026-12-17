@@ -3,7 +3,7 @@
 import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, officialPackArts, privateImage, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
+import { packEl, officialPackArts, privateImage, privatePocketCard, checkPocketImages, pocketImagesReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -58,6 +58,20 @@ function asset(url, size = 'low') {
   if (!url) return null;
   try { const u = new URL(url); if (u.protocol !== 'https:') return null; if (u.hostname === 'assets.tcgdex.net' && !/\.(webp|png|jpe?g)$/i.test(u.pathname)) u.pathname = `${u.pathname.replace(/\/$/, '')}/${size}.webp`; return u.href; } catch { return null; }
 }
+// Image d'une carte. Pocket : copie privée du serveur d'images quand il sert les images Pocket (test au premier
+// affichage, puis les images déjà affichées sont remplacées), sinon TCGdex ; en cas d'erreur, la source suivante, puis la fiche.
+function cardImage(card, size, attrs = {}, fallback = null) {
+  const pub = asset(card._img, size), priv = privatePocketCard(card._img);
+  if (!pub && !priv) return null;
+  return h('img', { ...attrs, src: priv && pocketImagesReady() ? priv : pub || priv, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
+    const img = e.target; img.removeAttribute('data-priv');
+    if (pub && img.getAttribute('src') !== pub) img.src = pub; else if (fallback) img.replaceWith(fallback()); else img.remove();
+  } });
+}
+function usePrivatePocketImages() {
+  checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) img.src = img.dataset.priv; });
+}
+const cardImageUrl = card => (pocketImagesReady() && privatePocketCard(card?._img)) || asset(card?._img);
 const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
 
 // --- Sauvegardes locales : une par jeu, chacune sous sa propre clé (jamais mélangées) ---
@@ -99,7 +113,7 @@ const POCKET_STAR = new Set(['AR', 'SR', 'SAR', 'IM', 'S', 'SSR', 'UR']);
 const tierOf = card => POCKET_TIER[card?.rarity] ?? RARITY_CLASS(card?.rarity || '');
 const TIER_RANK = { '': 0, holo: 1, ultra: 2, secret: 3 };
 function cardEl(card, variant, { qty, isNew, missing, onclick, reveal } = {}) {
-  const img = card._img ? h('img', { src: asset(card._img), alt: name(card.name), loading: reveal ? 'eager' : 'lazy', decoding: 'async', onerror: e => e.target.remove() }) : null;
+  const img = cardImage(card, 'low', { loading: reveal ? 'eager' : 'lazy' });
   const finish = (variant || '').split(/[~+@#]/)[0];
   const glow = tierOf(card);
   const el = h('button', { class: `card ${finish === 'holo' || finish === 'foil' ? 'holo' : ''} ${finish === 'reverse' ? 'reverse' : ''} ${missing ? 'missing' : ''} ${reveal ? 'reveal' : ''} ${reveal && glow ? `glow-${glow}` : ''}`, 'aria-label': `${name(card.name)} — ${rarityLabel(card.rarity)} — ${variantLabel(variant)}`, onclick },
@@ -147,7 +161,7 @@ async function showCard(setId, key) {
   const owned = save.collection[key]?.qty || 0;
   const fav = !!save.favorites[key];
   dlg.append(h('div', { class: 'sheet-card' },
-    h('div', {}, card._img ? h('img', { src: asset(card._img, 'high'), alt: name(card.name), style: 'width:100%;border-radius:10px' }) : cardEl(card, variant)),
+    h('div', {}, cardImage(card, 'high', { style: 'width:100%;border-radius:10px' }, () => cardEl(card, variant)) || cardEl(card, variant)),
     h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
       h('p', { class: 'note' }, `${name(set.name)} · n° ${card.localId} · ${rarityLabel(card.rarity)} · ${variantLabel(variant)}`),
       card.illustrator ? h('p', { class: 'note' }, `Illustration : ${card.illustrator}`) : null,
@@ -311,7 +325,7 @@ function preloadResultImages(setId) {
   cardsWithImages(setId).then(set => {
     const byId = new Map(set.cards.map(c => [c.id, c]));
     const ids = [...new Set((lastResult?.results || []).flatMap(r => r.pack.cards.map(c => c.cardId)))].slice(0, 60);
-    for (const id of ids) { const u = asset(byId.get(id)?._img); if (u) { const img = new Image(); img.decoding = 'async'; img.src = u; } }
+    for (const id of ids) { const u = cardImageUrl(byId.get(id)); if (u) { const img = new Image(); img.decoding = 'async'; img.src = u; } }
   }).catch(() => {});
 }
 // Cartes différentes (toutes variantes) possédées dans une extension.
@@ -563,24 +577,32 @@ route(/^#\/achievements$/, async () => [h('h2', {}, isPocket() ? 'Succès Pocket
 }))]);
 
 // Serveur d'images privé (Tailscale) : seule source des vrais boosters et logos ; même réglage que le reste de PokéSpheria.
-function serverPanel() {
+// Pocket : source prioritaire des images des cartes (copie privée des images TCGdex), TCGdex sinon.
+const SRV_TEXT = {
+  jcc: { title: 'Vrais boosters', note: 'Les visuels officiels des boosters, les logos et le dos des cartes sont une copie privée sur votre serveur d’images (Tailscale) : ils ne sont jamais chargés depuis un site tiers. Sans ce serveur, le jeu affiche des boosters reconstitués. Le réglage est commun avec PokéSpheria.',
+    ok: 'Connecté : les vrais boosters, logos et dos de cartes s’affichent.', none: 'Aucun serveur réglé sur cet appareil : boosters reconstitués.', unreachable: 'Serveur injoignable : vérifiez que Tailscale est connecté sur cet appareil et que le serveur est allumé. Boosters reconstitués en attendant.' },
+  pocket: { title: 'Images des cartes', note: 'Les images des cartes Pocket s’affichent depuis la copie privée de votre serveur d’images (Tailscale) quand il répond, sinon depuis TCGdex. Les cartes sans image restent affichées sous forme de fiche. Le réglage est commun avec le JCC et PokéSpheria.',
+    ok: 'Connecté : les images des cartes viennent de votre serveur d’images.', none: 'Aucun serveur réglé sur cet appareil : images chargées depuis TCGdex.', unreachable: 'Serveur injoignable ou images Pocket absentes : vérifiez que Tailscale est connecté. Images chargées depuis TCGdex en attendant.' },
+};
+function serverPanel(pocket = false) {
+  const text = SRV_TEXT[pocket ? 'pocket' : 'jcc'];
   const status = h('p', { class: 'srv-status', 'aria-live': 'polite' });
   const input = h('input', { type: 'url', inputmode: 'url', placeholder: 'https://machine.nom-du-reseau.ts.net', value: privateServer(), 'aria-label': 'Adresse HTTPS Tailscale du serveur d’images', class: 'srv-input' });
   const show = async () => {
     status.className = 'srv-status checking'; status.textContent = 'Test du serveur…';
-    const st = await privateServerStatus();
+    const st = !pocket ? await privateServerStatus() : !privateServer() ? 'none' : await checkPocketImages(undefined, { force: true }) ? 'ok' : 'unreachable';
     status.className = `srv-status ${st}`;
-    status.textContent = { ok: 'Connecté : les vrais boosters, logos et dos de cartes s’affichent.', none: 'Aucun serveur réglé sur cet appareil : boosters reconstitués.', unreachable: 'Serveur injoignable : vérifiez que Tailscale est connecté sur cet appareil et que le serveur est allumé. Boosters reconstitués en attendant.' }[st];
+    status.textContent = text[st];
   };
   const save = () => {
     let base;
     try { base = setPrivateServer(input.value); } catch { toast('Impossible d’enregistrer le serveur sur cet appareil.'); return; }
     if (base === null) { toast('Adresse invalide : https://… .ts.net, sans chemin.'); return; }
-    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show(); applyRealCardBack();
+    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show(); if (pocket) usePrivatePocketImages(); else applyRealCardBack();
   };
   show();
-  return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Vrais boosters'),
-    h('p', { class: 'note' }, 'Les visuels officiels des boosters, les logos et le dos des cartes sont une copie privée sur votre serveur d’images (Tailscale) : ils ne sont jamais chargés depuis un site tiers. Sans ce serveur, le jeu affiche des boosters reconstitués. Le réglage est commun avec PokéSpheria.'),
+  return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, text.title),
+    h('p', { class: 'note' }, text.note),
     h('div', { class: 'row srv-row' }, input, h('button', { class: 'cta alt', onclick: save }, 'Enregistrer'), h('button', { class: 'cta alt', onclick: show }, 'Tester')),
     status);
 }
@@ -601,11 +623,11 @@ route(/^#\/settings$/, async () => {
     h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Affichage'), radio('theme', [['auto', 'Comme PokéSpheria'], ['light', 'Clair'], ['dark', 'Sombre']]),
       h('p', {}, h('label', {}, h('input', { type: 'checkbox', checked: prefs().skipAnimations, onchange: e => set('skipAnimations', e.target.checked) }), ' Passer les animations d’ouverture')),
       isPocket() ? h('p', { class: 'note' }, 'Thème et animations sont communs aux collections JCC et Pocket.') : null),
-    isPocket() ? null : serverPanel(),
+    serverPanel(isPocket()),
     h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, isPocket() ? 'Sauvegarde de la collection Pocket' : 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde locale automatique après chaque ouverture. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} ${plural(integrity.problems.length, 'écart', 'écarts')}`}. ${isPocket() ? 'Fichier distinct de celui du JCC physique : chaque collection refuse le fichier de l’autre.' : 'Synchronisation PC/mobile : préparée (Supabase), activée après validation.'}`),
       h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle${isPocket() ? '-pocket' : ''}-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput)),
     h('p', { class: 'note' }, isPocket()
-      ? `Moteur ${ENGINE_VERSION}. Sources : Vociferix/ptcgp-data (MIT, révision eb6ce58 : taux affichés dans le jeu, retranscrits par la communauté, non officiels), TCGdex (MIT) pour les noms français et les images. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`
+      ? `Moteur ${ENGINE_VERSION}. Sources : Vociferix/ptcgp-data (MIT, révision eb6ce58 : taux affichés dans le jeu, retranscrits par la communauté, non officiels), TCGdex (MIT) pour les noms français et les images (copie privée sur votre serveur d’images quand il est réglé). Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`
       : `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];
 });
 
@@ -652,6 +674,7 @@ async function render() {
           vt.finished.catch(() => {}).finally(() => { if (--vtCount === 0) document.documentElement.classList.remove('vt-running'); });
           await vt.updateCallbackDone.catch(() => {});
         } else swap();
+        if (pm) usePrivatePocketImages();
       }
     } catch (e) { console.error(e); view.replaceChildren(h('p', { class: 'empty' }, `Chargement impossible : ${e.message}`)); window.scrollTo(0, 0); }
     return;
