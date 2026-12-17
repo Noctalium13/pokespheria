@@ -112,6 +112,19 @@ def collect(name):
     print(name,len(items),[a['url'] for a in items])
     return items
 
+def fallback(old,name,now):
+    try:
+        row=old[name]
+        checked=row['checked']
+        age=now-datetime.fromisoformat(checked)
+        if not timedelta(minutes=-5)<=age<timedelta(days=3):
+            return [],None
+        items=[a for a in row['items'] if isinstance(a,dict)
+               and (not a.get('end') or datetime.fromisoformat(a['end'])>now)]
+        return items,checked
+    except (TypeError,KeyError,ValueError,AttributeError):
+        return [],None
+
 def sync(old,now,fetch=collect):
     result={}
     with ThreadPoolExecutor(3) as pool:
@@ -123,19 +136,20 @@ def sync(old,now,fetch=collect):
                 stale=False
             except Exception as e:
                 print(name,str(e)[:100])
-                cached=old.get(name,{})
-                items=cached.get('items',[])
-                checked=cached.get('checked')
+                items,checked=fallback(old,name,now)
                 stale=True
-                if not checked or now-datetime.fromisoformat(checked)>timedelta(days=3):
-                    items=[]
             items=[a for a in items if not a.get('end') or datetime.fromisoformat(a['end'])>now]
             result[name]=dict(items=items,checked=checked,stale=stale)
     return result
 
 if __name__=='__main__':
     path=Path('news.json')
-    data=sync(json.loads(path.read_text()) if path.exists() else {},datetime.now(timezone.utc))
+    try:
+        old=json.loads(path.read_text()) if path.exists() else {}
+    except (ValueError,OSError):
+        print('::warning::Ancien flux illisible, reconstruction depuis les sources')
+        old={}
+    data=sync(old,datetime.now(timezone.utc))
     if all(v['stale'] for v in data.values()):
         print('::error title=Actualités::Toutes les sources sont indisponibles, publication suspendue')
         sys.exit(1)

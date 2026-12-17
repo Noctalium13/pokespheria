@@ -3725,11 +3725,49 @@ step('generation');
   let expanded=false,previous='';
   more.onclick=()=>{expanded=!expanded;show();if(!expanded)get('officialBlock').scrollIntoView({block:'start'})};
   for(const name of Object.keys(roots))source.add(new Option(name==='JCC Pokémon'?'JCC Pokémon (EN)':name,name));
-  let feed={},last=0,busy=false;
+  const newsKey='pokespheria.news.v1',ttl=72*3600000;
+  let feed={},last=0,busy=false,cached=true;
+  function mergeNews(payload){
+   const now=Date.now(),next={};
+   let accepted=false;
+   for(const [name,root] of Object.entries(roots)){
+    const old=feed[name],group=payload?.[name],time=Date.parse(group?.checked);
+    if(old&&now-Date.parse(old.checked)<ttl)next[name]={...old,stale:true};
+    if(!Array.isArray(group?.items)||!(time<=now+300000&&now-time<ttl)||time<Date.parse(old?.checked))continue;
+    const items=[],seen=new Set();
+    group.items.slice(0,6).forEach(a=>{
+     if(typeof a?.title!=='string'||!a.title.trim()||typeof a.url!=='string'||!a.url.startsWith(root)||!(name==='JCC · Pokébip'?/^[0-9]+\/[a-zA-Z0-9_-]+$/:/^[a-zA-Z0-9_-]+$/).test(a.url.slice(root.length))||seen.has(a.url))return;
+     const gift=a.kind==='Cadeau Mystère',start=Date.parse(a.start),end=Date.parse(a.end);
+     if(gift&&!(start<end))return;
+     if(!gift&&!['Événement','Actualité'].includes(a.kind))return;
+     seen.add(a.url);
+     if(!gift||now<end)items.push({title:a.title.slice(0,180),url:a.url,kind:a.kind,...gift?{start:new Date(start).toISOString(),end:new Date(end).toISOString()}:{}});
+    });
+    if(group.items.length&&!seen.size)continue;
+    next[name]={items,checked:new Date(time).toISOString(),stale:!!group.stale};
+    accepted=true;
+   }
+   if(accepted)feed=next;
+   return accepted;
+  }
+  function persistNews(){
+   try{
+    if(Object.keys(feed).length)localStorage.setItem(newsKey,JSON.stringify(feed));
+    else localStorage.removeItem(newsKey);
+   }catch{/* La lecture en mémoire reste disponible. */}
+  }
+  try{mergeNews(JSON.parse(localStorage.getItem(newsKey)))}catch{}
+  persistNews();
   const format=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   function show(){
    const now=Date.now(),rows=[],seen=new Set(),dates=[];
-   let delayed=false;const missing=[];
+   let delayed=false,changed=false;const missing=[];
+   for(const [name,group] of Object.entries(feed)){
+    if(now-Date.parse(group.checked)>=ttl){delete feed[name];changed=true;continue}
+    const keep=group.items.filter(a=>!a.end||now<Date.parse(a.end));
+    if(keep.length!==group.items.length){group.items=keep;changed=true}
+   }
+   if(changed)persistNews();
    for(const [name,root] of Object.entries(roots)){
     if(source.value&&source.value!==name)continue;
     const group=feed?.[name],time=Date.parse(group?.checked);
@@ -3737,10 +3775,9 @@ step('generation');
     dates.push(time);
     delayed||=group.stale||now-time>12*3600000;
     group.items.slice(0,6).forEach((a,i)=>{
-     if(typeof a?.title!=='string'||typeof a.url!=='string'||!a.url.startsWith(root)||!(name==='JCC · Pokébip'?/^[0-9]+\/[a-zA-Z0-9_-]+$/:/^[a-zA-Z0-9_-]+$/).test(a.url.slice(root.length))||seen.has(a.url))return;
+     if(seen.has(a.url))return;
      const gift=a.kind==='Cadeau Mystère',start=Date.parse(a.start),end=Date.parse(a.end);
-     if(gift&&!(start<end&&now<end))return;
-     if(!gift&&!['Événement','Actualité'].includes(a.kind))return;
+     if(gift&&now>=end)return;
      seen.add(a.url);
      if(filter.value&&filter.value!==a.kind)return;
      rows.push({...a,name,i,gift,when:gift?(now<start?'Dès le '+format(start):'Jusqu’au '+format(end)):a.kind});
@@ -3748,6 +3785,7 @@ step('generation');
    }
    rows.sort((a,b)=>Number(b.gift)-Number(a.gift)||a.i-b.i);
    status.textContent=dates.length?((delayed||missing.length?'Données partielles · ':'Dernier contrôle · ')+format(Math.min(...dates))):'Flux indisponible · consulter les sources';
+   if(dates.length&&cached)status.textContent=(navigator.onLine?'Copie locale · ':'Hors connexion · ')+format(Math.min(...dates));
    if(dates.length&&missing.length)status.textContent+=' · Indisponible : '+missing.join(', ');
    more.hidden=rows.length<=6;
    more.setAttribute('aria-expanded',String(expanded));
@@ -3766,15 +3804,19 @@ step('generation');
    }
   }
   async function refresh(){
-   if(document.hidden||location.hash||busy)return;
+   if(document.hidden||location.hash)return;
    show();
-   if(Date.now()-last<900000)return;
+   if(busy||!navigator.onLine||Date.now()-last<(cached?60000:900000))return;
    busy=true;
    try{
     const res=await fetch('https://raw.githubusercontent.com/Noctalium13/pokespheria/feed-public/news.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(8000)});
-    if(res.ok){feed=await res.json();last=Date.now();show()}
-   }catch{}finally{busy=false}
+    cached=!res.ok||!mergeNews(await res.json());
+    if(!cached)persistNews();
+   }catch{cached=true}finally{busy=false;last=Date.now();show()}
   }
+  window.addEventListener('offline',()=>{cached=true;show()});
+  window.addEventListener('online',()=>{last=0;refresh()});
+  window.addEventListener('pageshow',refresh);
   source.onchange=filter.onchange=()=>{expanded=false;show()};
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('hashchange',refresh);

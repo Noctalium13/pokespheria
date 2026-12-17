@@ -257,3 +257,5 @@ PS-ACTU · 2026-12-17 · Suite utilisateur, branche de prévisualisation. Ajout 
 PS-ACTU · 2026-12-17 · Relecture des captures 50042671668, 26 liens contrôlés sur six formats. Grille limitée à trois colonnes pour les six cartes, filtres mobiles côte à côte. Masquage des éléments fixes uniquement lors de la capture isolée du bloc. Contrôler à nouveau les aperçus et les tests.
 
 PS-ACTU · 2026-12-17 · Captures 50042958482. Le premier filtre tronquait son libellé à 320 et 390 px. Empilement sous 421 px, contrôle de largeur ajouté. Vérifier les captures isolées.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur, robustesse des actualités. Cache local des seuls titres et métadonnées validés, indépendant des collections, limité à 72 h depuis la collecte. Retour réseau, cadeaux expirés et données corrompues testés avec horloge simulée. Contrôler la CI et le reçu Dev Center avant validation graphique. Pas de publication.

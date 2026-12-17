@@ -9,9 +9,10 @@ try{
   const page=await browser.newPage({viewport:{width,height},colorScheme:theme,serviceWorkers:'block'});
   page.setDefaultTimeout(5000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  let live=false;
+  let live=false,simulation=null;
   await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname;
+   if(simulation&&url.pathname.endsWith('/news.json'))return simulation==='failure'?r.abort():r.fulfill({json:simulation,headers:{'access-control-allow-origin':'*'}});
    if(live&&url.pathname.endsWith('/news.json'))return r.fulfill({json:real,headers:{'access-control-allow-origin':'*'}});
    if(url.pathname.endsWith('/news.json'))return r.fulfill({json:{'Pokémon GO':{checked:new Date().toISOString(),items:[
    {title:'Annonce test',kind:'Événement',url:'https://pokemongo.com/fr/news/test'},
@@ -65,6 +66,7 @@ try{
   await page.selectOption('#officialFilter','Cadeau Mystère');
   assert.equal(await page.locator('#officialList a').count(),0);
   if(real){
+   await page.evaluate(()=>localStorage.removeItem('pokespheria.news.v1'));
    live=true;
    await page.goto('http://localhost/index.html');
    await page.waitForFunction(()=>document.querySelector('#officialStatus').textContent.includes('contrôle')||document.querySelector('#officialStatus').textContent.includes('partielles'));
@@ -92,6 +94,36 @@ try{
     assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.href).sort()),group.items.map(a=>a.url).sort());
    }
    console.log('Flux réel',width,theme,total);
+  }
+  if(width===320||width===1440){
+   const t=Date.now(),iso=ms=>new Date(t+ms).toISOString();
+   await page.clock.install({time:new Date(t)});
+   const key='pokespheria.news.v1',saved=await page.evaluate(()=>localStorage.getItem('livingDex.v1'));
+   await page.evaluate(k=>localStorage.removeItem(k),key);
+   const item={title:'Annonce conservée',kind:'Actualité',url:'https://pokemongo.com/fr/news/cache'};
+   simulation={'Pokémon GO':{checked:iso(0),items:[item,{kind:'Cadeau Mystère',title:'Bonus temporaire',url:'https://pokemongo.com/fr/news/bonus',start:iso(-60000),end:iso(30000)}]}};
+   await page.goto('http://localhost/index.html');
+   await page.getByText('Bonus temporaire',{exact:false}).first().waitFor();
+   simulation='failure';
+   await page.reload();
+   await page.waitForFunction(()=>document.querySelector('#officialStatus').textContent.includes('Copie locale'));
+   assert.equal(await page.locator('#officialList a').count(),2);
+   await page.clock.fastForward(61000);
+   assert.equal(await page.locator('#officialList a').count(),1);
+   assert.ok(!(await page.evaluate(k=>localStorage.getItem(k),key)).includes('Bonus temporaire'));
+   simulation={'Pokémon GO':{checked:iso(61000),items:[{...item,url:'https://example.org/'}]}};
+   await page.reload();
+   await page.waitForLoadState('networkidle');
+   assert.match(await page.locator('#officialList').innerText(),/Annonce conservée/);
+   simulation={'Pokémon GO':{checked:iso(62000),items:[{...item,title:'Retour du réseau'}]}};
+   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+   await page.locator('#officialList').getByText('Retour du réseau').waitFor();
+   simulation='failure';
+   await page.clock.fastForward(72*3600000+120000);
+   assert.match(await page.locator('#officialStatus').innerText(),/indisponible/);
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.v1')),saved);
+   console.log('Repli, expiration et reconnexion OK',width);
   }
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }

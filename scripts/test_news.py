@@ -8,14 +8,14 @@ assert links(root,'<a href="/fr/news/test"><a href="./test"><a href="https://inv
 def outage(n):
     raise ValueError('test')
 ok=sync({},now,lambda n:[dict(title='ancien',**gift_window(p)),dict(title='récent')])
-for age,count in [(1,1),(4,0)]:
-    fallback=sync(ok,now+timedelta(days=age),outage)
-    for row in fallback.values():
-        assert row['stale'] and len(row['items'])==count and row['checked']==now.isoformat()
+for age,count in [(1,1),(3,0),(4,0)]:
+    cached_rows=sync(ok,now+timedelta(days=age),outage)
+    for row in cached_rows.values():
+        assert row['stale'] and len(row['items'])==count and row['checked']==(now.isoformat() if count else None)
 
 from news_health import degraded
 assert not degraded(ok)
-assert set(degraded(fallback))==set(sources)
+assert set(degraded(cached_rows))==set(sources)
 assert degraded({**ok,'Pokémon GO':{'stale':True}})==['Pokémon GO']
 
 a='<h3>Extension Pocket</h3><a href="https://www.pokemon.com/fr/actualites/jcc-pocket-test">Lire</a>'
@@ -29,3 +29,6 @@ a='<a href="/news/100/jcc-pokemon-test">JCC Pokémon : Nouvelle extension</a>'
 assert len(catalog_items('JCC · Pokébip',a+a))==1
 for bad in ['jcc-pokemon-pocket','jcc-pokemon-live','../hors-site','test?suivi=1']:
     assert not catalog_items('JCC · Pokébip',a.replace('jcc-pokemon-test',bad))
+
+for bad in (None,[],{'checked':'invalide','items':[]},{'checked':now.isoformat(),'items':[{'end':'?'}]}):
+    assert sync({'Pokémon GO':bad},now,lambda n: outage(n) if n=='Pokémon GO' else [dict(title='ok')])['Pokémon GO']['items']==[]
