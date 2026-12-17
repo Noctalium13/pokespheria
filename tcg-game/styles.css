@@ -318,3 +318,13 @@ a.icon-btn{display:inline-flex;align-items:center;justify-content:center;text-de
 @keyframes card-zoom-in{from{opacity:0;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.card-zoom{animation:none}}
 @media (max-width:560px){.sheet-card .zoom-btn{width:min(220px,70%);margin:0 auto}.card-zoom{padding:8px}.card-zoom .zoom-img{max-width:calc(100vw - 16px);max-height:calc(100dvh - 60px)}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .ph{padding:22px 6px 6px}.card .ph b{font-size:11.5px}.card .ph small{font-size:10px}}
+/* Cartes et boosters : pas de sélection de texte au glisser, pas de voile bleu au toucher, pas de glisser d'image. */
+html{-webkit-tap-highlight-color:transparent}
+.card,.cards,.cback,.stage,.op-ov,.shelf,.shelf-item,.zoom-btn,.card-zoom,.dock{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card img,.cback img,.pk img,.op-ov img,.card-zoom img,.zoom-btn img,.shelf img{-webkit-user-drag:none;user-drag:none}
+/* Retournement en deux temps : le dos pivote jusqu'à la tranche, puis la face arrive de la tranche (jamais vue à l'envers). */
+.rv-top .card{animation-name:rv-flip-in;animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.3,1);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@keyframes rv-flip-in{from{transform:rotateY(90deg) scale(.96);filter:brightness(1.6)}to{transform:none;filter:none}}
+.rv-top .cback.rv-out{animation:rv-flip-out .2s ease-in forwards}
+@keyframes rv-flip-out{from{transform:none}to{transform:rotateY(-90deg) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.rv-top .card,.rv-top .cback.rv-out{animation:none}}
