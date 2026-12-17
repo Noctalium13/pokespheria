@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { buildPackArt } from '../../scripts/tcg-game/build-pack-art.mjs';
 import { matchSet, norm } from '../../scripts/tcg-game/build-pokepedia-visuals.mjs';
-import { privateImage, normalizePrivateServer } from '../../tcg-game/fx.mjs';
+import { privateImage, normalizePrivateServer, tcgdexLogo } from '../../tcg-game/fx.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = p => JSON.parse(readFileSync(root + p, 'utf8'));
@@ -63,4 +63,17 @@ test('réglage du serveur d’images : même règle que PokéSpheria (HTTPS Tail
   assert.equal(normalizePrivateServer(' https://pokespheria-vnic.tail0000.ts.net/ '), 'https://pokespheria-vnic.tail0000.ts.net');
   for (const bad of ['http://pokespheria-vnic.tail0000.ts.net', 'https://exemple.com', 'https://a.b.ts.net/images', 'https://a.b.ts.net:8443', 'https://u:p@a.b.ts.net', 'https://a.b.ts.net/?x=1', '', 'n’importe quoi'])
     assert.equal(normalizePrivateServer(bad), '', bad);
+});
+
+test('logos TCGdex : adresse …/logo.webp servie par TCGdex (pas …/logo/low.webp) pour toutes les extensions', () => {
+  assert.equal(tcgdexLogo('https://assets.tcgdex.net/fr/sv/sv01/logo'), 'https://assets.tcgdex.net/fr/sv/sv01/logo.webp');
+  assert.equal(tcgdexLogo('https://assets.tcgdex.net/en/tcgp/P-A/logo'), 'https://assets.tcgdex.net/en/tcgp/P-A/logo.webp');
+  assert.equal(tcgdexLogo('https://assets.tcgdex.net/en/base/basep/logo/'), 'https://assets.tcgdex.net/en/base/basep/logo.webp');
+  for (const url of [null, '', 'http://assets.tcgdex.net/fr/sv/sv01/logo', 'https://example.com/fr/sv/sv01/logo', 'https://assets.tcgdex.net/fr/sv/sv01/logo?x=1',
+    'https://assets.tcgdex.net/fr/sv/sv01/logo.webp', 'https://assets.tcgdex.net/fr/sv/sv01/001', 'https://assets.tcgdex.net/fr/sv/../logo', 'pas une adresse'])
+    assert.equal(tcgdexLogo(url), null, String(url));
+  const sets = read('data/tcg-sets.json').sets;
+  const logos = sets.map(s => s.localized?.fr?.logo || s.localized?.en?.logo).filter(Boolean);
+  assert.ok(logos.length >= 150, `${logos.length} logos`);
+  for (const u of logos) assert.equal(tcgdexLogo(u), `${u}.webp`, u);
 });
