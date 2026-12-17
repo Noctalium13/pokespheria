@@ -19,6 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/test_news.py
+      - run: python3 scripts/test_verify_news.py -v
       - run: curl -fsSL --max-time 12 https://raw.githubusercontent.com/Noctalium13/pokespheria/feed-public/news.json -o news.json || rm -f news.json
       - run: python3 scripts/news.py
       - if: github.event_name == 'push'
@@ -57,6 +58,7 @@ jobs:
     needs: audit
     if: ${{ !cancelled() && needs.audit.outputs.ready != '' && github.ref == 'refs/heads/main' && github.event_name != 'push' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     permissions:
       contents: write
     steps:
@@ -70,3 +72,6 @@ jobs:
           path: flux
       - working-directory: public
         run: bash scripts/publish_news.sh ../flux/news.json
+      - name: Vérifier la copie publique lue par le tableau de bord
+        working-directory: public
+        run: python3 scripts/verify_news.py ../flux/news.json

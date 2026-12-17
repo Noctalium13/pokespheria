@@ -1,0 +1,19 @@
+name: Disponibilité du flux PokéSpheria
+on:
+  schedule:
+    - cron: '47 2,8,14,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  surveillance:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Vérifier le fichier servi et la fraîcheur des six sources
+        run: python3 scripts/verify_news.py
