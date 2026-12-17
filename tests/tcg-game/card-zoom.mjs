@@ -1,4 +1,5 @@
-// Fiche de carte : agrandissement (toucher, Échap) ; collection sur téléphone : 3 cartes par rangée, sans débordement.
+// Fiche de carte : agrandissement (toucher, Échap) ; collection sur téléphone : 3 cartes par rangée, sans débordement ;
+// cartes non sélectionnables (glisser la souris ne les surligne pas, pas de voile bleu au toucher).
 // Usage : node tests/tcg-game/card-zoom.mjs [dossier-captures]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -27,6 +28,14 @@ try {
       const layout = await page.evaluate(() => { const g = document.querySelector('.cards'); return { cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, overflow: document.documentElement.scrollWidth > innerWidth + 1 }; });
       if (cols) assert.equal(layout.cols, cols, 'cartes par rangée');
       assert.equal(layout.overflow, false, 'débordement horizontal');
+      // Cartes non sélectionnables : glisser la souris d'une carte à l'autre ne surligne rien, pas de voile au toucher.
+      const [a, b] = await page.locator('.cards .card').evaluateAll(els => els.slice(0, 3).filter((_, k) => k !== 1).map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 3 }; }));
+      if (device === 'pc') { const g = await page.locator('.cards').boundingBox(); await page.mouse.move(g.x + 4, g.y - 6); await page.mouse.down(); await page.mouse.move(a.x, a.y, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 8 }); await page.mouse.up(); }
+      const sel = await page.evaluate(() => ({ text: [...document.querySelectorAll('.cards .card')].some(c => getSelection().containsNode(c, true)) ? 'carte surlignée' : '', us: getComputedStyle(document.querySelector('.cards .card')).userSelect, tap: getComputedStyle(document.documentElement).webkitTapHighlightColor }));
+      assert.equal(sel.text, '', 'aucune sélection en glissant sur les cartes');
+      assert.equal(sel.us, 'none', 'carte non sélectionnable');
+      assert.equal(sel.tap, 'rgba(0, 0, 0, 0)', 'pas de voile au toucher');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(100);
       if (shots && game === 'pocket') { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/${device}-collection.png` }); }
       await page.locator('.cards .card').first().click();
       await page.waitForSelector('#cardDialog[open] .zoom-btn img');
