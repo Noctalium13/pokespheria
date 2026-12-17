@@ -239,3 +239,5 @@ Lien direct ./tcg-game/ après Cartes Pokémon, booster SVG original intégré, 
 
 PS-ACCUEIL · 2026-12-17 · Suite utilisateur, accueil personnel sur la PR 60, validation visuelle attendue.
 Carte Dresseur, reprise du dernier module ou Pokémon, raccourci virtuel dans la barre fixe, progression sur les données locales, trois objectifs, six badges, région et Pokémon du jour. Préférences locales séparées des collections. Test dashboard.mjs avec données fictives et module-navigation.mjs sur six configurations de 320 à 1440 px, i18n et mobile-update réussis. L’aperçu sans réseau utilise le numéro du compagnon. Les actualités externes, les animations du compagnon et la reprise détaillée de tous les modules restent à traiter. Vérifier CI et validation graphique avant fusion.
+
+PS-ACTU · 2026-12-17 · Demande utilisateur · ps-actualites-auto · en cours sur actualites-automatiques. Audit 50030136982. Collecte des titres officiels, horaires UTC explicites, repli 72 h et tests isolés. Publication du JSON sur feed-public uniquement depuis main après intégration. Contrôler la collecte réelle et le rendu avant fusion.

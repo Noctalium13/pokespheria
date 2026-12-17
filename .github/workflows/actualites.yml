@@ -2,23 +2,62 @@ name: Sources PokéSpheria
 on:
   push:
     branches: [actualites-automatiques]
+  schedule:
+    - cron: '21 */6 * * *'
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency: pokespheria-news
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test_news.py
+      - run: curl -fsSL --max-time 12 https://raw.githubusercontent.com/Noctalium13/pokespheria/feed-public/news.json -o news.json || rm -f news.json
+      - run: python3 scripts/news.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux
+          path: news.json
+          retention-days: 7
       - run: |
           python3 - <<'PY'
-          import urllib.request,re,concurrent.futures
-          def read(url):
-            try:
-              with urllib.request.urlopen(url,timeout=18) as res:
-                s=res.read(3500000).decode('utf8','replace')
-                import html
-                s=html.unescape(s)
-                print(url,[(m.group()[:800]) for m in re.finditer(r'.{0,95}(?:href="[^"]*/news/\d+/|news-card__title|timestamp="\d{13}"|__cardTitle|__date"|Cadeau Mystère|UTC|heure locale).{0,430}',re.sub(r'\s+',' ',s))][:4],flush=True)
-            except Exception as e: print(url,str(e)[:110])
-          with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(read,["https://www.pokebip.com/news","https://legends.pokemon.com/fr-fr/news","https://legends.pokemon.com/fr-fr/news/vivillon-challenge","https://pokemongo.com/fr/news/communityday-january-2027-charcadet","https://unite.pokemon.com/fr-fr/news/","https://pokemongo.com/fr/news/winter-marathon-warming-up-2027"]))
+          import json,os
+          data=json.load(open('news.json'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              for k,v in data.items():
+                  print(k,len(v['items']),v['stale'])
+                  print('-',k,len(v['items']),'en secours' if v['stale'] else 'OK',file=f)
           PY
+  publication:
+    needs: audit
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: public
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: flux
+          path: flux
+      - working-directory: public
+        run: |
+          if git ls-remote --exit-code origin refs/heads/feed-public; then
+            git fetch --depth=1 origin refs/heads/feed-public
+            git switch -c feed-public FETCH_HEAD
+          else
+            git switch --orphan feed-public
+          fi
+          cp ../flux/news.json .
+          git add news.json
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Actualiser les annonces publiques"
+          git push origin HEAD:refs/heads/feed-public
+          python3 -c "import json; assert not any(v['stale'] for v in json.load(open('news.json')).values()), 'Source indisponible, secours activé'"
