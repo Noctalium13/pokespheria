@@ -4,7 +4,7 @@
 // (Dracaufeu, Mewtwo, Pikachu), variantes affichées, ouverture au toucher avec scène, révélation, résumé, rangement animé,
 // ouverture de 10 boosters, statistiques Pocket, sauvegarde séparée (clé propre, JCC intact), export Pocket refusé par
 // la collection JCC, promo à 1 carte, absence d'erreur JS et de débordement horizontal ; images des cartes depuis le
-// serveur d'images privé (simulé) avec repli sur TCGdex.
+// serveur d'images privé (simulé) avec repli sur TCGdex ; scène de 10 boosters légère pour la mémoire graphique d'un téléphone.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -195,6 +195,25 @@ try {
       assert.ok([...hosts].every(h => h === '127.0.0.1' || h === 'assets.tcgdex.net'), `hôtes d'images ${[...hosts]}`);
       console.log('OK sans serveur');
     } catch (e) { failures.push(`sans serveur: ${e.message}`); console.log(`ÉCHEC sans serveur: ${e.message.split('\n')[0]}`); }
+    await ctx.close();
+  }
+  // Scène de 10 boosters sur téléphone : peu de couches graphiques. Avec une couche 3D par morceau de chaque booster
+  // (162 couches, ~400 Mo à densité 3,5), un Galaxy S25 Ultra laissait le booster de tête invisible ou incomplet.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 891 }, deviceScaleFactor: 3.5, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(`${base}#/pocket/set/A1`); await page.waitForSelector('.pk-choice .pk-slot > .pk');
+      await page.click('.seg button:text-is("10")');
+      await page.locator('.pk-choice .pk-slot > .pk').first().evaluate(e => e.click());
+      await page.waitForSelector('.op-ov.in .op-count'); await page.waitForTimeout(1200);
+      const cdp = await ctx.newCDPSession(page);
+      const layers = await new Promise(r => { cdp.on('LayerTree.layerTreeDidChange', e => { if (e.layers) r(e.layers); }); cdp.send('LayerTree.enable'); });
+      const drawn = layers.filter(l => l.drawsContent), mb = drawn.reduce((t, l) => t + l.width * l.height * 3.5 * 3.5 * 4, 0) / 1048576;
+      assert.ok(drawn.length <= 40, `${drawn.length} couches graphiques dans la scène de 10 boosters`);
+      assert.ok(mb <= 220, `${Math.round(mb)} Mo de couches graphiques dans la scène de 10 boosters`);
+      console.log(`OK scène de 10 boosters légère (${drawn.length} couches, ~${Math.round(mb)} Mo)`);
+    } catch (e) { failures.push(`scène 10 boosters: ${e.message}`); console.log(`ÉCHEC scène 10 boosters: ${e.message.split('\n')[0]}`); }
     await ctx.close();
   }
 } finally { await browser.close(); server.kill(); }
