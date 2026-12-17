@@ -9,6 +9,11 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname;
+   if(url.pathname.endsWith('/news.json'))return r.fulfill({json:{'Pokémon GO':{checked:new Date().toISOString(),items:[
+   {title:'Annonce test',kind:'Événement',url:'https://pokemongo.com/fr/news/test'},
+   {title:'Périmé',kind:'Cadeau Mystère',url:'https://pokemongo.com/fr/news/old',start:'2020-01-01',end:'2021-01-01'},
+   {title:'Externe',kind:'Actualité',url:'https://example.org/'}
+  ]}},headers:{'access-control-allow-origin':'*'}});
    if(url.origin==='http://localhost'&&/^\/(index.html|data\/species-names.json|tcg-[\w-]+.js|assets\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
    return r.abort();
   });
@@ -44,6 +49,12 @@ try{
   await click('[data-target=home]');await click('#settingsOpen');await click('#prefsHome');
   await page.locator('[data-key=statsBlock] input').uncheck();await click('#dashPrefs [type=submit]');await click('#prefsClose');
   assert.ok(await page.locator('#statsBlock').isHidden());
+  await page.waitForSelector('#officialList a');
+  assert.equal(await page.locator('#officialList a').count(),1);
+  assert.match(await page.locator('#officialList').innerText(),/Annonce test/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.selectOption('#officialFilter','Cadeau Mystère');
+  assert.equal(await page.locator('#officialList a').count(),0);
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }
 }finally{await browser.close()}
