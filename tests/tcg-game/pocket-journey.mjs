@@ -35,12 +35,12 @@ try {
     try {
       // Accueil Pocket et bascule de jeu.
       await page.goto(`${base}#/pocket`);
-      await page.waitForSelector('.hero');
-      assert.match(await page.textContent('.hero h2'), /TCG Pocket/, `${tag} accueil Pocket`);
+      await page.waitForSelector('.club-banner a[href="#/pocket/eras"]');
+      assert.match(await page.textContent('.club-kicker'), /TCG Pocket/, `${tag} accueil Pocket`);
       assert.equal(await page.getAttribute('.game-switch a[aria-current=page]', 'data-game'), 'pocket', `${tag} bascule Pocket active`);
       assert.match(await page.textContent('#title .sub'), /TCG Pocket/, `${tag} bandeau Pocket`);
-      assert.deepEqual(await page.$$eval('nav.tabs a', as => as.map(a => a.getAttribute('href'))), ['#/pocket', '#/pocket/eras', '#/pocket/collection', '#/pocket/binders', '#/pocket/stats', '#/pocket/achievements', '#/pocket/settings'], `${tag} onglets Pocket`);
-      assert.match(await page.textContent('main'), /pas des taux officiels/, `${tag} fiabilité annoncée`);
+      assert.deepEqual(await page.$$eval('nav.tabs a', as => as.map(a => a.getAttribute('href'))), ['#/pocket', '#/pocket/eras', '#/pocket/collection', '#/pocket/binders', '#/pocket/stats', '#/pocket/achievements'], `${tag} onglets Pocket`);
+      assert.equal(await page.getAttribute('.club-settings','href'),'#/pocket/settings',tag+' paramètres Pocket dans le bandeau');
       await snap('1-accueil');
       // Séries puis rayon de boosters.
       await page.click('nav.tabs a[href="#/pocket/eras"]');
@@ -61,6 +61,7 @@ try {
       assert.match(await page.textContent('main'), /Booster rare/, `${tag} variantes affichées`);
       assert.equal(await page.locator('.panel .seg').first().locator('button').count(), 2, `${tag} 1 ou 10 boosters`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${tag} pas de débordement horizontal`);
+      assert.match(await page.textContent('main'), /pas des taux officiels/, `${tag} fiabilité annoncée`);
       await snap('4-booster');
       // Ouverture du booster Dracaufeu au toucher, avec la scène.
       await press('.pk-choice:nth-child(2) .pk-slot > .pk');
@@ -76,7 +77,15 @@ try {
       assert.equal(await page.evaluate(() => location.hash), '#/pocket/reveal', `${tag} révélation Pocket`);
       await press('.rv-top'); await page.waitForSelector('.rv-top .card');
       await page.waitForTimeout(600); await snap('5-revelation');
-      for (let i = 0; i < 80 && await page.$('.rv-top'); i++) { await page.click('.rv-top', { force: true }).catch(() => {}); await page.waitForTimeout(140); }
+      async function revealPack(firstUp) {
+        const size=Number(await page.locator('.rv-meter').getAttribute('max'));
+        assert.ok(size===5 || size===6);
+        for(let card=1;card<=size;card++){
+          if(card>1 || !firstUp) await page.getByRole('button',{name:'Retourner la carte '+card+' sur '+size,exact:true}).click({timeout:5000});
+          await page.getByRole('button',{name:'Ranger la carte '+card+' sur '+size,exact:true}).click({timeout:5000});
+        }
+      }
+      await revealPack(true);
       await page.waitForSelector('text=Résumé de l’ouverture');
       const n = await page.locator('.cards .card').count();
       const saved = await stored(POCKET);
@@ -99,7 +108,8 @@ try {
       await page.waitForSelector('.rv-pack');
       assert.equal(await page.textContent('.rv-pack'), '1/10', `${tag} premier booster sur 10`);
       assert.match(await page.textContent('.rv-count'), /^Carte 1 \/ [56] /, `${tag} cartes du premier booster`);
-      for (let i = 0; i < 40 && (await page.textContent('.rv-pack')) === '1/10'; i++) { await page.click('.rv-top', { force: true }).catch(() => {}); await page.waitForTimeout(160); }
+      await revealPack(false);
+      await page.waitForFunction(()=>document.querySelector('.rv-pack')?.textContent==='2/10');
       assert.equal(await page.textContent('.rv-pack'), '2/10', `${tag} booster suivant`);
       await snap('7b-dix-boosters');
       await page.click('.rv-skip');
@@ -121,8 +131,8 @@ try {
       assert.match(dl.suggestedFilename(), /^pokespheria-collection-virtuelle-pocket-/, `${tag} nom du fichier Pocket`);
       const file = await dl.path();
       await page.click('.game-switch a[data-game="jcc"]');
-      await page.waitForSelector('.hero');
-      assert.match(await page.textContent('.hero h2'), /JCC depuis 1999/, `${tag} retour au JCC`);
+      await page.waitForSelector('.club-banner a[href="#/eras"]');
+      assert.match(await page.textContent('.club-kicker'), /JCC Pokémon/, `${tag} retour au JCC`);
       assert.equal(await page.getAttribute('nav.tabs a:nth-child(2)', 'href'), '#/eras', `${tag} onglets JCC`);
       await page.goto(`${base}#/settings`); await page.waitForSelector('text=Sauvegarde');
       await page.setInputFiles('input[type=file]', { name: 'pocket.json', mimeType: 'application/json', buffer: readFileSync(file) });

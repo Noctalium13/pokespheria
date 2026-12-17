@@ -291,3 +291,5 @@ PS-BOOSTER-CLUB · 17/12/2026 · Mickaël valide la maquette Bleu ciel PC/mobile
 PS-BOOSTER-CLUB · 17/12/2026 · Correctif de test après la publication c73a5b7a. Le contrôle 50160834563 attendait encore .hero. Vérifier le lien des ères dans le nouveau bandeau, ainsi que la visibilité du sachet de tête pour dix boosters. Aucun changement de production.
 
 PS-BOOSTER-CLUB · 17/12/2026 · Test 50161658226. Le parcours mobile arrivait dans l’album après avoir manqué le résumé. Attendre les libellés de chaque face pour les dix cartes et éviter les clics après disparition de la pile. Vérifier les quatre parcours sans modifier le module.
+
+PS-BOOSTER-CLUB · 17/12/2026 · JCC passé sur les quatre formats du contrôle 50162792745. Aligner aussi le parcours Pocket sur le bandeau, les paramètres en haut et la mention de fiabilité présente sur le choix du sachet avant ouverture. Synchroniser les assertions sur chaque carte. Aucun changement de production.
