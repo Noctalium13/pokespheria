@@ -161,3 +161,12 @@ test('Pocket : cartes sans image TCGdex reliées à l’image flibustier de la c
   // Aucune image tierce ajoutée au dépôt.
   assert.equal(existsSync(new URL('../../data/tcg-game/pocket/images', import.meta.url)), false);
 });
+
+test('Pocket : logo d’une extension depuis la copie privée du serveur d’images', async () => {
+  const { privatePocketLogo } = await import('../../tcg-game/fx.mjs');
+  const base = 'https://serveur.exemple.ts.net';
+  assert.equal(privatePocketLogo('https://assets.tcgdex.net/en/tcgp/B1/logo', base), `${base}/images/tcg/tcgdex/en/tcgp/B1/logo.webp`);
+  for (const url of ['https://assets.tcgdex.net/en/sv/sv01/logo', 'https://assets.tcgdex.net/en/tcgp/B1/logo?x', 'https://example.com/en/tcgp/B1/logo', 'https://assets.tcgdex.net/en/tcgp/../logo', null])
+    assert.equal(privatePocketLogo(url, base), null, String(url));
+  assert.equal(privatePocketLogo('https://assets.tcgdex.net/en/tcgp/B1/logo', ''), null);
+});
