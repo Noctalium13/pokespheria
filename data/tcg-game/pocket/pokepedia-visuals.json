@@ -1,0 +1,846 @@
+{
+ "schema": "pokespheria.tcg-game.pocket-visuals/1",
+ "source": "https://www.pokepedia.fr (Catégorie:Image de Booster du JCC Pokémon Pocket, Catégorie:Logo d’extension du JCC Pokémon Pocket, Fichier:Verso d’une carte JCCP.png)",
+ "rights": "Images © Pokémon / Nintendo / Creatures / GAME FREAK / DeNA, sans licence indiquée par Poképédia : métadonnées seulement dans le dépôt ; copie privée sur le serveur de l’utilisateur, jamais de chargement depuis Poképédia.",
+ "retrieved": "2026-12-17",
+ "serve": "pocket-boosters/<extension>/<booster>, pocket-logos/<extension>, backs/pocket (sous /images/tcg/ du serveur d’images)",
+ "sets": {
+  "P-A": {
+   "name": "Promo-A",
+   "packs": {
+    "vol-1": {
+     "file": "Fichier:Booster Promo-A, vol. 1.png",
+     "original": "https://www.pokepedia.fr/images/3/39/Booster_Promo-A%2C_vol._1.png",
+     "bytes": 265231,
+     "sha1": "69306659bf15af245de90690387c3d8178f732ca",
+     "width": 329,
+     "height": 630,
+     "label": "Vol. 1"
+    },
+    "vol-2": {
+     "file": "Fichier:Booster Promo-A, vol. 2.png",
+     "original": "https://www.pokepedia.fr/images/3/30/Booster_Promo-A%2C_vol._2.png",
+     "bytes": 266355,
+     "sha1": "b2416a8033168b5e6cd4aa1ca2e53ca85734aa8f",
+     "width": 320,
+     "height": 614,
+     "label": "Vol. 2"
+    },
+    "vol-3": {
+     "file": "Fichier:Booster Promo-A, vol. 3.png",
+     "original": "https://www.pokepedia.fr/images/4/48/Booster_Promo-A%2C_vol._3.png",
+     "bytes": 296337,
+     "sha1": "4e2170f249cdfa60df7ac8906d7b98978b541b81",
+     "width": 328,
+     "height": 629,
+     "label": "Vol. 3"
+    },
+    "vol-4": {
+     "file": "Fichier:Booster Promo-A, vol. 4.png",
+     "original": "https://www.pokepedia.fr/images/6/63/Booster_Promo-A%2C_vol._4.png",
+     "bytes": 275375,
+     "sha1": "00f0cc4d039af36768b7dfc8f1cba2dfe639d16e",
+     "width": 320,
+     "height": 615,
+     "label": "Vol. 4"
+    },
+    "vol-5": {
+     "file": "Fichier:Booster Promo-A, vol. 5.png",
+     "original": "https://www.pokepedia.fr/images/0/05/Booster_Promo-A%2C_vol._5.png",
+     "bytes": 277234,
+     "sha1": "c710e6517017566a6bbc2176a80a6c860ff13c05",
+     "width": 320,
+     "height": 613,
+     "label": "Vol. 5"
+    },
+    "vol-6": {
+     "file": "Fichier:Booster Promo-A, vol. 6.png",
+     "original": "https://www.pokepedia.fr/images/a/ab/Booster_Promo-A%2C_vol._6.png",
+     "bytes": 284849,
+     "sha1": "b80ac9ee7d45ab9a8dcc2b9b8accf76d4d351ef5",
+     "width": 320,
+     "height": 611,
+     "label": "Vol. 6"
+    },
+    "vol-7": {
+     "file": "Fichier:Booster Promo-A, vol. 7.png",
+     "original": "https://www.pokepedia.fr/images/7/7a/Booster_Promo-A%2C_vol._7.png",
+     "bytes": 286953,
+     "sha1": "35a73cc449823888b74db08c5cba1f4ce4a4ca64",
+     "width": 328,
+     "height": 629,
+     "label": "Vol. 7"
+    },
+    "vol-8": {
+     "file": "Fichier:Booster Promo-A, vol. 8.png",
+     "original": "https://www.pokepedia.fr/images/d/d2/Booster_Promo-A%2C_vol._8.png",
+     "bytes": 253827,
+     "sha1": "370dd413dfa60dc9ac93e2d7d038eb2a7e5b63b0",
+     "width": 302,
+     "height": 578,
+     "label": "Vol. 8"
+    },
+    "vol-9": {
+     "file": "Fichier:Booster Promo-A, vol. 9.png",
+     "original": "https://www.pokepedia.fr/images/4/49/Booster_Promo-A%2C_vol._9.png",
+     "bytes": 267438,
+     "sha1": "bc481dba68f425394973cf5c41ad8336bd2a6f13",
+     "width": 302,
+     "height": 577,
+     "label": "Vol. 9"
+    },
+    "vol-10": {
+     "file": "Fichier:Booster Promo-A, vol. 10.png",
+     "original": "https://www.pokepedia.fr/images/d/d3/Booster_Promo-A%2C_vol._10.png",
+     "bytes": 272651,
+     "sha1": "e2545aaab449270f1606dda397829a373ecfd8bd",
+     "width": 311,
+     "height": 594,
+     "label": "Vol. 10"
+    },
+    "vol-11": {
+     "file": "Fichier:Booster Promo-A, vol. 11.png",
+     "original": "https://www.pokepedia.fr/images/f/f1/Booster_Promo-A%2C_vol._11.png",
+     "bytes": 299084,
+     "sha1": "05ddd30cb110ec189ddeb80c4b55375503b834b2",
+     "width": 328,
+     "height": 630,
+     "label": "Vol. 11"
+    },
+    "vol-12": {
+     "file": "Fichier:Booster Promo-A, vol. 12.png",
+     "original": "https://www.pokepedia.fr/images/7/7d/Booster_Promo-A%2C_vol._12.png",
+     "bytes": 300668,
+     "sha1": "7c20552071d3de63f45e504af14cd50be44b9fb1",
+     "width": 329,
+     "height": 629,
+     "label": "Vol. 12"
+    },
+    "vol-13": {
+     "file": "Fichier:Booster Promo-A, vol. 13.png",
+     "original": "https://www.pokepedia.fr/images/4/4a/Booster_Promo-A%2C_vol._13.png",
+     "bytes": 307174,
+     "sha1": "bee428aad06f2c1429ccd4764350f6fa609941d4",
+     "width": 329,
+     "height": 630,
+     "label": "Vol. 13"
+    }
+   }
+  },
+  "A1": {
+   "name": "Puissance Génétique",
+   "packs": {
+    "mewtwo": {
+     "file": "Fichier:Booster Puissance Génétique Mewtwo.png",
+     "original": "https://www.pokepedia.fr/images/a/a8/Booster_Puissance_G%C3%A9n%C3%A9tique_Mewtwo.png",
+     "bytes": 962965,
+     "sha1": "78f6015dc7cc766868ec3e32bc0dad1ecb03d6c8",
+     "width": 578,
+     "height": 1111,
+     "label": "Mewtwo"
+    },
+    "charizard": {
+     "file": "Fichier:Booster Puissance Génétique Dracaufeu.png",
+     "original": "https://www.pokepedia.fr/images/9/96/Booster_Puissance_G%C3%A9n%C3%A9tique_Dracaufeu.png",
+     "bytes": 979541,
+     "sha1": "d1a3c246681ed2b9730df7be2934caefd5203d66",
+     "width": 581,
+     "height": 1110,
+     "label": "Dracaufeu"
+    },
+    "pikachu": {
+     "file": "Fichier:Booster Puissance Génétique Pikachu.png",
+     "original": "https://www.pokepedia.fr/images/8/8b/Booster_Puissance_G%C3%A9n%C3%A9tique_Pikachu.png",
+     "bytes": 1046691,
+     "sha1": "8cb59854a82403cf08fdc2bffeb867de63b53fec",
+     "width": 581,
+     "height": 1111,
+     "label": "Pikachu"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Puissance Génétique JCCP.png",
+    "original": "https://www.pokepedia.fr/images/4/44/Logo_Puissance_G%C3%A9n%C3%A9tique_JCCP.png",
+    "bytes": 80961,
+    "sha1": "1baf05847142f25e17626764ca84ddbef589d818",
+    "width": 380,
+    "height": 172
+   }
+  },
+  "A1a": {
+   "name": "L'Île Fabuleuse",
+   "packs": {
+    "mythical-island": {
+     "file": "Fichier:Booster L'Île Fabuleuse.png",
+     "original": "https://www.pokepedia.fr/images/1/18/Booster_L%27%C3%8Ele_Fabuleuse.png",
+     "bytes": 792855,
+     "sha1": "67213c9200a6545b15e641783d928423e491c76d",
+     "width": 464,
+     "height": 879,
+     "label": "L'Île Fabuleuse"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo L'Île Fabuleuse JCCP.png",
+    "original": "https://www.pokepedia.fr/images/4/4a/Logo_L%27%C3%8Ele_Fabuleuse_JCCP.png",
+    "bytes": 287588,
+    "sha1": "c158689cf622d7412a0669fd8a6b43def3ff4fec",
+    "width": 751,
+    "height": 281
+   }
+  },
+  "A2": {
+   "name": "Choc Spatio-Temporel",
+   "packs": {
+    "dialga": {
+     "file": "Fichier:Booster Choc Spatio-Temporel Dialga.png",
+     "original": "https://www.pokepedia.fr/images/1/12/Booster_Choc_Spatio-Temporel_Dialga.png",
+     "bytes": 1507556,
+     "sha1": "26ac6c291d5a5c09c0b05d239f5d5cd43371db2d",
+     "width": 680,
+     "height": 1307,
+     "label": "Dialga"
+    },
+    "palkia": {
+     "file": "Fichier:Booster Choc Spatio-Temporel Palkia.png",
+     "original": "https://www.pokepedia.fr/images/1/1b/Booster_Choc_Spatio-Temporel_Palkia.png",
+     "bytes": 1388461,
+     "sha1": "ad5c074c5b24d14eeff7c158272cf744a616ee41",
+     "width": 680,
+     "height": 1307,
+     "label": "Palkia"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Choc Spatio-Temporel JCCP.png",
+    "original": "https://www.pokepedia.fr/images/9/92/Logo_Choc_Spatio-Temporel_JCCP.png",
+    "bytes": 346244,
+    "sha1": "1bad56a8e4446f6a57472ec00d05648fddd4f4ea",
+    "width": 931,
+    "height": 267
+   }
+  },
+  "A2a": {
+   "name": "Lumière Triomphale",
+   "packs": {
+    "triumphant-light": {
+     "file": "Fichier:Booster Lumière Triomphale.png",
+     "original": "https://www.pokepedia.fr/images/2/28/Booster_Lumi%C3%A8re_Triomphale.png",
+     "bytes": 1401651,
+     "sha1": "db960ae0f6374d74b03a630bdfce2ca942c2ad9f",
+     "width": 680,
+     "height": 1307,
+     "label": "Lumière Triomphale"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Lumière Triomphale JCCP.png",
+    "original": "https://www.pokepedia.fr/images/0/0d/Logo_Lumi%C3%A8re_Triomphale_JCCP.png",
+    "bytes": 315269,
+    "sha1": "7dc3693662f5e65ff6d8524b1d7b8a21b8380324",
+    "width": 845,
+    "height": 280
+   }
+  },
+  "A2b": {
+   "name": "Réjouissances Rayonnantes",
+   "packs": {
+    "shining-revelry": {
+     "file": "Fichier:Booster Réjouissances Rayonnantes.png",
+     "original": "https://www.pokepedia.fr/images/4/48/Booster_R%C3%A9jouissances_Rayonnantes.png",
+     "bytes": 1287995,
+     "sha1": "2c1b3ab1880be69ce846b8bbd339698f35b5d7fc",
+     "width": 680,
+     "height": 1307,
+     "label": "Réjouissances Rayonnantes"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Réjouissances Rayonnantes JCCP.png",
+    "original": "https://www.pokepedia.fr/images/2/29/Logo_R%C3%A9jouissances_Rayonnantes_JCCP.png",
+    "bytes": 474095,
+    "sha1": "6aab8e35faf119e70ffa1553984a3403b0bc6a14",
+    "width": 922,
+    "height": 280
+   }
+  },
+  "A3": {
+   "name": "Gardiens Astraux",
+   "packs": {
+    "solgaleo": {
+     "file": "Fichier:Booster Gardiens Astraux Solgaleo.png",
+     "original": "https://www.pokepedia.fr/images/4/43/Booster_Gardiens_Astraux_Solgaleo.png",
+     "bytes": 1331848,
+     "sha1": "536140a63d8859b360ce51a026e549e9dd846ebc",
+     "width": 680,
+     "height": 1307,
+     "label": "Solgaleo"
+    },
+    "lunala": {
+     "file": "Fichier:Booster Gardiens Astraux Lunala.png",
+     "original": "https://www.pokepedia.fr/images/1/11/Booster_Gardiens_Astraux_Lunala.png",
+     "bytes": 1285958,
+     "sha1": "3b3f4e4fb98da39a20ed58a4db145ee9b0c638fa",
+     "width": 680,
+     "height": 1307,
+     "label": "Lunala"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Gardiens Astraux JCCP.png",
+    "original": "https://www.pokepedia.fr/images/5/57/Logo_Gardiens_Astraux_JCCP.png",
+    "bytes": 321628,
+    "sha1": "d7a4ed334e120fc0ef8927e0ed45698d511fa46a",
+    "width": 651,
+    "height": 267
+   }
+  },
+  "A3a": {
+   "name": "Crise Interdimensionnelle",
+   "packs": {
+    "extradimensional-crisis": {
+     "file": "Fichier:Booster Crise Interdimensionnelle.png",
+     "original": "https://www.pokepedia.fr/images/0/0c/Booster_Crise_Interdimensionnelle.png",
+     "bytes": 1128553,
+     "sha1": "0d651462095b66cf7217433f552c3cdd2d3065c7",
+     "width": 512,
+     "height": 992,
+     "label": "Crise Interdimensionnelle"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Crise Interdimensionnelle JCCP.png",
+    "original": "https://www.pokepedia.fr/images/a/ae/Logo_Crise_Interdimensionnelle_JCCP.png",
+    "bytes": 27296,
+    "sha1": "f397d8f0a7941896f610c79c770d5a3b6105aeab",
+    "width": 242,
+    "height": 73
+   }
+  },
+  "A3b": {
+   "name": "La Clairière d'Évoli",
+   "packs": {
+    "eevee-grove": {
+     "file": "Fichier:Booster La Clairière d'Évoli.png",
+     "original": "https://www.pokepedia.fr/images/1/10/Booster_La_Clairi%C3%A8re_d%27%C3%89voli.png",
+     "bytes": 1411468,
+     "sha1": "ba1d05c79e41ba3389705fa346c616ac7a0f063d",
+     "width": 680,
+     "height": 1307,
+     "label": "La Clairière d'Évoli"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo La Clairière d'Évoli JCCP.png",
+    "original": "https://www.pokepedia.fr/images/5/5f/Logo_La_Clairi%C3%A8re_d%27%C3%89voli_JCCP.png",
+    "bytes": 350557,
+    "sha1": "edbb6dd93079c0150a6ee5df4f8bebd8be602cb6",
+    "width": 875,
+    "height": 280
+   }
+  },
+  "A4": {
+   "name": "Sagesse entre Ciel et Mer",
+   "packs": {
+    "ho-oh": {
+     "file": "Fichier:Booster Sagesse entre Ciel et Mer Ho-Oh.png",
+     "original": "https://www.pokepedia.fr/images/2/26/Booster_Sagesse_entre_Ciel_et_Mer_Ho-Oh.png",
+     "bytes": 1333586,
+     "sha1": "80d5a9c66bed0ade4d95237d298faa6858f8a498",
+     "width": 680,
+     "height": 1307,
+     "label": "Ho-Oh"
+    },
+    "lugia": {
+     "file": "Fichier:Booster Sagesse entre Ciel et Mer Lugia.png",
+     "original": "https://www.pokepedia.fr/images/8/8e/Booster_Sagesse_entre_Ciel_et_Mer_Lugia.png",
+     "bytes": 1395009,
+     "sha1": "4c9dafe63e889621d84be13d6650bc4fc55199f8",
+     "width": 680,
+     "height": 1307,
+     "label": "Lugia"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Sagesse entre Ciel et Mer JCCP.png",
+    "original": "https://www.pokepedia.fr/images/9/97/Logo_Sagesse_entre_Ciel_et_Mer_JCCP.png",
+    "bytes": 387654,
+    "sha1": "d817599a33096dd3570688ba62aef52422c973b6",
+    "width": 915,
+    "height": 267
+   }
+  },
+  "A4a": {
+   "name": "Source Secrète",
+   "packs": {
+    "secluded-springs": {
+     "file": "Fichier:Booster Source Secrète.png",
+     "original": "https://www.pokepedia.fr/images/d/da/Booster_Source_Secr%C3%A8te.png",
+     "bytes": 1491863,
+     "sha1": "329fab74e25185c8f7e7e5c12502f3a4d10a77b8",
+     "width": 680,
+     "height": 1307,
+     "label": "Source Secrète"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Source Secrète JCCP.png",
+    "original": "https://www.pokepedia.fr/images/0/07/Logo_Source_Secr%C3%A8te_JCCP.png",
+    "bytes": 241746,
+    "sha1": "5766c7cb009970667babd93f1c059a35b625baaa",
+    "width": 573,
+    "height": 268
+   }
+  },
+  "A4b": {
+   "name": "Booster de Luxe ex",
+   "packs": {
+    "deluxe-pack-ex": {
+     "file": "Fichier:Booster Booster de Luxe ex.png",
+     "original": "https://www.pokepedia.fr/images/0/07/Booster_Booster_de_Luxe_ex.png",
+     "bytes": 1311795,
+     "sha1": "90e5145de90e6b89b9ed130e05b6c7a8ae9266ae",
+     "width": 680,
+     "height": 1307,
+     "label": "Booster de Luxe ex"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Booster de Luxe ex JCCP.png",
+    "original": "https://www.pokepedia.fr/images/c/c8/Logo_Booster_de_Luxe_ex_JCCP.png",
+    "bytes": 246875,
+    "sha1": "7fa7205cb8b45a48567597e34733131fa391f344",
+    "width": 758,
+    "height": 378
+   }
+  },
+  "P-B": {
+   "name": "Promo-B",
+   "packs": {
+    "vol-1": {
+     "file": "Fichier:Booster Promo-B, vol. 1.png",
+     "original": "https://www.pokepedia.fr/images/9/94/Booster_Promo-B%2C_vol._1.png",
+     "bytes": 301775,
+     "sha1": "f588ac9df1e67bba477c0677480936d921351378",
+     "width": 328,
+     "height": 630,
+     "label": "Vol. 1"
+    },
+    "vol-2": {
+     "file": "Fichier:Booster Promo-B, vol. 2.png",
+     "original": "https://www.pokepedia.fr/images/5/5e/Booster_Promo-B%2C_vol._2.png",
+     "bytes": 301252,
+     "sha1": "0402e99ed5bb2ea29eeac386e0060b6d30529c51",
+     "width": 328,
+     "height": 630,
+     "label": "Vol. 2"
+    },
+    "vol-3": {
+     "file": "Fichier:Booster Promo-B, vol. 3.png",
+     "original": "https://www.pokepedia.fr/images/a/a5/Booster_Promo-B%2C_vol._3.png",
+     "bytes": 222525,
+     "sha1": "ca85dfdcaae1d5bd4cfce6dad217e4abaea1b1de",
+     "width": 272,
+     "height": 519,
+     "label": "Vol. 3"
+    },
+    "vol-4": {
+     "file": "Fichier:Booster Promo-B, vol. 4.png",
+     "original": "https://www.pokepedia.fr/images/6/65/Booster_Promo-B%2C_vol._4.png",
+     "bytes": 287874,
+     "sha1": "5a3ed54a9d0cd096eb78dc76f268659bb0303348",
+     "width": 312,
+     "height": 596,
+     "label": "Vol. 4"
+    },
+    "vol-5": {
+     "file": "Fichier:Booster Promo-B, vol. 5.png",
+     "original": "https://www.pokepedia.fr/images/3/3c/Booster_Promo-B%2C_vol._5.png",
+     "bytes": 299639,
+     "sha1": "812158cfcd4122b3ae17d4a4182e08f8349b8797",
+     "width": 322,
+     "height": 612,
+     "label": "Vol. 5"
+    },
+    "vol-6": {
+     "file": "Fichier:Booster Promo-B, vol. 6.png",
+     "original": "https://www.pokepedia.fr/images/a/ab/Booster_Promo-B%2C_vol._6.png",
+     "bytes": 324126,
+     "sha1": "0636d103052b5293876e96582a3e80246bd333ba",
+     "width": 328,
+     "height": 629,
+     "label": "Vol. 6"
+    },
+    "vol-7": {
+     "file": "Fichier:Booster Promo-B, vol. 7.png",
+     "original": "https://www.pokepedia.fr/images/1/13/Booster_Promo-B%2C_vol._7.png",
+     "bytes": 315735,
+     "sha1": "a3d03aee1c4356681559d9f26355bae79c8df65a",
+     "width": 329,
+     "height": 628,
+     "label": "Vol. 7"
+    },
+    "vol-8": {
+     "file": "Fichier:Booster Promo-B, vol. 8.png",
+     "original": "https://www.pokepedia.fr/images/2/25/Booster_Promo-B%2C_vol._8.png",
+     "bytes": 316376,
+     "sha1": "ee9f18ae89b6a6093b501c4eadbb0b28acfd8501",
+     "width": 329,
+     "height": 629,
+     "label": "Vol. 8"
+    },
+    "vol-9": {
+     "file": "Fichier:Booster Promo-B, vol. 9.png",
+     "original": "https://www.pokepedia.fr/images/5/52/Booster_Promo-B%2C_vol._9.png",
+     "bytes": 321323,
+     "sha1": "e61c01143b5e942376a7379e4fbd2f8e9fd3a591",
+     "width": 329,
+     "height": 629,
+     "label": "Vol. 9"
+    },
+    "vol-10": {
+     "file": "Fichier:Booster Promo-B, vol. 10.png",
+     "original": "https://www.pokepedia.fr/images/9/93/Booster_Promo-B%2C_vol._10.png",
+     "bytes": 312364,
+     "sha1": "d0e1e74df7234c517f86cd7953ed278f6447bf0b",
+     "width": 329,
+     "height": 629,
+     "label": "Vol. 10"
+    },
+    "vol-11": {
+     "file": "Fichier:Booster Promo-B, vol. 11.png",
+     "original": "https://www.pokepedia.fr/images/7/74/Booster_Promo-B%2C_vol._11.png",
+     "bytes": 315231,
+     "sha1": "ff12df1e14cde781ca28fa1796875efd7b792acf",
+     "width": 329,
+     "height": 629,
+     "label": "Vol. 11"
+    },
+    "vol-12": {
+     "file": "Fichier:Booster Promo-B, vol. 12.png",
+     "original": "https://www.pokepedia.fr/images/3/3d/Booster_Promo-B%2C_vol._12.png",
+     "bytes": 276940,
+     "sha1": "d4742419ce7801e256571bb9e1b181c4ccc448a0",
+     "width": 328,
+     "height": 629,
+     "label": "Vol. 12"
+    },
+    "vol-13": {
+     "file": "Fichier:Booster Promo-B, vol. 13.png",
+     "original": "https://www.pokepedia.fr/images/4/4c/Booster_Promo-B%2C_vol._13.png",
+     "bytes": 324303,
+     "sha1": "82c1732643564a6e89e98c910c322c84faefac6c",
+     "width": 329,
+     "height": 630,
+     "label": "Vol. 13"
+    }
+   }
+  },
+  "B1": {
+   "name": "Méga-Ascension",
+   "packs": {
+    "mega-blaziken": {
+     "file": "Fichier:Booster Méga-Ascension Méga-Braségali.png",
+     "original": "https://www.pokepedia.fr/images/a/a2/Booster_M%C3%A9ga-Ascension_M%C3%A9ga-Bras%C3%A9gali.png",
+     "bytes": 2717349,
+     "sha1": "309f4d177c234a79974b722e84ddfbb5dafae65d",
+     "width": 1024,
+     "height": 1984,
+     "label": "Méga-Braségali"
+    },
+    "mega-gyarados": {
+     "file": "Fichier:Booster Méga-Ascension Méga-Léviator.png",
+     "original": "https://www.pokepedia.fr/images/d/de/Booster_M%C3%A9ga-Ascension_M%C3%A9ga-L%C3%A9viator.png",
+     "bytes": 3055066,
+     "sha1": "87b1f256990c82c94a75dfaab85e39d70ac497bc",
+     "width": 1024,
+     "height": 1984,
+     "label": "Méga-Léviator"
+    },
+    "mega-altaria": {
+     "file": "Fichier:Booster Méga-Ascension Méga-Altaria.png",
+     "original": "https://www.pokepedia.fr/images/a/aa/Booster_M%C3%A9ga-Ascension_M%C3%A9ga-Altaria.png",
+     "bytes": 2332638,
+     "sha1": "5b4c56fa80148c205f9ec4a81c67d0ad06fc9669",
+     "width": 1024,
+     "height": 1984,
+     "label": "Méga-Altaria"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Méga-Ascension JCCP.png",
+    "original": "https://www.pokepedia.fr/images/7/75/Logo_M%C3%A9ga-Ascension_JCCP.png",
+    "bytes": 168176,
+    "sha1": "d946ca3eb1e4dcdca147912eb5a11794224b69c2",
+    "width": 930,
+    "height": 187
+   }
+  },
+  "B1a": {
+   "name": "Embrasement Écarlate",
+   "packs": {
+    "crimson-blaze": {
+     "file": "Fichier:Booster Embrasement Écarlate.png",
+     "original": "https://www.pokepedia.fr/images/4/47/Booster_Embrasement_%C3%89carlate.png",
+     "bytes": 1371004,
+     "sha1": "b2a86531d1695af794df0ddbadba1acdd0f63e84",
+     "width": 680,
+     "height": 1307,
+     "label": "Embrasement Écarlate"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Embrasement Écarlate JCCP.png",
+    "original": "https://www.pokepedia.fr/images/8/8b/Logo_Embrasement_%C3%89carlate_JCCP.png",
+    "bytes": 187952,
+    "sha1": "82da464598f352bdc3d2a7e9b89f834201a7a8c4",
+    "width": 891,
+    "height": 272
+   }
+  },
+  "B2": {
+   "name": "Parade Onirique",
+   "packs": {
+    "fantastical-parade": {
+     "file": "Fichier:Booster Parade Onirique.png",
+     "original": "https://www.pokepedia.fr/images/1/1b/Booster_Parade_Onirique.png",
+     "bytes": 1263329,
+     "sha1": "eef8f19d82b3fe7366a0becc0e87052721921d6a",
+     "width": 680,
+     "height": 1307,
+     "label": "Parade Onirique"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Parade Onirique JCCP.png",
+    "original": "https://www.pokepedia.fr/images/6/68/Logo_Parade_Onirique_JCCP.png",
+    "bytes": 159813,
+    "sha1": "bcb737d607aedb749fab0f8e77df376f68a0a952",
+    "width": 606,
+    "height": 271
+   }
+  },
+  "B2a": {
+   "name": "Merveilles de Paldea",
+   "packs": {
+    "paldean-wonders": {
+     "file": "Fichier:Booster Merveilles de Paldea.png",
+     "original": "https://www.pokepedia.fr/images/6/61/Booster_Merveilles_de_Paldea.png",
+     "bytes": 575065,
+     "sha1": "1549a73e34823f173b4818aa72b0535b2ed2e6e9",
+     "width": 367,
+     "height": 679,
+     "label": "Merveilles de Paldea"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Merveilles de Paldea JCCP.png",
+    "original": "https://www.pokepedia.fr/images/6/61/Logo_Merveilles_de_Paldea_JCCP.png",
+    "bytes": 180586,
+    "sha1": "64dbb9833c57466ee29cfd6dddba8701418362de",
+    "width": 736,
+    "height": 272
+   }
+  },
+  "B2b": {
+   "name": "Méga-Rayonnement",
+   "packs": {
+    "mega-shine": {
+     "file": "Fichier:Booster Méga-Rayonnement.png",
+     "original": "https://www.pokepedia.fr/images/4/41/Booster_M%C3%A9ga-Rayonnement.png",
+     "bytes": 717705,
+     "sha1": "8a8ea404c4aee4a0d51b0f0846743801e147d380",
+     "width": 512,
+     "height": 992,
+     "label": "Méga-Rayonnement"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Méga-Rayonnement JCCP.png",
+    "original": "https://www.pokepedia.fr/images/4/48/Logo_M%C3%A9ga-Rayonnement_JCCP.png",
+    "bytes": 166786,
+    "sha1": "f267ed756bfe4b64f15a465cab1a1455abfe6101",
+    "width": 944,
+    "height": 189
+   }
+  },
+  "B3": {
+   "name": "Aura Palpitante",
+   "packs": {
+    "pulsing-aura": {
+     "file": "Fichier:Booster Aura Palpitante.png",
+     "original": "https://www.pokepedia.fr/images/b/b5/Booster_Aura_Palpitante.png",
+     "bytes": 1366197,
+     "sha1": "89be005742b8fd896599adb115fe6ee5d59421e2",
+     "width": 681,
+     "height": 1307,
+     "label": "Aura Palpitante"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Aura Palpitante JCCP.png",
+    "original": "https://www.pokepedia.fr/images/2/2d/Logo_Aura_Palpitante_JCCP.png",
+    "bytes": 9483140,
+    "sha1": "40e2dc25490fb2cdbf7705cd90b71123d7f817db",
+    "width": 728,
+    "height": 271
+   }
+  },
+  "B3a": {
+   "name": "Propulsion Paradoxe",
+   "packs": {
+    "paradox-drive": {
+     "file": "Fichier:Booster Propulsion Paradoxe.png",
+     "original": "https://www.pokepedia.fr/images/6/66/Booster_Propulsion_Paradoxe.png",
+     "bytes": 995817,
+     "sha1": "b3833ef9a60521c884f2913b1241d275ce2addc8",
+     "width": 512,
+     "height": 992,
+     "label": "Propulsion Paradoxe"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Propulsion Paradoxe JCCP.png",
+    "original": "https://www.pokepedia.fr/images/4/44/Logo_Propulsion_Paradoxe_JCCP.png",
+    "bytes": 218878,
+    "sha1": "d35c4e6f553b2bf8f13a85346b3076c0d4ea1e83",
+    "width": 770,
+    "height": 272
+   }
+  },
+  "B3b": {
+   "name": "Jours Heureux",
+   "packs": {
+    "everyday-wonders": {
+     "file": "Fichier:Booster Jours Heureux.png",
+     "original": "https://www.pokepedia.fr/images/0/00/Booster_Jours_Heureux.png",
+     "bytes": 1554361,
+     "sha1": "7e343c274d961e512912f8b1acc91baadf8280bf",
+     "width": 680,
+     "height": 1307,
+     "label": "Jours Heureux"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Jours Heureux JCCP.png",
+    "original": "https://www.pokepedia.fr/images/3/34/Logo_Jours_Heureux_JCCP.png",
+    "bytes": 135950,
+    "sha1": "a8e8a8b9420ac1ef77b4ebb656aa6affa458890a",
+    "width": 587,
+    "height": 272
+   }
+  },
+  "B4": {
+   "name": "Domination Céleste",
+   "packs": {
+    "ruler-of-the-skies": {
+     "file": "Fichier:Booster Domination Céleste.png",
+     "original": "https://www.pokepedia.fr/images/2/26/Booster_Domination_C%C3%A9leste.png",
+     "bytes": 1414251,
+     "sha1": "41d0f72dda74f9c9e1bbb813484b3b29f10f982a",
+     "width": 680,
+     "height": 1307,
+     "label": "Domination Céleste"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Domination Céleste JCCP.png",
+    "original": "https://www.pokepedia.fr/images/3/38/Logo_Domination_C%C3%A9leste_JCCP.png",
+    "bytes": 172041,
+    "sha1": "0c8d944697e9695839bfd2f61e2c0273eb8b6276",
+    "width": 784,
+    "height": 271
+   }
+  },
+  "B4a": {
+   "name": "L'Ambition de la Team Rocket",
+   "packs": {
+    "team-rockets-ambition": {
+     "file": "Fichier:Booster L'Ambition de la Team Rocket.png",
+     "original": "https://www.pokepedia.fr/images/a/a4/Booster_L%27Ambition_de_la_Team_Rocket.png",
+     "bytes": 1200652,
+     "sha1": "fefc735b7dd00da5756102033d2cc3b5d9d0d60e",
+     "width": 681,
+     "height": 1307,
+     "label": "L'Ambition de la Team Rocket"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo L'Ambition de la Team Rocket JCCP.png",
+    "original": "https://www.pokepedia.fr/images/1/15/Logo_L%27Ambition_de_la_Team_Rocket_JCCP.png",
+    "bytes": 227349,
+    "sha1": "5d1040ac0c34d889e14cc192179b01991fda78ed",
+    "width": 932,
+    "height": 272
+   }
+  },
+  "B4b": {
+   "name": "Booster de Luxe Méga",
+   "packs": {
+    "deluxe-pack-mega": {
+     "file": "Fichier:Booster Booster de Luxe Méga.png",
+     "original": "https://www.pokepedia.fr/images/a/a2/Booster_Booster_de_Luxe_M%C3%A9ga.png",
+     "bytes": 1519799,
+     "sha1": "2405f3039cba9364f4d69262906a31c4b677551b",
+     "width": 745,
+     "height": 1433,
+     "label": "Booster de Luxe Méga"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Booster de Luxe Méga JCCP.png",
+    "original": "https://www.pokepedia.fr/images/0/00/Logo_Booster_de_Luxe_M%C3%A9ga_JCCP.png",
+    "bytes": 222530,
+    "sha1": "fa1d4770925bc68723ab1d07436b032af1b0f63b",
+    "width": 763,
+    "height": 371
+   }
+  },
+  "P-C": {
+   "name": "Promo-C",
+   "packs": {}
+  },
+  "C1": {
+   "name": "Fusion Double",
+   "packs": {
+    "mega-mewtwo-x": {
+     "file": "Fichier:Booster Fusion Double Méga-Mewtwo X.png",
+     "original": "https://www.pokepedia.fr/images/d/dc/Booster_Fusion_Double_M%C3%A9ga-Mewtwo_X.png",
+     "bytes": 1342876,
+     "sha1": "08f046daa26a823b44741e5f137f0af3e2ab56f2",
+     "width": 681,
+     "height": 1307,
+     "label": "Méga-Mewtwo X"
+    },
+    "pikachu": {
+     "file": "Fichier:Booster Fusion Double Pikachu.png",
+     "original": "https://www.pokepedia.fr/images/5/58/Booster_Fusion_Double_Pikachu.png",
+     "bytes": 1291048,
+     "sha1": "8282fb49edda7f937557d24a60e14090653bb601",
+     "width": 680,
+     "height": 1307,
+     "label": "Pikachu"
+    }
+   },
+   "logo": {
+    "file": "Fichier:Logo Fusion Double JCCP.png",
+    "original": "https://www.pokepedia.fr/images/7/74/Logo_Fusion_Double_JCCP.png",
+    "bytes": 186143,
+    "sha1": "de258a2175770066639c63272b443737862a44af",
+    "width": 916,
+    "height": 174
+   }
+  }
+ },
+ "cardBack": {
+  "file": "Fichier:Verso d'une carte JCCP.png",
+  "original": "https://www.pokepedia.fr/images/9/9d/Verso_d%27une_carte_JCCP.png",
+  "bytes": 805116,
+  "sha1": "755e5f5e0e7f9fab930d2280d87447d29b125114",
+  "width": 734,
+  "height": 1024
+ },
+ "missing": [
+  "Fichier:Booster Promo-C, vol. 1.png"
+ ]
+}
