@@ -245,3 +245,5 @@ PS-ACTU · 2026-12-17 · Demande utilisateur · ps-actualites-auto · en cours s
 PS-ACTU · 2026-12-17 · Suite utilisateur · collecte vérifiée sur le run 50034293860 (6 GO, 5 Z-A, 6 UNITE). Accueil personnalisable, filtres, contrôle des liens et retrait des cadeaux expirés. Tests PC/mobile avec annonces fictives. Les événements sont des annonces sans garantie de disponibilité. Vérifier la CI et le rendu. Aucun déploiement.
 
 PS-ACTU · 2026-12-17 · Correction CI 50034507093. Ubuntu 24.04 compatible Chromium et tests visuels limités aux changements sur la branche pour ne pas dépendre de Playwright en exploitation. Vérifier la PR 63.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur. Audit temporaire des liens publics TCG et Pocket sur la branche de test, à retirer après sélection. Suivi prévu via les résultats GitHub Actions existants de Dev Center.
