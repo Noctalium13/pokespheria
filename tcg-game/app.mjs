@@ -163,6 +163,8 @@ async function adoptAccountImageServer() {
 if (hasSession()) { adoptAccountImageServer(); setTimeout(() => syncNow(), 800); }
 addEventListener('online', () => scheduleSync(500));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleSync(500); });
+// Une carte ou un booster ne se « glisse » pas comme une image (Firefox ignore -webkit-user-drag).
+document.addEventListener('dragstart', e => { if (e.target instanceof Element && e.target.closest('.card, .cback, .pk, .op-ov, .rv, .shelf, .card-zoom, .zoom-btn')) e.preventDefault(); });
 setInterval(() => { if (!document.hidden && navigator.onLine) scheduleSync(0); }, 60000);
 let save = getSave('jcc');
 // Préférences communes aux deux jeux (thème, animations) : gardées dans la sauvegarde du JCC, lue aussi par index.html.
