@@ -73,7 +73,12 @@ try{
    assert.equal(await cards.count(),Math.min(6,total));
    const section=page.locator('#officialBlock');
    assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
-   if(process.env.PREVIEW)await section.screenshot({path:'actualites-'+width+'-'+theme+'.png',animations:'disabled'});
+   if(process.env.PREVIEW){
+    // Isolate the section for a full-height capture after checking the actual viewport.
+    const fixed=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>['fixed','sticky'].includes(getComputedStyle(el).position)&&!el.contains(document.getElementById('officialBlock'))).map((el,i)=>{el.setAttribute('data-shot-fixed',i);return i}).length);
+    await section.screenshot({path:'actualites-'+width+'-'+theme+'.png',animations:'disabled',style:'[data-shot-fixed]{visibility:hidden!important}'});
+    if(fixed)await page.evaluate(()=>document.querySelectorAll('[data-shot-fixed]').forEach(el=>el.removeAttribute('data-shot-fixed')));
+   }
    if(total>6){
     await click('#moreNews');
     assert.equal(await cards.count(),total);
