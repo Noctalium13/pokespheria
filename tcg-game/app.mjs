@@ -371,22 +371,43 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   let count = 1;
   const logo = setLogo(id, l, vis, pv);
   const byId = new Map((set?.cards || []).map(c => [c.id, c]));
-  // Visuels : reconstitution avec les Pokémon mis en avant (pack-art.json) ; visuels officiels privés s'ils existent.
-  // Pocket : chaque booster (Dracaufeu, Mewtwo…) a son propre visuel reconstitué, qui suit le booster choisi.
-  const editionArts = ed => { const a = def.editions[ed]?.art, url = packArtUrl(a, 'high'); return url ? [{ key: ed, label: '', art: url, full: a.full }] : []; };
-  let arts = isPocket() ? editionArts(edition) : (artIdx.sets[id] || []).map(a => ({ key: a.card, label: name(byId.get(a.card)?.name, a.card), art: asset(a.img, 'high'), full: a.full }));
-  let art = arts[0]?.key || null;
-  // Pocket : les boosters d'une extension (Mewtwo, Dracaufeu, Pikachu…) sont côte à côte ; toucher l'un d'eux l'ouvre.
-  const multi = isPocket() && editions.length > 1;
-  const packName = ed => (isPocket() && !def.editions[ed]?.label?.fr && pv.sets?.[id]?.packs?.[ed]?.label) || edLabel(def, ed);
-  const makePack = (ed = edition) => { const a = isPocket() ? editionArts(ed)[0] : arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${ed}` : id, title: multi ? `${title} · ${packName(ed)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official || jccCover(vis,id) || pocketOfficial(pv, id, ed), tilt: true }); pk.style.viewTransitionName = ed === edition ? 'pk-active' : 'none'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', packHint(ed)); pk.addEventListener('click', () => open(ed, pk)); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(ed, pk); } }); return pk; };
+  // Pocket : un tirage par booster. JCC : plusieurs emballages, une même édition de tirage.
+  const pocket = isPocket();
+  const packName = ed => (!def.editions[ed]?.label?.fr && pv.sets?.[id]?.packs?.[ed]?.label) || edLabel(def, ed);
+  const localArts = (artIdx.sets[id] || []).map(a => ({ label:name(byId.get(a.card)?.name,a.card), art:asset(a.img,'high'), full:a.full }));
+  const covers = vis.sets[id]?.packs || [];
+  const normalize = label => String(label).toLowerCase().replace(/[-‐‑ ]/g,'').replace(/(téracristal|ex|vmax|vstar|gx)$/,'');
+  const variants = pocket ? editions.map(ed=>{
+    const a=def.editions[ed]?.art;
+    return {ed,label:packName(ed),art:packArtUrl(a,'high'),full:a?.full,official:pocketOfficial(pv,id,ed)};
+  }) : covers.length ? covers.map((cover,i)=>{
+    const label=cover.label || ('Visuel '+(i+1));
+    const key=normalize(label);
+    const art=localArts.find(v=>normalize(v.label)===key);
+    const card=set?.cards.find(c=>c._img && [c.name?.fr,c.name?.en].some(n=>n && normalize(n)===key));
+    return {label,official:privateImage(`boosters/${id}/${i+1}`),art:art?.art || asset(card?._img,'high'),full:art?.full};
+  }) : localArts.length ? localArts : [{label:title}];
+  const multi=variants.length>1;
+  const makePack=(v,i)=>{
+    const pk=packEl({setId:pocket ? id+'/'+v.ed : id,title:multi ? title+' · '+v.label : title,logo,profile:def.profile,
+      packSize:def.normalSize || def.packSize,art:v.art,artFull:v.full,official:v.official,tilt:true});
+    pk.style.viewTransitionName=i===0?'pk-active':'none';
+    pk.tabIndex=0;
+    pk.setAttribute('role','button');
+    pk.setAttribute('aria-label',packHint(v.label));
+    const choose=()=>open(pocket ? v.ed : edition,pk);
+    pk.addEventListener('click',choose);
+    pk.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
+    return pk;
+  };
+
   const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, label)));
   const relCounts = {};
   for (const v of packVariants(def.editions[edition])) for (const s of v.slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
   const mode = save.settings.mode;
   const canOpen = () => mode !== 'progression' || save.progression.tokens >= count;
   const hintText = () => (multi ? (count === 1 ? 'Touchez un booster pour l’ouvrir' : `Touchez un booster pour en ouvrir ${count}`) : count === 1 ? 'Touchez le booster pour l’ouvrir' : `Touchez les boosters pour en ouvrir ${count}`);
-  const packHint = ed => (multi ? `${packName(ed)} : ${count === 1 ? 'touchez pour ouvrir ce booster' : `touchez pour ouvrir ${count} boosters ${packName(ed)}`}` : hintText());
+  const packHint = label => multi ? label+' · '+(count===1?'Ouvrir un booster':'Ouvrir '+count+' boosters') : hintText();
   let busy = false;
   // Le booster lui-même est le bouton : un clic, un toucher, Entrée ou Espace l'ouvre.
   async function open(ed = edition, pk = pack) {
@@ -403,31 +424,28 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     await playOpening({ pack, count, skip: prefs().skipAnimations, tier: rare ? 'secret' : tier });
     location.hash = href('/reveal');
   }
-  let pack = makePack();
-  const choices = multi ? editions.map(ed => ({ ed, pack: ed === edition ? pack : makePack(ed), stack: h('div', { class: 'pk-stack', 'data-count': '1' }) })) : [];
-  const stack = h('div', { class: 'pk-stack', 'data-count': '1' });
+  const choices = variants.map((v,i)=>({label:v.label,pack:makePack(v,i),stack:h('div',{class:'pk-stack','data-count':'1'})}));
+  let pack=choices[0].pack;
+  const stack=choices[0].stack;
+
   const hint = h('p', { class: 'pk-hint' }, hintText());
   // Booster reconstitué à la place du vrai : dire pourquoi et comment l'afficher (jamais d'image chargée depuis un site tiers).
   const srvNote = h('p', { class: 'pk-srv', hidden: true });
   const packSlot = multi
-    ? h('div', { class: 'pk-choices' }, h('div', { class: `pk-row${choices.length > 3 ? ' many' : ''}`, style: `--n:${choices.length}` }, choices.map(c => h('div', { class: 'pk-choice' }, h('div', { class: 'pk-slot' }, c.stack, c.pack), h('strong', {}, packName(c.ed))))), hint, srvNote)
+    ? h('div', { class: 'pk-choices' }, h('div', { class: `pk-row${!pocket ? ' jcc-row n'+choices.length : choices.length > 3 ? ' many' : ''}`, style: `--n:${choices.length}` }, choices.map(c => h('div', { class: 'pk-choice' }, h('div', { class: 'pk-slot' }, c.stack, c.pack), h('strong', {}, c.label)))), hint, srvNote)
     : h('div', { class: 'pk-slot' }, stack, pack, hint, srvNote);
   // 10 ou 36 boosters : une pile de boosters derrière celui du dessus (derrière chacun quand ils sont côte à côte).
   const backsOf = pk => Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = clonePack(pk); g.className = `pk ${multi ? 'md' : 'lg'} pk-back`; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; });
-  const drawStack = () => { if (multi) for (const c of choices) { c.stack.dataset.count = String(count); c.stack.replaceChildren(...backsOf(c.pack)); } else stack.replaceChildren(...backsOf(pack)); };
-  const swapPack = () => { const next = makePack(); pack.replaceWith(next); pack = next; drawStack(); };
-  const visualRow = h('div', { class: 'row', style: 'margin-top:10px' });
-  const drawVisuals = () => visualRow.replaceChildren(...(arts.length > 1 && (!jccCover(vis,id) || arts[0]?.official || !pack.querySelector('.pk-official')) ? [h('strong', {}, 'Visuel'), seg(arts.map(a => [a.key, a.label]), () => art, v => { art = v; swapPack(); })] : []));
-  pack.querySelector('.pk-official')?.addEventListener('error',()=>queueMicrotask(drawVisuals));
-  drawVisuals();
+  const drawStack = () => {for(const c of choices){c.stack.dataset.count=String(count);c.stack.replaceChildren(...backsOf(c.pack));c.pack.setAttribute('aria-label',packHint(c.label));}};
   officialPackArts(id, vis.sets[id]?.packs).then(async list => {
+
     if (!list.length && (vis.sets[id]?.packs?.length || (isPocket() && Object.keys(pv.sets?.[id]?.packs || {}).length && !pocketVisualsReady())) && pack.parentNode) {
       const st = await privateServerStatus();
       if (st === 'ok') return; // la note fait partie de la page, même si elle n'est pas encore affichée
       srvNote.replaceChildren(st === 'none' ? 'Booster reconstitué : le vrai visuel s’affiche depuis votre serveur d’images privé, à régler dans ' : 'Booster reconstitué : serveur d’images privé injoignable (Tailscale est-il connecté sur cet appareil ?). Vérifier dans ', h('a', { href: href('/settings') }, 'Paramètres'), '.');
       srvNote.hidden = false;
     }
-    if (!list.length || !pack.parentNode || isPocket() || busy) return; arts = list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })); /* les vrais boosters remplacent les reconstitutions */ art = arts[0].key; swapPack(); drawVisuals(); });
+  });
   // Pocket : variantes du booster choisi (normal, +1, rare…) avec leur fréquence.
   const variantNote = h('p', { class: 'note' });
   const drawVariants = () => { const vs = packVariants(def.editions[edition]); variantNote.hidden = vs.length < 2; variantNote.replaceChildren(...(vs.length < 2 ? [] : ['Variantes : ', vs.map((v, i) => [i ? ' · ' : '', h('b', {}, VARIANT_FR[v.id] || v.id), ` (${v.size} ${plural(v.size, 'carte', 'cartes')}) ${pct(v.weight, v.weight < .01 ? 3 : 2)}`])]).flat(Infinity)); };
@@ -438,9 +456,9 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     h('p', { class: 'lead' }, `${sizeText}. Sortie : ${def.releaseDate || (def.promo ? 'promos, sans date unique' : 'inconnue')}.`),
     packSlot,
     h('div', { class: 'panel' },
-      editions.length > 1 && !multi ? h('div', { class: 'row' }, h('strong', {}, isPocket() ? 'Booster' : 'Édition'), seg(editions.map(e => [e, edLabel(def, e)]), () => edition, v => { edition = v; if (isPocket()) { arts = editionArts(v); art = arts[0]?.key || null; swapPack(); drawVariants(); } })) : null,
-      visualRow,
-      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; stack.dataset.count = String(v); drawStack(); hint.textContent = hintText(); for (const c of multi ? choices : [{ ed: edition, pack }]) c.pack.setAttribute('aria-label', packHint(c.ed)); })),
+      !pocket && editions.length>1 ? h('div',{class:'row'},h('strong',{},'Édition'),seg(editions.map(e=>[e,edLabel(def,e)]),()=>edition,v=>{edition=v;})) : null,
+
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; drawStack(); hint.textContent = hintText(); })),
       isPocket() ? variantNote : null,
       h('p', { class: 'note' }, 'Fiabilité des emplacements : ', Object.keys(relCounts).map(r => [badge(r), ' ']), mode === 'custom' ? badge('custom') : null),
       h('p', { class: 'note' }, isPocket()

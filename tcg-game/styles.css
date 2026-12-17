@@ -104,10 +104,8 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 .pk{--rx:0deg;--ry:0deg;--mx:30%;--my:22%;position:relative;width:min(260px,62vw);aspect-ratio:9/16;margin:18px auto;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size;filter:drop-shadow(0 22px 26px #0007) drop-shadow(0 4px 6px #0004)}
 .pk.md{width:100%;margin:0;filter:drop-shadow(0 12px 14px #0006)}
 .pk.sm{width:72px;margin:0;flex:none;filter:drop-shadow(0 6px 8px #0005)}
-/* Booster plat (aucun enfant n'a de profondeur) et inclinaison seulement pendant le geste : sans couche 3D permanente par
-   booster, la scène de 10 boosters reste dans le budget mémoire graphique des téléphones (sinon morceaux non dessinés). */
-.pk-body{position:absolute;inset:0;transform-style:flat;transform:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.pk.tilting .pk-body{transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .08s linear}
+.pk-body{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pk.tilting .pk-body{transition:transform .08s linear}
 .pk-part{position:absolute;inset:0}
 .pk-face{position:absolute;inset:0;overflow:hidden;color:#fff;background:#111}
 .pk-film{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 40%,color-mix(in srgb,var(--pb) 70%,#fff 0%),transparent 70%),linear-gradient(165deg,var(--pa),color-mix(in srgb,var(--pa) 50%,#000) 60%,var(--pb));filter:hue-rotate(var(--shift,0deg))}
@@ -460,3 +458,16 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
 .club-actions .cta{background:#063c62;color:white;box-shadow:0 4px #319bd4}
 :root[data-spheria-theme=dark] .club-actions .cta,nav.tabs a[aria-current=page]{background:#76d6ff;color:#052942}
 .club-actions .cta:hover{background:#06548a}
+
+/* Une rangée de pochettes JCC sur ordinateur. Sur mobile, deux ou trois colonnes. */
+.pk-row.jcc-row{max-width:min(100%,calc(var(--n) * 230px));gap:18px 16px;align-items:start;padding:0 10px}
+.jcc-row .pk-choice{align-content:start;grid-template-rows:auto 1fr}
+.jcc-row .pk-slot{aspect-ratio:9/16;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0}
+.jcc-row .pk-slot>.pk,.jcc-row .pk-back{width:100%;margin:0;max-height:100%}
+.jcc-row .pk-choice strong{margin-top:12px;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .pk-row.jcc-row{gap:16px 10px;padding:0 8px}
+ .jcc-row.n4{grid-template-columns:repeat(2,minmax(0,1fr));max-width:380px}
+ .jcc-row:is(.n5,.n6){grid-template-columns:repeat(3,minmax(0,1fr));max-width:540px}
+ .jcc-row .pk-choice strong{font-size:clamp(11px,3vw,14px)}
+}
