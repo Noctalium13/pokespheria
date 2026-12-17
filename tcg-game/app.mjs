@@ -3,7 +3,7 @@
 import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, officialPackArts, privateImage, privatePocketCard, privatePocketLogo, checkPocketImages, pocketImagesReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
+import { packEl, officialPackArts, privateImage, privatePocketCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -44,9 +44,15 @@ const localizedSets = () => getJson('tcg-sets.json').catch(() => ({ sets: [] }))
 const packArt = () => getJson('tcg-game/boosters/pack-art.json').catch(() => ({ sets: {} }));
 // Métadonnées des visuels officiels (Poképédia) : les images elles-mêmes ne viennent que du serveur privé.
 const officialVisuals = () => getJson('tcg-game/boosters/pokepedia-visuals.json').catch(() => ({ sets: {}, eras: {} }));
+// TCG Pocket : visuels français (Poképédia, copie privée) des boosters, logos et dos des cartes, et noms français.
+const pocketVisuals = () => (isPocket() ? getJson('tcg-game/pocket/pokepedia-visuals.json').catch(() => ({ sets: {} })) : Promise.resolve({ sets: {} }));
+const setTitle = (id, l, obj, pv) => l?.fr?.name || (isPocket() && pv?.sets?.[id]?.name) || name(obj, id);
+// Vrai booster Pocket (visuel français copié sur le serveur privé), ou null : le booster reconstitué reste affiché.
+const pocketOfficial = (pv, setId, packId) => (isPocket() && pocketVisualsReady() && pv?.sets?.[setId]?.packs?.[packId] ? privateImage(`pocket-boosters/${setId}/${packId}`) : null);
 // Logo d'une extension : TCGdex, ou la copie privée pour les extensions sans logo TCGdex utilisable.
-// Pocket : copie privée du logo TCGdex quand le serveur d'images répond (B1 et B2 copiés ; sinon le nom de l'extension s'affiche).
-const setLogo = (id, l, vis) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || (isPocket() && pocketImagesReady() && privatePocketLogo(l?.fr?.logo || l?.en?.logo)) || asset(l?.fr?.logo || l?.en?.logo);
+// Pocket : copie privée du logo TCGdex quand le serveur d'images répond (11 extensions copiées), sinon le logo TCGdex ; sans logo, le nom de l'extension s'affiche.
+// Pocket : logo français (copie privée Poképédia) en premier quand le serveur d'images le sert.
+const setLogo = (id, l, vis, pv) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || (isPocket() && pocketVisualsReady() && pv?.sets?.[id]?.logo && privateImage(`pocket-logos/${id}`)) || (isPocket() && pocketImagesReady() && privatePocketLogo(l?.fr?.logo || l?.en?.logo)) || tcgdexLogo(l?.fr?.logo || l?.en?.logo);
 async function imagesFor(setId) {
   try {
     const d = await getJson(`tcg-cards/set-${hex(setId)}.json`);
@@ -220,18 +226,18 @@ route(/^#\/eras$/, async () => {
 });
 
 route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
-  const [idx, prof, loc, arts, vis] = await Promise.all([boosterIndex(), profiles(), localizedSets(), packArt(), officialVisuals()]);
+  const [idx, prof, loc, arts, vis, pv] = await Promise.all([boosterIndex(), profiles(), localizedSets(), packArt(), officialVisuals(), pocketVisuals()]);
   const locById = new Map(loc.sets.map(s => [s.id, s.localized]));
   const sets = idx.sets.filter(s => s.profile === pid);
   const packSize = prof.profiles[pid]?.packSize;
   // Rayon de boosters : un clic (ou toucher) sur un booster le choisit.
   const shelf = h('div', { class: 'shelf' }, sets.map((s, i) => {
     const l = locById.get(s.id);
-    const logo = setLogo(s.id, l, vis);
+    const logo = setLogo(s.id, l, vis, pv);
     const ownedSet = ownedCardIds(s.id).size;
-    const title = l?.fr?.name || name(s.name, s.id);
+    const title = setTitle(s.id, l, s.name, pv);
     const a = isPocket() ? s.packs[0]?.art : arts.sets[s.id]?.[0];
-    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: isPocket() ? packArtUrl(a) : asset(a?.img), artFull: a?.full, size: 'md', tilt: true });
+    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: isPocket() ? packArtUrl(a) : asset(a?.img), artFull: a?.full, official: pocketOfficial(pv, s.id, s.packs?.[0]?.id), size: 'md', tilt: true });
     if (!isPocket()) officialPackArts(s.id, vis.sets[s.id]?.packs).then(list => { if (list[0] && pk.parentNode) pk.replaceWith(packEl({ setId: s.id, title, logo, profile: s.profile, packSize, official: list[0].url, size: 'md', tilt: true })); });
     return h('a', { class: 'shelf-item', href: href(`/set/${encodeURIComponent(s.id)}`), style: `--d:${Math.min(i, 24)}`, 'aria-label': `Choisir le booster ${title}`, onclick: e => { e.currentTarget.querySelector('.pk').style.viewTransitionName = 'pk-active'; } }, pk,
       h('strong', {}, title), h('small', {}, `${(s.releaseDate || '').slice(0, 4) || (s.promo ? 'promos' : 'date inconnue')} · ${s.coverage.cards} cartes${s.packs?.length > 1 ? ` · ${s.packs.length} boosters` : ''}`),
@@ -242,30 +248,35 @@ route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
 
 route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const id = decodeURIComponent(raw);
-  const [def, loc, set, artIdx, vis] = await Promise.all([definition(id), localizedSets(), cardsWithImages(id).catch(() => null), packArt(), officialVisuals()]);
+  const [def, loc, set, artIdx, vis, pv] = await Promise.all([definition(id), localizedSets(), cardsWithImages(id).catch(() => null), packArt(), officialVisuals(), pocketVisuals()]);
   const l = loc.sets.find(s => s.id === id)?.localized;
-  const title = l?.fr?.name || name(def.name);
+  const title = setTitle(id, l, def.name, pv);
   const editions = Object.keys(def.editions);
   let edition = editions.includes('unlimited') ? 'unlimited' : editions[0];
   let count = 1;
-  const logo = setLogo(id, l, vis);
+  const logo = setLogo(id, l, vis, pv);
   const byId = new Map((set?.cards || []).map(c => [c.id, c]));
   // Visuels : reconstitution avec les Pokémon mis en avant (pack-art.json) ; visuels officiels privés s'ils existent.
   // Pocket : chaque booster (Dracaufeu, Mewtwo…) a son propre visuel reconstitué, qui suit le booster choisi.
   const editionArts = ed => { const a = def.editions[ed]?.art, url = packArtUrl(a, 'high'); return url ? [{ key: ed, label: '', art: url, full: a.full }] : []; };
   let arts = isPocket() ? editionArts(edition) : (artIdx.sets[id] || []).map(a => ({ key: a.card, label: name(byId.get(a.card)?.name, a.card), art: asset(a.img, 'high'), full: a.full }));
   let art = arts[0]?.key || null;
-  const makePack = () => { const a = arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${edition}` : id, title: isPocket() && editions.length > 1 ? `${title} · ${edLabel(def, edition)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official, tilt: true }); pk.style.viewTransitionName = 'pk-active'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', hintText()); pk.addEventListener('click', open); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); return pk; };
+  // Pocket : les boosters d'une extension (Mewtwo, Dracaufeu, Pikachu…) sont côte à côte ; toucher l'un d'eux l'ouvre.
+  const multi = isPocket() && editions.length > 1;
+  const packName = ed => (isPocket() && !def.editions[ed]?.label?.fr && pv.sets?.[id]?.packs?.[ed]?.label) || edLabel(def, ed);
+  const makePack = (ed = edition) => { const a = isPocket() ? editionArts(ed)[0] : arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${ed}` : id, title: multi ? `${title} · ${packName(ed)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official || pocketOfficial(pv, id, ed), tilt: true }); pk.style.viewTransitionName = ed === edition ? 'pk-active' : 'none'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', packHint(ed)); pk.addEventListener('click', () => open(ed, pk)); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(ed, pk); } }); return pk; };
   const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, label)));
   const relCounts = {};
   for (const v of packVariants(def.editions[edition])) for (const s of v.slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
   const mode = save.settings.mode;
   const canOpen = () => mode !== 'progression' || save.progression.tokens >= count;
-  const hintText = () => (count === 1 ? 'Touchez le booster pour l’ouvrir' : `Touchez les boosters pour en ouvrir ${count}`);
+  const hintText = () => (multi ? (count === 1 ? 'Touchez un booster pour l’ouvrir' : `Touchez un booster pour en ouvrir ${count}`) : count === 1 ? 'Touchez le booster pour l’ouvrir' : `Touchez les boosters pour en ouvrir ${count}`);
+  const packHint = ed => (multi ? `${packName(ed)} : ${count === 1 ? 'touchez pour ouvrir ce booster' : `touchez pour ouvrir ${count} boosters ${packName(ed)}`}` : hintText());
   let busy = false;
   // Le booster lui-même est le bouton : un clic, un toucher, Entrée ou Espace l'ouvre.
-  async function open() {
+  async function open(ed = edition, pk = pack) {
     if (busy) return; // un double clic n'ouvre pas deux fois
+    edition = ed; pack = pk;
     if (!canOpen()) { toast('Plus de boosters gratuits aujourd’hui : ils se rechargent chaque jour.'); pack.classList.remove('nope'); void pack.offsetWidth; pack.classList.add('nope'); return; }
     busy = true; pack.classList.add('picked');
     // Tirage et sauvegarde d'abord (aucune perte si la page se ferme pendant l'animation), puis la scène d'ouverture.
@@ -278,19 +289,23 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     location.hash = href('/reveal');
   }
   let pack = makePack();
+  const choices = multi ? editions.map(ed => ({ ed, pack: ed === edition ? pack : makePack(ed), stack: h('div', { class: 'pk-stack', 'data-count': '1' }) })) : [];
   const stack = h('div', { class: 'pk-stack', 'data-count': '1' });
   const hint = h('p', { class: 'pk-hint' }, hintText());
   // Booster reconstitué à la place du vrai : dire pourquoi et comment l'afficher (jamais d'image chargée depuis un site tiers).
   const srvNote = h('p', { class: 'pk-srv', hidden: true });
-  const packSlot = h('div', { class: 'pk-slot' }, stack, pack, hint, srvNote);
-  // 10 ou 36 boosters : une pile de boosters derrière celui du dessus.
-  const drawStack = () => stack.replaceChildren(...Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = pack.cloneNode(true); g.className = 'pk lg pk-back'; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; }));
+  const packSlot = multi
+    ? h('div', { class: 'pk-choices' }, h('div', { class: `pk-row${choices.length > 3 ? ' many' : ''}`, style: `--n:${choices.length}` }, choices.map(c => h('div', { class: 'pk-choice' }, h('div', { class: 'pk-slot' }, c.stack, c.pack), h('strong', {}, packName(c.ed))))), hint, srvNote)
+    : h('div', { class: 'pk-slot' }, stack, pack, hint, srvNote);
+  // 10 ou 36 boosters : une pile de boosters derrière celui du dessus (derrière chacun quand ils sont côte à côte).
+  const backsOf = pk => Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = pk.cloneNode(true); g.className = `pk ${multi ? 'md' : 'lg'} pk-back`; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; });
+  const drawStack = () => { if (multi) for (const c of choices) { c.stack.dataset.count = String(count); c.stack.replaceChildren(...backsOf(c.pack)); } else stack.replaceChildren(...backsOf(pack)); };
   const swapPack = () => { const next = makePack(); pack.replaceWith(next); pack = next; drawStack(); };
   const visualRow = h('div', { class: 'row', style: 'margin-top:10px' });
   const drawVisuals = () => visualRow.replaceChildren(...(arts.length > 1 ? [h('strong', {}, 'Visuel'), seg(arts.map(a => [a.key, a.label]), () => art, v => { art = v; swapPack(); })] : []));
   drawVisuals();
   officialPackArts(id, vis.sets[id]?.packs).then(async list => {
-    if (!list.length && vis.sets[id]?.packs?.length && pack.parentNode) {
+    if (!list.length && (vis.sets[id]?.packs?.length || (isPocket() && Object.keys(pv.sets?.[id]?.packs || {}).length && !pocketVisualsReady())) && pack.parentNode) {
       const st = await privateServerStatus();
       if (st === 'ok') return; // la note fait partie de la page, même si elle n'est pas encore affichée
       srvNote.replaceChildren(st === 'none' ? 'Booster reconstitué : le vrai visuel s’affiche depuis votre serveur d’images privé, à régler dans ' : 'Booster reconstitué : serveur d’images privé injoignable (Tailscale est-il connecté sur cet appareil ?). Vérifier dans ', h('a', { href: href('/settings') }, 'Paramètres'), '.');
@@ -307,13 +322,13 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     h('p', { class: 'lead' }, `${sizeText}. Sortie : ${def.releaseDate || (def.promo ? 'promos, sans date unique' : 'inconnue')}.`),
     packSlot,
     h('div', { class: 'panel' },
-      editions.length > 1 ? h('div', { class: 'row' }, h('strong', {}, isPocket() ? 'Booster' : 'Édition'), seg(editions.map(e => [e, edLabel(def, e)]), () => edition, v => { edition = v; if (isPocket()) { arts = editionArts(v); art = arts[0]?.key || null; swapPack(); drawVariants(); } })) : null,
+      editions.length > 1 && !multi ? h('div', { class: 'row' }, h('strong', {}, isPocket() ? 'Booster' : 'Édition'), seg(editions.map(e => [e, edLabel(def, e)]), () => edition, v => { edition = v; if (isPocket()) { arts = editionArts(v); art = arts[0]?.key || null; swapPack(); drawVariants(); } })) : null,
       visualRow,
-      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; stack.dataset.count = String(v); drawStack(); hint.textContent = hintText(); pack.setAttribute('aria-label', hintText()); })),
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; stack.dataset.count = String(v); drawStack(); hint.textContent = hintText(); for (const c of multi ? choices : [{ ed: edition, pack }]) c.pack.setAttribute('aria-label', packHint(c.ed)); })),
       isPocket() ? variantNote : null,
       h('p', { class: 'note' }, 'Fiabilité des emplacements : ', Object.keys(relCounts).map(r => [badge(r), ' ']), mode === 'custom' ? badge('custom') : null),
       h('p', { class: 'note' }, isPocket()
-        ? 'Booster reconstitué par PokéSpheria avec l’illustration d’une carte qu’il contient ; images des cartes : TCGdex, quand elles existent. Taux affichés dans le jeu, retranscrits par la communauté (ptcgp-data) : ce ne sont pas des taux officiels. Le visuel n’influence pas le contenu du booster.'
+        ? 'Vrais boosters (visuels français, copie privée) affichés depuis votre serveur d’images privé ; ailleurs, booster reconstitué par PokéSpheria avec l’illustration d’une carte qu’il contient. Images des cartes : TCGdex, quand elles existent. Taux affichés dans le jeu, retranscrits par la communauté (ptcgp-data) : ce ne sont pas des taux officiels. Le visuel n’influence pas le contenu du booster.'
         : 'Visuels officiels des boosters affichés depuis votre serveur d’images privé ; ailleurs, booster reconstitué par PokéSpheria (illustration d’une carte et logo de l’extension). Aucune image n’est chargée depuis un site tiers pour les boosters. Le visuel choisi n’influence pas le contenu du booster.')),
     h('div', { class: 'row' }, h('a', { class: 'cta', href: href(`/collection/${encodeURIComponent(id)}`), style: 'border:1px solid var(--edge)' }, 'Voir la collection')),
     mode === 'progression' ? h('p', { class: 'note' }, `Mode progression : ${save.progression.tokens} ${plural(save.progression.tokens, 'booster gratuit disponible', 'boosters gratuits disponibles')}.`) : null,
@@ -364,13 +379,25 @@ route(/^#\/reveal$/, async () => {
   const set = await cardsWithImages(setId);
   const byId = new Map(set.cards.map(c => [c.id, c]));
   const order = c => ({ common: 0, uncommon: 1, reverse: 2, 'reverse-or-hit': 3, rare: 4 }[c.slot] ?? 2);
-  if (results.length === 1 && !prefs().skipAnimations) {
+  // Pocket : plusieurs boosters se révèlent eux aussi carte par carte, booster après booster, avec le numéro du booster
+  // en haut à droite (« 3/10 ») et un bouton discret « Passer » ; le JCC garde le résumé direct pour 10 et 36 boosters.
+  if ((results.length === 1 || isPocket()) && !prefs().skipAnimations) {
     // Révélation : pile face cachée ; un toucher retourne la carte, le suivant la range ; « Tout révéler » pour passer.
-    const cards = [...results[0].pack.cards].sort((a, b) => order(a) - order(b));
-    const newSet = new Set(results[0].newCards);
-    const summary = () => { location.hash = href('/summary'); };
-    const stage = revealStack({ onDone: summary, cards: cards.map(c => ({ tier: tierOf(byId.get(c.cardId)), isNew: newSet.has(c.key), el: () => cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key) }) })) });
-    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')), stage];
+    const summary = () => { if (location.hash === href('/reveal')) location.hash = href('/summary'); };
+    const multi = results.length > 1;
+    const packNo = multi ? h('span', { class: 'rv-pack', role: 'status' }) : null;
+    const holder = h('div', { class: 'rv-holder' });
+    const showPack = k => {
+      if (k >= results.length) { summary(); return; }
+      if (packNo) { packNo.textContent = `${k + 1}/${results.length}`; packNo.setAttribute('aria-label', `Booster ${k + 1} sur ${results.length}`); }
+      const cards = [...results[k].pack.cards].sort((a, b) => order(a) - order(b));
+      const newSet = new Set(results[k].newCards);
+      const stage = revealStack({ onDone: () => showPack(k + 1), cards: cards.map(c => ({ tier: tierOf(byId.get(c.cardId)), isNew: newSet.has(c.key), el: () => cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key) }) })) });
+      if (k) stage.classList.add('rv-next');
+      holder.replaceChildren(stage);
+    };
+    showPack(0);
+    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), multi ? h('div', { class: 'rv-right' }, h('button', { class: 'rv-skip', onclick: summary }, 'Passer'), packNo) : h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')), holder];
   }
   location.hash = href('/summary');
   return [];
@@ -397,7 +424,7 @@ route(/^#\/summary$/, async () => {
   (async () => {
     await afterTransition();
     if (replay) await new Promise(r => setTimeout(r, Math.min(all.length, 30) * 35 + 250)); // les cartes finissent d'être distribuées
-    const played = await animateCollectionAdd({ dock, cards: [...grid.querySelectorAll('.card.incoming')], before: res.before ?? res.after ?? 0, after: res.after ?? 0, total: set.cards.length, skip: !replay });
+    const played = await animateCollectionAdd({ dock, cards: [...grid.querySelectorAll('.card.incoming')], before: res.before ?? res.after ?? 0, after: res.after ?? 0, total: set.cards.length, skip: !replay, steady: isPocket() });
     // Puis le classeur s'ouvre : les nouvelles cartes vont se ranger à leur emplacement dans la collection.
     if (played && res.newIds?.length && !res.placed && location.hash === href('/summary')) {
       placing.hidden = false; dock.classList.add('opening');
@@ -473,7 +500,7 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
       h('button', { class: 'icon-btn place-skip' }, 'Passer'));
     (async () => {
       await afterTransition();
-      await placeInCollection({ slots, pileCard, bar: placeBar, before: owned - incoming.size, total, skip: prefs().skipAnimations });
+      await placeInCollection({ slots, pileCard, bar: placeBar, before: owned - incoming.size, total, skip: prefs().skipAnimations, steady: isPocket() });
       topBar.style.width = `${(100 * owned / Math.max(1, total)).toFixed(1)}%`;
       topNote.textContent = `${owned} / ${total} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`;
       setTimeout(() => placeBar.classList.add('gone'), 2200);
@@ -587,7 +614,7 @@ route(/^#\/achievements$/, async () => [h('h2', {}, isPocket() ? 'Succès Pocket
 const SRV_TEXT = {
   jcc: { title: 'Vrais boosters', note: 'Les visuels officiels des boosters, les logos et le dos des cartes sont une copie privée sur votre serveur d’images (Tailscale) : ils ne sont jamais chargés depuis un site tiers. Sans ce serveur, le jeu affiche des boosters reconstitués. Le réglage est commun avec PokéSpheria.',
     ok: 'Connecté : les vrais boosters, logos et dos de cartes s’affichent.', none: 'Aucun serveur réglé sur cet appareil : boosters reconstitués.', unreachable: 'Serveur injoignable : vérifiez que Tailscale est connecté sur cet appareil et que le serveur est allumé. Boosters reconstitués en attendant.' },
-  pocket: { title: 'Images des cartes', note: 'Les images des cartes Pocket s’affichent depuis la copie privée de votre serveur d’images (Tailscale) quand il répond, sinon depuis TCGdex. Les cartes sans image restent affichées sous forme de fiche. Le réglage est commun avec le JCC et PokéSpheria.',
+  pocket: { title: 'Images des cartes', note: 'Les images des cartes Pocket s’affichent depuis la copie privée de votre serveur d’images (Tailscale) quand il répond, sinon depuis TCGdex. Les cartes sans image restent affichées sous forme de fiche. Les vrais boosters, les logos français des extensions et le dos des cartes viennent aussi de ce serveur (copie privée) ; sans lui, le jeu affiche des boosters reconstitués. Le réglage est commun avec le JCC et PokéSpheria.',
     ok: 'Connecté : les images des cartes viennent de votre serveur d’images.', none: 'Aucun serveur réglé sur cet appareil : images chargées depuis TCGdex.', unreachable: 'Serveur injoignable ou images Pocket absentes : vérifiez que Tailscale est connecté. Images chargées depuis TCGdex en attendant.' },
 };
 function serverPanel(pocket = false) {
@@ -604,7 +631,7 @@ function serverPanel(pocket = false) {
     let base;
     try { base = setPrivateServer(input.value); } catch { toast('Impossible d’enregistrer le serveur sur cet appareil.'); return; }
     if (base === null) { toast('Adresse invalide : https://… .ts.net, sans chemin.'); return; }
-    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show(); if (pocket) usePrivatePocketImages(); else applyRealCardBack();
+    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show(); if (pocket) { usePrivatePocketImages(); checkPocketVisuals(undefined, { force: true }); } applyRealCardBack(undefined, pocket ? 'pocket' : 'jcc');
   };
   show();
   return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, text.title),
@@ -646,8 +673,9 @@ function updateChrome() {
   document.documentElement.classList.toggle('game-pocket', isPocket());
   for (const a of document.querySelectorAll('nav.tabs a')) { a.dataset.path ??= a.getAttribute('href').slice(1) || '/'; a.setAttribute('href', href(a.dataset.path)); }
   for (const a of document.querySelectorAll('.game-switch a')) if (a.dataset.game === G.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  // Le vrai dos copié sur le serveur privé est celui du JCC physique : Pocket garde le dos reconstitué.
-  if (isPocket()) { document.documentElement.classList.remove('real-back'); document.documentElement.style.removeProperty('--cback-img'); } else applyRealCardBack();
+  // Vrai dos copié sur le serveur privé : celui du JCC physique, ou celui de TCG Pocket.
+  document.documentElement.classList.remove('real-back'); document.documentElement.style.removeProperty('--cback-img');
+  applyRealCardBack(undefined, G.id);
 }
 
 let vtCount = 0, pocketWaited = false;
@@ -661,7 +689,7 @@ async function render() {
     await resumeInterrupted().catch(e => console.error(e));
   }
   // Première page Pocket : laisse au serveur d'images un court délai pour répondre (illustrations des boosters).
-  if (pm && !pocketWaited) { pocketWaited = true; await Promise.race([checkPocketImages(), new Promise(r => setTimeout(r, 1500))]); }
+  if (pm && !pocketWaited) { pocketWaited = true; await Promise.race([Promise.all([checkPocketImages(), checkPocketVisuals()]), new Promise(r => setTimeout(r, 1500))]); }
   const hash = pm ? `#${full.slice(pm[0].length) || '/'}` : full;
   const home = href('/');
   for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (t !== home && full.startsWith(t))); }
