@@ -76,7 +76,17 @@ try {
       await page.waitForFunction(() => { const i = document.querySelector('.rv-top .card img'); return !i || i.complete; }, null, { timeout: 10000 }).catch(() => {});
       await page.waitForTimeout(600);
       await snap('5-revelation');
-      for (let i = 0; i < 80 && await page.$('.rv-top'); i++) { await page.click('.rv-top', { force: true }).catch(() => {}); await page.waitForTimeout(140); }
+      // Attendre chaque changement de face. Un clic lancé pendant la disparition
+      // de la pile pouvait patienter 30 s, au-delà du résumé et du rangement.
+      const pile = page.locator('.rv-top');
+      for (let n = 1; n <= 10; n++) {
+        if (n > 1) {
+          await page.getByRole('button', {name: 'Retourner la carte '+n+' sur 10', exact:true}).waitFor({timeout:5000});
+          await pile.click({timeout:3000});
+        }
+        await page.getByRole('button', {name:'Ranger la carte '+n+' sur 10', exact:true}).waitFor({timeout:5000});
+        await pile.click({timeout:3000});
+      }
       await page.waitForSelector('text=Résumé de l’ouverture');
       assert.equal(await page.locator('.cards .card').count(), 10, `${tag} 10 cartes au résumé`);
       await page.waitForSelector('.dock.done', { timeout: 15000 });

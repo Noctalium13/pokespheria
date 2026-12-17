@@ -289,3 +289,5 @@ PS-BOOSTER-CLUB · 17/12/2026 · Demande de Mickaël. Booster Club • retirer R
 PS-BOOSTER-CLUB · 17/12/2026 · Mickaël valide la maquette Bleu ciel PC/mobile. Appliquer le thème commun JCC et Pocket et assortir la tuile d’accueil. Vérifier la navigation, les animations, les sauvegardes et Oracle simulé sur la PR #76 avant publication. Le serveur privé réel reste hors réseau de test.
 
 PS-BOOSTER-CLUB · 17/12/2026 · Correctif de test après la publication c73a5b7a. Le contrôle 50160834563 attendait encore .hero. Vérifier le lien des ères dans le nouveau bandeau, ainsi que la visibilité du sachet de tête pour dix boosters. Aucun changement de production.
+
+PS-BOOSTER-CLUB · 17/12/2026 · Test 50161658226. Le parcours mobile arrivait dans l’album après avoir manqué le résumé. Attendre les libellés de chaque face pour les dix cartes et éviter les clics après disparition de la pile. Vérifier les quatre parcours sans modifier le module.
