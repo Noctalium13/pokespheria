@@ -5,7 +5,7 @@
 // rayon de boosters (choix par clic sur le booster), ouverture par clic sur le booster (sans bouton), scène
 // d'ouverture (geste, toucher, Passer), révélation carte par carte, envol vers le classeur, rangement animé des
 // nouvelles cartes à leur emplacement dans la collection, réglage « Passer les animations », absence de perte si la
-// page est rechargée pendant la scène, et aucune image chargée depuis Poképédia.
+// page est rechargée pendant la scène, aucune image chargée depuis Poképédia, et adresse valide des logos TCGdex.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -30,6 +30,8 @@ try {
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
     const external = [];
     page.on('request', r => { if (/pokepedia\.fr/.test(r.url())) external.push(r.url()); });
+    const logoReqs = [];
+    page.on('request', r => { if (/^https:\/\/assets\.tcgdex\.net\/.+\/logo/.test(r.url())) logoReqs.push(r.url()); });
     // Les boosters flottent (animation continue) : on touche/clique au centre plutôt que d'attendre qu'ils s'arrêtent.
     const press = async sel => { await page.waitForSelector(sel); await page.waitForFunction(() => !document.documentElement.classList.contains('vt-running')); await page.waitForTimeout(150); /* fin de la transition entre pages */ await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'instant' }); }); /* le booster bouge (animation) : défilement direct */ const b = await page.locator(sel).first().boundingBox(); if (device === 'mobile') await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
     const snap = async n => { if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${device}-${theme}-${n}.png`, fullPage: false }); } };
@@ -97,6 +99,10 @@ try {
       await snap('6c-range');
       // Ouverture de 10 boosters sans animation pour peupler la collection.
       await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pk-slot > .pk');
+      // Logo TCGdex de l'extension : adresse servie par TCGdex (…/logo.webp), jamais …/logo/low.webp (404).
+      await page.waitForFunction(() => document.querySelector('.pk-slot .pk-logo, .pk-slot .pk-name'));
+      assert.ok(logoReqs.includes('https://assets.tcgdex.net/fr/sv/sv01/logo.webp'), `${tag} logo TCGdex sv01 demandé (${logoReqs.slice(-3)})`);
+      assert.ok(!logoReqs.some(u => /\/logo\/low\.webp$/.test(u)), `${tag} aucune adresse de logo invalide`);
       await page.click('.seg button:text-is("10")');
       assert.equal(await page.locator('.pk-stack .pk-back').count(), 3, `${tag} pile de boosters affichée`);
       await press('.pk-slot > .pk');

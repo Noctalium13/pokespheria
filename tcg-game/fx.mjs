@@ -100,7 +100,7 @@ export function setPrivateServer(value) {
   if (String(value || '').trim() && !base) return null;
   if (base) localStorage.setItem(PRIVATE_KEY, base); else localStorage.removeItem(PRIVATE_KEY);
   officialCache.clear();
-  pocketCheck = null; pocketOk = false;
+  pocketCheck = null; pocketOk = false; visualsCheck = null; visualsOk = false;
   return base;
 }
 /** Adresse d'une image copiée sur le serveur privé (chemin relatif à /images/tcg/, sans extension), ou null. */
@@ -156,6 +156,21 @@ export function privatePocketLogo(url, base = privateServer()) {
     return m ? `${base}/images/tcg/tcgdex/${m[1]}/tcgp/${m[2]}/logo.webp` : null;
   } catch { return null; }
 }
+/**
+ * Adresse publique du logo TCGdex d'une extension : la donnée (`https://assets.tcgdex.net/<langue>/<série>/<extension>/logo`)
+ * n'a pas d'extension de fichier et TCGdex sert `…/logo.webp` (ou `…/logo.png`), pas `…/logo/low.webp` comme les cartes.
+ */
+const TCGDEX_LOGO = /^\/[a-z-]{2,5}\/[A-Za-z0-9._-]{1,16}\/[A-Za-z0-9._-]{1,16}\/logo\/?$/;
+export function tcgdexLogo(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || u.hostname !== 'assets.tcgdex.net' || u.search || u.hash || !TCGDEX_LOGO.test(u.pathname)) return null;
+    return `https://assets.tcgdex.net${u.pathname.replace(/\/$/, '')}.webp`;
+  } catch { return null; }
+}
+/** Repli d'un logo TCGdex absent en WebP (deux extensions n'ont qu'un PNG) : même logo en PNG, une seule fois. */
+const TCGDEX_LOGO_WEBP = /^https:\/\/assets\.tcgdex\.net\/.+\/logo\.webp$/;
 let pocketCheck = null, pocketOk = false;
 /** Vrai quand le dernier test a montré que le serveur privé sert les images Pocket (lecture immédiate, sans test). */
 export const pocketImagesReady = () => pocketOk;
@@ -175,17 +190,40 @@ export function checkPocketImages(base = privateServer(), { force = false } = {}
   }
   return pocketCheck;
 }
+let visualsCheck = null, visualsOk = false;
+/** Vrai quand le serveur privé sert les visuels français de TCG Pocket (boosters, logos, dos ; lecture immédiate). */
+export const pocketVisualsReady = () => visualsOk;
 /**
- * Vrai dos des cartes (copie privée sur le serveur d'images, `backs/jcc`). Sans serveur ou s'il ne répond pas,
- * le dos reconstitué (CSS) reste affiché. Rappelé après un changement de serveur.
+ * Teste une fois que le serveur privé sert les visuels français de TCG Pocket (copie privée Poképédia : booster
+ * Mewtwo de Puissance Génétique). Un échec n'est pas retenu : nouvel essai 30 s plus tard. Sans serveur : false.
  */
-let keptBack = null;
-export async function applyRealCardBack(base = privateServer()) {
-  const root = document.documentElement, url = privateImage('backs/jcc', base);
+export function checkPocketVisuals(base = privateServer(), { force = false } = {}) {
+  if (force) visualsCheck = null;
+  const url = privateImage('pocket-boosters/A1/mewtwo', base);
+  if (!url) return Promise.resolve(false);
+  if (!visualsCheck) {
+    const run = visualsCheck = probe(url).then(ok => {
+      if (visualsCheck === run) { visualsOk = ok; if (!ok) setTimeout(() => { if (visualsCheck === run) visualsCheck = null; }, 30000); }
+      return ok;
+    });
+  }
+  return visualsCheck;
+}
+/**
+ * Vrai dos des cartes (copie privée sur le serveur d'images : `backs/jcc` pour le JCC, `backs/pocket` pour TCG Pocket).
+ * Sans serveur ou s'il ne répond pas, le dos reconstitué (CSS) reste affiché. Rappelé après un changement de serveur
+ * et à chaque changement de jeu (le dernier appel l'emporte).
+ */
+let keptBack = null, backCall = 0;
+export async function applyRealCardBack(base = privateServer(), kind = 'jcc') {
+  const call = ++backCall;
+  const root = document.documentElement, url = privateImage(`backs/${kind === 'pocket' ? 'pocket' : 'jcc'}`, base);
   const ok = !!url && await probe(url);
+  if (call !== backCall) return ok; // un autre jeu a été ouvert entre-temps
   if (ok) {
     // Image décodée et gardée en mémoire : pas de dos vide le temps du décodage à la première révélation.
     keptBack = new Image(); keptBack.src = url; await keptBack.decode().catch(() => {});
+    if (call !== backCall) return ok;
     root.style.setProperty('--cback-img', `url("${url}")`);
   } else root.style.removeProperty('--cback-img');
   root.classList.toggle('real-back', ok);
@@ -219,17 +257,25 @@ export function packEl(o) {
   const edge = tearEdge(o.setId);
   const tex = crinkle();
   let pk = null;
+  // Vrai booster absent du serveur (fichier manquant) : le booster reconstitué, déjà présent sous l'image, reprend sa place.
+  const logoImg = () => h('img', { class: 'pk-logo', src: o.logo, alt: '', draggable: 'false', onerror: e => { const i = e.target; if (TCGDEX_LOGO_WEBP.test(i.src)) { i.src = i.src.replace(/\.webp$/, '.png'); return; } i.replaceWith(h('b', { class: 'pk-name' }, o.title)); } });
+  const officialFailed = () => {
+    if (!pk) return;
+    for (const f of pk.querySelectorAll('.pk-face.official')) { f.classList.remove('official'); f.querySelector('.pk-official')?.remove(); if (o.logo) f.querySelector('.pk-head .pk-name')?.replaceWith(logoImg()); }
+    pk.style.removeProperty('aspect-ratio');
+  };
   const face = () => h('div', { class: `pk-face${o.official ? ' official' : ''}` },
     h('div', { class: 'pk-film' }),
     // Le vrai booster garde ses proportions (sachet ou blister) : rien n'est rogné ni déformé.
-    o.official ? h('img', { class: 'pk-official', src: o.official, alt: '', draggable: 'false', onload: e => { const { naturalWidth: w, naturalHeight: ht } = e.target; if (w && ht && pk) pk.style.aspectRatio = `${w} / ${ht}`; } }) : [
+    o.official ? h('img', { class: 'pk-official', src: o.official, alt: '', draggable: 'false', onload: e => { const { naturalWidth: w, naturalHeight: ht } = e.target; if (w && ht && pk) pk.style.aspectRatio = `${w} / ${ht}`; }, onerror: () => officialFailed() }) : null,
+    h('div', { class: 'pk-recon' },
       o.art && !o.artFull ? h('div', { class: 'pk-art-blur', style: `background-image:url("${encodeURI(o.art)}")` }) : null,
       o.art ? h('div', { class: `pk-art ${o.artFull ? 'full' : 'win'}`, style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' }),
       h('div', { class: 'pk-vignette' }),
-      h('div', { class: 'pk-head' }, o.logo ? h('img', { class: 'pk-logo', src: o.logo, alt: '', draggable: 'false', onerror: e => { e.target.replaceWith(h('b', { class: 'pk-name' }, o.title)); } }) : h('b', { class: 'pk-name' }, o.title)),
+      // Sous un vrai booster, le logo n'est chargé que si ce booster vient à manquer.
+      h('div', { class: 'pk-head' }, o.logo && !o.official ? logoImg() : h('b', { class: 'pk-name' }, o.title)),
       h('div', { class: 'pk-foot' }, h('span', {}, o.packSize ? `${o.packSize} ${o.packSize > 1 ? 'cartes' : 'carte'} de jeu` : 'Booster'), h('small', {}, eraLabel(o.profile) || 'JCC')),
-      h('div', { class: 'pk-seal t' }), h('div', { class: 'pk-seal b' }),
-    ],
+      h('div', { class: 'pk-seal t' }), h('div', { class: 'pk-seal b' })),
     tex ? h('div', { class: 'pk-crinkle', style: `background-image:url(${tex})` }) : null,
     h('div', { class: 'pk-edge' }));
   const top = teeth(0, 1), bottom = teeth(100, -1);
@@ -369,9 +415,9 @@ export function revealStack({ cards, onDone }) {
 /**
  * Animation de fin d'ouverture : chaque nouvelle carte visible s'envole vers le classeur, le compteur et la
  * progression de l'extension avancent. Les cartes hors écran sont comptées sans animation.
- * @param {{dock:HTMLElement, cards:HTMLElement[], before:number, after:number, total:number, skip?:boolean}} o
+ * @param {{dock:HTMLElement, cards:HTMLElement[], before:number, after:number, total:number, skip?:boolean, steady?:boolean}} o
  */
-export async function animateCollectionAdd({ dock, cards, before, after, total, skip = false }) {
+export async function animateCollectionAdd({ dock, cards, before, after, total, skip = false, steady = false }) {
   const bar = dock.querySelector('.dock-bar i'), count = dock.querySelector('.dock-count'), plus = dock.querySelector('.dock-plus');
   const show = (owned, added) => {
     bar.style.width = `${(100 * owned / Math.max(1, total)).toFixed(1)}%`;
@@ -386,7 +432,8 @@ export async function animateCollectionAdd({ dock, cards, before, after, total, 
   if (skipBtn) { skipBtn.hidden = false; skipBtn.onclick = () => { stop = true; }; }
   const vh = innerHeight;
   const visible = cards.filter(c => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < vh && r.width > 0; }).slice(0, 30);
-  const step = Math.max(70, Math.min(200, 2600 / Math.max(1, visible.length)));
+  // `steady` (TCG Pocket) : même rythme quel que soit le nombre de boosters ouverts, celui d'un seul booster.
+  const step = steady ? 200 : Math.max(70, Math.min(200, 2600 / Math.max(1, visible.length)));
   await wait(450);
   let added = 0;
   const flights = [];
@@ -431,9 +478,9 @@ export function collectionDock({ title, href }) {
 /**
  * Rangement : chaque nouvelle carte part de la pile et se place à son emplacement (numéro) dans la grille de la
  * collection ; l'emplacement vide se remplit, s'illumine, et la progression avance.
- * @param {{slots:{el:HTMLElement,tier:string}[], pileCard:(i:number)=>HTMLElement, bar:HTMLElement, before:number, total:number, skip?:boolean}} o
+ * @param {{slots:{el:HTMLElement,tier:string}[], pileCard:(i:number)=>HTMLElement, bar:HTMLElement, before:number, total:number, skip?:boolean, steady?:boolean}} o
  */
-export async function placeInCollection({ slots, pileCard, bar, before, total, skip = false }) {
+export async function placeInCollection({ slots, pileCard, bar, before, total, skip = false, steady = false }) {
   const prog = bar.querySelector('.progress i'), label = bar.querySelector('.place-count'), skipBtn = bar.querySelector('.place-skip');
   const pile = bar.querySelector('.place-pile');
   const show = n => { prog.style.width = `${(100 * (before + n) / Math.max(1, total)).toFixed(1)}%`; label.textContent = `${n} / ${slots.length} nouvelles cartes rangées · ${before + n} / ${total}`; };
@@ -444,7 +491,8 @@ export async function placeInCollection({ slots, pileCard, bar, before, total, s
   let stop = false;
   if (skipBtn) skipBtn.onclick = () => { stop = true; };
   const n = slots.length;
-  const step = Math.max(110, Math.min(420, 4200 / n)), dur = n > 30 ? 520 : 680;
+  // `steady` (TCG Pocket) : chaque carte se range au rythme d'un seul booster, même après 10 ouvertures.
+  const step = steady ? 420 : Math.max(110, Math.min(420, 4200 / n)), dur = steady || n <= 30 ? 680 : 520;
   const flights = [];
   await wait(350);
   for (let k = 0; k < n && !stop; k++) {
@@ -453,7 +501,7 @@ export async function placeInCollection({ slots, pileCard, bar, before, total, s
     if (r0.top < 90 || r0.bottom > innerHeight - 150) {
       // Les cartes en vol sont placées dans la page (et non dans l'écran) : elles suivent ce défilement.
       // On repart une fois la page immobile, pour que la carte suivante parte vers un emplacement visible.
-      s.el.scrollIntoView({ block: 'center', behavior: n > 30 ? 'auto' : 'smooth' });
+      s.el.scrollIntoView({ block: 'center', behavior: n > 30 && !steady ? 'auto' : 'smooth' });
       await scrollSettled();
     }
     pile.replaceChildren(pileCard(k + 1 < n ? k + 1 : k));

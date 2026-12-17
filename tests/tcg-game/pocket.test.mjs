@@ -170,3 +170,29 @@ test('Pocket : logo d’une extension depuis la copie privée du serveur d’ima
     assert.equal(privatePocketLogo(url, base), null, String(url));
   assert.equal(privatePocketLogo('https://assets.tcgdex.net/en/tcgp/B1/logo', ''), null);
 });
+
+test('Pocket : visuels français Poképédia (boosters, logos, dos) : métadonnées seules, rattachées aux bons boosters', async () => {
+  const { POCKET_SETS, boosterFile, logoFile } = await import('../../scripts/tcg-game/build-pocket-visuals.mjs');
+  const idx = JSON.parse(readFileSync(new URL('../../data/tcg-game/pocket/index.json', import.meta.url)));
+  const pv = JSON.parse(readFileSync(new URL('../../data/tcg-game/pocket/pokepedia-visuals.json', import.meta.url), 'utf8'));
+  assert.equal(pv.schema, 'pokespheria.tcg-game.pocket-visuals/1');
+  assert.equal(boosterFile('A1', 'charizard', 3), 'Fichier:Booster Puissance Génétique Dracaufeu.png');
+  assert.equal(boosterFile('A4b', 'deluxe-pack-ex', 1), 'Fichier:Booster Booster de Luxe ex.png');
+  assert.equal(boosterFile('P-A', 'vol-12', 13), 'Fichier:Booster Promo-A, vol. 12.png');
+  assert.equal(logoFile('B4'), 'Fichier:Logo Domination Céleste JCCP.png');
+  assert.equal(logoFile('P-A'), null);
+  const refOk = r => r && /^https:\/\/www\.pokepedia\.fr\/images\//.test(r.original) && /^[0-9a-f]{40}$/.test(r.sha1) && r.bytes > 0 && /^Fichier:/.test(r.file);
+  let packs = 0;
+  for (const s of idx.sets) {
+    assert.ok(POCKET_SETS[s.id], `${s.id} rattachée à Poképédia`);
+    const v = pv.sets[s.id];
+    assert.ok(v?.name, `${s.id} nom français`);
+    for (const [id, r] of Object.entries(v.packs)) { assert.ok(s.packs.some(p => p.id === id), `${s.id}/${id} existe dans le jeu`); assert.ok(refOk(r), `${s.id}/${id} référence`); packs++; }
+    if (!POCKET_SETS[s.id].promo) assert.ok(refOk(v.logo), `${s.id} logo français`);
+  }
+  assert.ok(packs >= 57, `${packs} boosters`);
+  assert.deepEqual(Object.keys(pv.sets.A1.packs), ['mewtwo', 'charizard', 'pikachu']);
+  assert.equal(pv.sets.B3.name, 'Aura Palpitante');
+  assert.ok(refOk(pv.cardBack) && pv.cardBack.file === 'Fichier:Verso d\'une carte JCCP.png', 'dos des cartes Pocket');
+  assert.ok(!/data:image|base64/.test(JSON.stringify(pv)), 'aucune image dans le dépôt');
+});
