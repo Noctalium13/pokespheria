@@ -38,7 +38,7 @@ try {
     const tag = `${device}/${theme}`;
     try {
       await page.goto(base);
-      await page.waitForSelector('.hero');
+      await page.waitForSelector('.club-banner a[href="#/eras"]');
       assert.equal(await page.evaluate(() => document.documentElement.dataset.spheriaTheme), theme, `${tag} thème`);
       await snap('1-accueil');
       await page.click('nav.tabs a[href="#/eras"]');
@@ -108,6 +108,9 @@ try {
       await press('.pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .op-count');
       assert.equal(await page.textContent('.op-count'), '×10', `${tag} pile de 10 boosters`);
+      await page.waitForSelector('.op-ov.in .pk-live .pk-rest');
+      await page.waitForFunction(()=>{const el=document.querySelector('.op-ov.in .pk-live');if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+      await snap('10-booster-visible');
       await page.click('.op-skip');
       await page.waitForSelector('text=10 boosters ouverts');
       await page.waitForSelector('.dock.done', { timeout: 15000 });
@@ -123,8 +126,8 @@ try {
       await snap('9-parametres');
       // Reprise après interruption : checkpoint présent mais non appliqué → restauré une seule fois.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.inProgress = { opId: '00000000-0000-4000-8000-000000000001', setId: 'base1', edition: 'unlimited', seed: 'interrupted', mode: 'authentic', startedAt: new Date().toISOString() }; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
-      await page.goto(`${base}#/`); await page.reload(); await page.waitForSelector('.hero');
-      await page.reload(); await page.waitForSelector('.hero');
+      await page.goto(`${base}#/`); await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
+      await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
       const after = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(after, 12, `${tag} reprise appliquée exactement une fois`);
       // Rechargement pendant la scène : le booster est déjà compté, rien n'est perdu ni doublé.
