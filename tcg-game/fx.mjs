@@ -156,6 +156,21 @@ export function privatePocketLogo(url, base = privateServer()) {
     return m ? `${base}/images/tcg/tcgdex/${m[1]}/tcgp/${m[2]}/logo.webp` : null;
   } catch { return null; }
 }
+/**
+ * Adresse publique du logo TCGdex d'une extension : la donnée (`https://assets.tcgdex.net/<langue>/<série>/<extension>/logo`)
+ * n'a pas d'extension de fichier et TCGdex sert `…/logo.webp` (ou `…/logo.png`), pas `…/logo/low.webp` comme les cartes.
+ */
+const TCGDEX_LOGO = /^\/[a-z-]{2,5}\/[A-Za-z0-9._-]{1,16}\/[A-Za-z0-9._-]{1,16}\/logo\/?$/;
+export function tcgdexLogo(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || u.hostname !== 'assets.tcgdex.net' || u.search || u.hash || !TCGDEX_LOGO.test(u.pathname)) return null;
+    return `https://assets.tcgdex.net${u.pathname.replace(/\/$/, '')}.webp`;
+  } catch { return null; }
+}
+/** Repli d'un logo TCGdex absent en WebP (deux extensions n'ont qu'un PNG) : même logo en PNG, une seule fois. */
+const TCGDEX_LOGO_WEBP = /^https:\/\/assets\.tcgdex\.net\/.+\/logo\.webp$/;
 let pocketCheck = null, pocketOk = false;
 /** Vrai quand le dernier test a montré que le serveur privé sert les images Pocket (lecture immédiate, sans test). */
 export const pocketImagesReady = () => pocketOk;
@@ -226,7 +241,7 @@ export function packEl(o) {
       o.art && !o.artFull ? h('div', { class: 'pk-art-blur', style: `background-image:url("${encodeURI(o.art)}")` }) : null,
       o.art ? h('div', { class: `pk-art ${o.artFull ? 'full' : 'win'}`, style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' }),
       h('div', { class: 'pk-vignette' }),
-      h('div', { class: 'pk-head' }, o.logo ? h('img', { class: 'pk-logo', src: o.logo, alt: '', draggable: 'false', onerror: e => { e.target.replaceWith(h('b', { class: 'pk-name' }, o.title)); } }) : h('b', { class: 'pk-name' }, o.title)),
+      h('div', { class: 'pk-head' }, o.logo ? h('img', { class: 'pk-logo', src: o.logo, alt: '', draggable: 'false', onerror: e => { const i = e.target; if (TCGDEX_LOGO_WEBP.test(i.src)) { i.src = i.src.replace(/\.webp$/, '.png'); return; } i.replaceWith(h('b', { class: 'pk-name' }, o.title)); } }) : h('b', { class: 'pk-name' }, o.title)),
       h('div', { class: 'pk-foot' }, h('span', {}, o.packSize ? `${o.packSize} ${o.packSize > 1 ? 'cartes' : 'carte'} de jeu` : 'Booster'), h('small', {}, eraLabel(o.profile) || 'JCC')),
       h('div', { class: 'pk-seal t' }), h('div', { class: 'pk-seal b' }),
     ],
