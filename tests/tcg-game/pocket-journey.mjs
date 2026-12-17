@@ -144,6 +144,12 @@ try {
       await page.waitForFunction(() => document.querySelector('.cards .card[aria-label^="Herbizarre —"] img')?.getAttribute('src').startsWith('https://assets.tcgdex.net/'), null, { timeout: 15000 });
       assert.equal(await src('Herbizarre'), 'https://assets.tcgdex.net/fr/tcgp/A1/002/low.webp', 'repli TCGdex');
       assert.ok(asked.every(p => p.startsWith('/images/tcg/tcgdex/fr/tcgp/')), `chemins demandés ${asked.slice(0, 3)}`);
+      // Extension sans image TCGdex : images flibustier de la copie privée, illustration du booster aussi.
+      await page.goto(`${base}#/pocket/collection/B3`);
+      await page.waitForFunction(s => document.querySelector('.cards .card img:not([hidden])')?.getAttribute('src') === `${s}/images/tcg/pocket/B3/1.webp`, SRV, { timeout: 15000 });
+      await page.goto(`${base}#/pocket/set/B3`); await page.waitForSelector('.pk-slot > .pk');
+      assert.match(await page.locator('.pk-slot > .pk').innerHTML(), /\/images\/tcg\/pocket\/B3\/194\.webp/, 'illustration privée du booster B3');
+      assert.ok(asked.every(p => /^\/images\/tcg\/(tcgdex\/fr\/tcgp|pocket\/B3)\//.test(p)), `chemins demandés ${asked.slice(-3)}`);
       await page.goto(`${base}#/pocket/settings`); await page.waitForSelector('text=Images des cartes');
       await page.waitForSelector('.srv-status.ok');
       // JCC : panneau du serveur inchangé.
@@ -151,6 +157,22 @@ try {
       assert.deepEqual(errors, [], 'erreurs JS');
       console.log('OK images privées Pocket');
     } catch (e) { failures.push(`images privées: ${e.message}`); console.log(`ÉCHEC images privées: ${e.message.split('\n')[0]}`); }
+    await ctx.close();
+  }
+  // Sans serveur d'images : cartes B3 en fiche, aucune requête d'image hors TCGdex.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const hosts = new Set();
+    page.on('request', r => { if (r.resourceType() === 'image') hosts.add(new URL(r.url()).hostname); });
+    await page.route('https://assets.tcgdex.net/**', route => route.abort());
+    try {
+      await page.goto(`${base}#/pocket/collection/B3`); await page.waitForSelector('.cards .card');
+      await page.waitForTimeout(800);
+      assert.equal(await page.locator('.cards .card img:not([hidden])').count(), 0, 'B3 sans image visible');
+      assert.ok([...hosts].every(h => h === '127.0.0.1' || h === 'assets.tcgdex.net'), `hôtes d'images ${[...hosts]}`);
+      console.log('OK sans serveur');
+    } catch (e) { failures.push(`sans serveur: ${e.message}`); console.log(`ÉCHEC sans serveur: ${e.message.split('\n')[0]}`); }
     await ctx.close();
   }
 } finally { await browser.close(); server.kill(); }

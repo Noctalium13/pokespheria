@@ -60,18 +60,23 @@ function asset(url, size = 'low') {
 }
 // Image d'une carte. Pocket : copie privée du serveur d'images quand il sert les images Pocket (test au premier
 // affichage, puis les images déjà affichées sont remplacées), sinon TCGdex ; en cas d'erreur, la source suivante, puis la fiche.
+// Cartes sans image TCGdex (`_priv`, images flibustier) : uniquement depuis le serveur privé, jamais depuis un site tiers.
+const privateCardUrl = obj => privatePocketCard(obj?._img ?? obj?.img) || (obj?._priv ?? obj?.priv ? privateImage(obj._priv ?? obj.priv) : null);
 function cardImage(card, size, attrs = {}, fallback = null) {
-  const pub = asset(card._img, size), priv = privatePocketCard(card._img);
+  const pub = asset(card._img, size), priv = privateCardUrl(card);
   if (!pub && !priv) return null;
-  return h('img', { ...attrs, src: priv && pocketImagesReady() ? priv : pub || priv, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
+  const now = priv && pocketImagesReady() ? priv : pub;
+  return h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
     const img = e.target; img.removeAttribute('data-priv');
     if (pub && img.getAttribute('src') !== pub) img.src = pub; else if (fallback) img.replaceWith(fallback()); else img.remove();
   } });
 }
 function usePrivatePocketImages() {
-  checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) img.src = img.dataset.priv; });
+  checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) { img.src = img.dataset.priv; img.hidden = false; } });
 }
-const cardImageUrl = card => (pocketImagesReady() && privatePocketCard(card?._img)) || asset(card?._img);
+const cardImageUrl = card => (pocketImagesReady() && privateCardUrl(card)) || asset(card?._img);
+// Illustration d'un booster reconstitué Pocket : copie privée quand le serveur répond, sinon TCGdex (rien pour `priv` seul).
+const packArtUrl = (a, size) => (pocketImagesReady() && privateCardUrl(a)) || asset(a?.img, size);
 const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
 
 // --- Sauvegardes locales : une par jeu, chacune sous sa propre clé (jamais mélangées) ---
@@ -225,7 +230,7 @@ route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
     const ownedSet = ownedCardIds(s.id).size;
     const title = l?.fr?.name || name(s.name, s.id);
     const a = isPocket() ? s.packs[0]?.art : arts.sets[s.id]?.[0];
-    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: asset(a?.img), artFull: a?.full, size: 'md', tilt: true });
+    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: isPocket() ? packArtUrl(a) : asset(a?.img), artFull: a?.full, size: 'md', tilt: true });
     if (!isPocket()) officialPackArts(s.id, vis.sets[s.id]?.packs).then(list => { if (list[0] && pk.parentNode) pk.replaceWith(packEl({ setId: s.id, title, logo, profile: s.profile, packSize, official: list[0].url, size: 'md', tilt: true })); });
     return h('a', { class: 'shelf-item', href: href(`/set/${encodeURIComponent(s.id)}`), style: `--d:${Math.min(i, 24)}`, 'aria-label': `Choisir le booster ${title}`, onclick: e => { e.currentTarget.querySelector('.pk').style.viewTransitionName = 'pk-active'; } }, pk,
       h('strong', {}, title), h('small', {}, `${(s.releaseDate || '').slice(0, 4) || (s.promo ? 'promos' : 'date inconnue')} · ${s.coverage.cards} cartes${s.packs?.length > 1 ? ` · ${s.packs.length} boosters` : ''}`),
@@ -246,7 +251,7 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const byId = new Map((set?.cards || []).map(c => [c.id, c]));
   // Visuels : reconstitution avec les Pokémon mis en avant (pack-art.json) ; visuels officiels privés s'ils existent.
   // Pocket : chaque booster (Dracaufeu, Mewtwo…) a son propre visuel reconstitué, qui suit le booster choisi.
-  const editionArts = ed => (def.editions[ed]?.art ? [{ key: ed, label: '', art: asset(def.editions[ed].art.img, 'high'), full: def.editions[ed].art.full }] : []);
+  const editionArts = ed => { const a = def.editions[ed]?.art, url = packArtUrl(a, 'high'); return url ? [{ key: ed, label: '', art: url, full: a.full }] : []; };
   let arts = isPocket() ? editionArts(edition) : (artIdx.sets[id] || []).map(a => ({ key: a.card, label: name(byId.get(a.card)?.name, a.card), art: asset(a.img, 'high'), full: a.full }));
   let art = arts[0]?.key || null;
   const makePack = () => { const a = arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${edition}` : id, title: isPocket() && editions.length > 1 ? `${title} · ${edLabel(def, edition)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official, tilt: true }); pk.style.viewTransitionName = 'pk-active'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', hintText()); pk.addEventListener('click', open); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); return pk; };
@@ -644,7 +649,7 @@ function updateChrome() {
   if (isPocket()) { document.documentElement.classList.remove('real-back'); document.documentElement.style.removeProperty('--cback-img'); } else applyRealCardBack();
 }
 
-let vtCount = 0;
+let vtCount = 0, pocketWaited = false;
 async function render() {
   const full = location.hash || '#/';
   const pm = full.match(/^#\/pocket(?=\/|$)/);
@@ -654,6 +659,8 @@ async function render() {
     updateChrome();
     await resumeInterrupted().catch(e => console.error(e));
   }
+  // Première page Pocket : laisse au serveur d'images un court délai pour répondre (illustrations des boosters).
+  if (pm && !pocketWaited) { pocketWaited = true; await Promise.race([checkPocketImages(), new Promise(r => setTimeout(r, 1500))]); }
   const hash = pm ? `#${full.slice(pm[0].length) || '/'}` : full;
   const home = href('/');
   for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (t !== home && full.startsWith(t))); }
