@@ -11,9 +11,20 @@ node scripts/tcg-game/validate-engine.mjs --packs 20000
 bash tests/tcg-game/migration-test.sh            # PostgreSQL local jetable
 node tests/tcg-game/ui-journey.mjs [dossier-captures]   # Playwright, PC/mobile × clair/sombre
 node tests/tcg-game/pocket-journey.mjs [dossier-captures]   # parcours TCG Pocket
+node tests/tcg-game/cloud-journey.mjs [dossier-captures]    # sauvegarde en ligne (faux service, aucune connexion)
 ```
 
 Le jeu **n'est pas déployé** : la commande de build de `wrangler.jsonc` ne copie pas `tcg-game/`. Une exposition, même privée derrière Cloudflare Access, demandera une modification partagée de `wrangler.jsonc` et la validation explicite de l'utilisateur.
+
+## Sauvegarde en ligne, serveur d’images et retour à PokéSpheria (17/12/2026)
+
+Demande de l’utilisateur : un bouton pour revenir à l’application, les images du serveur Oracle sans avoir à saisir l’adresse partout, et la progression sauvegardée en ligne comme le reste de l’application, avec une réinitialisation.
+
+- **Retour à PokéSpheria** : bouton ⌂ (« PokéSpheria » sur grand écran) à droite du bandeau, vers la page d’accueil de l’application (`../`).
+- **Compte** : le jeu utilise le compte PokéSpheria existant (Supabase, connexion dans PokéSpheria › Paramètres › Sauvegarde en ligne), avec la même session : aucune connexion propre au jeu. Sans session, la bibliothèque en ligne n’est même pas chargée et le jeu reste local. Une connexion Google demanderait de configurer Google et Supabase pour toute l’application : non faite.
+- **Sauvegarde en ligne** (`tcg-game/cloud.mjs`) : table `public.tcg_game_saves` (`supabase/tcg-game/0002_tcg_game_saves.sql`, une ligne par utilisateur et par jeu, RLS propriétaire, suppression refusée), à créer une fois dans l’éditeur SQL de Supabase. Synchronisation au démarrage, 3 s après chaque changement, au retour sur l’onglet, à la reconnexion et chaque minute. Fusion sans perte par union des ouvertures (`syncMerge`), révision pour ne jamais écraser une version plus récente ; réglages et progression propres à chaque appareil. Une collection déjà synchronisée avec un autre compte n’est pas envoyée sur un nouveau compte. Tant que la table n’existe pas, Paramètres l’indique et rien ne change.
+- **Réinitialisation** (Paramètres › Recommencer) : vide une collection (JCC ou Pocket, l’autre n’est pas touchée), garde les réglages, avec confirmation. Elle crée une nouvelle « génération » (`epoch`, `resetAt`) qui l’emporte sur les copies des autres appareils et du cloud : l’ancienne collection ne revient pas par fusion ; seules les ouvertures faites ailleurs après la réinitialisation sont gardées. L’ancienne sauvegarde reste sur l’appareil (`<clé>.avant-reinitialisation`) : « Annuler la réinitialisation » la rétablit, avec ce qui a été ouvert depuis.
+- **Serveur d’images** : l’adresse est gardée dans le compte (métadonnées `pokespheria_image_server`), jamais dans le dépôt. Un appareil connecté sans adresse prend celle du compte ; un appareil qui en a une la donne au compte s’il n’en a pas ; « Enregistrer » dans Paramètres met le compte à jour. Le réglage reste commun avec le reste de PokéSpheria sur chaque appareil (`pokespheria.regionalServer.v1`).
 
 ## TCG Pocket
 
@@ -37,6 +48,7 @@ Collection virtuelle Pocket indépendante, aux adresses `#/pocket/…` (bascule 
 | Visuels officiels | `scripts/tcg-game/build-pokepedia-visuals.mjs` → `data/tcg-game/boosters/pokepedia-visuals.json` ; `scripts/tcg-game/fetch-private-visuals.py` | Métadonnées seulement (titre, adresse d’origine, taille, SHA-1) : 519 visuels de boosters pour les 126 extensions, logos de 6 ères et de 2 extensions, dos des cartes du JCC (`cardBack`, servi à `/images/tcg/backs/jcc.webp` et affiché à la révélation ; dos reconstitué sans serveur). Copie privée hors du dépôt, servie par le serveur d’images Tailscale ; voir « Copie privée des visuels ». |
 | Visuels TCG Pocket | `scripts/tcg-game/build-pocket-visuals.mjs` → `data/tcg-game/pocket/pokepedia-visuals.json` ; `fetch-private-visuals.py --pocket` | Métadonnées seulement : 57 boosters, 23 logos français et dos Pocket (Poképédia), copie privée servie à `/images/tcg/pocket-boosters/…`, `/images/tcg/pocket-logos/…` et `/images/tcg/backs/pocket.webp` ; voir [pocket.md](pocket.md). |
 | Base | `supabase/tcg-game/0001_tcg_game_init.sql` (+ `.down.sql`) | **Brouillon non appliqué** : tables `tcg_game_*`, RLS propriétaire, fonction transactionnelle idempotente. |
+| Sauvegarde en ligne | `supabase/tcg-game/0002_tcg_game_saves.sql` (+ `.down.sql`), `tcg-game/cloud.mjs` | Table `tcg_game_saves` (sauvegarde JSON par jeu, révision, RLS) ; à créer une fois dans Supabase. Testée par `migration-test.sh` et `cloud-journey.mjs`. |
 | Production | `wrangler.jsonc` copie `tcg-game/` dans `dist/` | Jeu servi à `/tcg-game/` (non lié depuis le site, `noindex`), mis en production avec l’accord de l’utilisateur du 2026-12-15. |
 | CI | `docs/tcg-game/workflow/tcg-game.yml` (à copier dans `.github/workflows/` : le jeton Dev Center n’a pas le droit « workflows ») | Tests, reproductibilité, validation statistique, migration, navigateur. Aucun déploiement. |
 
