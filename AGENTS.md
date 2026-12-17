@@ -255,3 +255,5 @@ PS-ACTU · 2026-12-17 · Audit 50037603072. Ajout du calendrier JCC officiel en 
 PS-ACTU · 2026-12-17 · Suite utilisateur, branche de prévisualisation. Ajout du flux francophone communautaire Pokébip, distinct du calendrier officiel en anglais, avec exclusion Pocket/Live. Bouton Tout afficher et maintien du focus si le contenu ne change pas. Vérifier les liens et captures du flux réel sur six configurations avant validation graphique. Aucune modification des sauvegardes.
 
 PS-ACTU · 2026-12-17 · Relecture des captures 50042671668, 26 liens contrôlés sur six formats. Grille limitée à trois colonnes pour les six cartes, filtres mobiles côte à côte. Masquage des éléments fixes uniquement lors de la capture isolée du bloc. Contrôler à nouveau les aperçus et les tests.
+
+PS-ACTU · 2026-12-17 · Captures 50042958482. Le premier filtre tronquait son libellé à 320 et 390 px. Empilement sous 421 px, contrôle de largeur ajouté. Vérifier les captures isolées.

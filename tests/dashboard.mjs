@@ -71,6 +71,7 @@ try{
    const total=Object.values(real).reduce((n,g)=>n+g.items.length,0);
    const cards=page.locator('#officialList a');
    assert.equal(await cards.count(),Math.min(6,total));
+   if(width<=420)assert.ok(await page.locator('#officialSource').evaluate(el=>el.clientWidth>=210));
    const section=page.locator('#officialBlock');
    assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
    if(process.env.PREVIEW){
