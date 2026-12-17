@@ -4,11 +4,12 @@
       {
         "title": "JCC Pokémon : Nouvelle extension Méga-Évolution – Poings Fluides !",
         "url": "https://www.pokebip.com/news/7645/jcc-pokemon-nouvelle-extension-mega-evolution-poings-fluides",
-        "kind": "Actualité",
-        "publishedAt": "2026-11-19T20:55:47+00:00"
+        "kind": "Sortie",
+        "publishedAt": "2026-11-19T20:55:47+00:00",
+        "releaseOn": "2027-02-06"
       }
     ],
-    "checked": "2026-12-17T14:41:01.255897+00:00",
+    "checked": "2026-12-17T15:16:05.228801+00:00",
     "stale": false
   },
   "JCC Pokémon": {
@@ -16,41 +17,47 @@
       {
         "title": "Pokémon TCG: Mega Evolution—Flowing Fists",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionFlowing-Fists",
-        "kind": "Actualité",
+        "kind": "Sortie",
+        "releaseOn": "2027-02-06",
         "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Delta Reign",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionDelta-Reign",
-        "kind": "Actualité",
+        "kind": "Sortie",
+        "releaseOn": "2026-11-06",
         "publishedAt": null
       },
       {
         "title": "Pokémon TCG: 30th Celebration",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-30th-Celebration",
-        "kind": "Actualité",
+        "kind": "Sortie",
+        "releaseOn": "2026-09-16",
         "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Pitch Black",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionPitch-Black",
-        "kind": "Actualité",
+        "kind": "Sortie",
+        "releaseOn": "2026-07-17",
         "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Chaos Rising",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionChaos-Rising",
-        "kind": "Actualité",
+        "kind": "Sortie",
+        "releaseOn": "2026-05-22",
         "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Perfect Order",
         "url": "https://press.pokemon.com/en/products/Pokkemon-TCG-Mega-EvolutionPerfect-Order",
-        "kind": "Actualité",
+        "kind": "Sortie",
+        "releaseOn": "2026-03-27",
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-17T14:41:01.255897+00:00",
+    "checked": "2026-12-17T15:16:05.228801+00:00",
     "stale": false
   },
   "JCC Pocket": {
@@ -68,7 +75,7 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-17T14:41:01.255897+00:00",
+    "checked": "2026-12-17T15:16:05.228801+00:00",
     "stale": false
   },
   "Pokémon GO": {
@@ -77,13 +84,25 @@
         "title": "Vous êtes chauds ? Une nouvelle année d’aventure commence avec l’évènement Marathon hivernal : On s’échauffe ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/winter-marathon-warming-up-2027",
         "kind": "Événement",
-        "publishedAt": "2026-12-15T21:00:05.536000+00:00"
+        "publishedAt": "2026-12-15T21:00:05.536000+00:00",
+        "windows": [
+          [
+            "2027-01-05T10:00:00",
+            "2027-01-11T20:00:00"
+          ]
+        ]
       },
       {
         "title": "Journée Communauté de janvier 2027 : Charbambin — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/communityday-january-2027-charcadet",
         "kind": "Événement",
-        "publishedAt": "2026-12-15T18:00:37.627000+00:00"
+        "publishedAt": "2026-12-15T18:00:37.627000+00:00",
+        "windows": [
+          [
+            "2027-01-16T14:00:00",
+            "2027-01-16T17:00:00"
+          ]
+        ]
       },
       {
         "title": "Programme de janvier et mises à jour du gameplay et de la qualité de l’expérience — Pokémon GO",
@@ -95,26 +114,142 @@
         "title": "Les classiques de la Journée Communauté de janvier 2027 : Arcko — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/communitydayclassic-treecko-jan-2027",
         "kind": "Événement",
-        "publishedAt": "2026-12-14T18:00:12.780000+00:00"
+        "publishedAt": "2026-12-14T18:00:12.780000+00:00",
+        "windows": [
+          [
+            "2027-01-02T14:00:00",
+            "2027-01-02T17:00:00"
+          ]
+        ]
       },
       {
         "title": "Fêtez le début de l’année 2027 avec l’évènement Nouvel An dans Pokémon GO ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/new-years-2027",
         "kind": "Événement",
-        "publishedAt": "2026-12-07T18:00:00+00:00"
+        "publishedAt": "2026-12-07T18:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-29T10:00:00",
+            "2027-01-04T20:00:00"
+          ]
+        ]
       },
       {
         "title": "Ajoutez des rencontres à votre pile de cadeaux pendant l’évènement Fêtes d’hiver de Pokémon GO ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/winter-holiday-2026",
         "kind": "Événement",
-        "publishedAt": "2026-12-02T18:00:00+00:00"
+        "publishedAt": "2026-12-02T18:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-22T10:00:00",
+            "2026-12-28T20:00:00"
+          ]
+        ]
+      },
+      {
+        "title": "L’achat de tickets évolue, juste à temps pour l’évènement Circuit Pokémon GO : Alola ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/live-events-ticketing-improvements-2026",
+        "kind": "Événement",
+        "publishedAt": "2026-12-01T21:51:38.938000+00:00"
+      },
+      {
+        "title": "Les clones de Pokémon font leur retour avec la Journée de Raids spéciale clones ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/clone-special-raid-day-2026",
+        "kind": "Actualité",
+        "publishedAt": "2026-11-30T18:00:00+00:00"
+      },
+      {
+        "title": "Le Pokémon Agent Secret a une mission très importante à accomplir. Suivez son ombre lors de la Journée Combat Dynamax Lézargus Gigamax ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/gigantamax-inteleon-max-battle-day-2026",
+        "kind": "Événement",
+        "publishedAt": "2026-11-26T00:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-05T14:00:00",
+            "2026-12-05T17:00:00"
+          ]
+        ]
+      },
+      {
+        "title": "Préparez-vous, l’évènement Célébration pour Pokémon Champions arrive ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/pokemon-champions-celebration-event-2026",
+        "kind": "Événement",
+        "publishedAt": "2026-11-25T21:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-08T10:00:00",
+            "2026-12-14T20:00:00"
+          ]
+        ]
+      },
+      {
+        "title": "Plongez sous la surface de l’évènement Paradis tropical dans Pokémon GO ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/tropical-paradise-2026",
+        "kind": "Événement",
+        "publishedAt": "2026-11-25T18:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-01T10:00:00",
+            "2026-12-07T20:00:00"
+          ]
+        ]
+      },
+      {
+        "title": "Vivez la saison Destinations de rêves à votre façon avec l’Étude ponctuelle Choisis ton parcours ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/choose-your-path-daydream-destinations-2026",
+        "kind": "Événement",
+        "publishedAt": "2026-11-25T00:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-15T10:00:00",
+            "2026-12-21T20:00:00"
+          ],
+          [
+            "2027-01-12T10:00:00",
+            "2027-01-18T20:00:00"
+          ],
+          [
+            "2027-01-26T10:00:00",
+            "2027-02-01T20:00:00"
+          ],
+          [
+            "2027-02-16T10:00:00",
+            "2027-02-21T20:00:00"
+          ]
+        ]
+      },
+      {
+        "title": "Le Passe GO : décembre vous attend avec des récompenses œuf-phorisantes ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/go-pass-december-2026",
+        "kind": "Événement",
+        "publishedAt": "2026-11-24T21:00:00+00:00",
+        "windows": [
+          [
+            "2026-12-01T10:00:00",
+            "2027-01-05T10:00:00"
+          ]
+        ]
+      },
+      {
+        "title": "Mise à jour du contenu de décembre 2026 — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/monthly-content-update-dec2026",
+        "kind": "Actualité",
+        "publishedAt": "2026-11-24T18:00:00+00:00"
       }
     ],
-    "checked": "2026-12-17T14:41:01.255897+00:00",
+    "checked": "2026-12-17T15:16:05.228801+00:00",
     "stale": false
   },
   "Légendes Z-A": {
     "items": [
+      {
+        "title": "Recevez Pérégrain dans Légendes Pokémon : Z-A",
+        "url": "https://legends.pokemon.com/fr-fr/news/vivillon-challenge",
+        "kind": "Cadeau Mystère",
+        "publishedAt": "2026-10-19",
+        "start": "2026-10-29T06:00:00+00:00",
+        "end": "2026-11-19T01:59:00+00:00"
+      },
       {
         "title": "Légendes Pokémon : Z-A | Pack bientôt disponible",
         "url": "https://legends.pokemon.com/fr-fr/news/ultraball_bonus",
@@ -146,7 +281,7 @@
         "publishedAt": "2025-12-09"
       }
     ],
-    "checked": "2026-12-17T14:41:01.255897+00:00",
+    "checked": "2026-12-17T15:16:05.228801+00:00",
     "stale": false
   },
   "Pokémon UNITE": {
@@ -188,7 +323,7 @@
         "publishedAt": "2023-07-21"
       }
     ],
-    "checked": "2026-12-17T14:41:01.255897+00:00",
+    "checked": "2026-12-17T15:16:05.228801+00:00",
     "stale": false
   }
 }
