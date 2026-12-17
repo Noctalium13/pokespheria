@@ -130,3 +130,17 @@ test('Pocket : sauvegarde séparée, variante consignée, import croisé refusé
   await assert.rejects(importSave(text), /collection de TCG Pocket/);
   await assert.rejects(importSave(await exportSave(emptySave()), { game: 'pocket' }), /collection du JCC physique/);
 });
+
+test('Pocket : images des cartes depuis la copie privée du serveur d’images, chemin TCGdex conservé', async () => {
+  const { privatePocketCard } = await import('../../tcg-game/fx.mjs');
+  const base = 'https://serveur.exemple.ts.net';
+  assert.equal(privatePocketCard('https://assets.tcgdex.net/fr/tcgp/A1/001', base), `${base}/images/tcg/tcgdex/fr/tcgp/A1/001/high.webp`);
+  assert.equal(privatePocketCard('https://assets.tcgdex.net/en/tcgp/P-A/012/', base), `${base}/images/tcg/tcgdex/en/tcgp/P-A/012/high.webp`);
+  // Sans serveur réglé, ou pour toute autre adresse (JCC physique, autre hôte, chemin piégé) : pas d'adresse privée.
+  assert.equal(privatePocketCard('https://assets.tcgdex.net/fr/tcgp/A1/001', ''), null);
+  for (const url of ['https://assets.tcgdex.net/fr/base/base1/4', 'http://assets.tcgdex.net/fr/tcgp/A1/001', 'https://example.com/fr/tcgp/A1/001',
+    'https://assets.tcgdex.net/fr/tcgp/A1/../001', 'https://assets.tcgdex.net/de/tcgp/A1/001', 'https://assets.tcgdex.net/fr/tcgp/A1/001?x=1', null, 'pas une adresse'])
+    assert.equal(privatePocketCard(url, base), null, String(url));
+  // Toutes les images TCGdex du catalogue Pocket ont une adresse privée correspondante.
+  for (const s of index.sets) for (const c of catalog(s.id).cards) if (c._img) assert.ok(privatePocketCard(c._img, base), c._img);
+});
