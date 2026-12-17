@@ -15,10 +15,10 @@ try{
    if(simulation&&url.pathname.endsWith('/news.json'))return simulation==='failure'?r.abort():r.fulfill({json:simulation,headers:{'access-control-allow-origin':'*'}});
    if(live&&url.pathname.endsWith('/news.json'))return r.fulfill({json:real,headers:{'access-control-allow-origin':'*'}});
    if(url.pathname.endsWith('/news.json'))return r.fulfill({json:{'Pokémon GO':{checked:new Date().toISOString(),items:[
-   {title:'Annonce test',kind:'Événement',url:'https://pokemongo.com/fr/news/test'},
+   {title:'Annonce test',publishedAt:'2026-09-30',kind:'Événement',url:'https://pokemongo.com/fr/news/test'},
    {title:'Périmé',kind:'Cadeau Mystère',url:'https://pokemongo.com/fr/news/old',start:'2020-01-01',end:'2021-01-01'},
    {title:'Externe',kind:'Actualité',url:'https://example.org/'}
-  ]},'JCC Pocket':{checked:new Date().toISOString(),items:[{title:'Test Pocket',kind:'Actualité',url:'https://www.pokemon.com/fr/actualites/test-pocket'}]},'JCC Pokémon':{checked:new Date().toISOString(),items:[{title:'Test physique',kind:'Actualité',url:'https://press.pokemon.com/en/products/Pokemon-TCG-test'}]}},headers:{'access-control-allow-origin':'*'}});
+  ]},'JCC Pocket':{checked:new Date().toISOString(),items:[{title:'Test Pocket',kind:'Actualité',url:'https://www.pokemon.com/fr/actualites/test-pocket'}]},'JCC Pokémon':{checked:new Date().toISOString(),items:[{title:'Test physique',publishedAt:'2026-12-15T21:00:00Z',kind:'Actualité',url:'https://press.pokemon.com/en/products/Pokemon-TCG-test'}]}},headers:{'access-control-allow-origin':'*'}});
    if(url.origin==='http://localhost'&&/^\/(index.html|data\/species-names.json|tcg-[\w-]+.js|assets\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
    return r.abort();
   });
@@ -56,6 +56,7 @@ try{
   assert.ok(await page.locator('#statsBlock').isHidden());
   await page.waitForSelector('#officialList a');
   assert.equal(await page.locator('#officialList a').count(),3);
+  assert.deepEqual(await page.locator('#officialList .newsTitle').allTextContents(),['Test physique','Annonce test','Test Pocket']);
   for(const [name,title] of [['JCC Pocket','Test Pocket'],['JCC Pokémon','Test physique'],['Pokémon GO','Annonce test']]){
    await page.selectOption('#officialSource',name);
    assert.equal(await page.locator('#officialList a').count(),1);
@@ -73,6 +74,16 @@ try{
    const total=Object.values(real).reduce((n,g)=>n+g.items.length,0);
    const cards=page.locator('#officialList a');
    assert.equal(await cards.count(),Math.min(6,total));
+   const rank=new Map(Object.values(real).flatMap(g=>g.items.map(a=>[a.url,Date.parse(a.publishedAt)||0])));
+   const assertRecent=async()=>{
+    const links=await cards.evaluateAll(links=>links.map(a=>a.href));
+    assert.deepEqual(links.map(url=>rank.get(url)),[...rank.values()].sort((a,b)=>b-a).slice(0,links.length));
+    return links;
+   };
+   const front=await assertRecent();
+   console.log('Accueil trié',front.map(url=>url.split('/').pop()).join(' '));
+   const pack=[...rank.keys()].find(url=>url.endsWith('/ultraball_bonus'));
+   if(pack&&[...rank.values()].filter(d=>d>rank.get(pack)).length>=6)assert.ok(!front.includes(pack));
    if(width<=420)assert.ok(await page.locator('#officialSource').evaluate(el=>el.clientWidth>=210));
    assert.equal(await page.locator('#officialList .newsArt svg').count(),Math.min(6,total));
    await page.evaluate(async()=>{const image=new Image();image.src='./assets/explorer/scenes.webp';await image.decode();if(image.naturalWidth!==1536)throw Error('Atlas de paysages incorrect')});
@@ -86,7 +97,7 @@ try{
    }
    if(total>6){
     await click('#moreNews');
-    assert.equal(await cards.count(),total);
+    assert.equal(await cards.count(),total);await assertRecent();
     await click('#moreNews');
     assert.equal(await cards.count(),6);
    }

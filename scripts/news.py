@@ -46,7 +46,48 @@ def links(root,body):
             found[url]=None
     return list(found)[:6]
 
-def article(url):
+def publication(url,body,listing=""):
+    """Publication only. Never infer it from release dates, edits or polling."""
+    match=re.search(r'"datePublished"\s*:\s*"([^"]+)"',body)
+    if not match:
+        match=re.search(r'<meta\b(?=[^>]*article:published_time)[^>]*content="([^"]+)"',body,re.I)
+    if match:
+        try:
+            raw=match[1]
+            dt=datetime.fromisoformat(raw.replace('Z','+00:00'))
+            if dt.tzinfo:
+                return dt.astimezone(timezone.utc).isoformat()
+            if len(raw)==10:
+                return dt.date().isoformat()
+        except ValueError:
+            pass
+    if url.startswith(sources['Légendes Z-A']):
+        header=re.search(r'news-article-header[^"]*__meta"[^>]*>\s*<p[^>]*>([^<]+)',body)
+        if not header:
+            for href,card in re.findall(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>',listing,re.S):
+                if urljoin(sources['Légendes Z-A'],href).rstrip('/')==url:
+                    header=re.match(r'(\d{1,2}(?:er)? \w+ 20\d\d)\b',clean(card))
+                    break
+    elif url.startswith(sources['Pokémon UNITE']):
+        header=re.search(r'<p class="news-date-tag[^"]*">([^<]+)</p>\s*<(?:h[12]|a class="news-card__title")[^>]*>',body)
+        if header is None:
+            slug=url.rstrip('/').split('/')[-1]
+            header=re.search(r'<p class="news-date-tag[^"]*">([^<]+)</p></div><a [^>]*href="[^"]*/'+re.escape(slug)+r'/?"',listing or body)
+    else:
+        return None
+    if header:
+        parts=re.fullmatch(r'(\d{1,2})(?:er)? ([a-zéûô]+)\.? (20\d\d)',clean(header[1]).lower())
+        if parts:
+            day,month,year=parts.groups()
+            choices=[i for i,m in enumerate(months,1) if m.startswith(month)]
+            if len(choices)==1:
+                try:
+                    return datetime(int(year),choices[0],int(day)).date().isoformat()
+                except ValueError:
+                    pass
+    return None
+
+def article(url,listing):
     body=read(url)
     tag=re.search(r'<meta [^>]*(?:property|name)="og:title"[^>]*>',body,re.I)
     title=re.search(r'content="([^"]+)"',tag[0]) if tag else None
@@ -56,7 +97,7 @@ def article(url):
     label=clean(title[1])[:180]
     period=gift_window(body)
     kind='Cadeau Mystère' if period else 'Événement' if re.search(r'év[èé]nement|journée communauté|tournoi|championnat|festival|raid\b',label,re.I) else 'Actualité'
-    return dict(title=label,url=url,kind=kind,**period)
+    return dict(title=label,url=url,kind=kind,publishedAt=publication(url,body,listing),**period)
 
 catalogs = {
     'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon',
@@ -97,14 +138,21 @@ def collect(name):
         items=catalog_items(name,read(catalogs[name]))
         if not items:
             raise ValueError('aucune annonce identifiable')
+        if name=='JCC · Pokébip':
+            for item in items:
+                try:
+                    item['publishedAt']=publication(item['url'],read(item['url']))
+                except (OSError,ValueError):
+                    pass
         print(name,len(items),[a['title'][:60] for a in items])
         return items
     root=sources[name]
-    urls=links(root,read(root.rstrip('/') if name!='Pokémon UNITE' else root))
+    listing=read(root.rstrip('/') if name!='Pokémon UNITE' else root)
+    urls=links(root,listing)
     items=[]
     for url in urls:
         try:
-            items.append(article(url))
+            items.append(article(url,listing))
         except Exception as e:
             print(name,url,type(e).__name__)
     if not items:
@@ -139,6 +187,12 @@ def sync(old,now,fetch=collect):
                 items,checked=fallback(old,name,now)
                 stale=True
             items=[a for a in items if not a.get('end') or datetime.fromisoformat(a['end'])>now]
+            prior=old.get(name) if isinstance(old,dict) else None
+            if isinstance(prior,dict) and isinstance(prior.get('items'),list):
+                dates={a.get('url'):a.get('publishedAt') for a in prior['items'] if isinstance(a,dict) and isinstance(a.get('url'),str)}
+                for a in items:
+                    if not a.get('publishedAt') and a.get('url') in dates:
+                        a['publishedAt']=dates[a['url']]
             result[name]=dict(items=items,checked=checked,stale=stale)
     return result
 
