@@ -7,7 +7,7 @@ root=sources['Pokémon GO']
 assert links(root,'<a href="/fr/news/test"><a href="./test"><a href="https://invalid.org/">')==[root+'test']
 def outage(n):
     raise ValueError('test')
-ok=sync({},now,lambda n:[dict(title='ancien',**gift_window(p)),dict(title='récent')])
+ok=sync({},now,lambda n:[dict(title='ancien',end='2026-10-10T00:00:00+00:00'),dict(title='récent')])
 for age,count in [(1,1),(3,0),(4,0)]:
     cached_rows=sync(ok,now+timedelta(days=age),outage)
     for row in cached_rows.values():
@@ -42,3 +42,10 @@ assert publication(sources['Pokémon UNITE']+'test','<p class="news-date-tag">26
 assert publication(root,'{"datePublished":"2026-02-31"}') is None
 
 assert publication(za,'','<a href="/fr-fr/news/ultraball_bonus"><p>30 septembre 2026</p> Pack</a>')=='2026-09-30'
+
+assert go_windows('Du mardi 29 décembre 2026 à 10h au lundi 4 janvier 2027 à 20h, heures locales',None)==[['2026-12-29T10:00:00','2027-01-04T20:00:00']]
+assert go_windows('Du mardi 15 décembre à 10h au lundi 21 décembre à 20h, heures locales','2026-11-25')[0][1]=='2026-12-21T20:00:00'
+assert not go_windows('Du mardi 15 décembre à 10h au lundi 21 décembre à 20h, heures locales',None)
+assert release_date('<td class="td-date">February 6, 2027</td>')=='2027-02-06'
+assert release_date('sera disponible à partir du 6 février 2027',True)=='2027-02-06'
+assert release_date('<td class="td-date">2027</td>') is None

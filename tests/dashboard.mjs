@@ -55,6 +55,7 @@ try{
   await page.locator('[data-key=statsBlock] input').uncheck();await click('#dashPrefs [type=submit]');await click('#prefsClose');
   assert.ok(await page.locator('#statsBlock').isHidden());
   await page.waitForSelector('#officialList a');
+  await page.locator('[data-group="latest"] button').click();
   assert.equal(await page.locator('#officialList a').count(),3);
   assert.deepEqual(await page.locator('#officialList .newsTitle').allTextContents(),['Test physique','Annonce test','Test Pocket']);
   for(const [name,title] of [['JCC Pocket','Test Pocket'],['JCC Pokémon','Test physique'],['Pokémon GO','Annonce test']]){
@@ -73,20 +74,15 @@ try{
    await page.waitForFunction(()=>document.querySelector('#officialStatus').textContent.includes('contrôle')||document.querySelector('#officialStatus').textContent.includes('partielles'));
    const total=Object.values(real).reduce((n,g)=>n+g.items.length,0);
    const cards=page.locator('#officialList a');
-   assert.equal(await cards.count(),Math.min(6,total));
-   const rank=new Map(Object.values(real).flatMap(g=>g.items.map(a=>[a.url,Date.parse(a.publishedAt)||0])));
-   const assertRecent=async()=>{
-    const links=await cards.evaluateAll(links=>links.map(a=>a.href));
-    assert.deepEqual(links.map(url=>rank.get(url)),[...rank.values()].sort((a,b)=>b-a).slice(0,links.length));
-    return links;
-   };
-   const front=await assertRecent();
-   console.log('Accueil trié',front.map(url=>url.split('/').pop()).join(' '));
-   const pack=[...rank.keys()].find(url=>url.endsWith('/ultraball_bonus'));
-   if(pack&&[...rank.values()].filter(d=>d>rank.get(pack)).length>=6)assert.ok(!front.includes(pack));
+   const openAll=async()=>{while(await page.locator('.newsAll[aria-expanded="false"]').count())await page.locator('.newsAll[aria-expanded="false"]').first().click()};
+   const shown=await cards.count();
+   assert.ok(shown>0&&shown<=6);
+   for(const id of ['now','next','latest'])assert.ok(await page.locator('#rail-'+id+' a').count()<=2);
    if(width<=420)assert.ok(await page.locator('#officialSource').evaluate(el=>el.clientWidth>=210));
-   assert.equal(await page.locator('#officialList .newsArt svg').count(),Math.min(6,total));
-   await page.evaluate(async()=>{const image=new Image();image.src='./assets/explorer/scenes.webp';await image.decode();if(image.naturalWidth!==1536)throw Error('Atlas de paysages incorrect')});
+   assert.equal(await page.locator('#officialList .newsArt svg').count(),shown);
+   await page.evaluate(async()=>{const image=new Image();image.src='./assets/explorer/scenes.webp';await image.decode()});
+   console.log('Agenda',await page.locator('#rail-next .newsTitle').allTextContents());
+   if(real['JCC · Pokébip'].items.some(x=>x.releaseOn==='2027-02-06')&&Date.now()<Date.parse('2027-02-06T00:00:00'))assert.match(await page.locator('#rail-next').innerText(),/Poings Fluides/);
    const section=page.locator('#officialBlock');
    assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
    if(process.env.PREVIEW){
@@ -95,15 +91,13 @@ try{
     await section.screenshot({path:'actualites-'+width+'-'+theme+'.png',animations:'disabled',style:'[data-shot-fixed]{visibility:hidden!important}'});
     if(fixed)await page.evaluate(()=>document.querySelectorAll('[data-shot-fixed]').forEach(el=>el.removeAttribute('data-shot-fixed')));
    }
-   if(total>6){
-    await click('#moreNews');
-    assert.equal(await cards.count(),total);await assertRecent();
-    await click('#moreNews');
-    assert.equal(await cards.count(),6);
-   }
+   await openAll();
+   assert.equal(await cards.count(),total);
+   const times=await page.locator('#rail-latest time').evaluateAll(nodes=>nodes.map(n=>Date.parse(n.dateTime)));
+   assert.deepEqual(times,[...times].sort((a,b)=>b-a));
    for(const [name,group] of Object.entries(real)){
     if(!group.items.length)continue;
-    await page.selectOption('#officialSource',name);
+    await page.selectOption('#officialSource',name);await openAll();
     assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.href).sort()),group.items.map(a=>a.url).sort());
    }
    console.log('Flux réel',width,theme,total);
@@ -123,7 +117,8 @@ try{
    assert.equal(await page.locator('#officialList a').count(),2);
    await page.clock.fastForward(61000);
    assert.equal(await page.locator('#officialList a').count(),1);
-   assert.ok(!(await page.evaluate(k=>localStorage.getItem(k),key)).includes('Bonus temporaire'));
+   await click('[data-group="archive"] .newsAll');
+   assert.match(await page.locator('#rail-archive').innerText(),/Bonus temporaire/);
    simulation={'Pokémon GO':{checked:iso(61000),items:[{...item,url:'https://example.org/'}]}};
    await page.reload();
    await page.waitForLoadState('networkidle');

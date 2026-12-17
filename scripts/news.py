@@ -44,7 +44,7 @@ def links(root,body):
         url=urljoin(root,href).rstrip('/')
         if url.startswith(root) and re.fullmatch('[a-zA-Z0-9_-]+',url[len(root):]):
             found[url]=None
-    return list(found)[:6]
+    return list(found)[:14 if root==sources['Pokémon GO'] else 6]
 
 def publication(url,body,listing=""):
     """Publication only. Never infer it from release dates, edits or polling."""
@@ -87,6 +87,61 @@ def publication(url,body,listing=""):
                     pass
     return None
 
+def go_windows(body,published):
+    """Wall-clock times: Pokémon GO specifies the player's local time."""
+    text=clean(re.sub(r'<(script|style).*?</\1>','',body,flags=re.S|re.I)).lower().replace('ᵉʳ','er')
+    # Only use the main schedule, never a later bonus or ticket deadline.
+    text=text[:1600]
+    day=r'(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) )?(\d{1,2})(?:er)? (\w+)(?: (20\d\d))?'
+    clock=r'(\d{1,2})h(\d{2})?'
+    span=re.compile(r'\bdu '+day+' à '+clock+r'(?:, heure locale,)? au '+day+' à (?:'+clock+r', heures? locales?|la même heure)')
+    single=re.search(r'\b'+day+' de '+clock+' à '+clock+r', heures? locales?',text)
+    first=span.search(text)
+    windows=[]
+    def point(y,m,d,h,mi):
+        return datetime(int(y),months.index(m)+1,int(d),int(h),int(mi or 0))
+    def add(a,b):
+        if a<b and b-a<timedelta(days=120):
+            windows.append([a.isoformat(),b.isoformat()])
+    try:
+        if single and (not first or single.start()<first.start()):
+            d,m,y,h,mi,h2,mi2=single.groups()
+            if y:
+                add(point(y,m,d,h,mi),point(y,m,d,h2,mi2))
+        elif first:
+            match=first
+            while match and len(windows)<8:
+                d,m,y,h,mi,d2,m2,y2,h2,mi2=match.groups()
+                wrap=int(months.index(m)>months.index(m2))
+                if not y and not y2:
+                    if not published:
+                        break
+                    ref=datetime.fromisoformat(published).date()
+                    y=ref.year+int(months.index(m)+1<ref.month)
+                    start=point(y,m,d,h,mi)
+                    if not 0<=(start.date()-ref).days<=120 or start.weekday()!=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'].index(match[0].split()[1]):
+                        break
+                y=int(y) if y else int(y2)-wrap
+                add(point(y,m,d,h,mi),point(y2 or y+wrap,m2,d2,h2 or h,mi2 if h2 else mi))
+                match=span.match(text,match.end()+1)
+    except (ValueError,TypeError):
+        pass
+    return windows
+
+def release_date(text,french=False):
+    if french:
+        m=re.search(r'(?:sera disponible à partir du|sortira le) (\d{1,2})(?:er)? (\w+) (20\d\d)',clean(text),re.I)
+    else:
+        m=re.search(r'<td class="td-date"[^>]*>\s*(\w+) (\d{1,2}), (20\d\d)\s*</td>',text,re.S)
+    if not m:
+        return None
+    try:
+        if french:
+            return datetime(int(m[3]),months.index(m[2].lower())+1,int(m[1])).date().isoformat()
+        return datetime.strptime(' '.join(m.groups()),'%B %d %Y').date().isoformat()
+    except ValueError:
+        return None
+
 def article(url,listing):
     body=read(url)
     tag=re.search(r'<meta [^>]*(?:property|name)="og:title"[^>]*>',body,re.I)
@@ -97,7 +152,13 @@ def article(url,listing):
     label=clean(title[1])[:180]
     period=gift_window(body)
     kind='Cadeau Mystère' if period else 'Événement' if re.search(r'év[èé]nement|journée communauté|tournoi|championnat|festival|raid\b',label,re.I) else 'Actualité'
-    return dict(title=label,url=url,kind=kind,publishedAt=publication(url,body,listing),**period)
+    published=publication(url,body,listing)
+    if url.startswith(sources['Pokémon GO']) and not period:
+        times=go_windows(body,published)
+        if times:
+            period['windows']=times
+            kind='Événement'
+    return dict(title=label,url=url,kind=kind,publishedAt=published,**period)
 
 catalogs = {
     'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon',
@@ -131,6 +192,10 @@ def catalog_items(name,body):
                 continue
         if label:
             found[url]=dict(title=label[:180],url=url,kind='Actualité')
+            if name=='JCC Pokémon':
+                release=release_date(body[m.end():].split('</tr>',1)[0])
+                if release:
+                    found[url].update(releaseOn=release,kind='Sortie')
     return list(found.values())[:6]
 
 def collect(name):
@@ -141,7 +206,11 @@ def collect(name):
         if name=='JCC · Pokébip':
             for item in items:
                 try:
-                    item['publishedAt']=publication(item['url'],read(item['url']))
+                    detail=read(item['url'])
+                    item['publishedAt']=publication(item['url'],detail)
+                    release=release_date(detail,True)
+                    if release:
+                        item.update(releaseOn=release,kind='Sortie')
                 except (OSError,ValueError):
                     pass
         print(name,len(items),[a['title'][:60] for a in items])
@@ -150,11 +219,13 @@ def collect(name):
     listing=read(root.rstrip('/') if name!='Pokémon UNITE' else root)
     urls=links(root,listing)
     items=[]
-    for url in urls:
-        try:
-            items.append(article(url,listing))
-        except Exception as e:
-            print(name,url,type(e).__name__)
+    with ThreadPoolExecutor(3 if name=='Pokémon GO' else 1) as pool:
+        jobs={url:pool.submit(article,url,listing) for url in urls}
+        for url,job in jobs.items():
+            try:
+                items.append(job.result())
+            except Exception as e:
+                print(name,url,type(e).__name__)
     if not items:
         raise ValueError(f'{len(urls)} liens, aucun titre')
     print(name,len(items),[a['url'] for a in items])
@@ -168,7 +239,7 @@ def fallback(old,name,now):
         if not timedelta(minutes=-5)<=age<timedelta(days=3):
             return [],None
         items=[a for a in row['items'] if isinstance(a,dict)
-               and (not a.get('end') or datetime.fromisoformat(a['end'])>now)]
+               and (not a.get('end') or datetime.fromisoformat(a['end'])>now-timedelta(days=30))]
         return items,checked
     except (TypeError,KeyError,ValueError,AttributeError):
         return [],None
@@ -186,7 +257,7 @@ def sync(old,now,fetch=collect):
                 print(name,str(e)[:100])
                 items,checked=fallback(old,name,now)
                 stale=True
-            items=[a for a in items if not a.get('end') or datetime.fromisoformat(a['end'])>now]
+            items=[a for a in items if not a.get('end') or datetime.fromisoformat(a['end'])>now-timedelta(days=30)]
             prior=old.get(name) if isinstance(old,dict) else None
             if isinstance(prior,dict) and isinstance(prior.get('items'),list):
                 dates={a.get('url'):a.get('publishedAt') for a in prior['items'] if isinstance(a,dict) and isinstance(a.get('url'),str)}

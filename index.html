@@ -1422,7 +1422,27 @@ body.spheria-home[data-module] #spheriaLanding{
 #spheriaLanding .daily b{color:#fff;font-size:14px;border-bottom:1px solid #ffdb75;padding-bottom:3px}
 #officialBlock .heading{flex-wrap:wrap;gap:8px}
 #officialBlock{scroll-margin-top:100px}#moreNews[hidden]{display:none}#officialSource,#officialFilter{width:auto;max-width:100%;font-size:13px;border-radius:12px;padding:6px 10px}
-#officialList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(245px,30%)),1fr));gap:10px;margin:12px 0;font-size:14px}
+#officialList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;margin:12px 0;font-size:14px}
+.newsGroup{min-width:0;--accent:#458dff}
+.newsGroup[data-group=now]{--accent:#13bb92}
+.newsGroup[data-group=next]{--accent:#ff963b}
+.newsGroup[data-group=archive]{grid-column:1/-1;--accent:#94a3b8}
+.newsHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:40px;margin-bottom:8px}
+#officialBlock .newsHead h3{margin:0;color:var(--title);font:750 16px/1.2 system-ui;display:flex;align-items:center;gap:7px}
+.newsHead h3:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--accent)}
+#officialBlock .newsAll{min-height:30px;font:650 12px system-ui;padding:5px 9px;border-radius:16px;background:var(--sky);color:var(--title);border:1px solid var(--rim)}
+.newsRail{display:grid;gap:12px;color:var(--detail);font-size:13px}
+.newsGroup.open{grid-column:1/-1}
+.newsGroup.open .newsRail{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#officialList .agendaBadge{position:absolute;bottom:10px;left:14px;background:var(--accent);color:#09192b;border-radius:6px;font:800 12px/1.3 system-ui;padding:4px 9px;box-shadow:0 2px 6px #09123644}
+@media(min-width:1000px){#officialList{grid-template-columns:repeat(3,minmax(0,1fr))}#officialList .newsGroup:not(.open) a{min-height:216px}}
+@media(max-width:999px){
+ #officialList{display:block}
+ .newsGroup:not(.open) .newsRail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 3px 11px;scrollbar-width:thin}
+ .newsRail a{flex:0 0 min(87%,345px);scroll-snap-align:start}
+ .newsGroup:not(.open) .newsRail .newsRelease{order:-1}
+ .newsRail a:only-child{flex-basis:100%}
+}
 #officialBlock .heading:first-child h2{margin-right:auto;display:flex;align-items:center;gap:9px}
 #officialBlock h2:before{content:'';height:22px;width:6px;border-radius:4px;background:linear-gradient(#ff507d 50%,#427bff 50%)}
 #officialList a{position:relative;display:flex;flex-direction:column;isolation:isolate;overflow:hidden;text-decoration:none;border-radius:18px;background:linear-gradient(120deg,var(--tone),color-mix(in srgb,var(--tone) 50%,#071534));color:white;box-shadow:0 4px 10px #02113024;text-align:left;overflow-wrap:anywhere}
@@ -3724,14 +3744,13 @@ step('generation');
  <div class="wide" id="statsBlock"><div class="heading"><h2>Mes collections</h2><button class="mini" id="customize">Personnaliser</button></div><div id="stats"></div></div>
  <article id="goalsBlock"><div class="heading"><h2>Mes objectifs</h2><button class="mini" id="changeGoals">Modifier</button></div><div id="missions"></div></article>
  <article id="badgesBlock"><div class="heading"><h2>Mes badges</h2><small id="badgeCount"></small></div><div id="medals"></div><small id="badgeInfo" role="status"></small></article>
- <article class="wide" id="officialBlock"><div class="heading"><h2>Actualités et événements</h2><select aria-label="Filtrer par source" id="officialSource"><option value="">Toutes les sources</option></select><select aria-label="Filtrer les annonces" id="officialFilter"><option value="">Tout</option><option value="Actualité">Actualités</option><option value="Événement">Événements</option><option value="Cadeau Mystère">Cadeaux Mystère</option></select></div><div id="officialList"></div><div class="heading"><small id="officialStatus"></small><button type="button" class="mini" id="moreNews" aria-controls="officialList" aria-expanded="false" hidden>Tout afficher</button></div></article>
+ <article class="wide" id="officialBlock"><div class="heading"><h2>Actualités et événements</h2><select aria-label="Filtrer par source" id="officialSource"><option value="">Toutes les sources</option></select><select aria-label="Filtrer les annonces" id="officialFilter"><option value="">Tout</option><option value="Actualité">Actualités</option><option value="Événement">Événements</option><option value="Sortie">Sorties</option><option value="Cadeau Mystère">Cadeaux Mystère</option></select></div><div id="officialList"></div><div class="heading"><small id="officialStatus"></small></div></article>
  <article class="wide updates" id="newsBlock"><h2>À découvrir</h2><p id="tip"></p><button class="mini" id="tipGo"></button></article>`);
  function officialNews(){
   const roots={'JCC · Pokébip':'https://www.pokebip.com/news/','JCC Pokémon':'https://press.pokemon.com/en/products/','JCC Pocket':'https://www.pokemon.com/fr/actualites/','Pokémon GO':'https://pokemongo.com/fr/news/','Légendes Z-A':'https://legends.pokemon.com/fr-fr/news/','Pokémon UNITE':'https://unite.pokemon.com/fr-fr/news/'};
   const box=get('officialList'),status=get('officialStatus'),filter=get('officialFilter');
-  const source=get('officialSource'),more=get('moreNews');
-  let expanded=false,previous='';
-  more.onclick=()=>{expanded=!expanded;show();if(!expanded)get('officialBlock').scrollIntoView({block:'start'})};
+  const source=get('officialSource'),expanded=new Set();
+  let previous='';
   for(const name of Object.keys(roots))source.add(new Option(name==='JCC Pokémon'?'JCC Pokémon (EN)':name,name));
   const designs={
    'JCC · Pokébip':['#9e2858','#ff82aa',0,2,'cards'],
@@ -3772,14 +3791,16 @@ step('generation');
     if(old&&now-Date.parse(old.checked)<ttl)next[name]={...old,stale:true};
     if(!Array.isArray(group?.items)||!(time<=now+300000&&now-time<ttl)||time<Date.parse(old?.checked))continue;
     const items=[],seen=new Set();
-    group.items.slice(0,6).forEach(a=>{
+    group.items.slice(0,20).forEach(a=>{
      if(typeof a?.title!=='string'||!a.title.trim()||typeof a.url!=='string'||!a.url.startsWith(root)||!(name==='JCC · Pokébip'?/^[0-9]+\/[a-zA-Z0-9_-]+$/:/^[a-zA-Z0-9_-]+$/).test(a.url.slice(root.length))||seen.has(a.url))return;
      const gift=a.kind==='Cadeau Mystère',start=Date.parse(a.start),end=Date.parse(a.end);
      if(gift&&!(start<end))return;
-     if(!gift&&!['Événement','Actualité'].includes(a.kind))return;
+     if(!gift&&!['Événement','Actualité','Sortie'].includes(a.kind))return;
      seen.add(a.url);
      const publishedAt=typeof a.publishedAt==='string'&&/^\d{4}-\d{2}-\d{2}(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d))?$/.test(a.publishedAt)&&Date.parse(a.publishedAt)<=now?a.publishedAt:null;
-     if(!gift||now<end)items.push({title:a.title.slice(0,180),url:a.url,kind:a.kind,publishedAt,...gift?{start:new Date(start).toISOString(),end:new Date(end).toISOString()}:{}});
+     const releaseOn=typeof a.releaseOn==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.releaseOn)?a.releaseOn:null;
+     const windows=Array.isArray(a.windows)?a.windows.slice(0,8).filter(p=>Array.isArray(p)&&p.length===2&&p.every(x=>typeof x==='string'&&x.length<=32)&&Date.parse(p[0])<Date.parse(p[1])):[];
+     if(!gift||now<end+30*86400000)items.push({title:a.title.slice(0,180),url:a.url,kind:a.kind,publishedAt,releaseOn,windows,...gift?{start:new Date(start).toISOString(),end:new Date(end).toISOString()}:{}});
     });
     if(group.items.length&&!seen.size)continue;
     next[name]={items,checked:new Date(time).toISOString(),stale:!!group.stale};
@@ -3796,13 +3817,76 @@ step('generation');
   }
   try{mergeNews(JSON.parse(localStorage.getItem(newsKey)))}catch{}
   persistNews();
+  const dayKey=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
+  const dayLabel=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+  function schedule(a,now){
+   const release=Date.parse(a.releaseOn+'T00:00:00');
+   if(Number.isFinite(release)){
+    const delta=dayKey(release)-dayKey(now);
+    return {bucket:delta>0?'next':delta>=-6?'now':'archive',rank:delta>0?release:delta>=-6?Infinity:-release,
+     badge:delta>0?'J−'+delta:delta>=-6?'Disponible':'Sortie passée',when:'Sortie · '+dayLabel(release)};
+   }
+   const ranges=a.gift?[[a.start,a.end]]:a.windows;
+   if(ranges?.length){
+    const periods=ranges.map(([s,e])=>[Date.parse(s),Date.parse(e)]).sort((a,b)=>a[0]-b[0]);
+    const [start,end]=periods.find(p=>p[1]>now)||periods.at(-1);
+    const delta=dayKey(start)-dayKey(now);
+    if(now<start)return {bucket:'next',rank:start,badge:delta?'J−'+delta:'Aujourd’hui',when:'Dès le '+format(start)};
+    if(now<end)return {bucket:'now',rank:end,badge:dayKey(end-1)===dayKey(now)?'Dernier jour':a.gift?'Disponible':'En cours',when:'Fin le '+format(end)};
+    return {bucket:'archive',rank:-end,badge:'Terminé',when:'Fin le '+dayLabel(end-1)};
+   }
+   return {bucket:'latest',rank:-(Date.parse(a.publishedAt)||0),when:a.kind==='Événement'?'Annonce':a.kind};
+  }
+  const groups=[['now','En ce moment'],['next','Prochainement'],['latest','Dernières actualités'],['archive','Archives']];
+  function renderGroup(id,name,all){
+   const entries=all.filter(a=>a.bucket===id).sort((a,b)=>a.rank-b.rank||a.i-b.i);
+   if(!entries.length&&(id==='archive'||filter.value||source.value))return;
+   const panel=document.createElement('div'),head=document.createElement('div'),rail=document.createElement('div'),h=document.createElement('h3');
+   panel.className='newsGroup';panel.dataset.group=id;head.className='newsHead';
+   h.textContent=name;head.append(h);rail.className='newsRail';rail.id='rail-'+id;
+   const open=expanded.has(id),limit=id==='archive'?0:entries[0]?.when===''?6:2;
+   let selected=open?entries:entries.slice(0,limit);
+   if(id==='next'&&!open){
+    const release=entries.find(a=>a.releaseOn&&a.name==='JCC · Pokébip')||entries.find(a=>a.releaseOn),event=entries.find(a=>!a.releaseOn);
+    if(release&&event)selected=[release,event].sort((a,b)=>a.rank-b.rank);
+   }
+   if(entries.length>limit){
+    const btn=document.createElement('button');btn.type='button';btn.className='newsAll';
+    btn.textContent=open?'Réduire':'Tout afficher ('+entries.length+')';
+    btn.setAttribute('aria-controls',rail.id);btn.setAttribute('aria-expanded',String(open));
+    btn.onclick=()=>{open?expanded.delete(id):expanded.add(id);show();get('rail-'+id)?.parentNode.querySelector('button')?.focus({preventScroll:true})};
+    head.append(btn);
+   }
+   panel.classList.toggle('open',open);panel.append(head,rail);box.append(panel);
+   if(!entries.length)rail.textContent=id==='now'?'Aucun événement en cours confirmé.':'Aucune annonce confirmée.';
+   for(const a of selected){
+    const link=document.createElement('a'),caption=document.createElement('small');
+    if(a.releaseOn)link.classList.add('newsRelease');
+    link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
+    const {art,tone,bright}=picture(a);
+    link.style.setProperty('--tone',tone);link.style.setProperty('--bright',bright);
+    caption.textContent=a.name==='JCC Pokémon'?'JCC Pokémon (EN)':a.name;
+    const label=document.createElement('span'),title=document.createElement('span');
+    label.className='newsLabel';label.textContent=(a.gift?'Cadeau Mystère · ':'')+a.when;
+    title.className='newsTitle';title.textContent=a.title.slice(0,180);
+    if(a.badge){
+     const badge=document.createElement('b');badge.className='agendaBadge';badge.textContent=a.badge;art.append(badge);
+    }
+    if(id==='latest'&&a.publishedAt){
+     const date=document.createElement('time');date.dateTime=a.publishedAt;
+     date.textContent=new Date(a.publishedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+     label.append(' · ',date);
+    }
+    link.append(art,caption,label,title);rail.append(link);
+   }
+  }
   const format=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   function show(){
    const now=Date.now(),rows=[],seen=new Set(),dates=[];
    let delayed=false,changed=false;const missing=[];
    for(const [name,group] of Object.entries(feed)){
     if(now-Date.parse(group.checked)>=ttl){delete feed[name];changed=true;continue}
-    const keep=group.items.filter(a=>!a.end||now<Date.parse(a.end));
+    const keep=group.items.filter(a=>!a.end||now<Date.parse(a.end)+30*86400000);
     if(keep.length!==group.items.length){group.items=keep;changed=true}
    }
    if(changed)persistNews();
@@ -3812,45 +3896,30 @@ step('generation');
     if(!Array.isArray(group?.items)||!(time<=now+300000&&now-time<72*3600000)){missing.push(name);continue;}
     dates.push(time);
     delayed||=group.stale||now-time>12*3600000;
-    group.items.slice(0,6).forEach((a,i)=>{
+    group.items.slice(0,20).forEach((a,i)=>{
      if(seen.has(a.url))return;
      const gift=a.kind==='Cadeau Mystère',start=Date.parse(a.start),end=Date.parse(a.end);
-     if(gift&&now>=end)return;
+
      seen.add(a.url);
      if(filter.value&&filter.value!==a.kind)return;
-     rows.push({...a,name,i,gift,when:gift?(now<start?'Dès le '+format(start):'Jusqu’au '+format(end)):a.kind});
+     const entry={...a,name,i,gift};
+     rows.push({...entry,...schedule(entry,now)});
     });
    }
    rows.sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)||a.i-b.i);
    status.textContent=dates.length?((delayed||missing.length?'Données partielles · ':'Dernier contrôle · ')+format(Math.min(...dates))):'Flux indisponible · consulter les sources';
    if(dates.length&&cached)status.textContent=(navigator.onLine?'Copie locale · ':'Hors connexion · ')+format(Math.min(...dates));
    if(dates.length&&missing.length)status.textContent+=' · Indisponible : '+missing.join(', ');
-   more.hidden=rows.length<=6;
-   more.setAttribute('aria-expanded',String(expanded));
-   more.textContent=expanded?'Réduire':'Tout afficher ('+rows.length+')';
-   const signature=JSON.stringify([rows,expanded,source.value,filter.value,dates.length]);
+   const signature=JSON.stringify([rows,[...expanded],source.value,filter.value,dates.length]);
    if(signature===previous)return;
    previous=signature;
    box.replaceChildren();
-   if(!dates.length)for(const [name,url] of Object.entries(roots))if(!source.value||source.value===name)rows.push({name,title:'Voir les annonces ↗',url:({'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon','JCC Pokémon':'https://press.pokemon.com/en/Items/Schedule','JCC Pocket':'https://tcgpocket.pokemon.com/fr-fr/'})[name]||url,when:''});
-   if(!rows.length)box.textContent='Aucune annonce vérifiée pour cette catégorie.';
-   for(const a of (expanded?rows:rows.slice(0,6))){
-    const link=document.createElement('a'),caption=document.createElement('small');
-    link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
-    const {art,tone,bright}=picture(a);
-    link.style.setProperty('--tone',tone);link.style.setProperty('--bright',bright);
-    caption.textContent=a.name==='JCC Pokémon'?'JCC Pokémon (EN)':a.name;
-    const label=document.createElement('span'),title=document.createElement('span');
-    label.className='newsLabel';label.textContent=(a.gift?'Cadeau Mystère · ':'')+a.when;
-    title.className='newsTitle';title.textContent=a.title.slice(0,180);
-    if(a.publishedAt){
-     const date=document.createElement('time');
-     date.dateTime=a.publishedAt;
-     date.textContent=new Date(a.publishedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-     label.append(' · ',date);
-    }
-    link.append(art,caption,label,title);box.append(link);
+   if(!dates.length){
+    for(const [name,url] of Object.entries(roots))if(!source.value||source.value===name)rows.push({name,bucket:'latest',title:'Voir les annonces ↗',url:({'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon','JCC Pokémon':'https://press.pokemon.com/en/Items/Schedule','JCC Pocket':'https://tcgpocket.pokemon.com/fr-fr/'})[name]||url,when:''});
+
    }
+   if(!rows.length)box.textContent='Aucune annonce vérifiée pour cette catégorie.';
+   else for(const [id,name] of groups)if(dates.length||id==='latest')renderGroup(id,name,rows);
   }
   async function refresh(){
    if(document.hidden||location.hash)return;
@@ -3866,7 +3935,7 @@ step('generation');
   window.addEventListener('offline',()=>{cached=true;show()});
   window.addEventListener('online',()=>{last=0;refresh()});
   window.addEventListener('pageshow',refresh);
-  source.onchange=filter.onchange=()=>{expanded=false;show()};
+  source.onchange=filter.onchange=()=>{expanded.clear();show()};
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('hashchange',refresh);
   window.addEventListener('popstate',refresh);
