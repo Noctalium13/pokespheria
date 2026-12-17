@@ -16,13 +16,9 @@ jobs:
             try:
               with urllib.request.urlopen(url,timeout=18) as res:
                 s=res.read(3500000).decode('utf8','replace')
-                links=re.findall(r'<a\b[^>]*href="[^"]+"[^>]*>.*?</a>',s,re.S|re.I)
-                print(url,res.url.split('?')[0],len(s),len(links),[t[:135] for t in re.findall(r'<link[^>]*(?:rss|atom)[^>]*>',s)][:3],flush=True)
-                for t in [a for a in links if re.search('202[56]|news/.+|article/|cadeau|myst.re|202[56]',a,re.I)][:2]:
-                  print(url,'link',re.sub(r'\s+',' ',re.sub('<[^>]*>',' ',t))[:200],t[-330:],flush=True)
-                print(url,'body',re.sub(r'\s+',' ',re.sub('<[^>]*>',' ',re.sub(r'<(script|style).*?</\1>','',s,flags=re.S)))[:950],flush=True)
-                print(url,'event',re.findall(r'.{0,55}(?:startTime|startDate|start_date|endTime|endDate|eventStart|datePublished|publishedAt).{0,125}',s)[:3],flush=True)
-                print(url,'dates',re.findall(r'.{0,70}2026-\d\d-\d\d.{0,80}',s)[:2],flush=True)
+                import html
+                s=html.unescape(s)
+                print(url,[(m.group()[:800]) for m in re.finditer(r'.{0,95}(?:href="[^"]*/news/\d+/|news-card__title|timestamp="\d{13}"|__cardTitle|__date"|Cadeau Mystère|UTC|heure locale).{0,430}',re.sub(r'\s+',' ',s))][:4],flush=True)
             except Exception as e: print(url,str(e)[:110])
-          with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(read,["https://pokemongo.com/fr/news","https://pokemongo.com/fr/events","https://legends.pokemon.com/fr-fr/news","https://www.pokebip.com/","https://unite.pokemon.com/fr-fr/news/","https://press.pokemon.com/fr-FR","https://www.pokemon.com/fr","https://www.pokebip.com/page/jeuxvideo/legendes-pokemon-z-a/distributions","https://legends.pokemon.com/fr-fr/news/vivillon-challenge","https://www.pokemon.com/fr/actus-pokemon/","https://www.pokebip.com/news","https://tcgpocket.pokemon.com/fr-fr/news/"]))
+          with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(read,["https://www.pokebip.com/news","https://legends.pokemon.com/fr-fr/news","https://legends.pokemon.com/fr-fr/news/vivillon-challenge","https://pokemongo.com/fr/news/communityday-january-2027-charcadet","https://unite.pokemon.com/fr-fr/news/","https://pokemongo.com/fr/news/winter-marathon-warming-up-2027"]))
           PY
