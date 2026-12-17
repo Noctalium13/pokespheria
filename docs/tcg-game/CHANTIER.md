@@ -44,7 +44,7 @@ Ouvrir virtuellement les boosters du JCC physique depuis 1999 avec les probabili
 | PS-TCGV-P6.4 | Organisation des ressources sur Oracle | fait-vérifié | optimized/tcg/{boosters,logos,backs} et originals/tcg/… sur Oracle, manifestes SHA-256 vérifiés (docs/tcg-game/oracle-inventory.md) |
 | **PS-TCGV-P7** | **Collection virtuelle** | **fait-vérifié** | |
 | PS-TCGV-P7.1 | Collection locale, idempotence, reprise, fusion, export/restauration | fait-vérifié | collection-store.mjs ; 7 tests |
-| PS-TCGV-P7.2 | Synchronisation Supabase PC/mobile | à-faire | Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog |
+| PS-TCGV-P7.2 | Synchronisation Supabase PC/mobile | fait, activation en attente | Demande de l’utilisateur du 17/12/2026 : sauvegarde en ligne avec le compte PokéSpheria (table `tcg_game_saves`, migration 0002), réinitialisation annulable ; la table doit être créée dans Supabase par l’utilisateur |
 | PS-TCGV-P7.3 | Classeurs paginés et succès étendus | à-faire | Complément hors critère de validation de la phase (validée dans Dev Center le 16/12/2026), suivi au backlog |
 | **PS-TCGV-P8** | **Interface** | **en-cours** | |
 | PS-TCGV-P8.1 | Prototype fonctionnel et maquettes PC/mobile clair/sombre | fait-à-vérifier-CI | Interface en ligne (PR #44 à #54) ; parcours tests/tcg-game/ui-journey.mjs vert sur PC et mobile, clair et sombre — Action humaine : Validation graphique des maquettes par l’utilisateur |
