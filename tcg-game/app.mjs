@@ -3,7 +3,7 @@
 import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, officialPackArts, privateImage, privatePocketCard, checkPocketImages, pocketImagesReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
+import { packEl, officialPackArts, privateImage, privatePocketCard, privatePocketLogo, checkPocketImages, pocketImagesReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -45,7 +45,8 @@ const packArt = () => getJson('tcg-game/boosters/pack-art.json').catch(() => ({ 
 // Métadonnées des visuels officiels (Poképédia) : les images elles-mêmes ne viennent que du serveur privé.
 const officialVisuals = () => getJson('tcg-game/boosters/pokepedia-visuals.json').catch(() => ({ sets: {}, eras: {} }));
 // Logo d'une extension : TCGdex, ou la copie privée pour les extensions sans logo TCGdex utilisable.
-const setLogo = (id, l, vis) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || asset(l?.fr?.logo || l?.en?.logo);
+// Pocket : copie privée du logo TCGdex quand le serveur d'images répond (B1 et B2 copiés ; sinon le nom de l'extension s'affiche).
+const setLogo = (id, l, vis) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || (isPocket() && pocketImagesReady() && privatePocketLogo(l?.fr?.logo || l?.en?.logo)) || asset(l?.fr?.logo || l?.en?.logo);
 async function imagesFor(setId) {
   try {
     const d = await getJson(`tcg-cards/set-${hex(setId)}.json`);
