@@ -17,3 +17,10 @@ from news_health import degraded
 assert not degraded(ok)
 assert set(degraded(fallback))==set(sources)
 assert degraded({**ok,'Pokémon GO':{'stale':True}})==['Pokémon GO']
+
+a='<h3>Extension Pocket</h3><a href="https://www.pokemon.com/fr/actualites/jcc-pocket-test">Lire</a>'
+assert catalog_items('JCC Pocket',a+a)==[dict(title='Extension Pocket',kind='Actualité',url='https://www.pokemon.com/fr/actualites/jcc-pocket-test')]
+assert not catalog_items('JCC Pocket',a.replace('www.pokemon.com','example.org'))
+a='<a href="/en/products/Pokemon-TCG-test">Pokémon TCG: Test</a>'
+assert len(catalog_items('JCC Pokémon',a+a))==1
+assert not catalog_items('JCC Pokémon',a.replace('TCG:', 'TCG Pocket:'))

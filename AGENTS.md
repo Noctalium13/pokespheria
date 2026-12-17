@@ -249,3 +249,5 @@ PS-ACTU · 2026-12-17 · Correction CI 50034507093. Ubuntu 24.04 compatible Chro
 PS-ACTU · 2026-12-17 · Suite utilisateur. Audit temporaire des liens publics TCG et Pocket sur la branche de test, à retirer après sélection. Suivi prévu via les résultats GitHub Actions existants de Dev Center.
 
 PS-ACTU · 2026-12-17 · Audit 50037384027. Pages JCC sans liens exploitables. Vérifier la salle de presse, les titres Pocket et les diagnostics en cas de panne partielle ou totale.
+
+PS-ACTU · 2026-12-17 · Audit 50037603072. Ajout du calendrier JCC officiel en anglais (sans présumer une sortie française) et des annonces françaises Pocket. Filtre par source. Les erreurs remontent par l’état du workflow suivi par Dev Center, avec publication du repli si une seule source échoue. Vérifier les cinq sources et les six configurations.

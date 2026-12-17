@@ -13,7 +13,7 @@ try{
    {title:'Annonce test',kind:'Événement',url:'https://pokemongo.com/fr/news/test'},
    {title:'Périmé',kind:'Cadeau Mystère',url:'https://pokemongo.com/fr/news/old',start:'2020-01-01',end:'2021-01-01'},
    {title:'Externe',kind:'Actualité',url:'https://example.org/'}
-  ]}},headers:{'access-control-allow-origin':'*'}});
+  ]},'JCC Pocket':{checked:new Date().toISOString(),items:[{title:'Test Pocket',kind:'Actualité',url:'https://www.pokemon.com/fr/actualites/test-pocket'}]},'JCC Pokémon':{checked:new Date().toISOString(),items:[{title:'Test physique',kind:'Actualité',url:'https://press.pokemon.com/en/products/Pokemon-TCG-test'}]}},headers:{'access-control-allow-origin':'*'}});
    if(url.origin==='http://localhost'&&/^\/(index.html|data\/species-names.json|tcg-[\w-]+.js|assets\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
    return r.abort();
   });
@@ -50,7 +50,12 @@ try{
   await page.locator('[data-key=statsBlock] input').uncheck();await click('#dashPrefs [type=submit]');await click('#prefsClose');
   assert.ok(await page.locator('#statsBlock').isHidden());
   await page.waitForSelector('#officialList a');
-  assert.equal(await page.locator('#officialList a').count(),1);
+  assert.equal(await page.locator('#officialList a').count(),3);
+  for(const [name,title] of [['JCC Pocket','Test Pocket'],['JCC Pokémon','Test physique'],['Pokémon GO','Annonce test']]){
+   await page.selectOption('#officialSource',name);
+   assert.equal(await page.locator('#officialList a').count(),1);
+   assert.ok((await page.locator('#officialList').innerText()).includes(title));
+  }
   assert.match(await page.locator('#officialList').innerText(),/Annonce test/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.selectOption('#officialFilter','Cadeau Mystère');

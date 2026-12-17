@@ -12,25 +12,12 @@ jobs:
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
+    outputs:
+      ready: ${{ steps.flux.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - if: github.event_name == 'push'
-        run: |
-          cd scripts
-          python3 - <<'PY'
-          from news import *
-          def probe(url):
-              try:
-                  body=read(url)
-                  tags=re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>',body,re.S|re.I)
-                  print('PROBE',url,len(body),[(u[:105],clean(t)[:80]) for u,t in tags if re.search('jcc|cartes|pocket|tcg|extension|booster',u+' '+clean(t),re.I)][:8],flush=True)
-                  if 'tcgpocket.' in url: print('POCKET', [clean(body[max(0,m.start()-1200):m.start()])[-200:] for m in re.finditer('href="https://www.pokemon.com/fr/actualites',body)])
-              except Exception as e: print('PROBE',url,e)
-          with ThreadPoolExecutor(4) as pool:
-              list(pool.map(probe,['https://press.pokemon.com/fr-FR','https://press.pokemon.com/fr-FR/releases','https://press.pokemon.com/fr-FR/','https://press.pokemon.com/fr-FR/Items/Schedule','https://www.pokecardex.com/','https://www.pokebip.com/news','https://tcgpocket.pokemon.com/fr-fr/','https://www.pokemon.com/fr/actualites']))
-          PY
       - run: python3 scripts/test_news.py
       - if: github.event_name == 'push'
         run: npm install --no-save playwright@1.56.1 && npx playwright install chromium
@@ -47,6 +34,7 @@ jobs:
       - run: curl -fsSL --max-time 12 https://raw.githubusercontent.com/Noctalium13/pokespheria/feed-public/news.json -o news.json || rm -f news.json
       - run: python3 scripts/news.py
       - uses: actions/upload-artifact@v4
+        id: flux
         with:
           name: flux
           path: news.json
@@ -60,9 +48,11 @@ jobs:
                   print(k,len(v['items']),v['stale'])
                   print('-',k,len(v['items']),'en secours' if v['stale'] else 'OK',file=f)
           PY
+      - name: Contrôler les sources pour Dev Center
+        run: python3 scripts/news_health.py
   publication:
     needs: audit
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push'
+    if: ${{ !cancelled() && needs.audit.outputs.ready != '' && github.ref == 'refs/heads/main' && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,4 +77,3 @@ jobs:
           git add news.json
           git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Actualiser les annonces publiques"
           git push origin HEAD:refs/heads/feed-public
-          python3 -c "import json; assert not any(v['stale'] for v in json.load(open('news.json')).values()), 'Source indisponible, secours activé'"
