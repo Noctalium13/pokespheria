@@ -4,7 +4,7 @@ import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
 import { wilson } from './engine/stats.mjs';
-import { packEl, officialPackArts, privateImage, privatePocketCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
+import { packEl, clonePack, officialPackArts, privateImage, privatePocketCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -49,11 +49,13 @@ const officialVisuals = () => getJson('tcg-game/boosters/pokepedia-visuals.json'
 const pocketVisuals = () => (isPocket() ? getJson('tcg-game/pocket/pokepedia-visuals.json').catch(() => ({ sets: {} })) : Promise.resolve({ sets: {} }));
 const setTitle = (id, l, obj, pv) => l?.fr?.name || (isPocket() && pv?.sets?.[id]?.name) || name(obj, id);
 // Vrai booster Pocket (visuel français copié sur le serveur privé), ou null : le booster reconstitué reste affiché.
-const pocketOfficial = (pv, setId, packId) => (isPocket() && pocketVisualsReady() && pv?.sets?.[setId]?.packs?.[packId] ? privateImage(`pocket-boosters/${setId}/${packId}`) : null);
+// La disponibilité du booster demandé ne dépend pas du délai de réponse du booster témoin.
+const pocketOfficial = (pv, setId, packId) => (isPocket() && pv?.sets?.[setId]?.packs?.[packId] ? privateImage(`pocket-boosters/${setId}/${packId}`) : null);
 // Logo d'une extension : TCGdex, ou la copie privée pour les extensions sans logo TCGdex utilisable.
 // Pocket : copie privée du logo TCGdex quand le serveur d'images répond (11 extensions copiées), sinon le logo TCGdex ; sans logo, le nom de l'extension s'affiche.
 // Pocket : logo français (copie privée Poképédia) en premier quand le serveur d'images le sert.
-const setLogo = (id, l, vis, pv) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || (isPocket() && pocketVisualsReady() && pv?.sets?.[id]?.logo && privateImage(`pocket-logos/${id}`)) || (isPocket() && pocketImagesReady() && privatePocketLogo(l?.fr?.logo || l?.en?.logo)) || tcgdexLogo(l?.fr?.logo || l?.en?.logo);
+const jccCover = (vis,id) => !isPocket() && vis.sets[id]?.packs?.length ? privateImage(`boosters/${id}/1`) : null;
+const setLogo = (id, l, vis, pv) => (vis.sets[id]?.logo && privateImage(`logos/${id}`)) || (isPocket() && pv?.sets?.[id]?.logo && privateImage(`pocket-logos/${id}`)) || (isPocket() && pocketImagesReady() && privatePocketLogo(l?.fr?.logo || l?.en?.logo)) || tcgdexLogo(l?.fr?.logo || l?.en?.logo);
 async function imagesFor(setId) {
   try {
     const d = await getJson(`tcg-cards/set-${hex(setId)}.json`);
@@ -275,12 +277,45 @@ route(/^#?\/?$/, async () => {
   const dupes = Object.values(save.collection).reduce((a, e) => a + Math.max(0, e.qty - 1), 0);
   const last = save.openings.at(-1);
   const pocket = isPocket();
+  const [loc, arts, vis, pv] = await Promise.all([localizedSets(),packArt(),officialVisuals(),pocketVisuals()]);
+  const picks = idx.sets.filter(s => !s.promo && s.playable !== false && s.releaseDate)
+    .sort((a,b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0,4);
+  const local = new Map(loc.sets.map(s => [s.id,s.localized]));
+  const titleOf = s => setTitle(s.id, local.get(s.id), s.name, pv);
+  const displayPack = s => {
+    const art = pocket ? s.packs?.[0]?.art : arts.sets[s.id]?.[0];
+    const options = {setId:s.id, title:titleOf(s), logo:setLogo(s.id,local.get(s.id),vis,pv),
+      profile:s.profile, packSize:s.packSize, size:'md', art:pocket ? packArtUrl(art) : asset(art?.img),
+      artFull:art?.full, official:jccCover(vis,s.id)||pocketOfficial(pv,s.id,s.packs?.[0]?.id)};
+    const wrap = h('span',{class:'club-pack','aria-hidden':'true'},packEl(options));
+    return wrap;
+  };
+  const setLink = s => href('/set/'+encodeURIComponent(s.id));
+  const recent = last && idx.sets.find(s=>s.id===last.setId);
+  const spotlight = recent || (pocket && idx.sets.find(s=>!s.promo && s.packs?.length>=3 && s.packs.every(p=>p.art?.img))) || picks[0];
+  const fan = pocket && spotlight?.packs?.length>=3 ? spotlight.packs.slice(0,3).map(pack=>({...spotlight,packs:[pack]})) : spotlight ? [picks.find(s=>s.id!==spotlight.id),spotlight,picks.filter(s=>s.id!==spotlight.id)[1]].filter(Boolean) : [];
   return [
-    h('section', { class: 'hero' }, h('h2', {}, pocket ? 'Ouvrez les boosters de TCG Pocket' : 'Ouvrez les boosters du JCC depuis 1999'), h('p', {}, pocket ? `${idx.sets.length} ${plural(idx.sets.length, 'extension disponible', 'extensions disponibles')} et ${plural(idx.sets.reduce((a, s) => a + s.packs.length, 0), 'booster', 'boosters')} des séries A, B et C. Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.` : `${idx.sets.length} ${plural(idx.sets.length, 'extension disponible', 'extensions disponibles')}. Compositions et probabilités documentées, chaque estimation est signalée.`),
-      h('div', { class: 'row' }, h('a', { class: 'cta', href: href('/eras') }, 'Ouvrir un booster'), last ? h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(last.setId)}`) }, 'Rouvrir la dernière extension') : null)),
+    h('section',{class:'club-banner'},
+      h('div',{class:'club-copy'},
+        h('span',{class:'club-kicker'},pocket?'TCG Pocket':'JCC Pokémon','  ·  ',idx.sets.length,' extensions'),
+        h('h2',{},recent?'Reprendre ma collection':save.stats.packs?'Mon prochain booster':'Mon premier booster'),
+        h('p',{},spotlight ? titleOf(spotlight) : 'Choisis une extension pour commencer.'),
+        h('div',{class:'club-actions'},
+          h('a',{class:'cta',href:spotlight?setLink(spotlight):href('/eras')},recent?'Continuer →':'Choisir mon booster →'),
+          h('a',{href:href('/eras')},pocket?'Toutes les séries':'Toutes les ères'))),
+      h('div',{class:'club-fan','aria-hidden':'true'},fan.map(displayPack))),
+    h('div',{class:'club-heading'},h('h2',{},'Ma collection'),h('a',{href:href('/collection')},'Mes cartes →')),
     h('div', { class: 'stats' },
       stat(save.stats.packs, ['booster ouvert', 'boosters ouverts']), stat(save.stats.cards, ['carte obtenue', 'cartes obtenues']), stat(owned, ['carte différente', 'cartes différentes']), stat(dupes, ['doublon', 'doublons']),
       save.settings.mode === 'progression' ? stat(save.progression.tokens, ['booster gratuit disponible', 'boosters gratuits disponibles']) : null),
+    picks.length ? h('div',{class:'club-heading'},h('h2',{},'Dernières extensions'),h('a',{href:href('/eras')},'Tout voir →')) : null,
+    h('div',{class:'club-picks'},picks.map(s=>{
+      const total=s.coverage?.cards||0, n=ownedCardIds(s.id).size;
+      return h('a',{class:'club-set',href:setLink(s)},displayPack(s),
+        h('div',{},h('small',{},s.releaseDate.slice(0,4)),h('strong',{},titleOf(s)),
+          total?h('progress',{value:n,max:total,'aria-label':'Cartes obtenues'}):null,
+          h('span',{},total ? n+' / '+total+' cartes' : n+' cartes obtenues')));
+    })),
     h('p', { class: 'note' }, pocket ? 'Collection Pocket entièrement virtuelle, séparée de celle du JCC physique et de vos collections réelles Pocket. Aucun achat, aucune publicité.' : 'Collection entièrement virtuelle et séparée de vos collections physique, Pocket et Live. Aucun achat, aucune publicité.'),
   ];
 });
@@ -289,13 +324,17 @@ const plural = (n, one, many) => (Math.abs(Number(n)) < 2 ? one : many);
 const stat = (v, l) => h('div', { class: 'stat' }, h('b', {}, Number(v).toLocaleString('fr-FR')), h('span', {}, Array.isArray(l) ? plural(v, ...l) : l));
 
 route(/^#\/eras$/, async () => {
-  const [idx, prof, vis] = await Promise.all([boosterIndex(), profiles(), officialVisuals()]);
+  const [idx, prof, vis, loc] = await Promise.all([boosterIndex(), profiles(), officialVisuals(), localizedSets()]);
+  const localized=new Map(loc.sets.map(s=>[s.id,s.localized]));
   const tiles = Object.entries(prof.profiles).map(([pid, p]) => {
     const sets = idx.sets.filter(s => s.profile === pid);
     if (!sets.length) return null;
     const years = sets.map(s => (s.releaseDate || '').slice(0, 4)).filter(Boolean).sort();
     const logos = isPocket() ? [] : (vis.eras[pid]?.logos || []).map((_, i) => privateImage(`logos/era-${pid}-${i + 1}`)).filter(Boolean);
-    return h('a', { class: 'tile tile-era', href: href(`/era/${pid}`) }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} ${plural(sets.length, 'extension', 'extensions')}${years.length ? ` · ${years[0]}–${years.at(-1)}` : ''}`), h('div', { class: 'row' }, badge(p.reliability)));
+    const example = sets.find(s=>!s.promo && (localized.get(s.id)?.fr?.logo || localized.get(s.id)?.en?.logo));
+    const exampleLogo = example && tcgdexLogo(localized.get(example.id)?.fr?.logo||localized.get(example.id)?.en?.logo);
+    const exampleTitle=example && setTitle(example.id,localized.get(example.id),example.name,null);
+    return h('a', { class: 'tile tile-era', href: href(`/era/${pid}`) }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : exampleLogo ? h('div',{class:'era-logos',title:'Exemple · '+exampleTitle},h('img',{src:exampleLogo,alt:exampleTitle,loading:'lazy',onerror:e=>e.target.parentElement?.remove()})) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} ${plural(sets.length, 'extension', 'extensions')}${years.length ? ` · ${years[0]}–${years.at(-1)}` : ''}`), h('div', { class: 'row' }, badge(p.reliability)));
   });
   return isPocket()
     ? [h('h2', {}, 'Choisir une série'), h('p', { class: 'lead' }, 'Les séries suivent l’histoire de TCG Pocket ; les promos regroupent les volumes de cartes promotionnelles. Taux affichés dans le jeu, retranscrits par la communauté.'), h('div', { class: 'grid' }, tiles)]
@@ -314,8 +353,7 @@ route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
     const ownedSet = ownedCardIds(s.id).size;
     const title = setTitle(s.id, l, s.name, pv);
     const a = isPocket() ? s.packs[0]?.art : arts.sets[s.id]?.[0];
-    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: isPocket() ? packArtUrl(a) : asset(a?.img), artFull: a?.full, official: pocketOfficial(pv, s.id, s.packs?.[0]?.id), size: 'md', tilt: true });
-    if (!isPocket()) officialPackArts(s.id, vis.sets[s.id]?.packs).then(list => { if (list[0] && pk.parentNode) pk.replaceWith(packEl({ setId: s.id, title, logo, profile: s.profile, packSize, official: list[0].url, size: 'md', tilt: true })); });
+    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: isPocket() ? packArtUrl(a) : asset(a?.img), artFull: a?.full, official: jccCover(vis,s.id) || pocketOfficial(pv, s.id, s.packs?.[0]?.id), size: 'md', tilt: true });
     return h('a', { class: 'shelf-item', href: href(`/set/${encodeURIComponent(s.id)}`), style: `--d:${Math.min(i, 24)}`, 'aria-label': `Choisir le booster ${title}`, onclick: e => { e.currentTarget.querySelector('.pk').style.viewTransitionName = 'pk-active'; } }, pk,
       h('strong', {}, title), h('small', {}, `${(s.releaseDate || '').slice(0, 4) || (s.promo ? 'promos' : 'date inconnue')} · ${s.coverage.cards} cartes${s.packs?.length > 1 ? ` · ${s.packs.length} boosters` : ''}`),
       h('span', { class: 'shelf-meta' }, badge(s.observed ? 'observed' : s.reliability), ownedSet ? h('small', {}, `${ownedSet} / ${s.coverage.cards}`) : null));
@@ -341,7 +379,7 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   // Pocket : les boosters d'une extension (Mewtwo, Dracaufeu, Pikachu…) sont côte à côte ; toucher l'un d'eux l'ouvre.
   const multi = isPocket() && editions.length > 1;
   const packName = ed => (isPocket() && !def.editions[ed]?.label?.fr && pv.sets?.[id]?.packs?.[ed]?.label) || edLabel(def, ed);
-  const makePack = (ed = edition) => { const a = isPocket() ? editionArts(ed)[0] : arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${ed}` : id, title: multi ? `${title} · ${packName(ed)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official || pocketOfficial(pv, id, ed), tilt: true }); pk.style.viewTransitionName = ed === edition ? 'pk-active' : 'none'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', packHint(ed)); pk.addEventListener('click', () => open(ed, pk)); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(ed, pk); } }); return pk; };
+  const makePack = (ed = edition) => { const a = isPocket() ? editionArts(ed)[0] : arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${ed}` : id, title: multi ? `${title} · ${packName(ed)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official || jccCover(vis,id) || pocketOfficial(pv, id, ed), tilt: true }); pk.style.viewTransitionName = ed === edition ? 'pk-active' : 'none'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', packHint(ed)); pk.addEventListener('click', () => open(ed, pk)); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(ed, pk); } }); return pk; };
   const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, label)));
   const relCounts = {};
   for (const v of packVariants(def.editions[edition])) for (const s of v.slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
@@ -375,11 +413,12 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     ? h('div', { class: 'pk-choices' }, h('div', { class: `pk-row${choices.length > 3 ? ' many' : ''}`, style: `--n:${choices.length}` }, choices.map(c => h('div', { class: 'pk-choice' }, h('div', { class: 'pk-slot' }, c.stack, c.pack), h('strong', {}, packName(c.ed))))), hint, srvNote)
     : h('div', { class: 'pk-slot' }, stack, pack, hint, srvNote);
   // 10 ou 36 boosters : une pile de boosters derrière celui du dessus (derrière chacun quand ils sont côte à côte).
-  const backsOf = pk => Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = pk.cloneNode(true); g.className = `pk ${multi ? 'md' : 'lg'} pk-back`; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; });
+  const backsOf = pk => Array.from({ length: count === 1 ? 0 : count === 10 ? 3 : 5 }, (_, i) => { const g = clonePack(pk); g.className = `pk ${multi ? 'md' : 'lg'} pk-back`; g.style.viewTransitionName = 'none'; g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--i', i + 1); return g; });
   const drawStack = () => { if (multi) for (const c of choices) { c.stack.dataset.count = String(count); c.stack.replaceChildren(...backsOf(c.pack)); } else stack.replaceChildren(...backsOf(pack)); };
   const swapPack = () => { const next = makePack(); pack.replaceWith(next); pack = next; drawStack(); };
   const visualRow = h('div', { class: 'row', style: 'margin-top:10px' });
-  const drawVisuals = () => visualRow.replaceChildren(...(arts.length > 1 ? [h('strong', {}, 'Visuel'), seg(arts.map(a => [a.key, a.label]), () => art, v => { art = v; swapPack(); })] : []));
+  const drawVisuals = () => visualRow.replaceChildren(...(arts.length > 1 && (!jccCover(vis,id) || arts[0]?.official || !pack.querySelector('.pk-official')) ? [h('strong', {}, 'Visuel'), seg(arts.map(a => [a.key, a.label]), () => art, v => { art = v; swapPack(); })] : []));
+  pack.querySelector('.pk-official')?.addEventListener('error',()=>queueMicrotask(drawVisuals));
   drawVisuals();
   officialPackArts(id, vis.sets[id]?.packs).then(async list => {
     if (!list.length && (vis.sets[id]?.packs?.length || (isPocket() && Object.keys(pv.sets?.[id]?.packs || {}).length && !pocketVisualsReady())) && pack.parentNode) {
@@ -388,7 +427,7 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
       srvNote.replaceChildren(st === 'none' ? 'Booster reconstitué : le vrai visuel s’affiche depuis votre serveur d’images privé, à régler dans ' : 'Booster reconstitué : serveur d’images privé injoignable (Tailscale est-il connecté sur cet appareil ?). Vérifier dans ', h('a', { href: href('/settings') }, 'Paramètres'), '.');
       srvNote.hidden = false;
     }
-    if (!list.length || !pack.parentNode || isPocket()) return; arts = list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })); /* les vrais boosters remplacent les reconstitutions */ art = arts[0].key; swapPack(); drawVisuals(); });
+    if (!list.length || !pack.parentNode || isPocket() || busy) return; arts = list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })); /* les vrais boosters remplacent les reconstitutions */ art = arts[0].key; swapPack(); drawVisuals(); });
   // Pocket : variantes du booster choisi (normal, +1, rare…) avec leur fréquence.
   const variantNote = h('p', { class: 'note' });
   const drawVariants = () => { const vs = packVariants(def.editions[edition]); variantNote.hidden = vs.length < 2; variantNote.replaceChildren(...(vs.length < 2 ? [] : ['Variantes : ', vs.map((v, i) => [i ? ' · ' : '', h('b', {}, VARIANT_FR[v.id] || v.id), ` (${v.size} ${plural(v.size, 'carte', 'cartes')}) ${pct(v.weight, v.weight < .01 ? 3 : 2)}`])]).flat(Infinity)); };
@@ -526,11 +565,12 @@ route(/^#\/collection$/, async () => {
   const bySet = {};
   for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
   const started = idx.sets.filter(s => bySet[s.id]);
-  return [h('h2', {}, isPocket() ? 'Collection virtuelle Pocket' : 'Collection virtuelle'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
+  const loc = await localizedSets(), names = new Map(loc.sets.map(s=>[s.id,s.localized]));
+  return [h('h2', {}, isPocket() ? 'Ma collection Pocket' : 'Ma collection JCC'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
     started.length ? h('div', { class: 'grid' }, started.map(s => {
       const n = bySet[s.id].size, total = s.coverage.cards;
-      return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
-    })) : h('p', { class: 'empty' }, 'Aucune carte pour l’instant. Ouvrez votre premier booster !'),
+      return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, setTitle(s.id,names.get(s.id),s.name,null)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
+    })) : h('section',{class:'club-empty'},h('h2',{},'La première page de mon album'),h('p',{},'Les cartes obtenues seront classées ici par extension.'),h('a',{class:'cta alt',href:href('/eras')},'Choisir mon premier booster →')),
     h('p', { class: 'note' }, h('a', { href: href('/eras') }, 'Parcourir toutes les extensions'))];
 });
 
@@ -709,7 +749,9 @@ function serverPanel(pocket = false) {
     try { base = setPrivateServer(input.value); } catch { toast('Impossible d’enregistrer le serveur sur cet appareil.'); return; }
     if (base === null) { toast('Adresse invalide : https://… .ts.net, sans chemin.'); return; }
     input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show();
-    rememberImageServer(base).catch(e => console.error(e)); // gardé dans le compte : les autres appareils le reprennent if (pocket) { usePrivatePocketImages(); checkPocketVisuals(undefined, { force: true }); } applyRealCardBack(undefined, pocket ? 'pocket' : 'jcc');
+    rememberImageServer(base).catch(e => console.error(e)); // gardé dans le compte : les autres appareils le reprennent
+    if (pocket) { usePrivatePocketImages(); checkPocketVisuals(undefined, { force: true }); }
+    applyRealCardBack(undefined, pocket ? 'pocket' : 'jcc');
   };
   show();
   return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, text.title),
@@ -749,7 +791,7 @@ route(/^#\/settings$/, async () => {
   // Mode de jeu : propre à chaque collection ; thème et animations : communs aux deux jeux.
   const COMMON = new Set(['theme', 'skipAnimations']);
   const target = k => (COMMON.has(k) ? prefs() : save.settings);
-  const set = (k, v) => { target(k)[k] = v; persist(); };
+  const set = (k, v) => { target(k)[k] = v; if(k==='skipAnimations')document.documentElement.classList.toggle('club-still',!!v); persist(); };
   const radio = (k, opts) => h('div', { class: 'seg', role: 'radiogroup' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(target(k)[k] === v), onclick: e => { set(k, v); if (k === 'theme') location.reload(); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, l)));
   const game = G.id;
   const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async e => { try { const restored = await importSave(await e.target.files[0].text(), { game }); saves[game] = restored; if (G.id === game) save = restored; persist(); toast('Collection restaurée et vérifiée.'); render(); } catch (err) { toast(`Restauration refusée : ${err.message}`); } } });
@@ -776,9 +818,10 @@ route(/^#\/settings$/, async () => {
 // Bandeau, onglets et dos des cartes du jeu courant (les onglets gardent leur chemin, préfixé par #/pocket en Pocket).
 const SUBTITLE = { jcc: 'Boosters du JCC physique · usage privé, gratuit', pocket: 'Boosters de TCG Pocket · usage privé, gratuit' };
 function updateChrome() {
+  $('.club-settings').href=href('/settings');
   const sub = $('#title .sub');
   if (sub) sub.textContent = SUBTITLE[G.id];
-  document.title = `PokéSpheria · Collection virtuelle${isPocket() ? ' Pocket' : ''}`;
+  document.title = `PokéSpheria · Booster Club${isPocket() ? ' Pocket' : ''}`;
   document.documentElement.classList.toggle('game-pocket', isPocket());
   for (const a of document.querySelectorAll('nav.tabs a')) { a.dataset.path ??= a.getAttribute('href').slice(1) || '/'; a.setAttribute('href', href(a.dataset.path)); }
   for (const a of document.querySelectorAll('.game-switch a')) if (a.dataset.game === G.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -800,8 +843,9 @@ async function render() {
   // Première page Pocket : laisse au serveur d'images un court délai pour répondre (illustrations des boosters).
   if (pm && !pocketWaited) { pocketWaited = true; await Promise.race([Promise.all([checkPocketImages(), checkPocketVisuals()]), new Promise(r => setTimeout(r, 1500))]); }
   const hash = pm ? `#${full.slice(pm[0].length) || '/'}` : full;
+  document.documentElement.classList.toggle('club-still',!!prefs().skipAnimations);
   const home = href('/');
-  for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (t !== home && full.startsWith(t))); }
+  for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (a.dataset.path==='/eras' && /^#\/(era|set|summary|reveal)(\/|$)/.test(hash)) || (t !== home && full.startsWith(t))); }
   for (const a of document.querySelectorAll('nav.tabs a[aria-current]')) a.setAttribute('aria-current', 'page');
   for (const [re, fn] of routes) {
     const m = hash.match(re);
@@ -811,7 +855,7 @@ async function render() {
       if (location.hash === full || (!location.hash && full === '#/')) {
         const swap = () => { view.replaceChildren(...[nodes].flat(Infinity).filter(Boolean)); window.scrollTo(0, 0); };
         // Transition animée entre les pages (le booster choisi glisse d'une page à l'autre) quand le navigateur le permet.
-        if (document.startViewTransition && view.childElementCount && !prefs().skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
+        if (hash!=='#/reveal' && document.startViewTransition && view.childElementCount && !prefs().skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
           // Une transition qui en interrompt une autre : la classe reste tant qu'au moins une est en cours.
           vtCount++; document.documentElement.classList.add('vt-running');
           const vt = document.startViewTransition(swap);
@@ -826,6 +870,6 @@ async function render() {
   }
   location.hash = href('/');
 }
-$('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = href('/')));
+
 addEventListener('hashchange', render);
 render(); // choisit le jeu d'après l'adresse, reprend une ouverture interrompue, puis affiche la page
