@@ -4,10 +4,11 @@
       {
         "title": "JCC Pokémon : Nouvelle extension Méga-Évolution – Poings Fluides !",
         "url": "https://www.pokebip.com/news/7645/jcc-pokemon-nouvelle-extension-mega-evolution-poings-fluides",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2026-11-19T20:55:47+00:00"
       }
     ],
-    "checked": "2026-12-17T13:27:38.407996+00:00",
+    "checked": "2026-12-17T14:41:01.255897+00:00",
     "stale": false
   },
   "JCC Pokémon": {
@@ -15,35 +16,41 @@
       {
         "title": "Pokémon TCG: Mega Evolution—Flowing Fists",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionFlowing-Fists",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Delta Reign",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionDelta-Reign",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Pokémon TCG: 30th Celebration",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-30th-Celebration",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Pitch Black",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionPitch-Black",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Chaos Rising",
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionChaos-Rising",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Pokémon TCG: Mega Evolution—Perfect Order",
         "url": "https://press.pokemon.com/en/products/Pokkemon-TCG-Mega-EvolutionPerfect-Order",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       }
     ],
-    "checked": "2026-12-17T13:27:38.407996+00:00",
+    "checked": "2026-12-17T14:41:01.255897+00:00",
     "stale": false
   },
   "JCC Pocket": {
@@ -51,15 +58,17 @@
       {
         "title": "Mettez les bouchées doubles dans le JCC Pokémon Pocket",
         "url": "https://www.pokemon.com/fr/actualites/jcc-pokemon-pocket-fusion-double-bientot-disponible",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Consultez la lettre de la production du JCC Pokémon Pocket du mois d'octobre",
         "url": "https://www.pokemon.com/fr/actualites/consultez-la-lettre-de-la-production-du-jcc-pokemon-pocket-du-mois-doctobre",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       }
     ],
-    "checked": "2026-12-17T13:27:38.407996+00:00",
+    "checked": "2026-12-17T14:41:01.255897+00:00",
     "stale": false
   },
   "Pokémon GO": {
@@ -67,35 +76,41 @@
       {
         "title": "Vous êtes chauds ? Une nouvelle année d’aventure commence avec l’évènement Marathon hivernal : On s’échauffe ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/winter-marathon-warming-up-2027",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-12-15T21:00:05.536000+00:00"
       },
       {
         "title": "Journée Communauté de janvier 2027 : Charbambin — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/communityday-january-2027-charcadet",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-12-15T18:00:37.627000+00:00"
       },
       {
         "title": "Programme de janvier et mises à jour du gameplay et de la qualité de l’expérience — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/monthly-content-update-jan2027",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2026-12-14T21:00:40.038000+00:00"
       },
       {
         "title": "Les classiques de la Journée Communauté de janvier 2027 : Arcko — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/communitydayclassic-treecko-jan-2027",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-12-14T18:00:12.780000+00:00"
       },
       {
         "title": "Fêtez le début de l’année 2027 avec l’évènement Nouvel An dans Pokémon GO ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/new-years-2027",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-12-07T18:00:00+00:00"
       },
       {
         "title": "Ajoutez des rencontres à votre pile de cadeaux pendant l’évènement Fêtes d’hiver de Pokémon GO ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/winter-holiday-2026",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-12-02T18:00:00+00:00"
       }
     ],
-    "checked": "2026-12-17T13:27:38.407996+00:00",
+    "checked": "2026-12-17T14:41:01.255897+00:00",
     "stale": false
   },
   "Légendes Z-A": {
@@ -103,30 +118,35 @@
       {
         "title": "Légendes Pokémon : Z-A | Pack bientôt disponible",
         "url": "https://legends.pokemon.com/fr-fr/news/ultraball_bonus",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2026-09-30"
       },
       {
         "title": "Légendes Pokémon : Z-A | Compatibilité avec Pokémon HOME et Pokémon Champions",
         "url": "https://legends.pokemon.com/fr-fr/news/pokemon-home-connectivity",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2026-02-27"
       },
       {
         "title": "Légendes Pokémon : Z-A | Bande-annonce Méga-Carchacrok Z",
         "url": "https://legends.pokemon.com/fr-fr/news/mega-garchomp-z",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2026-02-27"
       },
       {
         "title": "Pardon Our Interruption",
         "url": "https://legends.pokemon.com/fr-fr/news/mega-dimension-launch",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2025-12-10"
       },
       {
         "title": "Pardon Our Interruption",
         "url": "https://legends.pokemon.com/fr-fr/news/z-a-battle-club-ranked-battles",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2025-12-09"
       }
     ],
-    "checked": "2026-12-17T13:27:38.407996+00:00",
+    "checked": "2026-12-17T14:41:01.255897+00:00",
     "stale": false
   },
   "Pokémon UNITE": {
@@ -134,35 +154,41 @@
       {
         "title": "Pokémon UNITE | Avis de fin de service Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/unite-end-of-service",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": null
       },
       {
         "title": "Pokémon UNITE | Ajout d’un évènement spécial et du mode archives dans Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/unite-special-event-library-feature",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-10-26"
       },
       {
         "title": "Pokémon UNITE | Annonce concernant les Championnats Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/unite-championship-series-update",
-        "kind": "Événement"
+        "kind": "Événement",
+        "publishedAt": "2026-07-15"
       },
       {
         "title": "Pokémon UNITE | La Méga-Évolution sème la méga-zizanie dans Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/mega-lucario-and-mega-charizard-x",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2025-09-26"
       },
       {
         "title": "Pokémon UNITE | Ho-Oh débarque lors du troisième anniversaire de Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/pokemon-unites-third-anniversary-heats-up-with-ho-oh-and-charizard",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2024-07-29"
       },
       {
         "title": "Pokémon UNITE | Célébrez le 2e&nbsp;anniversaire de Pokémon&nbsp;UNITE avec Méga-Mewtwo X",
         "url": "https://unite.pokemon.com/fr-fr/news/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x",
-        "kind": "Actualité"
+        "kind": "Actualité",
+        "publishedAt": "2023-07-21"
       }
     ],
-    "checked": "2026-12-17T13:27:38.407996+00:00",
+    "checked": "2026-12-17T14:41:01.255897+00:00",
     "stale": false
   }
 }
