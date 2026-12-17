@@ -383,7 +383,9 @@ export function revealStack({ cards, onDone }) {
   const flip = async () => {
     const c = cards[i];
     if (c.tier === 'ultra' || c.tier === 'secret') { top.firstChild?.classList.add('shake'); await wait(reducedMotion() ? 0 : 520); }
-    const el = c.el(); el.classList.add('rv-face'); el.tabIndex = -1;
+    const back = top.firstChild;
+    if (back && !reducedMotion()) { back.classList.remove('shake'); back.classList.add('rv-out'); await new Promise(r => { back.addEventListener('animationend', r, { once: true }); setTimeout(r, 260); }); }
+    const el = c.el(); el.classList.add('rv-face'); el.tabIndex = -1; el.draggable = false;
     top.replaceChildren(el);
     if (c.tier) { const r = top.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { count: c.tier === 'holo' ? 16 : 34, colors: TIER_COLORS[c.tier], spread: r.width * (c.tier === 'holo' ? .9 : 1.4), size: c.tier === 'holo' ? 6 : 9 }); }
     counter.textContent = `Carte ${i + 1} / ${cards.length} — touchez pour continuer`;
@@ -394,7 +396,7 @@ export function revealStack({ cards, onDone }) {
     spread.append(slot);
     if (!reducedMotion() && el) {
       const from = el.getBoundingClientRect(), to = slot.getBoundingClientRect();
-      const ghost = el.cloneNode(true); Object.assign(ghost.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 40, pointerEvents: 'none' });
+      const ghost = el.cloneNode(true); ghost.classList.remove('reveal', 'rv-face'); Object.assign(ghost.style, { animation: 'none', position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 40, pointerEvents: 'none' });
       document.body.append(ghost); top.replaceChildren();
       await ghost.animate([{ transform: 'none' }, { transform: `translate(${to.left - from.left}px,${to.top - from.top}px) scale(${to.width / from.width})` }], { duration: 380, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' }).finished.catch(() => {});
       ghost.remove();
