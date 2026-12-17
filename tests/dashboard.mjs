@@ -1,14 +1,18 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
+import {readFileSync} from 'node:fs';
+const real=process.env.LIVE_FEED?JSON.parse(readFileSync(process.env.LIVE_FEED,'utf8')):null;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try{
  for(const [width,height,theme] of [[390,844,'dark'],[1440,920,'light'],[390,844,'light'],[1440,920,'dark'],[320,600,'light'],[844,390,'dark']]){
   const page=await browser.newPage({viewport:{width,height},colorScheme:theme,serviceWorkers:'block'});
   page.setDefaultTimeout(5000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  let live=false;
   await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname;
+   if(live&&url.pathname.endsWith('/news.json'))return r.fulfill({json:real,headers:{'access-control-allow-origin':'*'}});
    if(url.pathname.endsWith('/news.json'))return r.fulfill({json:{'Pokémon GO':{checked:new Date().toISOString(),items:[
    {title:'Annonce test',kind:'Événement',url:'https://pokemongo.com/fr/news/test'},
    {title:'Périmé',kind:'Cadeau Mystère',url:'https://pokemongo.com/fr/news/old',start:'2020-01-01',end:'2021-01-01'},
@@ -60,6 +64,29 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.selectOption('#officialFilter','Cadeau Mystère');
   assert.equal(await page.locator('#officialList a').count(),0);
+  if(real){
+   live=true;
+   await page.goto('http://localhost/index.html');
+   await page.waitForFunction(()=>document.querySelector('#officialStatus').textContent.includes('contrôle')||document.querySelector('#officialStatus').textContent.includes('partielles'));
+   const total=Object.values(real).reduce((n,g)=>n+g.items.length,0);
+   const cards=page.locator('#officialList a');
+   assert.equal(await cards.count(),Math.min(6,total));
+   const section=page.locator('#officialBlock');
+   assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.env.PREVIEW)await section.screenshot({path:'actualites-'+width+'-'+theme+'.png',animations:'disabled'});
+   if(total>6){
+    await click('#moreNews');
+    assert.equal(await cards.count(),total);
+    await click('#moreNews');
+    assert.equal(await cards.count(),6);
+   }
+   for(const [name,group] of Object.entries(real)){
+    if(!group.items.length)continue;
+    await page.selectOption('#officialSource',name);
+    assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.href).sort()),group.items.map(a=>a.url).sort());
+   }
+   console.log('Flux réel',width,theme,total);
+  }
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }
 }finally{await browser.close()}

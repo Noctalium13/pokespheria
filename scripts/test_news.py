@@ -24,3 +24,8 @@ assert not catalog_items('JCC Pocket',a.replace('www.pokemon.com','example.org')
 a='<a href="/en/products/Pokemon-TCG-test">Pokémon TCG: Test</a>'
 assert len(catalog_items('JCC Pokémon',a+a))==1
 assert not catalog_items('JCC Pokémon',a.replace('TCG:', 'TCG Pocket:'))
+
+a='<a href="/news/100/jcc-pokemon-test">JCC Pokémon : Nouvelle extension</a>'
+assert len(catalog_items('JCC · Pokébip',a+a))==1
+for bad in ['jcc-pokemon-pocket','jcc-pokemon-live','../hors-site','test?suivi=1']:
+    assert not catalog_items('JCC · Pokébip',a.replace('jcc-pokemon-test',bad))

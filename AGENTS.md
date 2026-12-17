@@ -251,3 +251,5 @@ PS-ACTU · 2026-12-17 · Suite utilisateur. Audit temporaire des liens publics T
 PS-ACTU · 2026-12-17 · Audit 50037384027. Pages JCC sans liens exploitables. Vérifier la salle de presse, les titres Pocket et les diagnostics en cas de panne partielle ou totale.
 
 PS-ACTU · 2026-12-17 · Audit 50037603072. Ajout du calendrier JCC officiel en anglais (sans présumer une sortie française) et des annonces françaises Pocket. Filtre par source. Les erreurs remontent par l’état du workflow suivi par Dev Center, avec publication du repli si une seule source échoue. Vérifier les cinq sources et les six configurations.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur, branche de prévisualisation. Ajout du flux francophone communautaire Pokébip, distinct du calendrier officiel en anglais, avec exclusion Pocket/Live. Bouton Tout afficher et maintien du focus si le contenu ne change pas. Vérifier les liens et captures du flux réel sur six configurations avant validation graphique. Aucune modification des sauvegardes.

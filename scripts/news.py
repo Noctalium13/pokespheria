@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin
 
 sources = {
+    'JCC · Pokébip':'https://www.pokebip.com/news/',
     'JCC Pokémon': 'https://press.pokemon.com/en/products/',
     'JCC Pocket': 'https://www.pokemon.com/fr/actualites/',
     'Pokémon GO': 'https://pokemongo.com/fr/news/',
@@ -58,6 +59,7 @@ def article(url):
     return dict(title=label,url=url,kind=kind,**period)
 
 catalogs = {
+    'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon',
     'JCC Pokémon':'https://press.pokemon.com/en/Items/Schedule',
     'JCC Pocket':'https://tcgpocket.pokemon.com/fr-fr/',
 }
@@ -67,6 +69,13 @@ def catalog_items(name,body):
     found={}
     for m in re.finditer(r'<a\b[^>]*?\bhref=["\']([^"\']+)["\'][^>]*>(.*?)</a>',body,re.S|re.I):
         url=urljoin(catalogs[name],m[1]).rstrip('/')
+        if name=='JCC · Pokébip':
+            label=clean(m[2])
+            if (url.startswith(root) and re.fullmatch(r'[0-9]+/[a-zA-Z0-9_-]+',url[len(root):])
+                    and re.search(r'\bJCC\b|cartes Pokémon',label,re.I)
+                    and not re.search(r'pocket|jcc[ -](?:pok.mon[ -])?live|tcg[ -]live',url+' '+label,re.I)):
+                found[url]=dict(title=label[:180],url=url,kind='Actualité')
+            continue
         if not url.startswith(root) or not re.fullmatch('[a-zA-Z0-9_-]+',url[len(root):]):
             continue
         if name=='JCC Pocket':
