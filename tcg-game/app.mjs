@@ -221,6 +221,17 @@ const cardsWithImages = setId => G.cards(setId);
 const edLabel = (def, ed) => (def.editions[ed]?.label ? name(def.editions[ed].label, ed) : ed === 'unlimited' ? 'Illimitée' : '1re édition');
 const VARIANT_FR = { normal: 'Booster normal', plus1: 'Booster +1', rare: 'Booster rare', themed: 'Booster rare à thème' };
 
+// Carte agrandie par-dessus la fiche (demande de l'utilisateur du 17/12/2026) : toucher, clic ou Échap pour revenir à la fiche.
+function zoomCard(dlg, card, variant) {
+  const big = cardImage(card, 'high', { class: 'zoom-img' }, () => cardEl(card, variant)) || cardEl(card, variant);
+  const ov = h('div', { class: 'card-zoom', role: 'button', tabindex: '0', 'aria-label': 'Réduire la carte' }, big, h('span', { class: 'zoom-hint' }, 'Toucher pour revenir à la fiche'));
+  const esc = e => { e.preventDefault(); close(); };
+  const close = () => { ov.remove(); dlg.removeEventListener('cancel', esc); dlg.querySelector('.zoom-btn')?.focus(); };
+  ov.addEventListener('click', e => { e.stopPropagation(); close(); });
+  ov.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(); } });
+  dlg.addEventListener('cancel', esc);
+  dlg.append(ov); ov.focus();
+}
 async function showCard(setId, key) {
   const [cardId, variant] = key.split('|');
   const set = await cardsWithImages(setId);
@@ -236,7 +247,8 @@ async function showCard(setId, key) {
   const owned = save.collection[key]?.qty || 0;
   const fav = !!save.favorites[key];
   dlg.append(h('div', { class: 'sheet-card' },
-    h('div', {}, cardImage(card, 'high', { style: 'width:100%;border-radius:10px' }, () => cardEl(card, variant)) || cardEl(card, variant)),
+    h('div', {}, (() => { const img = cardImage(card, 'high', { style: 'width:100%;border-radius:10px' }, () => cardEl(card, variant));
+      return img ? h('button', { class: 'zoom-btn', type: 'button', 'aria-label': 'Agrandir la carte', title: 'Agrandir la carte', onclick: () => zoomCard(dlg, card, variant) }, img, h('span', { class: 'zoom-ico', 'aria-hidden': 'true' }, '⤢')) : cardEl(card, variant); })()),
     h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
       h('p', { class: 'note' }, `${name(set.name)} · n° ${card.localId} · ${rarityLabel(card.rarity)} · ${variantLabel(variant)}`),
       card.illustrator ? h('p', { class: 'note' }, `Illustration : ${card.illustrator}`) : null,
