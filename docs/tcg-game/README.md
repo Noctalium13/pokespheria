@@ -12,7 +12,7 @@ bash tests/tcg-game/migration-test.sh            # PostgreSQL local jetable
 node tests/tcg-game/ui-journey.mjs [dossier-captures]   # Playwright, PC/mobile × clair/sombre
 node tests/tcg-game/pocket-journey.mjs [dossier-captures]   # parcours TCG Pocket
 node tests/tcg-game/cloud-journey.mjs [dossier-captures]    # sauvegarde en ligne (faux service, aucune connexion)
-node tests/tcg-game/card-zoom.mjs [dossier-captures]        # fiche agrandie, 3 cartes par rangée sur téléphone
+node tests/tcg-game/card-zoom.mjs [dossier-captures]        # fiche agrandie, 3 cartes par rangée sur téléphone, cartes non sélectionnables
 ```
 
 Le jeu **n'est pas déployé** : la commande de build de `wrangler.jsonc` ne copie pas `tcg-game/`. Une exposition, même privée derrière Cloudflare Access, demandera une modification partagée de `wrangler.jsonc` et la validation explicite de l'utilisateur.
@@ -30,6 +30,8 @@ Demande de l’utilisateur : un bouton pour revenir à l’application, les imag
 ## Fiche de carte agrandie et collection sur téléphone (17/12/2026)
 
 À la demande de l’utilisateur : dans la fiche d’une carte, toucher la carte (ou le bouton ⤢) l’affiche en grand, entière à l’écran ; un toucher ou Échap revient à la fiche. Sur téléphone, la carte de la fiche est réduite (220 px, centrée) pour laisser voir les informations, et la collection affiche 3 cartes par rangée (2 auparavant), aussi dans le résumé d’ouverture.
+
+Même jour, sur téléphone et ordinateur : les cartes et boosters ne se sélectionnent plus (glisser la souris ne les surligne plus en bleu, pas de voile bleu au toucher, pas de glisser d’image). À l’ouverture, une carte se retourne en deux temps (le dos pivote jusqu’à la tranche, puis la face arrive) : la face n’apparaît plus à l’envers et translucide ; la carte qui part se ranger ne rejoue plus son animation d’apparition (elle devenait transparente en vol).
 
 ## TCG Pocket
 
