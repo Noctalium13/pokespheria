@@ -1,11 +1,13 @@
 import json
 import threading
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
 from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from verify_news import URL, check, sources, verify
+from verify_news import first_wait, URL, check, sources, verify
 
 
 class FeedTest(unittest.TestCase):
@@ -42,6 +44,19 @@ class FeedTest(unittest.TestCase):
             group['stale'] = True
         with self.assertRaises(ValueError):
             check(self.body(), self.now)
+
+    @patch('verify_news.subprocess.check_output',return_value='1000')
+    @patch('verify_news.subprocess.run')
+    def test_first_publication(self, run, log):
+        missing=HTTPError(URL,404,'missing',{},None)
+        run.return_value.returncode=2
+        self.assertTrue(first_wait(missing,None,1001))
+        self.assertFalse(first_wait(missing,None,1000+7*3600))
+        self.assertFalse(first_wait(missing,b'published',1001))
+        self.assertFalse(first_wait(HTTPError(URL,503,'error',{},None),None,1001))
+        for code in (0,128):
+            run.return_value.returncode=code
+            self.assertFalse(first_wait(missing,None,1001))
 
     def test_public_read(self):
         body = self.body()

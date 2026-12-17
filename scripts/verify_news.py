@@ -1,10 +1,12 @@
 """Read the same public URL as the dashboard, without any GitHub credentials."""
 import json
 import sys
+import subprocess
 import time
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from news import sources
@@ -60,12 +62,29 @@ def verify(url=URL, expected=None, attempts=3, delay=20):
             time.sleep(delay)
 
 
+def first_wait(error, expected, now):
+    """Only tolerate a missing URL during the first scheduled cycle on main."""
+    if expected is not None or not isinstance(error, HTTPError) or error.code != 404:
+        return False
+    result = subprocess.run(['git','ls-remote','--exit-code','origin','refs/heads/feed-public'],
+                            stdout=subprocess.DEVNULL, timeout=20)
+    if result.returncode != 2:
+        return False
+    stamp = subprocess.check_output([
+        'git','log','--first-parent','--diff-filter=A','-1','--format=%ct','--',
+        '.github/workflows/actualites.yml'], text=True, timeout=30).strip()
+    return stamp.isdigit() and 0 <= now - int(stamp) < 7 * 3600
+
+
 if __name__ == '__main__':
     expected = Path(sys.argv[1]).read_bytes() if len(sys.argv) > 1 else None
     try:
         recent = verify(expected=expected, attempts=8 if expected else 3,
                         delay=50 if expected else 20)
     except (OSError, HTTPException, ValueError) as err:
+        if first_wait(err, expected, time.time()):
+            print('::notice::Première collecte attendue, délai maximal de sept heures après intégration')
+            sys.exit(0)
         print(f'::error title=Flux public indisponible::{err}')
         sys.exit(1)
     print(f'Flux accessible · {len(recent)}/{len(sources)} sources récentes')
