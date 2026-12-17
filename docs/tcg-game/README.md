@@ -12,6 +12,7 @@ bash tests/tcg-game/migration-test.sh            # PostgreSQL local jetable
 node tests/tcg-game/ui-journey.mjs [dossier-captures]   # Playwright, PC/mobile × clair/sombre
 node tests/tcg-game/pocket-journey.mjs [dossier-captures]   # parcours TCG Pocket
 node tests/tcg-game/cloud-journey.mjs [dossier-captures]    # sauvegarde en ligne (faux service, aucune connexion)
+node tests/tcg-game/card-zoom.mjs [dossier-captures]        # fiche agrandie, 3 cartes par rangée sur téléphone
 ```
 
 Le jeu **n'est pas déployé** : la commande de build de `wrangler.jsonc` ne copie pas `tcg-game/`. Une exposition, même privée derrière Cloudflare Access, demandera une modification partagée de `wrangler.jsonc` et la validation explicite de l'utilisateur.
@@ -25,6 +26,10 @@ Demande de l’utilisateur : un bouton pour revenir à l’application, les imag
 - **Sauvegarde en ligne** (`tcg-game/cloud.mjs`) : table `public.tcg_game_saves` (`supabase/tcg-game/0002_tcg_game_saves.sql`, une ligne par utilisateur et par jeu, RLS propriétaire, suppression refusée), à créer une fois dans l’éditeur SQL de Supabase. Synchronisation au démarrage, 3 s après chaque changement, au retour sur l’onglet, à la reconnexion et chaque minute. Fusion sans perte par union des ouvertures (`syncMerge`), révision pour ne jamais écraser une version plus récente ; réglages et progression propres à chaque appareil. Une collection déjà synchronisée avec un autre compte n’est pas envoyée sur un nouveau compte. Tant que la table n’existe pas, Paramètres l’indique et rien ne change.
 - **Réinitialisation** (Paramètres › Recommencer) : vide une collection (JCC ou Pocket, l’autre n’est pas touchée), garde les réglages, avec confirmation. Elle crée une nouvelle « génération » (`epoch`, `resetAt`) qui l’emporte sur les copies des autres appareils et du cloud : l’ancienne collection ne revient pas par fusion ; seules les ouvertures faites ailleurs après la réinitialisation sont gardées. L’ancienne sauvegarde reste sur l’appareil (`<clé>.avant-reinitialisation`) : « Annuler la réinitialisation » la rétablit, avec ce qui a été ouvert depuis.
 - **Serveur d’images** : l’adresse est gardée dans le compte (métadonnées `pokespheria_image_server`), jamais dans le dépôt. Un appareil connecté sans adresse prend celle du compte ; un appareil qui en a une la donne au compte s’il n’en a pas ; « Enregistrer » dans Paramètres met le compte à jour. Le réglage reste commun avec le reste de PokéSpheria sur chaque appareil (`pokespheria.regionalServer.v1`).
+
+## Fiche de carte agrandie et collection sur téléphone (17/12/2026)
+
+À la demande de l’utilisateur : dans la fiche d’une carte, toucher la carte (ou le bouton ⤢) l’affiche en grand, entière à l’écran ; un toucher ou Échap revient à la fiche. Sur téléphone, la carte de la fiche est réduite (220 px, centrée) pour laisser voir les informations, et la collection affiche 3 cartes par rangée (2 auparavant), aussi dans le résumé d’ouverture.
 
 ## TCG Pocket
 
