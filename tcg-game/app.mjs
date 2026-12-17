@@ -1,7 +1,8 @@
 // Interface du jeu de collection virtuelle. Module autonome : ne charge ni ne modifie les modules TCG existants.
 // Les données (catalogue, définitions de boosters, images) sont chargées à la demande, jamais en bloc au démarrage.
 import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
-import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
+import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
+import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
 import { wilson } from './engine/stats.mjs';
 import { packEl, officialPackArts, privateImage, privatePocketCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
@@ -97,10 +98,72 @@ function getSave(g) {
   if (!saves[g]) { saves[g] = loadSave(g); if (grantDailyPacks(saves[g], today())) persist(); }
   return saves[g];
 }
-function persist() {
+function persist({ sync = true } = {}) {
   try { for (const [g, s] of Object.entries(saves)) localStorage.setItem(GAMES[g].key, JSON.stringify(s)); }
   catch (e) { toast('Sauvegarde locale impossible : exportez votre collection.'); console.error(e); }
+  if (sync) scheduleSync();
 }
+
+// --- Sauvegarde en ligne (compte PokéSpheria, voir cloud.mjs) : au démarrage, après chaque changement, au retour sur
+// l'onglet, à la reconnexion et chaque minute. Sans compte connecté, rien n'est chargé et le jeu reste local.
+const cloud = { status: hasSession() ? 'waiting' : 'signed-out', email: '', at: null, message: '' };
+let syncTimer = null, syncing = null, syncAgain = false;
+function scheduleSync(delay = 3000) {
+  clearTimeout(syncTimer);
+  if (hasSession()) syncTimer = setTimeout(() => syncNow(), delay);
+}
+async function syncNow() {
+  if (syncing) { syncAgain = true; return syncing; }
+  clearTimeout(syncTimer);
+  syncing = (async () => {
+    let changed = false;
+    try {
+      for (const g of Object.keys(GAMES)) {
+        getSave(g);
+        const res = await syncGame(g, () => saves[g]);
+        cloud.status = res.status; cloud.email = res.email || '';
+        if (res.status !== 'ok') break;
+        if (syncSignature(res.save) !== syncSignature(saves[g])) changed = true;
+        saves[g] = res.save; if (G.id === g) save = res.save;
+      }
+      if (cloud.status === 'ok') { cloud.at = new Date(); cloud.message = ''; persist({ sync: false }); }
+    } catch (e) { cloud.status = 'error'; cloud.message = e.message || String(e); console.error(e); }
+    showCloud();
+    // Nouvelles cartes venues d'un autre appareil : la page est redessinée, sauf pendant une ouverture.
+    if (changed && !/\/(reveal|summary)$/.test(location.hash) && !document.querySelector('.op-ov')) render();
+  })().finally(() => { syncing = null; if (syncAgain) { syncAgain = false; scheduleSync(500); } });
+  return syncing;
+}
+const CLOUD_TEXT = {
+  'signed-out': 'Non connecté : la collection est gardée sur cet appareil. Connectez-vous à votre compte dans PokéSpheria (Paramètres › Sauvegarde en ligne) pour la retrouver sur tous vos appareils.',
+  waiting: 'Connexion au compte…',
+  'not-ready': 'Compte connecté, mais la sauvegarde en ligne du jeu n’est pas encore activée sur le serveur.',
+  'other-account': 'Cette collection a été synchronisée avec un autre compte : elle n’est pas envoyée sur celui-ci.',
+  error: 'Synchronisation impossible pour le moment (réseau ?) : nouvel essai automatique.'
+};
+function cloudLine() {
+  if (cloud.status === 'ok') return `Sauvegardée en ligne sur le compte ${cloud.email}${cloud.at ? ` · ${cloud.at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}.`;
+  return CLOUD_TEXT[cloud.status] || '';
+}
+function showCloud() { for (const el of document.querySelectorAll('.cloud-status')) { el.textContent = cloudLine(); el.dataset.state = cloud.status; } }
+// Serveur d'images : gardé dans le compte. Un appareil sans adresse prend celle du compte ; un appareil qui en a une
+// la donne au compte s'il n'en a pas. L'adresse n'est jamais écrite dans le dépôt.
+async function adoptAccountImageServer() {
+  try {
+    const user = await currentUser();
+    if (!user) return;
+    const mine = privateServer(), theirs = accountImageServer(user);
+    if (!mine && theirs && setPrivateServer(theirs)) {
+      applyRealCardBack(undefined, G.id);
+      if (isPocket()) { usePrivatePocketImages(); checkPocketVisuals(undefined, { force: true }); }
+      render();
+    } else if (mine && !theirs) await rememberImageServer(mine);
+  } catch (e) { console.error(e); }
+}
+if (hasSession()) { adoptAccountImageServer(); setTimeout(() => syncNow(), 800); }
+addEventListener('online', () => scheduleSync(500));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleSync(500); });
+setInterval(() => { if (!document.hidden && navigator.onLine) scheduleSync(0); }, 60000);
 let save = getSave('jcc');
 // Préférences communes aux deux jeux (thème, animations) : gardées dans la sauvegarde du JCC, lue aussi par index.html.
 const prefs = () => getSave('jcc').settings;
@@ -631,13 +694,42 @@ function serverPanel(pocket = false) {
     let base;
     try { base = setPrivateServer(input.value); } catch { toast('Impossible d’enregistrer le serveur sur cet appareil.'); return; }
     if (base === null) { toast('Adresse invalide : https://… .ts.net, sans chemin.'); return; }
-    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show(); if (pocket) { usePrivatePocketImages(); checkPocketVisuals(undefined, { force: true }); } applyRealCardBack(undefined, pocket ? 'pocket' : 'jcc');
+    input.value = base; toast(base ? 'Serveur d’images enregistré.' : 'Serveur d’images retiré.'); show();
+    rememberImageServer(base).catch(e => console.error(e)); // gardé dans le compte : les autres appareils le reprennent if (pocket) { usePrivatePocketImages(); checkPocketVisuals(undefined, { force: true }); } applyRealCardBack(undefined, pocket ? 'pocket' : 'jcc');
   };
   show();
   return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, text.title),
     h('p', { class: 'note' }, text.note),
     h('div', { class: 'row srv-row' }, input, h('button', { class: 'cta alt', onclick: save }, 'Enregistrer'), h('button', { class: 'cta alt', onclick: show }, 'Tester')),
     status);
+}
+// Réinitialisation d'une collection : l'ancienne sauvegarde reste sur cet appareil pour pouvoir annuler.
+const backupKey = g => `${GAMES[g].key}.avant-reinitialisation`;
+function readBackup(g) { try { const b = JSON.parse(localStorage.getItem(backupKey(g)) || 'null'); return b?.schema && saveGame(b) === g ? b : null; } catch { return null; } }
+function resetPanel(game) {
+  const label = game === 'pocket' ? 'Pocket' : 'du JCC physique';
+  const backup = readBackup(game);
+  const reset = () => {
+    const online = cloud.status === 'ok' ? ', sur cet appareil et dans la sauvegarde en ligne (tous vos appareils)' : '';
+    if (!confirm(`Réinitialiser la collection ${label} ?\n\nCartes, ouvertures, statistiques, succès et classeurs de cette collection seront effacés${online}. Les réglages sont gardés.\n\nVous pourrez annuler depuis cet appareil.`)) return;
+    try { localStorage.setItem(backupKey(game), JSON.stringify(saves[game])); }
+    catch { if (!confirm('Impossible de garder une copie pour annuler (mémoire de l’appareil pleine). Réinitialiser quand même ? Exportez d’abord la collection si vous voulez la garder.')) return; }
+    saves[game] = resetSave(saves[game]); grantDailyPacks(saves[game], today());
+    if (G.id === game) save = saves[game];
+    persist(); scheduleSync(0); toast('Collection réinitialisée.'); render();
+  };
+  const undo = () => {
+    const b = readBackup(game); if (!b) return;
+    saves[game] = reviveSave(b, saves[game]);
+    if (G.id === game) save = saves[game];
+    persist(); scheduleSync(0);
+    try { localStorage.removeItem(backupKey(game)); } catch {}
+    toast('Réinitialisation annulée : la collection est revenue.'); render();
+  };
+  return h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Recommencer'),
+    h('p', { class: 'note' }, `Repartir d’une collection ${label} vide. L’autre collection n’est pas touchée.`),
+    h('div', { class: 'row' }, h('button', { class: 'icon-btn danger', onclick: reset }, 'Réinitialiser la collection…'),
+      backup ? h('button', { class: 'icon-btn', onclick: undo }, `Annuler la réinitialisation (${backup.stats?.packs || 0} ${plural(backup.stats?.packs || 0, 'booster', 'boosters')})`) : null));
 }
 route(/^#\/settings$/, async () => {
   // Mode de jeu : propre à chaque collection ; thème et animations : communs aux deux jeux.
@@ -657,8 +749,11 @@ route(/^#\/settings$/, async () => {
       h('p', {}, h('label', {}, h('input', { type: 'checkbox', checked: prefs().skipAnimations, onchange: e => set('skipAnimations', e.target.checked) }), ' Passer les animations d’ouverture')),
       isPocket() ? h('p', { class: 'note' }, 'Thème et animations sont communs aux collections JCC et Pocket.') : null),
     serverPanel(isPocket()),
-    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, isPocket() ? 'Sauvegarde de la collection Pocket' : 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde locale automatique après chaque ouverture. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} ${plural(integrity.problems.length, 'écart', 'écarts')}`}. ${isPocket() ? 'Fichier distinct de celui du JCC physique : chaque collection refuse le fichier de l’autre.' : 'Synchronisation PC/mobile : préparée (Supabase), activée après validation.'}`),
-      h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle${isPocket() ? '-pocket' : ''}-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput)),
+    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, isPocket() ? 'Sauvegarde de la collection Pocket' : 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde automatique après chaque ouverture, sur cet appareil et en ligne avec votre compte PokéSpheria. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} ${plural(integrity.problems.length, 'écart', 'écarts')}`}. ${isPocket() ? 'Fichier distinct de celui du JCC physique : chaque collection refuse le fichier de l’autre.' : 'Collections JCC et Pocket sauvegardées séparément.'}`),
+      h('p', { class: 'cloud-status', 'aria-live': 'polite', 'data-state': cloud.status }, cloudLine()),
+      h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle${isPocket() ? '-pocket' : ''}-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput,
+        hasSession() ? h('button', { class: 'icon-btn', onclick: () => { cloud.status = 'waiting'; showCloud(); syncNow(); } }, 'Synchroniser') : h('a', { class: 'icon-btn', href: '../' }, 'Se connecter dans PokéSpheria'))),
+    resetPanel(game),
     h('p', { class: 'note' }, isPocket()
       ? `Moteur ${ENGINE_VERSION}. Sources : Vociferix/ptcgp-data (MIT, révision eb6ce58 : taux affichés dans le jeu, retranscrits par la communauté, non officiels), TCGdex (MIT) pour les noms français et les images (copie privée sur votre serveur d’images quand il est réglé). Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`
       : `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];
