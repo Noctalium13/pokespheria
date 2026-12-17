@@ -149,7 +149,10 @@ try {
       await page.waitForFunction(s => document.querySelector('.cards .card img:not([hidden])')?.getAttribute('src') === `${s}/images/tcg/pocket/B3/1.webp`, SRV, { timeout: 15000 });
       await page.goto(`${base}#/pocket/set/B3`); await page.waitForSelector('.pk-slot > .pk');
       assert.match(await page.locator('.pk-slot > .pk').innerHTML(), /\/images\/tcg\/pocket\/B3\/194\.webp/, 'illustration privée du booster B3');
-      assert.ok(asked.every(p => /^\/images\/tcg\/(tcgdex\/fr\/tcgp|pocket\/B3)\//.test(p)), `chemins demandés ${asked.slice(-3)}`);
+      // Logos B1 et B2 : copie privée du serveur d'images.
+      await page.goto(`${base}#/pocket/era/pocket-B`); await page.waitForSelector('a.shelf-item[href="#/pocket/set/B1"] .pk');
+      assert.equal(await page.getAttribute('a.shelf-item[href="#/pocket/set/B1"] .pk-logo', 'src'), `${SRV}/images/tcg/tcgdex/en/tcgp/B1/logo.webp`, 'logo privé B1');
+      assert.ok(asked.every(p => /^\/images\/tcg\/(tcgdex\/(fr|en)\/tcgp|pocket\/B[1-4])/.test(p)), `chemins demandés ${asked.slice(-3)}`);
       await page.goto(`${base}#/pocket/settings`); await page.waitForSelector('text=Images des cartes');
       await page.waitForSelector('.srv-status.ok');
       // JCC : panneau du serveur inchangé.
