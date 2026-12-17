@@ -9,7 +9,11 @@ serveur d'images privé (Tailscale) de l'utilisateur, comme les images de cartes
   originals|optimized/tcg/backs/jcc.*            dos des cartes du JCC (révélation), servi à /images/tcg/backs/jcc.webp
   manifest.json                                   provenance, SHA-1 d'origine, SHA-256 des originaux et des dérivés
 Les images restent la propriété de leurs ayants droit ; usage personnel privé uniquement.
-Usage : python3 scripts/tcg-game/fetch-private-visuals.py <destination> [--delay 1.0]
+TCG Pocket (--pocket, data/tcg-game/pocket/pokepedia-visuals.json) :
+  originals|optimized/tcg/pocket-boosters/<extension>/<booster>.*   visuel français du booster (600 px)
+  originals|optimized/tcg/pocket-logos/<extension>.*                logo français de l'extension (480 px)
+  originals|optimized/tcg/backs/pocket.*                            dos des cartes Pocket (480 px)
+Usage : python3 scripts/tcg-game/fetch-private-visuals.py <destination> [--delay 1.0] [--pocket]
 Reprise possible : un fichier déjà présent et conforme n'est pas retéléchargé.
 """
 import hashlib, io, json, pathlib, sys, time, urllib.parse, urllib.request
@@ -62,19 +66,28 @@ def main():
     if ROOT in dest.parents or dest == ROOT:
         sys.exit("La destination doit être hors du dépôt (aucune image tierce dans Git).")
     delay = float(sys.argv[sys.argv.index("--delay") + 1]) if "--delay" in sys.argv else 1.0
-    src = json.loads((ROOT / "data/tcg-game/boosters/pokepedia-visuals.json").read_text(encoding="utf-8"))
+    pocket = "--pocket" in sys.argv
+    src = json.loads((ROOT / ("data/tcg-game/pocket/pokepedia-visuals.json" if pocket else "data/tcg-game/boosters/pokepedia-visuals.json")).read_text(encoding="utf-8"))
     jobs = []
-    for set_id, s in sorted(src["sets"].items()):
+    if pocket:
+        for set_id, s in sorted(src["sets"].items()):
+            for pack_id, p in sorted(s["packs"].items()):
+                jobs.append((f"pocket-boosters/{set_id}/{pack_id}", p, 600, {"set": set_id, "pack": pack_id, "label": p["label"]}))
+            if s.get("logo"):
+                jobs.append((f"pocket-logos/{set_id}", s["logo"], 480, {"set": set_id, "kind": "logo"}))
+        if src.get("cardBack"):
+            jobs.append(("backs/pocket", src["cardBack"], 480, {"kind": "card-back"}))
+    for set_id, s in sorted(src["sets"].items()) if not pocket else []:
         for n, p in enumerate(s["packs"], 1):
             jobs.append((f"boosters/{set_id}/{n}", p, 600, {"set": set_id, "n": n, "label": p["label"]}))
         if s.get("logo"):
             jobs.append((f"logos/{set_id}", s["logo"], 480, {"set": set_id, "kind": "logo"}))
-    for era, e in sorted(src["eras"].items()):
+    for era, e in sorted(src["eras"].items()) if not pocket else []:
         for n, p in enumerate(e["logos"], 1):
             jobs.append((f"logos/era-{era}-{n}", p, 480, {"era": era, "n": n, "kind": "logo"}))
-    if src.get("cardBack"):
+    if src.get("cardBack") and not pocket:
         jobs.append(("backs/jcc", src["cardBack"], 480, {"kind": "card-back"}))
-    manifest_path = dest / "manifest.json"
+    manifest_path = dest / ("manifest-pocket.json" if pocket else "manifest.json")
     done = {}
     if manifest_path.exists():
         done = {e["path"]: e for e in json.loads(manifest_path.read_text(encoding="utf-8"))["files"]}
