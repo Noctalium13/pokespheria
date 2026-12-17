@@ -1,0 +1,26 @@
+name: Sources PokéSpheria
+on:
+  push:
+    branches: [actualites-automatiques]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,re,concurrent.futures
+          def read(url):
+            try:
+              with urllib.request.urlopen(url,timeout=18) as res:
+                s=res.read(3500000).decode('utf8','replace')
+                links=re.findall(r'<a\b[^>]*href="[^"]+"[^>]*>.*?</a>',s,re.S|re.I)
+                print(url,res.url.split('?')[0],len(s),len(links),[t[:135] for t in re.findall(r'<link[^>]*(?:rss|atom)[^>]*>',s)][:3],flush=True)
+                for t in [a for a in links if re.search('202[56]|news/.+|article/|cadeau|myst.re|202[56]',a,re.I)][:2]:
+                  print(url,'link',re.sub(r'\s+',' ',t)[:650],flush=True)
+                print(url,'dates',re.findall(r'.{0,70}2026-\d\d-\d\d.{0,80}',s)[:2],flush=True)
+            except Exception as e: print(url,str(e)[:110])
+          with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(read,["https://pokemongo.com/fr/news","https://pokemongo.com/fr/events","https://legends.pokemon.com/fr-fr/news","https://press.pokemon.com/fr","https://www.pokemon.com/fr/actus-pokemon","https://www.pokecardex.com/news","https://www.pokebip.com/flux-rss","https://www.pokemon-zone.com/fr/news/","https://www.pokemon.com/fr/jcc-pokemon","https://www.pokemonunite.com/fr-fr/news/","https://www.pokepedia.fr/Liste_des_distributions_de_Pok%C3%A9mon_en_2026","https://www.pokemon.co.jp/info/"]))
+          PY
