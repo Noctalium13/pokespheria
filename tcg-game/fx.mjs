@@ -100,6 +100,7 @@ export function setPrivateServer(value) {
   if (String(value || '').trim() && !base) return null;
   if (base) localStorage.setItem(PRIVATE_KEY, base); else localStorage.removeItem(PRIVATE_KEY);
   officialCache.clear();
+  pocketCheck = null; pocketOk = false;
   return base;
 }
 /** Adresse d'une image copiée sur le serveur privé (chemin relatif à /images/tcg/, sans extension), ou null. */
@@ -126,6 +127,39 @@ export function officialPackArts(setId, packs = []) {
     return ok ? list : [];
   })());
   return officialCache.get(setId);
+}
+/**
+ * Copie privée d'une image de carte TCG Pocket publiée par TCGdex : même chemin que sur assets.tcgdex.net,
+ * sous /images/tcg/tcgdex/ du serveur d'images, fichier high.webp (seule taille copiée). Null pour toute autre adresse.
+ */
+const TCGP_PATH = /^\/(fr|en)\/tcgp\/([A-Za-z0-9-]{1,8})\/([0-9]{1,4})\/?$/;
+export function privatePocketCard(url, base = privateServer()) {
+  if (!base || !url) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || u.hostname !== 'assets.tcgdex.net' || u.search || u.hash) return null;
+    const m = TCGP_PATH.exec(u.pathname);
+    return m ? `${base}/images/tcg/tcgdex/${m[1]}/tcgp/${m[2]}/${m[3]}/high.webp` : null;
+  } catch { return null; }
+}
+let pocketCheck = null, pocketOk = false;
+/** Vrai quand le dernier test a montré que le serveur privé sert les images Pocket (lecture immédiate, sans test). */
+export const pocketImagesReady = () => pocketOk;
+/**
+ * Teste une fois que le serveur privé sert les images Pocket (A1 n° 001). Un échec n'est pas retenu :
+ * nouvel essai 30 s plus tard. Sans serveur réglé : false, sans requête.
+ */
+export function checkPocketImages(base = privateServer(), { force = false } = {}) {
+  if (force) pocketCheck = null;
+  const url = privatePocketCard('https://assets.tcgdex.net/fr/tcgp/A1/001', base);
+  if (!url) return Promise.resolve(false);
+  if (!pocketCheck) {
+    const run = pocketCheck = probe(url).then(ok => {
+      if (pocketCheck === run) { pocketOk = ok; if (!ok) setTimeout(() => { if (pocketCheck === run) pocketCheck = null; }, 30000); }
+      return ok;
+    });
+  }
+  return pocketCheck;
 }
 /**
  * Vrai dos des cartes (copie privée sur le serveur d'images, `backs/jcc`). Sans serveur ou s'il ne répond pas,
