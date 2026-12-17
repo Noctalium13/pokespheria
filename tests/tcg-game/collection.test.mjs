@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { emptySave, applyOpening, verifyIntegrity, mergeSaves, exportSave, importSave, rebuildFromHistory, grantDailyPacks, STORAGE_KEY } from '../../tcg-game/engine/collection-store.mjs';
+import { emptySave, applyOpening, verifyIntegrity, mergeSaves, exportSave, importSave, rebuildFromHistory, grantDailyPacks, STORAGE_KEY, POCKET_STORAGE_KEY, saveGame } from '../../tcg-game/engine/collection-store.mjs';
 import { openPack, createRng } from '../../tcg-game/engine/booster-engine.mjs';
 
 const def = JSON.parse(readFileSync(new URL('../../data/tcg-game/boosters/sets/sv01.json', import.meta.url)));
@@ -68,7 +68,13 @@ test('progression : boosters gratuits une fois par jour, plafonnés', () => {
   assert.equal(s.progression.tokens, 18);
 });
 
-test('clé de stockage propre au jeu (aucune collision avec les modules existants)', () => {
+test('clés de stockage propres au jeu (aucune collision avec les modules existants)', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8') + readFileSync(new URL('../../tcg-browser.js', import.meta.url), 'utf8');
-  assert.ok(!html.includes(STORAGE_KEY));
+  // L'accueil de PokéSpheria peut lire la collection virtuelle (tableau de bord, PR 60) ; aucun autre module ne l'écrit ni ne l'efface.
+  for (const key of [STORAGE_KEY, POCKET_STORAGE_KEY]) {
+    const writes = [...html.matchAll(/(?:setItem|removeItem)\(\s*(['"`])([^'"`]+)\1/g)].map(m => m[2]);
+    assert.ok(!writes.includes(key), `${key} écrite hors du jeu`);
+  }
+  assert.ok(!html.includes(POCKET_STORAGE_KEY));
+  assert.notEqual(STORAGE_KEY, POCKET_STORAGE_KEY);
 });
