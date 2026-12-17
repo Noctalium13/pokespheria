@@ -5,9 +5,14 @@
 
 export const STORE_SCHEMA = 'pokespheria.tcg-game.save/1';
 export const STORAGE_KEY = 'pokespheria.tcgGame.v1'; // ne partage aucune clé avec living_dex_* ni les modules TCG existants
+// Collection virtuelle TCG Pocket : sauvegarde distincte (autre clé, champ game), jamais mélangée à celle du JCC physique.
+export const POCKET_STORAGE_KEY = 'pokespheria.tcgGame.pocket.v1';
+export const GAMES = ['jcc', 'pocket'];
+/** Jeu d'une sauvegarde : les sauvegardes antérieures au champ `game` sont celles du JCC physique. */
+export const saveGame = save => save?.game || 'jcc';
 
-export function emptySave() {
-  return { schema: STORE_SCHEMA, collection: {}, openings: [], appliedOps: {}, pending: [], favorites: {}, binders: [], achievements: {}, settings: { mode: 'authentic', skipAnimations: false, theme: 'auto', dailyFreePacks: 6 }, stats: { packs: 0, cards: 0, byMode: {} }, progression: { tokens: 6, lastGrant: null }, updatedAt: null };
+export function emptySave(game = 'jcc') {
+  return { schema: STORE_SCHEMA, ...(game !== 'jcc' ? { game } : {}), collection: {}, openings: [], appliedOps: {}, pending: [], favorites: {}, binders: [], achievements: {}, settings: { mode: 'authentic', skipAnimations: false, theme: 'auto', dailyFreePacks: 6 }, stats: { packs: 0, cards: 0, byMode: {} }, progression: { tokens: 6, lastGrant: null }, updatedAt: null };
 }
 
 /** Prépare une ouverture : l'identifiant est créé AVANT le tirage et conservé si l'application s'interrompt. */
@@ -28,7 +33,7 @@ export function applyOpening(save, opening) {
     if (entry.qty === 0) newCards.push(c.key); else duplicates.push(c.key);
     entry.qty += 1;
   }
-  save.openings.push({ opId: opening.opId, setId: opening.setId, edition: opening.edition, mode: opening.mode, basis: opening.basis, seed: opening.seed, engine: opening.engine, dataVersion: opening.dataVersion, openedAt: opening.openedAt, cards: opening.cards.map(c => [c.key, c.slot, c.outcome]) });
+  save.openings.push({ opId: opening.opId, setId: opening.setId, edition: opening.edition, ...(opening.packVariant ? { packVariant: opening.packVariant } : {}), mode: opening.mode, basis: opening.basis, seed: opening.seed, engine: opening.engine, dataVersion: opening.dataVersion, openedAt: opening.openedAt, cards: opening.cards.map(c => [c.key, c.slot, c.outcome]) });
   save.appliedOps[opening.opId] = opening.openedAt;
   save.pending.push(opening.opId); // file d'attente de synchronisation
   save.stats.packs += 1; save.stats.cards += opening.cards.length;
@@ -39,7 +44,7 @@ export function applyOpening(save, opening) {
 
 /** Reconstruit la collection à partir de l'historique (contrôle d'intégrité et restauration). */
 export function rebuildFromHistory(save) {
-  const fresh = emptySave();
+  const fresh = emptySave(saveGame(save));
   fresh.settings = save.settings; fresh.favorites = save.favorites; fresh.binders = save.binders; fresh.achievements = save.achievements; fresh.progression = save.progression;
   for (const o of [...save.openings].sort((a, b) => a.openedAt.localeCompare(b.openedAt) || a.opId.localeCompare(b.opId))) {
     applyOpening(fresh, { ...o, cards: o.cards.map(([key, slot, outcome]) => ({ key, slot, outcome })) });
@@ -80,12 +85,15 @@ export async function exportSave(save) {
   return JSON.stringify({ format: 'pokespheria-tcg-game-export', version: 1, sha256: await digest(payload), payload });
 }
 
-export async function importSave(text) {
+const GAME_LABEL = { jcc: 'du JCC physique', pocket: 'de TCG Pocket' };
+/** Restaure une sauvegarde exportée ; `game` refuse la sauvegarde de l'autre collection (JCC physique ou Pocket). */
+export async function importSave(text, { game = 'jcc' } = {}) {
   const doc = JSON.parse(text);
   if (doc.format !== 'pokespheria-tcg-game-export') throw new Error('Format inconnu');
   if (await digest(doc.payload) !== doc.sha256) throw new Error('Empreinte invalide : fichier altéré');
   const save = JSON.parse(doc.payload);
   if (save.schema !== STORE_SCHEMA) throw new Error(`Schéma non pris en charge : ${save.schema}`);
+  if (saveGame(save) !== game) throw new Error(`Ce fichier est la collection ${GAME_LABEL[saveGame(save)] || saveGame(save)}, pas celle ${GAME_LABEL[game] || game}`);
   const check = verifyIntegrity(save);
   if (!check.ok) throw new Error(`Incohérence collection/historique sur ${check.problems.length} carte(s)`);
   return save;

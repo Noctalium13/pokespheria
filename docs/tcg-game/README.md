@@ -10,9 +10,14 @@ node --test tests/tcg-game/*.test.mjs
 node scripts/tcg-game/validate-engine.mjs --packs 20000
 bash tests/tcg-game/migration-test.sh            # PostgreSQL local jetable
 node tests/tcg-game/ui-journey.mjs [dossier-captures]   # Playwright, PC/mobile × clair/sombre
+node tests/tcg-game/pocket-journey.mjs [dossier-captures]   # parcours TCG Pocket
 ```
 
 Le jeu **n'est pas déployé** : la commande de build de `wrangler.jsonc` ne copie pas `tcg-game/`. Une exposition, même privée derrière Cloudflare Access, demandera une modification partagée de `wrangler.jsonc` et la validation explicite de l'utilisateur.
+
+## TCG Pocket
+
+Collection virtuelle Pocket indépendante, aux adresses `#/pocket/…` (bascule JCC / Pocket dans le bandeau), avec sa propre sauvegarde : voir [pocket.md](pocket.md). TCG Live n’est pas proposé (décision de l’utilisateur du 17/12/2026 : mêmes cartes que le JCC physique).
 
 ## Architecture (données / moteur / collection / interface séparés)
 
@@ -60,6 +65,7 @@ Un **taux individuel** n'est jamais « officiel » : les sources publiques donne
 | Recherche de composition (`data/tcg-game/research/`) | Profils d'ère | Synthèse de sources citées ; plusieurs pages bloquées par le réseau de la session, faits marqués `[search-snippet only]` à vérifier |
 | Boosters reconstitués | Création PokéSpheria (CSS) | Film, soudures et texture originaux ; logo de l’extension et illustration d’une carte de l’extension affichés comme ailleurs dans le jeu |
 | Visuels officiels des boosters et logos manquants (Poképédia, vérifié le 2026-12-16) | Copie privée uniquement, sur demande de l’utilisateur (16/12/2026), selon la politique d’usage personnel privé du 02/12/2026 | Images © Pokémon / Nintendo / Creatures / GAME FREAK ; les pages de fichier Poképédia n’indiquent aucune licence (la licence CC BY-NC-SA du wiki ne couvre pas ces images) ; robots.txt n’interdit ni l’API ni /images/. Aucune image dans Git, en artefact CI ou en cache partagé ; le jeu ne les charge jamais depuis Poképédia. Extraction : 531 fichiers d’une catégorie, téléchargés une fois, une requête par seconde environ |
+| Vociferix/ptcgp-data (révision eb6ce58) | TCG Pocket : cartes, raretés, taux par booster (taux affichés dans le jeu, retranscrits par la communauté) | MIT |
 | Illustrations et logos (assets.tcgdex.net) | Affichage uniquement, non copiés | Même mécanisme que le module Cartes existant ; droits des illustrations non établis pour une diffusion publique (cf. docs/image-sources.md) |
 
 Pokémon et les noms associés sont des marques de leurs détenteurs. Le caractère privé et gratuit du projet n'est pas considéré comme une autorisation.

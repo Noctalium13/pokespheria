@@ -6,10 +6,11 @@
 import { join } from 'node:path';
 import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { readJson, writeJsonIfChanged, parseArgs, log } from './lib/util.mjs';
-import { expectedRates, ENGINE_VERSION } from '../../tcg-game/engine/booster-engine.mjs';
+import { expectedRates } from '../../tcg-game/engine/booster-engine.mjs';
 
 const args = parseArgs(process.argv.slice(2), { asOf: '2026-12-15' });
-const MODEL = `uniform-within-outcome/${ENGINE_VERSION}`;
+// Version du modèle de taux du JCC physique : inchangé par le moteur 1.1 (variantes de booster, utilisées par Pocket seulement).
+const MODEL = 'uniform-within-outcome/1.0.0';
 const series = readJson('data/tcg-game/catalog/series.json');
 const manifest = readJson('data/tcg-game/catalog/manifest.json');
 const boosters = readJson('data/tcg-game/boosters/index.json');

@@ -32,6 +32,8 @@ const ERA = {
   wotc: ['#1f4fbf', '#f4c430', 'Wizards'], lc: ['#23307f', '#d9b44a', 'Legendary'], ecard: ['#0f6b5c', '#8fe3c4', 'e-Card'],
   ex: ['#8e1b2d', '#f5a524', 'EX'], dp: ['#262c6e', '#8fb4ff', 'Diamant & Perle'], bwxy: ['#1b2433', '#9fb6d8', 'Noir & Blanc · XY'],
   sm: ['#d4561a', '#ffd27a', 'Soleil & Lune'], swsh: ['#4d23ad', '#e23a8c', 'Épée & Bouclier'], sv: ['#5a1fae', '#f0592a', 'Écarlate & Violet'],
+  // TCG Pocket : boosters numériques reconstitués, une teinte par série.
+  'pocket-A': ['#1767c9', '#7fd6ff', 'Pocket A'], 'pocket-B': ['#b0124f', '#ff9cc6', 'Pocket B'], 'pocket-C': ['#0b7a6c', '#8ff0d8', 'Pocket C'], 'pocket-P': ['#7a4a12', '#ffd27a', 'Pocket promo'],
 };
 const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const eraLabel = profile => ERA[profile]?.[2] || '';
@@ -177,7 +179,7 @@ export function packEl(o) {
       o.art ? h('div', { class: `pk-art ${o.artFull ? 'full' : 'win'}`, style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' }),
       h('div', { class: 'pk-vignette' }),
       h('div', { class: 'pk-head' }, o.logo ? h('img', { class: 'pk-logo', src: o.logo, alt: '', draggable: 'false', onerror: e => { e.target.replaceWith(h('b', { class: 'pk-name' }, o.title)); } }) : h('b', { class: 'pk-name' }, o.title)),
-      h('div', { class: 'pk-foot' }, h('span', {}, o.packSize ? `${o.packSize} cartes de jeu` : 'Booster'), h('small', {}, eraLabel(o.profile) || 'JCC')),
+      h('div', { class: 'pk-foot' }, h('span', {}, o.packSize ? `${o.packSize} ${o.packSize > 1 ? 'cartes' : 'carte'} de jeu` : 'Booster'), h('small', {}, eraLabel(o.profile) || 'JCC')),
       h('div', { class: 'pk-seal t' }), h('div', { class: 'pk-seal b' }),
     ],
     tex ? h('div', { class: 'pk-crinkle', style: `background-image:url(${tex})` }) : null,

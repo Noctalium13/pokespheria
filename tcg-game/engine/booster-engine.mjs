@@ -2,8 +2,9 @@
 // Entièrement piloté par les données (data/tcg-game/boosters/sets/<id>.json) : aucune probabilité codée ici.
 // Module ES sans dépendance, identique dans le navigateur et sous Node (tests statistiques).
 
-export const RELIABILITY = ['official', 'reconstructed', 'observed', 'statistical', 'market', 'hypothesis', 'unknown'];
-export const ENGINE_VERSION = '1.0.0';
+// « community » : taux affichés dans un jeu numérique (TCG Pocket), retranscrits par la communauté ; jamais présentés comme officiels.
+export const RELIABILITY = ['official', 'reconstructed', 'community', 'observed', 'statistical', 'market', 'hypothesis', 'unknown'];
+export const ENGINE_VERSION = '1.1.0'; // 1.1 : variantes de booster (Pocket) ; tirages physiques identiques à 1.0
 
 // --- Générateur pseudo-aléatoire --------------------------------------------------------------
 // sfc32 initialisé par xmur3 : rapide, période ~2^128, reproductible à partir d'une graine texte.
@@ -51,8 +52,14 @@ export function slotWeights(slot, custom) {
 }
 
 /**
+ * Variantes d'un booster : la plupart des définitions n'en ont qu'une (ses emplacements) ; un booster TCG Pocket
+ * en a plusieurs (normal, +1, rare…), tirées d'abord selon leur poids, chacune avec ses propres emplacements.
+ */
+export const packVariants = spec => spec.variants || [{ id: null, weight: 1, slots: spec.slots }];
+
+/**
  * Ouvre un booster. Ne peut renvoyer qu'un couple carte|variante présent dans les lots de la définition.
- * @returns {{setId, edition, seed, cards: Array<{key, cardId, variant, slot, outcome, reliability}>, basis}}
+ * @returns {{setId, edition, packVariant, seed, cards: Array<{key, cardId, variant, slot, outcome, reliability}>, basis}}
  */
 export function openPack(def, { edition, rng, custom } = {}) {
   const ed = edition || Object.keys(def.editions)[0];
@@ -61,7 +68,10 @@ export function openPack(def, { edition, rng, custom } = {}) {
   rng ||= createRng();
   const cards = [];
   let basis = custom ? 'custom' : 'authentic';
-  for (const slot of spec.slots) {
+  // Sans variantes, aucun tirage supplémentaire : la suite aléatoire des boosters physiques reste inchangée.
+  const variants = packVariants(spec);
+  const chosen = variants.length > 1 ? pickWeighted(variants, variants.map(v => v.weight), rng) : variants[0];
+  for (const slot of chosen.slots) {
     const weights = slotWeights(slot, custom);
     const seen = new Set();
     for (let n = 0; n < slot.count; n++) {
@@ -79,13 +89,14 @@ export function openPack(def, { edition, rng, custom } = {}) {
       if (outcome.reliability === 'hypothesis' && basis === 'authentic') basis = 'hypothetical';
     }
   }
-  return { setId: def.setId, edition: ed, seed: rng.seed, engine: ENGINE_VERSION, cards, basis };
+  return { setId: def.setId, edition: ed, ...(chosen.id ? { packVariant: chosen.id } : {}), seed: rng.seed, engine: ENGINE_VERSION, cards, basis };
 }
 
 // --- Probabilités théoriques ------------------------------------------------------------------
 /** Catégorie d'un taux individuel déduit d'une issue (répartition uniforme dans l'issue). */
 export function cardRateCategory(outcomeReliability) {
   if (outcomeReliability === 'hypothesis' || outcomeReliability === 'unknown') return 'unknown';
+  if (outcomeReliability === 'community') return 'community'; // taux par carte donnés directement par la source
   return 'statistical';
 }
 
@@ -97,26 +108,40 @@ export function cardRateCategory(outcomeReliability) {
 export function expectedRates(def, { edition, custom } = {}) {
   const ed = edition || Object.keys(def.editions)[0];
   const out = new Map();
-  for (const slot of def.editions[ed].slots) {
-    const weights = slotWeights(slot, custom);
-    const total = weights.reduce((a, b) => a + b, 0);
-    slot.outcomes.forEach((o, i) => {
-      const w = weights[i] / total;
-      const n = o.pool.length;
-      for (const key of o.pool) {
-        let mean, pSlot;
-        if (slot.unique && slot.outcomes.length === 1 && n > slot.count) { mean = slot.count / n; pSlot = mean; }
-        else { const p = w / n; mean = slot.count * p; pSlot = 1 - (1 - p) ** slot.count; }
-        const e = out.get(key) || { mean: 0, pNone: 1, slots: {}, reliability: 'official', category: 'statistical' };
-        e.mean += mean; e.pNone *= (1 - pSlot);
-        e.slots[slot.id] = (e.slots[slot.id] || 0) + pSlot;
-        if (RELIABILITY.indexOf(o.reliability) > RELIABILITY.indexOf(e.reliability)) e.reliability = o.reliability;
-        e.category = cardRateCategory(e.reliability);
-        out.set(key, e);
-      }
-    });
+  // Plusieurs variantes : emplacements indépendants à variante fixée, puis mélange pondéré par la fréquence des variantes.
+  const variants = packVariants(def.editions[ed]);
+  const vTotal = variants.reduce((a, v) => a + v.weight, 0);
+  for (const variant of variants) {
+    const vw = variant.weight / vTotal;
+    const local = new Map();
+    for (const slot of variant.slots) {
+      const weights = slotWeights(slot, custom);
+      const total = weights.reduce((a, b) => a + b, 0);
+      slot.outcomes.forEach((o, i) => {
+        const w = weights[i] / total;
+        const n = o.pool.length;
+        for (const key of o.pool) {
+          let mean, pSlot;
+          if (slot.unique && slot.outcomes.length === 1 && n > slot.count) { mean = slot.count / n; pSlot = mean; }
+          else { const p = w / n; mean = slot.count * p; pSlot = 1 - (1 - p) ** slot.count; }
+          const e = local.get(key) || { mean: 0, pNone: 1, slots: {}, reliability: 'official' };
+          e.mean += mean; e.pNone *= (1 - pSlot);
+          e.slots[slot.id] = (e.slots[slot.id] || 0) + pSlot;
+          if (RELIABILITY.indexOf(o.reliability) > RELIABILITY.indexOf(e.reliability)) e.reliability = o.reliability;
+          local.set(key, e);
+        }
+      });
+    }
+    for (const [key, l] of local) {
+      const e = out.get(key) || { mean: 0, pAtLeastOne: 0, slots: {}, reliability: 'official', category: 'statistical' };
+      e.mean += vw * l.mean; e.pAtLeastOne += vw * (1 - l.pNone);
+      for (const [sid, p] of Object.entries(l.slots)) e.slots[sid] = (e.slots[sid] || 0) + vw * p;
+      if (RELIABILITY.indexOf(l.reliability) > RELIABILITY.indexOf(e.reliability)) e.reliability = l.reliability;
+      e.category = cardRateCategory(e.reliability);
+      out.set(key, e);
+    }
   }
-  for (const e of out.values()) { e.pAtLeastOne = 1 - e.pNone; e.packsForOne = e.pAtLeastOne > 0 ? 1 / e.pAtLeastOne : null; delete e.pNone; }
+  for (const e of out.values()) e.packsForOne = e.pAtLeastOne > 0 ? 1 / e.pAtLeastOne : null;
   return out;
 }
 
@@ -124,18 +149,26 @@ export function expectedRates(def, { edition, custom } = {}) {
 export function validateDefinition(def) {
   const problems = [];
   for (const [ed, spec] of Object.entries(def.editions)) {
-    let size = 0;
-    for (const slot of spec.slots) {
-      size += slot.count;
-      const sum = slot.outcomes.reduce((a, o) => a + o.weight, 0);
-      if (Math.abs(sum - 1) > 1e-4) problems.push(`${ed}/${slot.id} : somme des poids ${sum}`);
-      for (const o of slot.outcomes) {
-        if (!(o.weight >= 0)) problems.push(`${ed}/${slot.id}/${o.id} : poids invalide`);
-        if (!o.pool.length) problems.push(`${ed}/${slot.id}/${o.id} : lot vide`);
-        if (!RELIABILITY.includes(o.reliability)) problems.push(`${ed}/${slot.id}/${o.id} : fiabilité inconnue`);
-      }
+    const variants = packVariants(spec);
+    if (spec.variants) {
+      const vs = variants.reduce((a, v) => a + v.weight, 0);
+      if (Math.abs(vs - 1) > 1e-9) problems.push(`${ed} : somme des variantes ${vs}`);
     }
-    if (size > def.packSize) problems.push(`${ed} : ${size} cartes pour un booster de ${def.packSize}`);
+    for (const variant of variants) {
+      const at = variant.id ? `${ed}/${variant.id}` : ed;
+      let size = 0;
+      for (const slot of variant.slots) {
+        size += slot.count;
+        const sum = slot.outcomes.reduce((a, o) => a + o.weight, 0);
+        if (Math.abs(sum - 1) > 1e-4) problems.push(`${at}/${slot.id} : somme des poids ${sum}`);
+        for (const o of slot.outcomes) {
+          if (!(o.weight >= 0)) problems.push(`${at}/${slot.id}/${o.id} : poids invalide`);
+          if (!o.pool.length) problems.push(`${at}/${slot.id}/${o.id} : lot vide`);
+          if (!RELIABILITY.includes(o.reliability)) problems.push(`${at}/${slot.id}/${o.id} : fiabilité inconnue`);
+        }
+      }
+      if (size > def.packSize) problems.push(`${at} : ${size} cartes pour un booster de ${def.packSize}`);
+    }
   }
   return problems;
 }

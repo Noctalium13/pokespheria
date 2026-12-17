@@ -1,0 +1,128 @@
+// Parcours TCG Pocket du jeu de collection virtuelle dans Chromium : PC et mobile, thèmes clair et sombre.
+// Usage : node tests/tcg-game/pocket-journey.mjs [dossier-captures]
+// Vérifie : bascule JCC ↔ Pocket (bandeau, onglets, adresses #/pocket/…), séries et rayon de boosters, choix du booster
+// (Dracaufeu, Mewtwo, Pikachu), variantes affichées, ouverture au toucher avec scène, révélation, résumé, rangement animé,
+// ouverture de 10 boosters, statistiques Pocket, sauvegarde séparée (clé propre, JCC intact), export Pocket refusé par
+// la collection JCC, promo à 1 carte, absence d'erreur JS et de débordement horizontal.
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const shots = process.argv[2] || null;
+if (shots) mkdirSync(shots, { recursive: true });
+const port = 8000 + Math.floor(Math.random() * 900);
+const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: new URL('../..', import.meta.url).pathname, stdio: 'ignore' });
+await new Promise(r => setTimeout(r, 800));
+const base = `http://127.0.0.1:${port}/tcg-game/index.html`;
+const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
+const browser = await chromium.launch({ proxy, executablePath: process.env.CHROMIUM_PATH || undefined });
+const POCKET = 'pokespheria.tcgGame.pocket.v1', JCC = 'pokespheria.tcgGame.v1';
+const failures = [];
+const combos = [['pc', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]];
+try {
+  for (const [device, viewport] of combos) for (const theme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, colorScheme: theme, isMobile: device === 'mobile', hasTouch: device === 'mobile', acceptDownloads: true });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+    const press = async sel => { await page.waitForSelector(sel); await page.waitForFunction(() => !document.documentElement.classList.contains('vt-running')); await page.waitForTimeout(150); await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'instant' }); }); const b = await page.locator(sel).first().boundingBox(); if (device === 'mobile') await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+    const snap = async n => { if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/pocket-${device}-${theme}-${n}.png`, fullPage: false }); } };
+    const stored = key => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), key);
+    const tag = `${device}/${theme}`;
+    try {
+      // Accueil Pocket et bascule de jeu.
+      await page.goto(`${base}#/pocket`);
+      await page.waitForSelector('.hero');
+      assert.match(await page.textContent('.hero h2'), /TCG Pocket/, `${tag} accueil Pocket`);
+      assert.equal(await page.getAttribute('.game-switch a[aria-current=page]', 'data-game'), 'pocket', `${tag} bascule Pocket active`);
+      assert.match(await page.textContent('#title .sub'), /TCG Pocket/, `${tag} bandeau Pocket`);
+      assert.deepEqual(await page.$$eval('nav.tabs a', as => as.map(a => a.getAttribute('href'))), ['#/pocket', '#/pocket/eras', '#/pocket/collection', '#/pocket/binders', '#/pocket/stats', '#/pocket/achievements', '#/pocket/settings'], `${tag} onglets Pocket`);
+      assert.match(await page.textContent('main'), /pas des taux officiels/, `${tag} fiabilité annoncée`);
+      await snap('1-accueil');
+      // Séries puis rayon de boosters.
+      await page.click('nav.tabs a[href="#/pocket/eras"]');
+      await page.waitForSelector('a.tile[href="#/pocket/era/pocket-A"]');
+      assert.equal(await page.locator('a.tile-era').count(), 4, `${tag} séries A, B, C et promos`);
+      await snap('2-series');
+      await page.click('a.tile[href="#/pocket/era/pocket-A"]');
+      await page.waitForSelector('a.shelf-item[href="#/pocket/set/A1"] .pk');
+      await snap('3-rayon');
+      await press('a.shelf-item[href="#/pocket/set/A1"] .pk');
+      await page.waitForSelector('.pk-slot > .pk');
+      const boosters = await page.$$eval('.panel .seg', segs => segs[0] ? [...segs[0].querySelectorAll('button')].map(b => b.textContent) : []);
+      assert.deepEqual(boosters, ['Mewtwo', 'Dracaufeu', 'Pikachu'], `${tag} choix du booster`);
+      await page.click('.panel .seg button:text-is("Dracaufeu")');
+      await page.waitForFunction(() => document.querySelector('.pk-slot > .pk')?.dataset.set === 'A1/charizard');
+      assert.match(await page.textContent('main'), /Booster rare/, `${tag} variantes affichées`);
+      assert.equal(await page.locator('.panel .seg').nth(1).locator('button').count(), 2, `${tag} 1 ou 10 boosters`);
+      await snap('4-booster');
+      // Ouverture d'un booster au toucher, avec la scène.
+      await press('.pk-slot > .pk');
+      await page.waitForSelector('.op-ov.in .pk-live');
+      assert.equal((await stored(POCKET)).stats.packs, 1, `${tag} tirage Pocket sauvegardé avant la scène`);
+      assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC intacte`);
+      await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+      const box = await page.locator('.op-ov .pk-live').boundingBox();
+      if (device === 'mobile') await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      else { await page.mouse.move(box.x + 10, box.y + box.height * .1); await page.mouse.down(); for (let k = 1; k <= 8; k++) await page.mouse.move(box.x + 10 + k * box.width * .1, box.y + box.height * .1); await page.mouse.up(); }
+      await page.waitForSelector('.rv-top .cback', { timeout: 10000 });
+      assert.equal(await page.evaluate(() => location.hash), '#/pocket/reveal', `${tag} révélation Pocket`);
+      await press('.rv-top'); await page.waitForSelector('.rv-top .card');
+      await page.waitForTimeout(600); await snap('5-revelation');
+      for (let i = 0; i < 80 && await page.$('.rv-top'); i++) { await page.click('.rv-top', { force: true }).catch(() => {}); await page.waitForTimeout(140); }
+      await page.waitForSelector('text=Résumé de l’ouverture');
+      const n = await page.locator('.cards .card').count();
+      const saved = await stored(POCKET);
+      assert.equal(n, saved.openings[0].cards.length, `${tag} cartes du résumé`);
+      assert.ok(n === 5 || (n === 6 && saved.openings[0].packVariant === 'plus1'), `${tag} 5 cartes (6 pour un booster +1)`);
+      assert.ok(saved.openings[0].cards.every(([k]) => k.startsWith('A1-')), `${tag} cartes de l’extension`);
+      await page.waitForSelector('.dock.done', { timeout: 15000 });
+      await snap('6-resume');
+      await page.waitForSelector('.place-bar', { timeout: 8000 });
+      assert.equal(await page.evaluate(() => location.hash), '#/pocket/collection/A1', `${tag} rangement dans la collection Pocket`);
+      await page.waitForSelector('.place-bar.done', { timeout: 20000 });
+      assert.equal(await page.locator('.cards .card.pending').count(), 0, `${tag} emplacements remplis`);
+      await snap('7-rangement');
+      // Dix boosters d'une autre extension, scène passée.
+      await page.goto(`${base}#/pocket/set/A2`); await page.waitForSelector('.pk-slot > .pk');
+      await page.click('.seg button:text-is("10")');
+      await press('.pk-slot > .pk');
+      await page.waitForSelector('.op-ov.in .op-count');
+      await page.click('.op-skip');
+      await page.waitForSelector('text=10 boosters ouverts');
+      await page.waitForSelector('.place-bar.done', { timeout: 30000 });
+      assert.equal((await stored(POCKET)).stats.packs, 11, `${tag} 11 boosters Pocket`);
+      await page.goto(`${base}#/pocket/stats`); await page.waitForSelector('table');
+      assert.match(await page.textContent('main'), /Booster rare/, `${tag} statistiques des variantes`);
+      await snap('8-statistiques');
+      // Promos : booster d'une carte.
+      await page.goto(`${base}#/pocket/set/P-A`); await page.waitForSelector('.pk-slot > .pk');
+      assert.match(await page.textContent('.lead'), /^Booster de 1 carte\./, `${tag} promo à 1 carte`);
+      // Sauvegarde Pocket : export, puis refus dans la collection JCC.
+      await page.goto(`${base}#/pocket/settings`); await page.waitForSelector('text=Sauvegarde de la collection Pocket');
+      assert.match(await page.textContent('main'), /Intégrité de l’historique : vérifiée/, `${tag} intégrité Pocket`);
+      await snap('9-parametres');
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button:text-is("Exporter")')]);
+      assert.match(dl.suggestedFilename(), /^pokespheria-collection-virtuelle-pocket-/, `${tag} nom du fichier Pocket`);
+      const file = await dl.path();
+      await page.click('.game-switch a[data-game="jcc"]');
+      await page.waitForSelector('.hero');
+      assert.match(await page.textContent('.hero h2'), /JCC depuis 1999/, `${tag} retour au JCC`);
+      assert.equal(await page.getAttribute('nav.tabs a:nth-child(2)', 'href'), '#/eras', `${tag} onglets JCC`);
+      await page.goto(`${base}#/settings`); await page.waitForSelector('text=Sauvegarde');
+      await page.setInputFiles('input[type=file]', { name: 'pocket.json', mimeType: 'application/json', buffer: readFileSync(file) });
+      await page.waitForSelector('#toast:not([hidden])');
+      assert.match(await page.textContent('#toast'), /collection de TCG Pocket/, `${tag} export Pocket refusé par le JCC`);
+      assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC toujours intacte`);
+      assert.equal((await stored(POCKET)).stats.packs, 11, `${tag} collection Pocket intacte`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(overflow <= 1, `${tag} débordement horizontal ${overflow}px`);
+      assert.deepEqual(errors, [], `${tag} erreurs JS`);
+      console.log(`OK ${tag}`);
+    } catch (e) { if (shots) await page.screenshot({ path: `${shots}/pocket-${device}-${theme}-ECHEC.png` }).catch(() => {}); failures.push(`${tag}: ${e.message}`); console.log(`ÉCHEC ${tag}: ${e.message.split('\n')[0]} @ ${page.url()} erreurs=${JSON.stringify(errors)}`); }
+    await ctx.close();
+  }
+} finally { await browser.close(); server.kill(); }
+if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
