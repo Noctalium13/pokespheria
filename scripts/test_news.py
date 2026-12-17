@@ -12,3 +12,8 @@ for age,count in [(1,1),(4,0)]:
     fallback=sync(ok,now+timedelta(days=age),outage)
     for row in fallback.values():
         assert row['stale'] and len(row['items'])==count and row['checked']==now.isoformat()
+
+from news_health import degraded
+assert not degraded(ok)
+assert set(degraded(fallback))==set(sources)
+assert degraded({**ok,'Pokémon GO':{'stale':True}})==['Pokémon GO']

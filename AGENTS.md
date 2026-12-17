@@ -247,3 +247,5 @@ PS-ACTU · 2026-12-17 · Suite utilisateur · collecte vérifiée sur le run 500
 PS-ACTU · 2026-12-17 · Correction CI 50034507093. Ubuntu 24.04 compatible Chromium et tests visuels limités aux changements sur la branche pour ne pas dépendre de Playwright en exploitation. Vérifier la PR 63.
 
 PS-ACTU · 2026-12-17 · Suite utilisateur. Audit temporaire des liens publics TCG et Pocket sur la branche de test, à retirer après sélection. Suivi prévu via les résultats GitHub Actions existants de Dev Center.
+
+PS-ACTU · 2026-12-17 · Audit 50037384027. Pages JCC sans liens exploitables. Vérifier la salle de presse, les titres Pocket et les diagnostics en cas de panne partielle ou totale.

@@ -25,10 +25,11 @@ jobs:
               try:
                   body=read(url)
                   tags=re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>',body,re.S|re.I)
-                  print('PROBE',url,len(body),[(u[:105],clean(t)[:80]) for u,t in tags if any(x in u.lower() for x in ('news','actu','extension','expansion','pokemon','/fr/','/fr-fr/'))][:14],flush=True)
+                  print('PROBE',url,len(body),[(u[:105],clean(t)[:80]) for u,t in tags if re.search('jcc|cartes|pocket|tcg|extension|booster',u+' '+clean(t),re.I)][:8],flush=True)
+                  if 'tcgpocket.' in url: print('POCKET', [clean(body[max(0,m.start()-1200):m.start()])[-200:] for m in re.finditer('href="https://www.pokemon.com/fr/actualites',body)])
               except Exception as e: print('PROBE',url,e)
           with ThreadPoolExecutor(4) as pool:
-              list(pool.map(probe,['https://tcgpocket.pokemon.com/fr-fr/','https://tcg.pokemon.com/fr-fr/','https://www.pokemon.com/fr/actus-pokemon','https://press.pokemon.com/fr','https://www.pokemon.com/fr/jcc-pokemon/extensions-du-jcc-pokemon/','https://www.pokemon-zone.com/fr/news/']))
+              list(pool.map(probe,['https://press.pokemon.com/fr-FR','https://press.pokemon.com/fr-FR/releases','https://press.pokemon.com/fr-FR/','https://press.pokemon.com/fr-FR/Items/Schedule','https://www.pokecardex.com/','https://www.pokebip.com/news','https://tcgpocket.pokemon.com/fr-fr/','https://www.pokemon.com/fr/actualites']))
           PY
       - run: python3 scripts/test_news.py
       - if: github.event_name == 'push'
