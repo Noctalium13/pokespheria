@@ -3,6 +3,41 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch();
 const url='http://127.0.0.1:8123/tcg-game/';
 try{
+// Aucun accès au réseau privé en CI. Les vignettes de test ne sortent pas de ce profil.
+{
+ const ctx=await browser.newContext({viewport:{width:390,height:844}});
+ const page=await ctx.newPage();
+ const origin='https://oracle.fixture.ts.net';
+ await page.addInitScript(base=>localStorage.setItem('pokespheria.regionalServer.v1',base),origin);
+ await page.route(origin+'/**',async route=>{
+   const path=new URL(route.request().url()).pathname;
+   if(path.endsWith('/mewtwo.webp'))await new Promise(r=>setTimeout(r,1900));
+   if(path.endsWith('/pikachu.webp'))return route.abort();
+   await route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="280"><rect width="160" height="280" fill="pink"/></svg>'});
+ });
+ const shown=async(selector,suffix)=>{
+   await page.waitForFunction(([s,end])=>Array.from(document.querySelectorAll(s+' .pk-official')).some(img=>img.naturalWidth===160&&img.src.endsWith(end)),[selector,suffix],{timeout:10000});
+ };
+ await page.goto(url);
+ assert.equal(await page.locator('#back').count(),0);
+ await shown('.club-fan','/boosters/me06/1.webp');
+ await page.goto(url+'#/set/base1');
+ await shown('.pk-slot','/boosters/base1/1.webp');
+ await page.goto(url+'#/pocket');
+ await shown('.club-fan','/pocket-boosters/A1/charizard.webp');
+ await shown('.club-fan','/pocket-boosters/A1/mewtwo.webp');
+ await page.goto(url+'#/pocket/set/A1');
+ await shown('.pk-choice','/pocket-boosters/A1/charizard.webp');
+ await page.locator('.pk[data-set="A1/pikachu"] .pk-recon').first().waitFor({state:'attached'});
+ await page.waitForFunction(()=>!document.querySelector('.pk[data-set="A1/pikachu"] .pk-official'));
+ await page.getByRole('button',{name:'10',exact:true}).click();
+ await page.locator('.pk[data-set="A1/charizard"][role=button]').click();
+ await shown('.op-stage .pk-live','/pocket-boosters/A1/charizard.webp');
+ await page.locator('.op-skip').click();
+ await page.locator('.real-back .rv-top').waitFor();
+ console.log('Oracle simulé OK • JCC, Pocket, lenteur, image absente, ouverture et dos');
+ await ctx.close();
+}
 for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[390,844,'light'],[1440,940,'dark'],[320,660,'light'],[844,390,'dark']]){
  const record=width===390&&colorScheme==='dark';
  const context=await browser.newContext({viewport:{width,height},colorScheme, ...(record?{recordVideo:{dir:'shots',size:{width,height}}}:{})});

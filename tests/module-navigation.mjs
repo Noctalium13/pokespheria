@@ -9,6 +9,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname;
+   if(url.href==='http://localhost/')return r.fulfill({path:resolve('index.html')});
    if(url.href==='http://localhost/tcg-game/')return r.fulfill({path:resolve('tcg-game/index.html')});
    if(url.origin==='http://localhost'&&/^\/(index.html|data\/species-names.json|tcg-[\w-]+.js|(?:assets|tcg-game|data\/tcg-game)\/[\w./-]+)$/.test(path)&&!path.includes('..'))return r.fulfill({path:resolve('.'+path)}).catch(()=>r.abort());
    return r.abort();
@@ -76,7 +77,7 @@ try{
   await page.getByRole('link',{name:/Booster Club/}).click();
   await page.waitForURL('http://localhost/tcg-game/');
   await page.locator('#view a').first().waitFor();
-  await click('#back');await page.waitForSelector('#spheriaLanding a');
+  assert.equal(await page.locator('#back').count(),0);await click('#home');await page.waitForSelector('#spheriaLanding a');
   await click(dock+'[data-target=virtual]');await page.waitForURL('http://localhost/tcg-game/');
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }

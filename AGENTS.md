@@ -283,3 +283,5 @@ PS-BOOSTER-CLUB · 17/12/2026 · Utiliser Ubuntu 24.04 compatible avec Chromium 
 PS-BOOSTER-CLUB · 17/12/2026 · Stabiliser les cibles tactiles animées, présenter les trois pochettes de départ Pocket et tester la séparation des sauvegardes. Vérifier le résultat en CI avant validation graphique.
 
 PS-BOOSTER-CLUB · 17/12/2026 · Dégager la carte en paysage, sortir le badge du visuel, illustrer les ères et guider la première ouverture. Vérifier le résultat en CI avant validation graphique.
+
+PS-BOOSTER-CLUB · 17/12/2026 · Demande de Mickaël. Booster Club • retirer Retour, harmoniser le thème framboise et conserver les pochettes Oracle de la sélection à l’ouverture. Tests des visuels privés par serveur simulé et validation des aperçus avant fusion.

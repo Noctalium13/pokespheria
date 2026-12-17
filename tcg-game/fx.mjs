@@ -251,6 +251,25 @@ export function attachTilt(pk) {
  * (`artFull` : illustration pleine carte, sinon cadrage sur la zone d'illustration) et logo de l'extension.
  * @param {{setId:string,title:string,logo?:string|null,art?:string|null,artFull?:boolean,official?:string|null,profile?:string,packSize?:number,size?:'lg'|'md'|'sm',tilt?:boolean}} o
  */
+// cloneNode ne copie pas les gestionnaires d’erreur. Une pile doit conserver le
+// même repli que le sachet choisi si le serveur privé se déconnecte.
+export function clonePack(source) {
+  const copy = source.cloneNode(true);
+  for(const image of copy.querySelectorAll('.pk-official')){
+    image.addEventListener('load',()=>{
+      if(image.naturalWidth)copy.style.aspectRatio=image.naturalWidth+' / '+image.naturalHeight;
+    });
+    image.addEventListener('error',()=>{
+      for(const face of copy.querySelectorAll('.pk-face.official')){
+        face.classList.remove('official');
+        face.querySelector('.pk-official')?.remove();
+      }
+      copy.style.removeProperty('aspect-ratio');
+    });
+  }
+  return copy;
+}
+
 export function packEl(o) {
   const [a, b] = ERA[o.profile] || ['#1f4fbf', '#76cfff'];
   const shift = (hash(o.setId) % 40) - 20;
@@ -267,7 +286,7 @@ export function packEl(o) {
   const face = () => h('div', { class: `pk-face${o.official ? ' official' : ''}` },
     h('div', { class: 'pk-film' }),
     // Le vrai booster garde ses proportions (sachet ou blister) : rien n'est rogné ni déformé.
-    o.official ? h('img', { class: 'pk-official', src: o.official, alt: '', draggable: 'false', onload: e => { const { naturalWidth: w, naturalHeight: ht } = e.target; if (w && ht && pk) pk.style.aspectRatio = `${w} / ${ht}`; }, onerror: () => officialFailed() }) : null,
+    o.official ? h('img', { class: 'pk-official', referrerpolicy:'no-referrer', src: o.official, alt: '', draggable: 'false', onload: e => { const { naturalWidth: w, naturalHeight: ht } = e.target; if (w && ht && pk) pk.style.aspectRatio = `${w} / ${ht}`; }, onerror: () => officialFailed() }) : null,
     h('div', { class: 'pk-recon' },
       o.art && !o.artFull ? h('div', { class: 'pk-art-blur', style: `background-image:url("${encodeURI(o.art)}")` }) : null,
       o.art ? h('div', { class: `pk-art ${o.artFull ? 'full' : 'win'}`, style: `background-image:url("${encodeURI(o.art)}")` }) : h('div', { class: 'pk-emblem' }),
@@ -312,13 +331,13 @@ export function playOpening({ pack, count = 1, skip = false, tier = '' }) {
   return new Promise(resolve => {
     let done = false, torn = false;
     const fromRect = pack.getBoundingClientRect();
-    const big = pack.cloneNode(true);
+    const big = clonePack(pack);
     big.className = big.className.replace(/\b(sm|md|lg)\b/g, '').trim() + ' lg pk-live';
     big.style.viewTransitionName = 'none';
     big.tabIndex = 0; big.setAttribute('role', 'button'); big.setAttribute('aria-label', 'Déchirer le booster');
     attachTilt(big);
     if (tier === 'ultra' || tier === 'secret') big.classList.add('charged');
-    const ghosts = Array.from({ length: Math.min(count, 6) - 1 }, (_, i) => { const g = pack.cloneNode(true); g.className = 'pk lg pk-ghost'; g.style.viewTransitionName = 'none'; g.style.setProperty('--i', i + 1); return g; });
+    const ghosts = Array.from({ length: Math.min(count, 6) - 1 }, (_, i) => { const g = clonePack(pack); g.className = 'pk lg pk-ghost'; g.style.viewTransitionName = 'none'; g.style.setProperty('--i', i + 1); return g; });
     const cards = h('div', { class: 'op-cards' }, Array.from({ length: 5 }, (_, i) => h('div', { class: 'cback', style: `--i:${i}` })));
     const glow = h('div', { class: 'op-glow' });
     const stage = h('div', { class: `op-stage tier-${tier || 'base'}` }, h('div', { class: 'op-rays' }), ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big, glow),
