@@ -277,3 +277,5 @@ PS-AGENDA-ACCUEIL · 2026-12-17 · Demande utilisateur. Trois rubriques automati
 PS-AGENDA-ACCUEIL · 2026-12-17 · Première collecte contrôlée (50081730352, 35 annonces). Sélection de la prochaine sortie indépendamment de la langue, priorité au français à date identique. Vérification automatique de la carte visible, de la chronologie complète et du passage à l’état en cours puis aux archives.
 
 PS-BOOSTER-CLUB · 17/12/2026 · Demande de Mickaël. Renommer la Collection virtuelle, revoir son interface JCC et Pocket, la déchirure, le retournement et le rangement des cartes. Proposition Booster Club sur branche dédiée. Sauvegardes, tirages et ressources inchangés. Tester les ouvertures par dix sur profils locaux vierges puis attendre validation PC/mobile avant fusion.
+
+PS-BOOSTER-CLUB · 17/12/2026 · Utiliser Ubuntu 24.04 compatible avec Chromium après le contrôle 50151593498 et préciser les titres de collection. Vérifier le résultat en CI avant validation graphique.

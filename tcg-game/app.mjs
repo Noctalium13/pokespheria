@@ -561,7 +561,7 @@ route(/^#\/collection$/, async () => {
   const bySet = {};
   for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
   const started = idx.sets.filter(s => bySet[s.id]);
-  return [h('h2', {}, isPocket() ? 'Booster Club Pocket' : 'Booster Club'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
+  return [h('h2', {}, isPocket() ? 'Ma collection Pocket' : 'Ma collection JCC'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
     started.length ? h('div', { class: 'grid' }, started.map(s => {
       const n = bySet[s.id].size, total = s.coverage.cards;
       return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
