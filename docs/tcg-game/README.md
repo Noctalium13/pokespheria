@@ -33,6 +33,10 @@ Demande de l’utilisateur : un bouton pour revenir à l’application, les imag
 
 Même jour, sur téléphone et ordinateur : les cartes et boosters ne se sélectionnent plus (glisser la souris ne les surligne plus en bleu, pas de voile bleu au toucher, pas de glisser d’image). À l’ouverture, une carte se retourne en deux temps (le dos pivote jusqu’à la tranche, puis la face arrive) : la face n’apparaît plus à l’envers et translucide ; la carte qui part se ranger ne rejoue plus son animation d’apparition (elle devenait transparente en vol).
 
+## Scène de 10 boosters sur téléphone (17/12/2026)
+
+Signalé par l’utilisateur (Galaxy S25 Ultra, Pocket, Puissance Génétique) : dans la scène d’ouverture de 10 boosters, avant la déchirure, le booster de tête était parfois invisible ou incomplet ; jamais avec un seul booster. Cause mesurée dans Chromium à la densité d’un S25 Ultra (3,5) : chaque booster gardait un rendu 3D permanent (`preserve-3d` et rotation nulle), soit une couche graphique par morceau ; avec la pile de 10, la scène montait à 162 couches et environ 400 Mo, au-delà de ce que Chrome sur Android garde dessiné. Les morceaux d’un booster n’ont aucune profondeur propre : le booster est désormais plat et ne s’incline que pendant le geste. Même image au pixel près hors anticrénelage, et la scène tombe à 14 couches et environ 115 Mo. `pocket-journey.mjs` vérifie que la scène de 10 boosters reste sous 40 couches et 220 Mo.
+
 ## TCG Pocket
 
 Collection virtuelle Pocket indépendante, aux adresses `#/pocket/…` (bascule JCC / Pocket dans le bandeau), avec sa propre sauvegarde : voir [pocket.md](pocket.md). TCG Live n’est pas proposé (décision de l’utilisateur du 17/12/2026 : mêmes cartes que le JCC physique).
