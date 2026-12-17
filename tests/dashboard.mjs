@@ -82,7 +82,12 @@ try{
    assert.equal(await page.locator('#officialList .newsArt svg').count(),shown);
    await page.evaluate(async()=>{const image=new Image();image.src='./assets/explorer/scenes.webp';await image.decode()});
    console.log('Agenda',await page.locator('#rail-next .newsTitle').allTextContents());
-   if(real['JCC · Pokébip'].items.some(x=>x.releaseOn==='2027-02-06')&&Date.now()<Date.parse('2027-02-06T00:00:00'))assert.match(await page.locator('#rail-next').innerText(),/Poings Fluides/);
+   const coming=Object.values(real).flatMap(g=>g.items).filter(a=>Date.parse(a.releaseOn+'T00:00:00')>Date.now()).sort((a,b)=>a.releaseOn.localeCompare(b.releaseOn));
+   if(coming.length){
+    const first=page.locator('#rail-next a.newsRelease').first();
+    assert.equal(await first.getAttribute('href'),coming[0].url);
+    if(width<1000)assert.ok(await first.evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
+   }
    const section=page.locator('#officialBlock');
    assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
    if(process.env.PREVIEW){
@@ -132,6 +137,24 @@ try{
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
    assert.equal(await page.evaluate(()=>localStorage.getItem('livingDex.v1')),saved);
    console.log('Repli, expiration et reconnexion OK',width);
+   const clock=await page.evaluate(()=>Date.now());
+   const at=ms=>new Date(clock+ms).toISOString();
+   simulation={'Pokémon GO':{checked:at(0),items:[
+    {...item,title:'Plus tard',url:item.url+'2',windows:[[at(300000),at(400000)]]},
+    {...item,title:'Session',windows:[[at(30000),at(90000)]]},
+    {...item,title:'Extension',kind:'Sortie',url:item.url+'3',releaseOn:at(10*86400000).slice(0,10)}
+   ]}};
+   await page.reload();
+   await page.locator('#rail-next .newsRelease').waitFor();
+   assert.deepEqual(await page.locator('#rail-next .newsTitle').allTextContents(),['Session','Extension']);
+   await click('[data-group="next"] button');
+   assert.deepEqual(await page.locator('#rail-next .newsTitle').allTextContents(),['Session','Plus tard','Extension']);
+   await page.clock.fastForward(61000);
+   assert.match(await page.locator('#rail-now').innerText(),/Session/);
+   await page.clock.fastForward(61000);
+   await click('[data-group="archive"] .newsAll');
+   assert.match(await page.locator('#rail-archive').innerText(),/Session/);
+   console.log('Passage automatique vérifié',width);
   }
   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'OK');
  }
