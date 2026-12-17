@@ -1,4 +1,4 @@
-"""Collecte des titres publics uniquement. Les plages ambiguës restent des annonces."""
+"""Collecte des titres et des liens vers les visuels publics. Les plages ambiguës restent des annonces."""
 import html, json, re, sys, urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -158,13 +158,56 @@ def article(url,listing):
         if times:
             period['windows']=times
             kind='Événement'
-    return dict(title=label,url=url,kind=kind,publishedAt=published,**period)
+    return dict(title=label,url=url,kind=kind,publishedAt=published,**illustration(url,body),**period)
 
 catalogs = {
     'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon',
     'JCC Pokémon':'https://press.pokemon.com/en/Items/Schedule',
     'JCC Pocket':'https://tcgpocket.pokemon.com/fr-fr/',
 }
+
+
+image_roots = {
+    "JCC · Pokébip": "https://www.pokebip.com/images/news/",
+    "JCC Pokémon": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/",
+    "JCC Pocket": "https://tcgpocket.pokemon.com/_images/launch/",
+    "Pokémon GO": "https://lh3.googleusercontent.com/",
+    "Légendes Z-A": "https://legends.pokemon.com/static-assets/content/images/",
+    "Pokémon UNITE": "https://unite.pokemon.com/images/news/articles/"
+}
+
+def illustration(url,body):
+    """Use only the article's own artwork, never a site-wide header."""
+    name=next((k for k,v in sources.items() if url.startswith(v)),None)
+    if not name:
+        return {}
+    if name=='Pokémon GO':
+        tags=re.findall(r'<meta\b[^>]*property=["\']og:image["\'][^>]*>',body,re.I)
+        paths=re.findall(r'content=["\']([^"\']+)', ' '.join(tags),re.I)
+    elif name=='Légendes Z-A':
+        paths=re.findall(r'"thumbnailUrl_s"\s*:\s*"([^"]+)"',body.replace('\\"','"'))[:1]
+    else:
+        paths=re.findall(r'<img\b[^>]*?\ssrc=["\']([^"\']+)',body,re.I)
+        if name=='JCC Pocket':
+            paths=paths[::-1]
+    for path in paths:
+        src=urljoin(catalogs['JCC Pocket'] if name=='JCC Pocket' else url+'/',html.unescape(path))
+        if not src.startswith(image_roots[name]) or len(src)>1800:
+            continue
+        if name=='Pokémon UNITE' and '/'+url.split('/')[-1]+'/cover.' not in src:
+            continue
+        if name=='JCC Pocket' and 'generic' in src:
+            return {}
+        if name=='Pokémon GO' and re.fullmatch(r'[\w-]+',src.split('/')[-1]):
+            src+='=w720'
+        return dict(image=src)
+    return {}
+
+def product_image(item):
+    try:
+        item.update(illustration(item['url'],read(item['url'])))
+    except Exception as exc:
+        print('Illustration indisponible',type(exc).__name__)
 
 def catalog_items(name,body):
     root=sources[name]
@@ -192,6 +235,8 @@ def catalog_items(name,body):
                 continue
         if label:
             found[url]=dict(title=label[:180],url=url,kind='Actualité')
+            if name=='JCC Pocket':
+                found[url].update(illustration(url,before.split('</a>')[-1]+m[2]))
             if name=='JCC Pokémon':
                 release=release_date(body[m.end():].split('</tr>',1)[0])
                 if release:
@@ -207,12 +252,17 @@ def collect(name):
             for item in items:
                 try:
                     detail=read(item['url'])
+                    item.update(illustration(item['url'],detail))
                     item['publishedAt']=publication(item['url'],detail)
                     release=release_date(detail,True)
                     if release:
                         item.update(releaseOn=release,kind='Sortie')
                 except (OSError,ValueError):
                     pass
+        if name=='JCC Pokémon':
+            with ThreadPoolExecutor(2) as pool:
+                list(pool.map(product_image,items))
+        print(name,'visuels',sum('image' in a for a in items),'sur',len(items))
         print(name,len(items),[a['title'][:60] for a in items])
         return items
     root=sources[name]
@@ -228,6 +278,7 @@ def collect(name):
                 print(name,url,type(e).__name__)
     if not items:
         raise ValueError(f'{len(urls)} liens, aucun titre')
+    print(name,'visuels',sum('image' in a for a in items),'sur',len(items))
     print(name,len(items),[a['url'] for a in items])
     return items
 
