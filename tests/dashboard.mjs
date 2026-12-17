@@ -74,6 +74,8 @@ try{
    const cards=page.locator('#officialList a');
    assert.equal(await cards.count(),Math.min(6,total));
    if(width<=420)assert.ok(await page.locator('#officialSource').evaluate(el=>el.clientWidth>=210));
+   assert.equal(await page.locator('#officialList .newsArt svg').count(),Math.min(6,total));
+   await page.evaluate(async()=>{const image=new Image();image.src='./assets/explorer/scenes.webp';await image.decode();if(image.naturalWidth!==1536)throw Error('Atlas de paysages incorrect')});
    const section=page.locator('#officialBlock');
    assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
    if(process.env.PREVIEW){
