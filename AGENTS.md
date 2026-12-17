@@ -259,3 +259,5 @@ PS-ACTU · 2026-12-17 · Relecture des captures 50042671668, 26 liens contrôlé
 PS-ACTU · 2026-12-17 · Captures 50042958482. Le premier filtre tronquait son libellé à 320 et 390 px. Empilement sous 421 px, contrôle de largeur ajouté. Vérifier les captures isolées.
 
 PS-ACTU · 2026-12-17 · Suite utilisateur, robustesse des actualités. Cache local des seuls titres et métadonnées validés, indépendant des collections, limité à 72 h depuis la collecte. Retour réseau, cadeaux expirés et données corrompues testés avec horloge simulée. Contrôler la CI et le reçu Dev Center avant validation graphique. Pas de publication.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur. Publication isolée de news.json sans changement de branche locale, refus du flux invalide ou entièrement indisponible, contrôle de la référence distante et détection des doublons. Tests Git locaux réussis sur dépôt éphémère. Vérifier la copie réelle en CI sur dépôt temporaire et le reçu Dev Center. La publication sur GitHub reste réservée à main après validation graphique.
