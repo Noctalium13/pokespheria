@@ -142,6 +142,20 @@ export function privatePocketCard(url, base = privateServer()) {
     return m ? `${base}/images/tcg/tcgdex/${m[1]}/tcgp/${m[2]}/${m[3]}/high.webp` : null;
   } catch { return null; }
 }
+/**
+ * Copie privée du logo TCGdex d'une extension Pocket (`https://assets.tcgdex.net/<langue>/tcgp/<extension>/logo`) :
+ * `/images/tcg/tcgdex/<langue>/tcgp/<extension>/logo.webp` sur le serveur d'images (logo.webp de TCGdex copié à l'identique).
+ */
+const TCGP_LOGO = /^\/(fr|en)\/tcgp\/([A-Za-z0-9-]{1,8})\/logo\/?$/;
+export function privatePocketLogo(url, base = privateServer()) {
+  if (!base || !url) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || u.hostname !== 'assets.tcgdex.net' || u.search || u.hash) return null;
+    const m = TCGP_LOGO.exec(u.pathname);
+    return m ? `${base}/images/tcg/tcgdex/${m[1]}/tcgp/${m[2]}/logo.webp` : null;
+  } catch { return null; }
+}
 let pocketCheck = null, pocketOk = false;
 /** Vrai quand le dernier test a montré que le serveur privé sert les images Pocket (lecture immédiate, sans test). */
 export const pocketImagesReady = () => pocketOk;
