@@ -73,7 +73,7 @@ try{
   await click(dock+'[data-target=cardsOpen]');await check('cartes');
   await page.goBack();await check('dex');
   await click(dock+'[data-target=home]');await check('');
-  await page.getByRole('link',{name:/Collection virtuelle/}).click();
+  await page.getByRole('link',{name:/Booster Club/}).click();
   await page.waitForURL('http://localhost/tcg-game/');
   await page.locator('#view a').first().waitFor();
   await click('#back');await page.waitForSelector('#spheriaLanding a');

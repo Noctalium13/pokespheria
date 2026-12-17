@@ -1,0 +1,56 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch();
+const url='http://127.0.0.1:8123/tcg-game/';
+try{
+for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[390,844,'light'],[1440,940,'dark'],[320,660,'light'],[844,390,'dark']]){
+ const record=width===390&&colorScheme==='dark';
+ const context=await browser.newContext({viewport:{width,height},colorScheme, ...(record?{recordVideo:{dir:'shots',size:{width,height}}}:{})});
+ const page=await context.newPage();
+ const errors=[];
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ page.setDefaultTimeout(11000);
+ const loc=s=>page.locator(s).first();
+ const click=s=>loc(s).click();
+ const snap=async name=>{
+   await page.waitForTimeout(600);
+   await page.screenshot({path:'shots/'+width+'-'+colorScheme+'-'+name+'.png'});
+   const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   console.log(width,colorScheme,name,over);
+   assert.ok(over<=1);
+ };
+ try{
+ await page.goto(url);
+ await loc('.club-set').waitFor();
+ await page.waitForLoadState('load');
+ await snap('jcc');
+ await click('[data-game=pocket]');
+ await loc('html.game-pocket .club-set').waitFor();
+ await page.waitForFunction(()=>document.querySelector('.club-set')?.href.includes('pocket'));
+ await snap('pocket');
+ await page.goto(url+'#/pocket/set/A1');
+ await loc('.pk-choice .pk[role=button]').waitFor();
+ await page.getByRole('button',{name:'10',exact:true}).click();
+ await snap('packs');
+ const pack=loc('.pk-choice .pk[role=button]');
+ await pack.click();
+ await loc('.op-ov.in').waitFor();
+ await snap('open');
+ const box=await loc('.pk-live').boundingBox();
+ assert.ok(box.y>=0&&box.y+box.height<=height);
+ await click('.pk-live');
+ await loc('.rv-top').waitFor();
+ await snap('back');
+ assert.equal(await loc('.rv-pack').innerText(),'1/10');
+ assert.ok(await loc('.rv-top').evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+ await click('.rv-top');await loc('.rv-face').waitFor();await snap('card');
+ await click('.rv-top');await loc('.rv-mini .card').waitFor();await snap('stash');
+ await click('.rv-skip');await loc('.dock').waitFor();await snap('results');
+ if(record)await page.waitForTimeout(3200);
+ await page.goto(url+'#/collection');await loc('main h2').waitFor();await snap('collection');
+ await page.goto(url+'#/eras');await loc('.tile-era').waitFor();await snap('eras');
+ assert.deepEqual(errors,[]);
+ }catch(e){console.error(page.url(),(await page.locator('body').innerText()).slice(0,400));await page.screenshot({path:'shots/error.png'});throw e}
+ finally{await context.close()}
+}
+}finally{await browser.close()}

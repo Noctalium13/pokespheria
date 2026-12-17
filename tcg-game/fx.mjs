@@ -351,8 +351,8 @@ export function playOpening({ pack, count = 1, skip = false, tier = '' }) {
       stage.classList.add('torn');
       const colors = TIER_COLORS[tier] || TIER_COLORS[''];
       burst(r.left + r.width / 2, r.top + r.height * TEAR_Y / 100, { count: 28, colors: [getComputedStyle(big).getPropertyValue('--pa').trim() || '#fff', '#ffffff', '#c9d6e6', ...colors], spread: r.width * .9, size: 7 });
-      await wait(380);
-      stage.classList.add('glow'); await wait(420);
+      await wait(290); if(done)return;
+      stage.classList.add('glow'); await wait(300); if(done)return;
       stage.classList.add('rise');
       if (tier === 'ultra' || tier === 'secret') burst(r.left + r.width / 2, r.top + r.height * .25, { count: 40, colors, spread: r.width * 1.3, size: 9, duration: 1300 });
       await wait(count > 1 ? 1000 : 880);
@@ -372,7 +372,8 @@ export function revealStack({ cards, onDone }) {
   const pile = h('div', { class: 'rv-pile' }, Array.from({ length: Math.min(4, cards.length) }, (_, k) => h('div', { class: 'cback', style: `--i:${k}` })));
   const spread = h('div', { class: 'rv-spread', 'aria-label': 'Cartes révélées' });
   const counter = h('p', { class: 'note rv-count' });
-  const stage = h('div', { class: 'stage rv' }, h('div', { class: 'rv-table' }, pile, top), counter, spread);
+  const meter = h('progress',{class:'rv-meter',max:cards.length,value:0,'aria-label':'Cartes révélées'});
+  const stage = h('div', { class: 'stage rv' }, h('div', { class: 'rv-table' }, pile, top), counter, meter, spread);
   const showBack = () => {
     const c = cards[i];
     top.replaceChildren(h('div', { class: `cback rv-back ${c.tier ? `pre-${c.tier}` : ''}` }));
@@ -387,6 +388,9 @@ export function revealStack({ cards, onDone }) {
     if (back && !reducedMotion()) { back.classList.remove('shake'); back.classList.add('rv-out'); await new Promise(r => { back.addEventListener('animationend', r, { once: true }); setTimeout(r, 260); }); }
     const el = c.el(); el.classList.add('rv-face'); el.tabIndex = -1; el.draggable = false;
     top.replaceChildren(el);
+    meter.value=i+1;
+    top.setAttribute('aria-label','Ranger la carte '+(i+1)+' sur '+cards.length);
+    if (!top.isConnected) return;
     if (c.tier) { const r = top.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { count: c.tier === 'holo' ? 16 : 34, colors: TIER_COLORS[c.tier], spread: r.width * (c.tier === 'holo' ? .9 : 1.4), size: c.tier === 'holo' ? 6 : 9 }); }
     counter.textContent = `Carte ${i + 1} / ${cards.length} — touchez pour continuer`;
     faceUp = true;
@@ -398,7 +402,12 @@ export function revealStack({ cards, onDone }) {
       const from = el.getBoundingClientRect(), to = slot.getBoundingClientRect();
       const ghost = el.cloneNode(true); ghost.classList.remove('reveal', 'rv-face'); Object.assign(ghost.style, { animation: 'none', position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, margin: 0, zIndex: 40, pointerEvents: 'none' });
       document.body.append(ghost); top.replaceChildren();
-      await ghost.animate([{ transform: 'none' }, { transform: `translate(${to.left - from.left}px,${to.top - from.top}px) scale(${to.width / from.width})` }], { duration: 380, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+      const dx=to.left-from.left+(to.width-from.width)/2, dy=to.top-from.top+(to.height-from.height)/2;
+      ghost.style.transformOrigin='center';
+      await ghost.animate([{transform:'none'},
+        {transform:`translate(${dx*.42}px,${dy*.30-16}px) rotate(${dx<0?-7:7}deg) scale(.8)`,offset:.4},
+        {transform:`translate(${dx}px,${dy}px) scale(${to.width/from.width},${to.height/from.height})`}
+      ],{duration:415,easing:'cubic-bezier(.35,.03,.24,1)',fill:'forwards'}).finished.catch(()=>{});
       ghost.remove();
     }
     if (el) { el.classList.remove('rv-face', 'reveal'); slot.append(el); }

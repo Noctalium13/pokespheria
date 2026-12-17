@@ -275,12 +275,47 @@ route(/^#?\/?$/, async () => {
   const dupes = Object.values(save.collection).reduce((a, e) => a + Math.max(0, e.qty - 1), 0);
   const last = save.openings.at(-1);
   const pocket = isPocket();
+  const [loc, arts, vis, pv] = await Promise.all([localizedSets(),packArt(),officialVisuals(),pocketVisuals()]);
+  const picks = idx.sets.filter(s => !s.promo && s.playable !== false && s.releaseDate)
+    .sort((a,b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0,4);
+  const local = new Map(loc.sets.map(s => [s.id,s.localized]));
+  const titleOf = s => setTitle(s.id, local.get(s.id), s.name, pv);
+  const displayPack = s => {
+    const art = pocket ? s.packs?.[0]?.art : arts.sets[s.id]?.[0];
+    const options = {setId:s.id, title:titleOf(s), logo:setLogo(s.id,local.get(s.id),vis,pv),
+      profile:s.profile, packSize:s.packSize, size:'md', art:pocket ? packArtUrl(art) : asset(art?.img),
+      artFull:art?.full, official:pocketOfficial(pv,s.id,s.packs?.[0]?.id)};
+    const wrap = h('span',{class:'club-pack','aria-hidden':'true'},packEl(options));
+    if(!pocket && vis.sets[s.id]?.packs?.length) officialPackArts(s.id,vis.sets[s.id].packs)
+      .then(list=>{if(list[0])wrap.replaceChildren(packEl({...options,official:list[0].url}))}).catch(()=>{});
+    return wrap;
+  };
+  const setLink = s => href('/set/'+encodeURIComponent(s.id));
+  const recent = last && idx.sets.find(s=>s.id===last.setId);
+  const spotlight = recent || picks[0];
+  const fan = spotlight ? [picks.find(s=>s.id!==spotlight.id),spotlight,picks.filter(s=>s.id!==spotlight.id)[1]].filter(Boolean) : [];
   return [
-    h('section', { class: 'hero' }, h('h2', {}, pocket ? 'Ouvrez les boosters de TCG Pocket' : 'Ouvrez les boosters du JCC depuis 1999'), h('p', {}, pocket ? `${idx.sets.length} ${plural(idx.sets.length, 'extension disponible', 'extensions disponibles')} et ${plural(idx.sets.reduce((a, s) => a + s.packs.length, 0), 'booster', 'boosters')} des séries A, B et C. Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.` : `${idx.sets.length} ${plural(idx.sets.length, 'extension disponible', 'extensions disponibles')}. Compositions et probabilités documentées, chaque estimation est signalée.`),
-      h('div', { class: 'row' }, h('a', { class: 'cta', href: href('/eras') }, 'Ouvrir un booster'), last ? h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(last.setId)}`) }, 'Rouvrir la dernière extension') : null)),
+    h('section',{class:'club-banner'},
+      h('div',{class:'club-copy'},
+        h('span',{class:'club-kicker'},pocket?'TCG Pocket':'JCC Pokémon','  ·  ',idx.sets.length,' extensions'),
+        h('h2',{},recent?'Reprendre ma collection':'Mon premier booster'),
+        h('p',{},spotlight ? titleOf(spotlight) : 'Choisis une extension pour commencer.'),
+        h('div',{class:'club-actions'},
+          h('a',{class:'cta',href:spotlight?setLink(spotlight):href('/eras')},recent?'Continuer →':'Choisir mon booster →'),
+          h('a',{href:href('/eras')},pocket?'Toutes les séries':'Toutes les ères'))),
+      h('div',{class:'club-fan','aria-hidden':'true'},fan.map(displayPack))),
+    h('div',{class:'club-heading'},h('h2',{},'Ma collection'),h('a',{href:href('/collection')},'Mes cartes →')),
     h('div', { class: 'stats' },
       stat(save.stats.packs, ['booster ouvert', 'boosters ouverts']), stat(save.stats.cards, ['carte obtenue', 'cartes obtenues']), stat(owned, ['carte différente', 'cartes différentes']), stat(dupes, ['doublon', 'doublons']),
       save.settings.mode === 'progression' ? stat(save.progression.tokens, ['booster gratuit disponible', 'boosters gratuits disponibles']) : null),
+    picks.length ? h('div',{class:'club-heading'},h('h2',{},'Dernières extensions'),h('a',{href:href('/eras')},'Tout voir →')) : null,
+    h('div',{class:'club-picks'},picks.map(s=>{
+      const total=s.coverage?.cards||0, n=ownedCardIds(s.id).size;
+      return h('a',{class:'club-set',href:setLink(s)},displayPack(s),
+        h('div',{},h('small',{},s.releaseDate.slice(0,4)),h('strong',{},titleOf(s)),
+          total?h('progress',{value:n,max:total,'aria-label':'Cartes obtenues'}):null,
+          h('span',{},total ? n+' / '+total+' cartes' : n+' cartes obtenues')));
+    })),
     h('p', { class: 'note' }, pocket ? 'Collection Pocket entièrement virtuelle, séparée de celle du JCC physique et de vos collections réelles Pocket. Aucun achat, aucune publicité.' : 'Collection entièrement virtuelle et séparée de vos collections physique, Pocket et Live. Aucun achat, aucune publicité.'),
   ];
 });
@@ -526,7 +561,7 @@ route(/^#\/collection$/, async () => {
   const bySet = {};
   for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
   const started = idx.sets.filter(s => bySet[s.id]);
-  return [h('h2', {}, isPocket() ? 'Collection virtuelle Pocket' : 'Collection virtuelle'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
+  return [h('h2', {}, isPocket() ? 'Booster Club Pocket' : 'Booster Club'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
     started.length ? h('div', { class: 'grid' }, started.map(s => {
       const n = bySet[s.id].size, total = s.coverage.cards;
       return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
@@ -749,7 +784,7 @@ route(/^#\/settings$/, async () => {
   // Mode de jeu : propre à chaque collection ; thème et animations : communs aux deux jeux.
   const COMMON = new Set(['theme', 'skipAnimations']);
   const target = k => (COMMON.has(k) ? prefs() : save.settings);
-  const set = (k, v) => { target(k)[k] = v; persist(); };
+  const set = (k, v) => { target(k)[k] = v; if(k==='skipAnimations')document.documentElement.classList.toggle('club-still',!!v); persist(); };
   const radio = (k, opts) => h('div', { class: 'seg', role: 'radiogroup' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(target(k)[k] === v), onclick: e => { set(k, v); if (k === 'theme') location.reload(); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, l)));
   const game = G.id;
   const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async e => { try { const restored = await importSave(await e.target.files[0].text(), { game }); saves[game] = restored; if (G.id === game) save = restored; persist(); toast('Collection restaurée et vérifiée.'); render(); } catch (err) { toast(`Restauration refusée : ${err.message}`); } } });
@@ -776,9 +811,10 @@ route(/^#\/settings$/, async () => {
 // Bandeau, onglets et dos des cartes du jeu courant (les onglets gardent leur chemin, préfixé par #/pocket en Pocket).
 const SUBTITLE = { jcc: 'Boosters du JCC physique · usage privé, gratuit', pocket: 'Boosters de TCG Pocket · usage privé, gratuit' };
 function updateChrome() {
+  $('.club-settings').href=href('/settings');
   const sub = $('#title .sub');
   if (sub) sub.textContent = SUBTITLE[G.id];
-  document.title = `PokéSpheria · Collection virtuelle${isPocket() ? ' Pocket' : ''}`;
+  document.title = `PokéSpheria · Booster Club${isPocket() ? ' Pocket' : ''}`;
   document.documentElement.classList.toggle('game-pocket', isPocket());
   for (const a of document.querySelectorAll('nav.tabs a')) { a.dataset.path ??= a.getAttribute('href').slice(1) || '/'; a.setAttribute('href', href(a.dataset.path)); }
   for (const a of document.querySelectorAll('.game-switch a')) if (a.dataset.game === G.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -800,8 +836,9 @@ async function render() {
   // Première page Pocket : laisse au serveur d'images un court délai pour répondre (illustrations des boosters).
   if (pm && !pocketWaited) { pocketWaited = true; await Promise.race([Promise.all([checkPocketImages(), checkPocketVisuals()]), new Promise(r => setTimeout(r, 1500))]); }
   const hash = pm ? `#${full.slice(pm[0].length) || '/'}` : full;
+  document.documentElement.classList.toggle('club-still',!!prefs().skipAnimations);
   const home = href('/');
-  for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (t !== home && full.startsWith(t))); }
+  for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (a.dataset.path==='/eras' && /^#\/(era|set|summary|reveal)(\/|$)/.test(hash)) || (t !== home && full.startsWith(t))); }
   for (const a of document.querySelectorAll('nav.tabs a[aria-current]')) a.setAttribute('aria-current', 'page');
   for (const [re, fn] of routes) {
     const m = hash.match(re);
@@ -811,7 +848,7 @@ async function render() {
       if (location.hash === full || (!location.hash && full === '#/')) {
         const swap = () => { view.replaceChildren(...[nodes].flat(Infinity).filter(Boolean)); window.scrollTo(0, 0); };
         // Transition animée entre les pages (le booster choisi glisse d'une page à l'autre) quand le navigateur le permet.
-        if (document.startViewTransition && view.childElementCount && !prefs().skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
+        if (hash!=='#/reveal' && document.startViewTransition && view.childElementCount && !prefs().skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
           // Une transition qui en interrompt une autre : la classe reste tant qu'au moins une est en cours.
           vtCount++; document.documentElement.classList.add('vt-running');
           const vt = document.startViewTransition(swap);
