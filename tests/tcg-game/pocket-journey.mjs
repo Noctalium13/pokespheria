@@ -3,7 +3,8 @@
 // Vérifie : bascule JCC ↔ Pocket (bandeau, onglets, adresses #/pocket/…), séries et rayon de boosters, choix du booster
 // (Dracaufeu, Mewtwo, Pikachu), variantes affichées, ouverture au toucher avec scène, révélation, résumé, rangement animé,
 // ouverture de 10 boosters, statistiques Pocket, sauvegarde séparée (clé propre, JCC intact), export Pocket refusé par
-// la collection JCC, promo à 1 carte, absence d'erreur JS et de débordement horizontal.
+// la collection JCC, promo à 1 carte, absence d'erreur JS et de débordement horizontal ; images des cartes depuis le
+// serveur d'images privé (simulé) avec repli sur TCGdex.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -122,6 +123,34 @@ try {
       assert.deepEqual(errors, [], `${tag} erreurs JS`);
       console.log(`OK ${tag}`);
     } catch (e) { if (shots) await page.screenshot({ path: `${shots}/pocket-${device}-${theme}-ECHEC.png` }).catch(() => {}); failures.push(`${tag}: ${e.message}`); console.log(`ÉCHEC ${tag}: ${e.message.split('\n')[0]} @ ${page.url()} erreurs=${JSON.stringify(errors)}`); }
+    await ctx.close();
+  }
+  // Images des cartes depuis la copie privée du serveur d'images (serveur simulé), repli sur TCGdex si une image y manque.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const SRV = 'https://images.exemple.ts.net', asked = [];
+    await page.route(`${SRV}/**`, route => { const u = new URL(route.request().url()).pathname; asked.push(u); return /\/tcgp\/A1\/002\//.test(u) ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 200, contentType: 'image/png', body: PNG }); });
+    await page.route('https://assets.tcgdex.net/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+    await page.addInitScript(s => localStorage.setItem('pokespheria.regionalServer.v1', s), SRV);
+    try {
+      await page.goto(`${base}#/pocket/collection/A1`);
+      const src = label => page.locator(`.cards .card[aria-label^="${label} —"] img`).first().getAttribute('src');
+      await page.waitForFunction(s => document.querySelector('.cards .card img')?.getAttribute('src').startsWith(s), SRV, { timeout: 15000 });
+      assert.equal(await src('Bulbizarre'), `${SRV}/images/tcg/tcgdex/fr/tcgp/A1/001/high.webp`, 'image privée');
+      await page.waitForFunction(() => document.querySelector('.cards .card[aria-label^="Herbizarre —"] img')?.getAttribute('src').startsWith('https://assets.tcgdex.net/'), null, { timeout: 15000 });
+      assert.equal(await src('Herbizarre'), 'https://assets.tcgdex.net/fr/tcgp/A1/002/low.webp', 'repli TCGdex');
+      assert.ok(asked.every(p => p.startsWith('/images/tcg/tcgdex/fr/tcgp/')), `chemins demandés ${asked.slice(0, 3)}`);
+      await page.goto(`${base}#/pocket/settings`); await page.waitForSelector('text=Images des cartes');
+      await page.waitForSelector('.srv-status.ok');
+      // JCC : panneau du serveur inchangé.
+      await page.goto(`${base}#/settings`); await page.waitForSelector('text=Vrais boosters');
+      assert.deepEqual(errors, [], 'erreurs JS');
+      console.log('OK images privées Pocket');
+    } catch (e) { failures.push(`images privées: ${e.message}`); console.log(`ÉCHEC images privées: ${e.message.split('\n')[0]}`); }
     await ctx.close();
   }
 } finally { await browser.close(); server.kill(); }
