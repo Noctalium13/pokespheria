@@ -324,13 +324,17 @@ const plural = (n, one, many) => (Math.abs(Number(n)) < 2 ? one : many);
 const stat = (v, l) => h('div', { class: 'stat' }, h('b', {}, Number(v).toLocaleString('fr-FR')), h('span', {}, Array.isArray(l) ? plural(v, ...l) : l));
 
 route(/^#\/eras$/, async () => {
-  const [idx, prof, vis] = await Promise.all([boosterIndex(), profiles(), officialVisuals()]);
+  const [idx, prof, vis, loc] = await Promise.all([boosterIndex(), profiles(), officialVisuals(), localizedSets()]);
+  const localized=new Map(loc.sets.map(s=>[s.id,s.localized]));
   const tiles = Object.entries(prof.profiles).map(([pid, p]) => {
     const sets = idx.sets.filter(s => s.profile === pid);
     if (!sets.length) return null;
     const years = sets.map(s => (s.releaseDate || '').slice(0, 4)).filter(Boolean).sort();
     const logos = isPocket() ? [] : (vis.eras[pid]?.logos || []).map((_, i) => privateImage(`logos/era-${pid}-${i + 1}`)).filter(Boolean);
-    return h('a', { class: 'tile tile-era', href: href(`/era/${pid}`) }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} ${plural(sets.length, 'extension', 'extensions')}${years.length ? ` · ${years[0]}–${years.at(-1)}` : ''}`), h('div', { class: 'row' }, badge(p.reliability)));
+    const example = sets.find(s=>!s.promo && (localized.get(s.id)?.fr?.logo || localized.get(s.id)?.en?.logo));
+    const exampleLogo = example && tcgdexLogo(localized.get(example.id)?.fr?.logo||localized.get(example.id)?.en?.logo);
+    const exampleTitle=example && setTitle(example.id,localized.get(example.id),example.name,null);
+    return h('a', { class: 'tile tile-era', href: href(`/era/${pid}`) }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : exampleLogo ? h('div',{class:'era-logos',title:'Exemple · '+exampleTitle},h('img',{src:exampleLogo,alt:exampleTitle,loading:'lazy',onerror:e=>e.target.parentElement?.remove()})) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} ${plural(sets.length, 'extension', 'extensions')}${years.length ? ` · ${years[0]}–${years.at(-1)}` : ''}`), h('div', { class: 'row' }, badge(p.reliability)));
   });
   return isPocket()
     ? [h('h2', {}, 'Choisir une série'), h('p', { class: 'lead' }, 'Les séries suivent l’histoire de TCG Pocket ; les promos regroupent les volumes de cartes promotionnelles. Taux affichés dans le jeu, retranscrits par la communauté.'), h('div', { class: 'grid' }, tiles)]
@@ -561,11 +565,12 @@ route(/^#\/collection$/, async () => {
   const bySet = {};
   for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
   const started = idx.sets.filter(s => bySet[s.id]);
+  const loc = await localizedSets(), names = new Map(loc.sets.map(s=>[s.id,s.localized]));
   return [h('h2', {}, isPocket() ? 'Ma collection Pocket' : 'Ma collection JCC'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
     started.length ? h('div', { class: 'grid' }, started.map(s => {
       const n = bySet[s.id].size, total = s.coverage.cards;
-      return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
-    })) : h('p', { class: 'empty' }, 'Aucune carte pour l’instant. Ouvrez votre premier booster !'),
+      return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, setTitle(s.id,names.get(s.id),s.name,null)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
+    })) : h('section',{class:'club-empty'},h('h2',{},'La première page de mon album'),h('p',{},'Les cartes obtenues seront classées ici par extension.'),h('a',{class:'cta alt',href:href('/eras')},'Choisir mon premier booster →')),
     h('p', { class: 'note' }, h('a', { href: href('/eras') }, 'Parcourir toutes les extensions'))];
 });
 

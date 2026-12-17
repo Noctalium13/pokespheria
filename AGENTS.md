@@ -281,3 +281,5 @@ PS-BOOSTER-CLUB · 17/12/2026 · Demande de Mickaël. Renommer la Collection vir
 PS-BOOSTER-CLUB · 17/12/2026 · Utiliser Ubuntu 24.04 compatible avec Chromium après le contrôle 50151593498 et préciser les titres de collection. Vérifier le résultat en CI avant validation graphique.
 
 PS-BOOSTER-CLUB · 17/12/2026 · Stabiliser les cibles tactiles animées, présenter les trois pochettes de départ Pocket et tester la séparation des sauvegardes. Vérifier le résultat en CI avant validation graphique.
+
+PS-BOOSTER-CLUB · 17/12/2026 · Dégager la carte en paysage, sortir le badge du visuel, illustrer les ères et guider la première ouverture. Vérifier le résultat en CI avant validation graphique.

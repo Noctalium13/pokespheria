@@ -31,7 +31,7 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  await page.goto(url+'#/pocket/set/A1');
  await loc('.pk-choice .pk[role=button]').waitFor();
  await page.getByRole('button',{name:'10',exact:true}).click();
- await snap('packs');
+ await page.evaluate(()=>window.scrollTo(0,0));await snap('packs');
  const pack=loc('.pk-choice .pk[role=button]');
  await pack.click();
  await loc('.op-ov.in').waitFor();
@@ -44,13 +44,17 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  assert.equal(await loc('.rv-pack').innerText(),'1/10');
  assert.ok(await loc('.rv-top').evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
  await click('.rv-top');await loc('.rv-face').waitFor();await snap('card');
+ assert.ok(await loc('.rv-top').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('nav.tabs').getBoundingClientRect().top));
  await click('.rv-top');await loc('.rv-mini .card').waitFor();await snap('stash');
  await click('.rv-skip');await loc('.dock').waitFor();await snap('results');
- if(record)await page.waitForTimeout(3200);
+ if(record){
+   await loc('.place-bar').waitFor({timeout:20000});
+   await page.waitForTimeout(2000);await snap('album');
+ }
  const counts=()=>page.evaluate(()=>['pokespheria.tcgGame.v1','pokespheria.tcgGame.pocket.v1'].map(k=>JSON.parse(localStorage.getItem(k))?.stats.packs||0));
  assert.deepEqual(await counts(),[0,10]);
  await page.goto(url+'#/collection');await loc('main h2').waitFor();await snap('collection');
- await page.goto(url+'#/eras');await loc('.tile-era').waitFor();await snap('eras');
+ await page.goto(url+'#/eras');await loc('.tile-era').waitFor();await page.waitForTimeout(1200);await snap('eras');
  if(width===320 || width===1440){
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(url+'#/set/base1');
