@@ -1,7 +1,7 @@
 name: Sources PokéSpheria
 on:
   push:
-    branches: [actualites-automatiques, main]
+    branches: [actualites-automatiques, tri-actualites-recentes, main]
     paths:
       - '.github/workflows/actualites.yml'
       - '.github/workflows/surveillance-actualites.yml'

@@ -32,3 +32,13 @@ for bad in ['jcc-pokemon-pocket','jcc-pokemon-live','../hors-site','test?suivi=1
 
 for bad in (None,[],{'checked':'invalide','items':[]},{'checked':now.isoformat(),'items':[{'end':'?'}]}):
     assert sync({'Pokémon GO':bad},now,lambda n: outage(n) if n=='Pokémon GO' else [dict(title='ok')])['Pokémon GO']['items']==[]
+
+za=sources['Légendes Z-A']+'ultraball_bonus'
+assert publication(za,'<div class="news-article-header-X__meta"><p>30 septembre 2026</p></div>sortira le 29 octobre 2026')=='2026-09-30'
+assert publication(za,'sortira le 29 octobre 2026') is None
+assert publication(root,'{"dateModified":"2026-12-17","datePublished":"2026-12-15T21:00:00Z"}')=='2026-12-15T21:00:00+00:00'
+assert publication(root,'{"dateModified":"2026-12-17"}') is None
+assert publication(sources['Pokémon UNITE']+'test','<p class="news-date-tag">26 oct. 2026</p><h2>Info</h2>')=='2026-10-26'
+assert publication(root,'{"datePublished":"2026-02-31"}') is None
+
+assert publication(za,'','<a href="/fr-fr/news/ultraball_bonus"><p>30 septembre 2026</p> Pack</a>')=='2026-09-30'
