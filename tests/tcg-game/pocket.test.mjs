@@ -144,3 +144,20 @@ test('Pocket : images des cartes depuis la copie privée du serveur d’images, 
   // Toutes les images TCGdex du catalogue Pocket ont une adresse privée correspondante.
   for (const s of index.sets) for (const c of catalog(s.id).cards) if (c._img) assert.ok(privatePocketCard(c._img, base), c._img);
 });
+
+test('Pocket : cartes sans image TCGdex reliées à l’image flibustier de la copie privée uniquement', async () => {
+  const { privateImage } = await import('../../tcg-game/fx.mjs');
+  const base = 'https://serveur.exemple.ts.net';
+  let n = 0;
+  for (const s of index.sets) for (const c of catalog(s.id).cards) {
+    if (c._img) { assert.equal(c._priv, undefined, c.id); continue; }
+    const flibSet = s.id.replace(/^P-([A-Z])$/, 'PROMO-$1');
+    assert.equal(c._priv, `pocket/${flibSet}/${Number(c.localId)}`, c.id);
+    assert.equal(privateImage(c._priv, base), `${base}/images/tcg/${c._priv}.webp`, c.id);
+    n++;
+  }
+  assert.equal(n, 2226);
+  assert.equal(index.source.privateImages.version, '2.14.0');
+  // Aucune image tierce ajoutée au dépôt.
+  assert.equal(existsSync(new URL('../../data/tcg-game/pocket/images', import.meta.url)), false);
+});
