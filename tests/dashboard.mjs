@@ -12,6 +12,7 @@ try{
   let live=false,simulation=null;
   await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname;
+   if(live&&r.request().resourceType()==='image'&&Object.values(real).some(g=>g.items.some(a=>a.image&&new URL(a.image).href===url.href)))return r.continue();
    if(simulation&&url.pathname.endsWith('/news.json'))return simulation==='failure'?r.abort():r.fulfill({json:simulation,headers:{'access-control-allow-origin':'*'}});
    if(live&&url.pathname.endsWith('/news.json'))return r.fulfill({json:real,headers:{'access-control-allow-origin':'*'}});
    if(url.pathname.endsWith('/news.json'))return r.fulfill({json:{'Pokémon GO':{checked:new Date().toISOString(),items:[
@@ -81,6 +82,11 @@ try{
    if(width<=420)assert.ok(await page.locator('#officialSource').evaluate(el=>el.clientWidth>=210));
    assert.equal(await page.locator('#officialList .newsArt svg').count(),shown);
    await page.evaluate(async()=>{const image=new Image();image.src='./assets/explorer/scenes.webp';await image.decode()});
+   const loaded=await page.locator('#officialList .newsArt img').evaluateAll(async images=>{
+    await Promise.race([Promise.all(images.map(i=>{i.loading='eager';return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,12000))]);
+    return [images.filter(i=>i.naturalWidth>=70).length,images.length];
+   });
+   console.log('Illustrations',width,loaded);
    console.log('Agenda',await page.locator('#rail-next .newsTitle').allTextContents());
    const coming=Object.values(real).flatMap(g=>g.items).filter(a=>Date.parse(a.releaseOn+'T00:00:00')>Date.now()).sort((a,b)=>a.releaseOn.localeCompare(b.releaseOn));
    if(coming.length){

@@ -275,3 +275,7 @@ PS-ACTUS-RECENTES · 2026-12-17 · Demande utilisateur. Afficher la publication 
 PS-AGENDA-ACCUEIL · 2026-12-17 · Demande utilisateur. Trois rubriques automatiques et archives repliées, deux annonces par rubrique en aperçu. Réserver une place à la prochaine sortie JCC. Dates du calendrier officiel, textes JCC francophones et plages horaires locales Pokémon GO. Les cadeaux en UTC restent séparés des heures locales. Sorties disponibles pendant sept jours dans la rubrique en cours. Tester, produire les aperçus PDF et attendre validation avant fusion.
 
 PS-AGENDA-ACCUEIL · 2026-12-17 · Première collecte contrôlée (50081730352, 35 annonces). Sélection de la prochaine sortie indépendamment de la langue, priorité au français à date identique. Vérification automatique de la carte visible, de la chronologie complète et du passage à l’état en cours puis aux archives.
+
+PS-VISUELS-ACTU · 2026-12-17 · Associer chaque annonce à son visuel source par URL contrôlée. Repli local, contrôles du flux et captures sur six formats avant validation graphique.
+
+PS-VISUELS-ACTU · 2026-12-17 · Contrôle 50087109727 réussi, 31 liens sur 35, six images chargées sur six cartes dans chaque format. Générer aussi un PDF de revue directement sur les branches de prévisualisation, sans publication sur main. Validation utilisateur en attente.

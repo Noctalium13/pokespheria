@@ -49,3 +49,10 @@ assert not go_windows('Du mardi 15 décembre à 10h au lundi 21 décembre à 20h
 assert release_date('<td class="td-date">February 6, 2027</td>')=='2027-02-06'
 assert release_date('sera disponible à partir du 6 février 2027',True)=='2027-02-06'
 assert release_date('<td class="td-date">2027</td>') is None
+
+go=sources['Pokémon GO']+'hiver'
+assert illustration(go,'<meta content="https://lh3.googleusercontent.com/hiver" property="og:image">')['image'].endswith('/hiver=w720')
+assert not illustration(go,'<meta property="og:image" content="https://lh3.googleusercontent.com.evil.example/a">')
+assert not illustration(go,'<img src="https://lh3.googleusercontent.com/nav">')
+assert illustration(sources['JCC · Pokébip']+'123/abc','<img src="/images/news/2026/logo.png">')['image'].endswith('/logo.png')
+assert not illustration(sources['Pokémon UNITE']+'match','<img src="/images/news/articles/autre/cover.jpg">')

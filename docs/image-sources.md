@@ -105,3 +105,9 @@ Le fichier supabase/image-storage-policies.sql prépare les règles RLS, sans le
 
 ## PS-036h — Provisionnement effectué
 La documentation officielle https://supabase.com/docs/guides/storage/buckets/creating-buckets confirme la création SQL des buckets, remplaçant le blocage indiqué précédemment. Migration distante pokespheria_private_image_storage réussie le 2026-12-02 ; SQL exact conservé dans supabase/image-storage-policies.sql. Vérification distante : deux buckets public=false, limites 50 et 10 Mo, types MIME images limités, RLS activée et cinq politiques conformes. Aucun fichier transféré. Tests HTTP avec propriétaire, autre utilisateur et anonyme encore requis ; aucun test fonctionnel de lecture/écriture revendiqué. Aucun changement de plan. Ne pas réappliquer automatiquement en CI.
+
+## Agenda • 17 décembre 2026
+
+Métadonnées uniquement dans news.json. Chaque entrée conserve la source, le lien original de l’article, la date de collecte et le lien image éventuel. Aucun original ni dérivé importé. Les droits restent chez les éditeurs. Affichage distant sans référent, sur les domaines et chemins contrôlés par scripts/news.py et index.html. En cas d’indisponibilité, conserver le décor local.
+
+Pokébip FR utilise le premier visuel d’article, JCC EN la fiche produit GamesPress, Pocket FR la vignette du lien, GO FR l’image Open Graph, Z-A FR la miniature de l’article et UNITE FR la couverture du même identifiant.
