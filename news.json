@@ -5,11 +5,12 @@
         "title": "JCC Pokémon : Nouvelle extension Méga-Évolution – Poings Fluides !",
         "url": "https://www.pokebip.com/news/7645/jcc-pokemon-nouvelle-extension-mega-evolution-poings-fluides",
         "kind": "Sortie",
+        "image": "https://www.pokebip.com/images/news/2026/1406.png",
         "publishedAt": "2026-11-19T20:55:47+00:00",
         "releaseOn": "2027-02-06"
       }
     ],
-    "checked": "2026-12-17T15:16:05.228801+00:00",
+    "checked": "2026-12-17T20:20:17.249559+00:00",
     "stale": false
   },
   "JCC Pokémon": {
@@ -19,6 +20,7 @@
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionFlowing-Fists",
         "kind": "Sortie",
         "releaseOn": "2027-02-06",
+        "image": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/2026/11/181530-6bb97bc9/Pokemon_TCG_Mega_Evolution—Flowing_Fists_Logo.png?w=240&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=220268b47a9ba14410a85bcdc4a25b2d9c6f2c2a75916a386fc6e64ed7a3bf24",
         "publishedAt": null
       },
       {
@@ -26,6 +28,7 @@
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionDelta-Reign",
         "kind": "Sortie",
         "releaseOn": "2026-11-06",
+        "image": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/2026/08/191449-f66f3776/Pokemon_TCG_Mega_Evolution—Delta_Reign_Logo.png?w=240&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=fbf270e9b848a4f003dd252b6da97a776d6fe7be4eae668215bddf4e3434bc2a",
         "publishedAt": null
       },
       {
@@ -33,6 +36,7 @@
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-30th-Celebration",
         "kind": "Sortie",
         "releaseOn": "2026-09-16",
+        "image": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/2026/06/011305-9bfee682/Pokemon_TCG_30th_Celebration_Horizontal_Logo.png?w=240&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=471ba59cb6a34d50503bf0511894f432a376dbe548f259e934f77059e82a31c0",
         "publishedAt": null
       },
       {
@@ -40,6 +44,7 @@
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionPitch-Black",
         "kind": "Sortie",
         "releaseOn": "2026-07-17",
+        "image": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/2026/04/291511-59492eca/Pokemon_TCG_Mega_Evolution—Pitch_Black_Logo.png?w=240&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=38b95761c05a44da4bf11ef69caff1c28e8087337b4960389dd1d3d9eb2c454b",
         "publishedAt": null
       },
       {
@@ -47,6 +52,7 @@
         "url": "https://press.pokemon.com/en/products/Pokemon-TCG-Mega-EvolutionChaos-Rising",
         "kind": "Sortie",
         "releaseOn": "2026-05-22",
+        "image": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/2026/03/111305-fed0f393/Pokemon_TCG_Mega_Evolution—Chaos_Rising_Logo.png?w=240&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=8b170ca65ed48114eca2396ec7cad63da80fabd73f909ad2173d9e5d09bedec2",
         "publishedAt": null
       },
       {
@@ -54,10 +60,11 @@
         "url": "https://press.pokemon.com/en/products/Pokkemon-TCG-Mega-EvolutionPerfect-Order",
         "kind": "Sortie",
         "releaseOn": "2026-03-27",
+        "image": "https://imguscdn.gamespress.com/cdn/files/PokemonAmerica/2026/01/071400-3c567918/Pokemon_TCG_Mega_Evolution—Perfect_Order_Logo.png?w=240&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=02cb6d289341aefbd246835aa06ceace790e6b40e70aec17e7a1d96a7bb9189e",
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-17T15:16:05.228801+00:00",
+    "checked": "2026-12-17T20:20:17.249559+00:00",
     "stale": false
   },
   "JCC Pocket": {
@@ -66,6 +73,7 @@
         "title": "Mettez les bouchées doubles dans le JCC Pokémon Pocket",
         "url": "https://www.pokemon.com/fr/actualites/jcc-pokemon-pocket-fusion-double-bientot-disponible",
         "kind": "Actualité",
+        "image": "https://tcgpocket.pokemon.com/_images/launch/c1_fr.png",
         "publishedAt": null
       },
       {
@@ -75,16 +83,30 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-17T15:16:05.228801+00:00",
+    "checked": "2026-12-17T20:20:17.249559+00:00",
     "stale": false
   },
   "Pokémon GO": {
     "items": [
       {
+        "title": "Une présence fantôme glaciale se fait sentir, à l’approche de la Journée de Super Méga-Raids Momartik ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/froslass-super-mega-raid-day-2027",
+        "kind": "Événement",
+        "publishedAt": "2026-12-17T18:00:34.907000+00:00",
+        "image": "https://lh3.googleusercontent.com/ixgWLGmjHePq9E1Ogoia-oEIMRn6yFRBGXECQrRODQl0PTB0yI1uhEejhE3nyWeogSVUmpICWipiwOKgADazZaIqxFHrazfmGn-TrnPDWA=w720",
+        "windows": [
+          [
+            "2027-01-09T14:00:00",
+            "2027-01-09T17:00:00"
+          ]
+        ]
+      },
+      {
         "title": "Vous êtes chauds ? Une nouvelle année d’aventure commence avec l’évènement Marathon hivernal : On s’échauffe ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/winter-marathon-warming-up-2027",
         "kind": "Événement",
         "publishedAt": "2026-12-15T21:00:05.536000+00:00",
+        "image": "https://lh3.googleusercontent.com/H1SjafnS24n7wu5kJp2L2A7Iic18ObKfEgKM2lm0Mk--GwD4Mh1HDb2dcHC-goNPgHIps0p2lh-NkK3u-_oQqvkth1EX5XCO_1IdbUtO5J8k=w720",
         "windows": [
           [
             "2027-01-05T10:00:00",
@@ -97,6 +119,7 @@
         "url": "https://pokemongo.com/fr/news/communityday-january-2027-charcadet",
         "kind": "Événement",
         "publishedAt": "2026-12-15T18:00:37.627000+00:00",
+        "image": "https://lh3.googleusercontent.com/t9DqxYgJ-rsBUB9SJUj0J-pqPSRw9jX5cgSrKgthMoUWJdX0PqgIPmr7GnQkc0N9uCpimVoEpoJsLKkLILCk-HIvkOQ_n8tN2VEXQmTkFw=w720",
         "windows": [
           [
             "2027-01-16T14:00:00",
@@ -108,13 +131,15 @@
         "title": "Programme de janvier et mises à jour du gameplay et de la qualité de l’expérience — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/monthly-content-update-jan2027",
         "kind": "Actualité",
-        "publishedAt": "2026-12-14T21:00:40.038000+00:00"
+        "publishedAt": "2026-12-14T21:00:40.038000+00:00",
+        "image": "https://lh3.googleusercontent.com/bup0wWISTZ3O0vrWPQWqhldwW4KfZ5NK5ryVAi4WH9QbIhTbOruURsTgNo1YkmRqIHNjE8y_1rwotBus0gXX6_F--7Aww_qvO-Aw-yTgw9M=w720"
       },
       {
         "title": "Les classiques de la Journée Communauté de janvier 2027 : Arcko — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/communitydayclassic-treecko-jan-2027",
         "kind": "Événement",
         "publishedAt": "2026-12-14T18:00:12.780000+00:00",
+        "image": "https://lh3.googleusercontent.com/F-Hiip-9hJUCLFpVKgsSWv39mb-eTsm_Yuv-uM0RcCcu9csgMndSCzZN6-pGAgsS8Rapd-6h4YQHtQ6LE2PIQ92jnRW304rHCUe5EMqOD5U=w720",
         "windows": [
           [
             "2027-01-02T14:00:00",
@@ -127,6 +152,7 @@
         "url": "https://pokemongo.com/fr/news/new-years-2027",
         "kind": "Événement",
         "publishedAt": "2026-12-07T18:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/lrsq_PTmEK_r1yH9-VGIE6V844HtNyec7udZCW7NtHK57TiPZH-edyIO52md6FNDWxwsylzuvgdi21ueTNiG9Ms6cn4Ci5an_aCwspiKhw=w720",
         "windows": [
           [
             "2026-12-29T10:00:00",
@@ -139,6 +165,7 @@
         "url": "https://pokemongo.com/fr/news/winter-holiday-2026",
         "kind": "Événement",
         "publishedAt": "2026-12-02T18:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/DeMWFKDLWkSmVTJCesyqs8nOdymfEpd9mB2nsdCZHHun8SIu8K7zjt7rFVv6KEsiLG5ntO924dy1t8ty96N31ERL4oIxzehGYmkhBrBTWQ=w720",
         "windows": [
           [
             "2026-12-22T10:00:00",
@@ -150,19 +177,22 @@
         "title": "L’achat de tickets évolue, juste à temps pour l’évènement Circuit Pokémon GO : Alola ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/live-events-ticketing-improvements-2026",
         "kind": "Événement",
-        "publishedAt": "2026-12-01T21:51:38.938000+00:00"
+        "publishedAt": "2026-12-01T21:51:38.938000+00:00",
+        "image": "https://lh3.googleusercontent.com/ZD_ZnJIVRb8a2RWD8L9wF4UR3f0fBAT2ZKk9lLB58yOlXhKOrghIstmijArGABhFlVacGQU56R514Pl0NsA9tTqEpGxbIo4D4oipystojQ=w720"
       },
       {
         "title": "Les clones de Pokémon font leur retour avec la Journée de Raids spéciale clones ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/clone-special-raid-day-2026",
         "kind": "Actualité",
-        "publishedAt": "2026-11-30T18:00:00+00:00"
+        "publishedAt": "2026-11-30T18:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/aG9yK7gdGOfhtN-f24ejvJ5EnURdM8-aIBflBnO1Zt7iOm4sbKtMj06Duu9YO5UEh87wZMZFGhtaHkbU8CB9HS7I30hu8hXGG8DCXkTvTrEb=w720"
       },
       {
         "title": "Le Pokémon Agent Secret a une mission très importante à accomplir. Suivez son ombre lors de la Journée Combat Dynamax Lézargus Gigamax ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/gigantamax-inteleon-max-battle-day-2026",
         "kind": "Événement",
         "publishedAt": "2026-11-26T00:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/888Loq1T5DFCRDq3sK8yLv4eGMtc4A27YQ52O4aTy9epQ0jefToZtmmOWQHg_THwPQtPsj9pVyxl2rXK0Tp-7lCJII4ejpCyH862C_8ifZQ=w720",
         "windows": [
           [
             "2026-12-05T14:00:00",
@@ -175,6 +205,7 @@
         "url": "https://pokemongo.com/fr/news/pokemon-champions-celebration-event-2026",
         "kind": "Événement",
         "publishedAt": "2026-11-25T21:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/9c67O7XVZjVfvANIgmgMm2lqhIXp_5UGC1sYS9TAVvhbzBsE59bsRSS6nR-DSoqylugJSXcvX6RGZvpTRUG5CiL-B1vFOyj9JO4Gq3muoAJW=w720",
         "windows": [
           [
             "2026-12-08T10:00:00",
@@ -187,6 +218,7 @@
         "url": "https://pokemongo.com/fr/news/tropical-paradise-2026",
         "kind": "Événement",
         "publishedAt": "2026-11-25T18:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/Xm5QFepUKlbitWVqkoEagfdpPBIe5aUjss60XUhm906VD8qBcckn4LeWbbgCf_wuVyMwbMgIeeO66cxrGEhT-niFpxq-_ASpDHP5eJDtitg=w720",
         "windows": [
           [
             "2026-12-01T10:00:00",
@@ -199,6 +231,7 @@
         "url": "https://pokemongo.com/fr/news/choose-your-path-daydream-destinations-2026",
         "kind": "Événement",
         "publishedAt": "2026-11-25T00:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/FxWwk2TaiBOgUxK6N306DVGMjaVykMUeRbWLiJUZbVLj8AtM-peHHwQXJXkxXX3biiFhJEooI2-sggHgyPsH2pGYKpYGSHkaNROajEIgtkpR=w720",
         "windows": [
           [
             "2026-12-15T10:00:00",
@@ -223,21 +256,16 @@
         "url": "https://pokemongo.com/fr/news/go-pass-december-2026",
         "kind": "Événement",
         "publishedAt": "2026-11-24T21:00:00+00:00",
+        "image": "https://lh3.googleusercontent.com/mfgxi9NslcfD0zP17URCKOyJwMcOvr4gYcE4wrUcY9x39lAEulq2tk3PmP5y4Y0Eyw3rStlot29OuCgzXE7cp2uLTjWAw3ubXkeV-uianA0=w720",
         "windows": [
           [
             "2026-12-01T10:00:00",
             "2027-01-05T10:00:00"
           ]
         ]
-      },
-      {
-        "title": "Mise à jour du contenu de décembre 2026 — Pokémon GO",
-        "url": "https://pokemongo.com/fr/news/monthly-content-update-dec2026",
-        "kind": "Actualité",
-        "publishedAt": "2026-11-24T18:00:00+00:00"
       }
     ],
-    "checked": "2026-12-17T15:16:05.228801+00:00",
+    "checked": "2026-12-17T20:20:17.249559+00:00",
     "stale": false
   },
   "Légendes Z-A": {
@@ -247,6 +275,7 @@
         "url": "https://legends.pokemon.com/fr-fr/news/vivillon-challenge",
         "kind": "Cadeau Mystère",
         "publishedAt": "2026-10-19",
+        "image": "https://legends.pokemon.com/static-assets/content/images/t/vivillon-thumbnail-fr-596w.png",
         "start": "2026-10-29T06:00:00+00:00",
         "end": "2026-11-19T01:59:00+00:00"
       },
@@ -254,13 +283,15 @@
         "title": "Légendes Pokémon : Z-A | Pack bientôt disponible",
         "url": "https://legends.pokemon.com/fr-fr/news/ultraball_bonus",
         "kind": "Actualité",
-        "publishedAt": "2026-09-30"
+        "publishedAt": "2026-09-30",
+        "image": "https://legends.pokemon.com/static-assets/content/images/t/bundle_thumbnail-596w.jpg"
       },
       {
         "title": "Légendes Pokémon : Z-A | Compatibilité avec Pokémon HOME et Pokémon Champions",
         "url": "https://legends.pokemon.com/fr-fr/news/pokemon-home-connectivity",
         "kind": "Actualité",
-        "publishedAt": "2026-02-27"
+        "publishedAt": "2026-02-27",
+        "image": "https://legends.pokemon.com/static-assets/content/images/t/home_thumbnail-596w.jpg"
       },
       {
         "title": "Légendes Pokémon : Z-A | Bande-annonce Méga-Carchacrok Z",
@@ -281,7 +312,7 @@
         "publishedAt": "2025-12-09"
       }
     ],
-    "checked": "2026-12-17T15:16:05.228801+00:00",
+    "checked": "2026-12-17T20:20:17.249559+00:00",
     "stale": false
   },
   "Pokémon UNITE": {
@@ -290,40 +321,46 @@
         "title": "Pokémon UNITE | Avis de fin de service Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/unite-end-of-service",
         "kind": "Actualité",
-        "publishedAt": null
+        "publishedAt": null,
+        "image": "https://unite.pokemon.com/images/news/articles/unite-end-of-service/cover.jpg"
       },
       {
         "title": "Pokémon UNITE | Ajout d’un évènement spécial et du mode archives dans Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/unite-special-event-library-feature",
         "kind": "Événement",
-        "publishedAt": "2026-10-26"
+        "publishedAt": "2026-10-26",
+        "image": "https://unite.pokemon.com/images/news/articles/unite-special-event-library-feature/cover.jpg"
       },
       {
         "title": "Pokémon UNITE | Annonce concernant les Championnats Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/unite-championship-series-update",
         "kind": "Événement",
-        "publishedAt": "2026-07-15"
+        "publishedAt": "2026-07-15",
+        "image": "https://unite.pokemon.com/images/news/articles/unite-championship-series-update/cover.jpg"
       },
       {
         "title": "Pokémon UNITE | La Méga-Évolution sème la méga-zizanie dans Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/mega-lucario-and-mega-charizard-x",
         "kind": "Actualité",
-        "publishedAt": "2025-09-26"
+        "publishedAt": "2025-09-26",
+        "image": "https://unite.pokemon.com/images/news/articles/mega-lucario-and-mega-charizard-x/cover.jpg"
       },
       {
         "title": "Pokémon UNITE | Ho-Oh débarque lors du troisième anniversaire de Pokémon UNITE",
         "url": "https://unite.pokemon.com/fr-fr/news/pokemon-unites-third-anniversary-heats-up-with-ho-oh-and-charizard",
         "kind": "Actualité",
-        "publishedAt": "2024-07-29"
+        "publishedAt": "2024-07-29",
+        "image": "https://unite.pokemon.com/images/news/articles/pokemon-unites-third-anniversary-heats-up-with-ho-oh-and-charizard/cover.jpg"
       },
       {
         "title": "Pokémon UNITE | Célébrez le 2e&nbsp;anniversaire de Pokémon&nbsp;UNITE avec Méga-Mewtwo X",
         "url": "https://unite.pokemon.com/fr-fr/news/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x",
         "kind": "Actualité",
-        "publishedAt": "2023-07-21"
+        "publishedAt": "2023-07-21",
+        "image": "https://unite.pokemon.com/images/news/articles/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x/cover.jpg"
       }
     ],
-    "checked": "2026-12-17T15:16:05.228801+00:00",
+    "checked": "2026-12-17T20:20:17.249559+00:00",
     "stale": false
   }
 }
