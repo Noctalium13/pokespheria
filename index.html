@@ -1420,6 +1420,31 @@ body.spheria-home[data-module] #spheriaLanding{
 #spheriaLanding .daily strong{font:850 32px/1.2 system-ui;display:block}
 #spheriaLanding .daily small{display:block;color:white;font:550 14px/1.5 system-ui}
 #spheriaLanding .daily b{color:#fff;font-size:14px;border-bottom:1px solid #ffdb75;padding-bottom:3px}
+#officialBlock .heading{flex-wrap:wrap;gap:8px}
+#officialBlock{scroll-margin-top:100px}#moreNews[hidden]{display:none}#officialSource,#officialFilter{width:auto;max-width:100%;font-size:13px;border-radius:12px;padding:6px 10px}
+#officialList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(245px,30%)),1fr));gap:10px;margin:12px 0;font-size:14px}
+#officialBlock .heading:first-child h2{margin-right:auto;display:flex;align-items:center;gap:9px}
+#officialBlock h2:before{content:'';height:22px;width:6px;border-radius:4px;background:linear-gradient(#ff507d 50%,#427bff 50%)}
+#officialList a{position:relative;display:flex;flex-direction:column;isolation:isolate;overflow:hidden;text-decoration:none;border-radius:18px;background:linear-gradient(120deg,var(--tone),color-mix(in srgb,var(--tone) 50%,#071534));color:white;box-shadow:0 4px 10px #02113024;text-align:left;overflow-wrap:anywhere}
+#officialList .newsArt{display:block;position:relative;height:112px;isolation:isolate}
+#officialList .newsArt:before{content:'';position:absolute;inset:0;background:url("./assets/explorer/scenes.webp") var(--cx) var(--cy)/300% 300%;z-index:-2}
+#officialList .newsArt:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,var(--tone),transparent 42%),linear-gradient(115deg,#10124538,transparent 58%,var(--tone));z-index:-1}
+#officialList .newsArt svg{position:absolute;height:94%;width:112px;right:5px;bottom:0;filter:drop-shadow(0 3px 0 white) drop-shadow(0 4px 5px #09154063)}
+#officialBlock #officialList small{position:absolute;top:11px;left:11px;font:750 12px/1.3 system-ui;max-width:60%;padding:5px 11px;background:var(--tone);color:white;border-radius:20px;box-shadow:0 2px 6px #09123644;border:1px solid #ffffff88}
+#officialList .newsLabel{font:800 11px/1.3 system-ui;text-transform:uppercase;letter-spacing:1px;color:var(--bright);padding:0 16px 5px;z-index:1}
+#officialList .newsTitle{font:700 16px/1.3 system-ui;color:#fff;padding:0 16px 17px}
+#officialList a:is(:hover,:focus-visible){outline:3px solid var(--bright);outline-offset:1px}
+#officialBlock #moreNews{background:#275dd8;color:#fff;padding:9px 16px;border:0;border-radius:24px}
+#officialBlock .heading:last-child{margin:0}
+@media(max-width:620px){
+ #officialBlock .heading:first-child{display:grid;grid-template-columns:1fr 1fr}
+ #officialBlock .heading:first-child h2{grid-column:1/-1}
+ #officialBlock select{min-width:0;width:100%;padding-inline:4px;font-size:12px}
+ #officialList .newsArt{height:94px}
+ #officialList .newsArt svg{width:94px}
+ #officialList .newsTitle{font-size:15px}
+}
+@media(max-width:420px){#officialBlock .heading:first-child{grid-template-columns:1fr}}
 #spheriaLanding .wide{grid-column:1/-1}
 #spheriaLanding .heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
 #spheriaLanding .mini,#dashPrefs .move{background:var(--sky);color:var(--title);border:1px solid var(--rim);min-height:36px;font-size:13px;padding:7px 12px}
@@ -3668,7 +3693,7 @@ step('generation');
  const save=(k,value)=>{try{localStorage.setItem(k,JSON.stringify(value));return true}catch{return false}};
  const fmt=n=>n.toLocaleString('fr-FR');
  const routes={dex:'Living Dex',cartes:'Cartes Pokémon','tcg-physical':'JCC physique','tcg-live':'TCG Live',pocket:'Pocket',physical:'Jeux et consoles',lieux:'Lieux',objets:'Objets',virtual:'Collection virtuelle'};
- const sections={statsBlock:'Mes collections',goalsBlock:'Mes objectifs',badgesBlock:'Mes badges',newsBlock:'À découvrir'};
+ const sections={statsBlock:'Mes collections',goalsBlock:'Mes objectifs',badgesBlock:'Mes badges',officialBlock:'Actualités et événements',newsBlock:'À découvrir'};
  const regions=['Kanto','Johto','Hoenn','Sinnoh','Unys','Kalos','Alola','Galar','Paldea'];
  const limits=[0,151,251,386,493,649,721,809,905,1025];
  const metrics={dex:['Espèces complètes',1025,'dex','#f45b76'],shiny:['Espèces chromatiques',1025,'dex','#e4a328'],cards:['Cartes physiques',999999,'tcg-physical','#488bf5'],virtual:['Cartes virtuelles différentes',999999,'virtual','#d360c1'],games:['Jeux et consoles',99999,'physical','#8c69ec']};
@@ -3699,7 +3724,147 @@ step('generation');
  <div class="wide" id="statsBlock"><div class="heading"><h2>Mes collections</h2><button class="mini" id="customize">Personnaliser</button></div><div id="stats"></div></div>
  <article id="goalsBlock"><div class="heading"><h2>Mes objectifs</h2><button class="mini" id="changeGoals">Modifier</button></div><div id="missions"></div></article>
  <article id="badgesBlock"><div class="heading"><h2>Mes badges</h2><small id="badgeCount"></small></div><div id="medals"></div><small id="badgeInfo" role="status"></small></article>
+ <article class="wide" id="officialBlock"><div class="heading"><h2>Actualités et événements</h2><select aria-label="Filtrer par source" id="officialSource"><option value="">Toutes les sources</option></select><select aria-label="Filtrer les annonces" id="officialFilter"><option value="">Tout</option><option value="Actualité">Actualités</option><option value="Événement">Événements</option><option value="Cadeau Mystère">Cadeaux Mystère</option></select></div><div id="officialList"></div><div class="heading"><small id="officialStatus"></small><button type="button" class="mini" id="moreNews" aria-controls="officialList" aria-expanded="false" hidden>Tout afficher</button></div></article>
  <article class="wide updates" id="newsBlock"><h2>À découvrir</h2><p id="tip"></p><button class="mini" id="tipGo"></button></article>`);
+ function officialNews(){
+  const roots={'JCC · Pokébip':'https://www.pokebip.com/news/','JCC Pokémon':'https://press.pokemon.com/en/products/','JCC Pocket':'https://www.pokemon.com/fr/actualites/','Pokémon GO':'https://pokemongo.com/fr/news/','Légendes Z-A':'https://legends.pokemon.com/fr-fr/news/','Pokémon UNITE':'https://unite.pokemon.com/fr-fr/news/'};
+  const box=get('officialList'),status=get('officialStatus'),filter=get('officialFilter');
+  const source=get('officialSource'),more=get('moreNews');
+  let expanded=false,previous='';
+  more.onclick=()=>{expanded=!expanded;show();if(!expanded)get('officialBlock').scrollIntoView({block:'start'})};
+  for(const name of Object.keys(roots))source.add(new Option(name==='JCC Pokémon'?'JCC Pokémon (EN)':name,name));
+  const designs={
+   'JCC · Pokébip':['#9e2858','#ff82aa',0,2,'cards'],
+   'JCC Pokémon':['#4933a3','#b7a2ff',1,1,'pack'],
+   'JCC Pocket':['#056268','#55efdd',2,2,'phone'],
+   'Pokémon GO':['#0755a6','#7adfff',1,2,'pin'],
+   'Légendes Z-A':['#126444','#92f499',0,0,'gem'],
+   'Pokémon UNITE':['#9b410b','#ffbe55',2,1,'cup']
+  };
+  const bolt='<path fill="#fff49d" d="M5-21-14 3H-3L-7 21 15-6H3Z"/>';
+  const card='<rect x="-24" y="-35" width="48" height="70" rx="5" fill="#ffdc62"/><rect x="-20" y="-30" width="40" height="45" rx="3" fill="#ff5371"/><path d="M-19 6 19-25V-13L-19 13Z" stroke="none" fill="#ff92a7"/><path d="M-15 21h30m-30 6h19" stroke="#975323"/><g transform="translate(0 -7) scale(.8)">'+bolt+'</g>';
+  const badges={
+   cards:'<g transform="translate(44 50) rotate(-23)">'+card+'</g><g transform="translate(70 54) rotate(13)">'+card+'</g>',
+   pack:'<g transform="translate(58 50) rotate(15)"><path d="M-28-39H28V39H-28Z" fill="#a892ff"/><path d="M-28-29H28V29H-28Z" fill="#4a3aaa"/><path d="M-27 4 27-26V-8L-27 23Z" fill="#f371ff" stroke="none"/><circle r="19" fill="#6547e8"/>'+bolt+'<path d="M-22-34H22M-22 34H22" stroke="#fff"/></g>',
+   phone:'<g transform="translate(55 50) rotate(13)"><rect x="-24" y="-41" width="48" height="82" rx="9" fill="#192d58"/><rect x="-20" y="-36" width="40" height="69" rx="5" fill="#5cf4ea"/><path d="M-7-32H7M-6 37H6" stroke="#fff"/><g transform="rotate(-25) scale(.71)">'+card+'</g></g>',
+   pin:'<g transform="translate(55 44) rotate(9)"><path d="M0 46Q-34 10-34-4a34 34 0 1 1 68 0Q34 10 0 46" fill="#ff5c59"/><circle cy="-4" r="23" fill="white"/><circle cy="-4" r="16" fill="#22affc"/><path d="M0-17 10 6 0 2-10 6Z" fill="white"/></g>',
+   gem:'<g transform="translate(55 49) rotate(10)"><path fill="#74ffbe" d="M0-41 32-19 26 20 0 43-27 21-33-19Z"/><path fill="#0ab589" d="M0 43-27 21-33-19-9 0 32-19 26 20Z"/><path d="M0-41-9 0 0 43 14 12 32-19Z" fill="#d0ff64"/><path d="M-15-17H15L-15 15H15" stroke="#fff" stroke-width="7" fill="none"/></g>',
+   cup:'<g transform="translate(55 48) rotate(8)"><path d="M-19 11Q-41 5-40-26H40Q41 5 19 11" fill="none" stroke="#ffcf40" stroke-width="8"/><path d="M-28-32H28Q27 8 6 15V28H19L23 38H-23L-19 28H-6V15Q-27 8-28-32Z" fill="#ffcb37"/><path d="M3-29H23Q22 4 3 12Z" stroke="none" fill="#ff9126"/><path d="M0-24 5-14 16-13 8-5 10 6 0 1-10 6-8-5-16-13-5-14Z" fill="#fffbd0"/></g>',
+   gift:'<g transform="translate(53 53) rotate(10)"><path d="M0-20Q-34-55-29-24L0-16Q35-14 26-35Q22-42 0-20" fill="#ffd353"/><rect x="-30" y="-20" width="60" height="52" rx="5" fill="#ff5c62"/><rect x="-35" y="-22" width="70" height="14" rx="3" fill="#ff848a"/><path d="M-6-22H6V32H-6Z" fill="#ffe873"/></g>'
+  };
+  function picture(a){
+   const [tone,bright,col,row,icon]=designs[a.name];
+   const art=document.createElement('span');
+   art.className='newsArt';art.setAttribute('aria-hidden','true');
+   art.style.setProperty('--cx',col*50+'%');art.style.setProperty('--cy',row*50+'%');
+   art.innerHTML='<svg viewBox="0 0 110 100" fill="none" stroke="#17254b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">'+badges[a.gift?'gift':icon]+'<path stroke="none" fill="#fff" d="M14 9l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM96 49l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg>';
+   return {art,tone,bright};
+  }
+  const newsKey='pokespheria.news.v1',ttl=72*3600000;
+  let feed={},last=0,busy=false,cached=true;
+  function mergeNews(payload){
+   const now=Date.now(),next={};
+   let accepted=false;
+   for(const [name,root] of Object.entries(roots)){
+    const old=feed[name],group=payload?.[name],time=Date.parse(group?.checked);
+    if(old&&now-Date.parse(old.checked)<ttl)next[name]={...old,stale:true};
+    if(!Array.isArray(group?.items)||!(time<=now+300000&&now-time<ttl)||time<Date.parse(old?.checked))continue;
+    const items=[],seen=new Set();
+    group.items.slice(0,6).forEach(a=>{
+     if(typeof a?.title!=='string'||!a.title.trim()||typeof a.url!=='string'||!a.url.startsWith(root)||!(name==='JCC · Pokébip'?/^[0-9]+\/[a-zA-Z0-9_-]+$/:/^[a-zA-Z0-9_-]+$/).test(a.url.slice(root.length))||seen.has(a.url))return;
+     const gift=a.kind==='Cadeau Mystère',start=Date.parse(a.start),end=Date.parse(a.end);
+     if(gift&&!(start<end))return;
+     if(!gift&&!['Événement','Actualité'].includes(a.kind))return;
+     seen.add(a.url);
+     if(!gift||now<end)items.push({title:a.title.slice(0,180),url:a.url,kind:a.kind,...gift?{start:new Date(start).toISOString(),end:new Date(end).toISOString()}:{}});
+    });
+    if(group.items.length&&!seen.size)continue;
+    next[name]={items,checked:new Date(time).toISOString(),stale:!!group.stale};
+    accepted=true;
+   }
+   if(accepted)feed=next;
+   return accepted;
+  }
+  function persistNews(){
+   try{
+    if(Object.keys(feed).length)localStorage.setItem(newsKey,JSON.stringify(feed));
+    else localStorage.removeItem(newsKey);
+   }catch{/* La lecture en mémoire reste disponible. */}
+  }
+  try{mergeNews(JSON.parse(localStorage.getItem(newsKey)))}catch{}
+  persistNews();
+  const format=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  function show(){
+   const now=Date.now(),rows=[],seen=new Set(),dates=[];
+   let delayed=false,changed=false;const missing=[];
+   for(const [name,group] of Object.entries(feed)){
+    if(now-Date.parse(group.checked)>=ttl){delete feed[name];changed=true;continue}
+    const keep=group.items.filter(a=>!a.end||now<Date.parse(a.end));
+    if(keep.length!==group.items.length){group.items=keep;changed=true}
+   }
+   if(changed)persistNews();
+   for(const [name,root] of Object.entries(roots)){
+    if(source.value&&source.value!==name)continue;
+    const group=feed?.[name],time=Date.parse(group?.checked);
+    if(!Array.isArray(group?.items)||!(time<=now+300000&&now-time<72*3600000)){missing.push(name);continue;}
+    dates.push(time);
+    delayed||=group.stale||now-time>12*3600000;
+    group.items.slice(0,6).forEach((a,i)=>{
+     if(seen.has(a.url))return;
+     const gift=a.kind==='Cadeau Mystère',start=Date.parse(a.start),end=Date.parse(a.end);
+     if(gift&&now>=end)return;
+     seen.add(a.url);
+     if(filter.value&&filter.value!==a.kind)return;
+     rows.push({...a,name,i,gift,when:gift?(now<start?'Dès le '+format(start):'Jusqu’au '+format(end)):a.kind});
+    });
+   }
+   rows.sort((a,b)=>Number(b.gift)-Number(a.gift)||a.i-b.i);
+   status.textContent=dates.length?((delayed||missing.length?'Données partielles · ':'Dernier contrôle · ')+format(Math.min(...dates))):'Flux indisponible · consulter les sources';
+   if(dates.length&&cached)status.textContent=(navigator.onLine?'Copie locale · ':'Hors connexion · ')+format(Math.min(...dates));
+   if(dates.length&&missing.length)status.textContent+=' · Indisponible : '+missing.join(', ');
+   more.hidden=rows.length<=6;
+   more.setAttribute('aria-expanded',String(expanded));
+   more.textContent=expanded?'Réduire':'Tout afficher ('+rows.length+')';
+   const signature=JSON.stringify([rows,expanded,source.value,filter.value,dates.length]);
+   if(signature===previous)return;
+   previous=signature;
+   box.replaceChildren();
+   if(!dates.length)for(const [name,url] of Object.entries(roots))if(!source.value||source.value===name)rows.push({name,title:'Voir les annonces ↗',url:({'JCC · Pokébip':'https://www.pokebip.com/tags/jcc-cartes-pokemon','JCC Pokémon':'https://press.pokemon.com/en/Items/Schedule','JCC Pocket':'https://tcgpocket.pokemon.com/fr-fr/'})[name]||url,when:''});
+   if(!rows.length)box.textContent='Aucune annonce vérifiée pour cette catégorie.';
+   for(const a of (expanded?rows:rows.slice(0,6))){
+    const link=document.createElement('a'),caption=document.createElement('small');
+    link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
+    const {art,tone,bright}=picture(a);
+    link.style.setProperty('--tone',tone);link.style.setProperty('--bright',bright);
+    caption.textContent=a.name==='JCC Pokémon'?'JCC Pokémon (EN)':a.name;
+    const label=document.createElement('span'),title=document.createElement('span');
+    label.className='newsLabel';label.textContent=(a.gift?'Cadeau Mystère · ':'')+a.when;
+    title.className='newsTitle';title.textContent=a.title.slice(0,180);
+    link.append(art,caption,label,title);box.append(link);
+   }
+  }
+  async function refresh(){
+   if(document.hidden||location.hash)return;
+   show();
+   if(busy||!navigator.onLine||Date.now()-last<(cached?60000:900000))return;
+   busy=true;
+   try{
+    const res=await fetch('https://raw.githubusercontent.com/Noctalium13/pokespheria/feed-public/news.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(8000)});
+    cached=!res.ok||!mergeNews(await res.json());
+    if(!cached)persistNews();
+   }catch{cached=true}finally{busy=false;last=Date.now();show()}
+  }
+  window.addEventListener('offline',()=>{cached=true;show()});
+  window.addEventListener('online',()=>{last=0;refresh()});
+  window.addEventListener('pageshow',refresh);
+  source.onchange=filter.onchange=()=>{expanded=false;show()};
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('hashchange',refresh);
+  window.addEventListener('popstate',refresh);
+  setInterval(refresh,60000);
+  refresh();
+ }
+ officialNews();
  const booster=`<path d="M34 8h52v78H34z" fill="#ec509b"/><path d="M34 17h52v59H34z" fill="#8251df"/><path d="M36 64 84 26v14L36 74Z" fill="#ff91ce" stroke="none"/><path d="M60 25 66 40 80 46 66 52 60 67 54 52 40 46 54 40Z" fill="#ffdc60"/><path d="M96 10v16m-8-8h16M21 54v12m-6-6h12" stroke="#f4b530"/>`;
  function counts(){
   const states=Array.from({length:1025},(_,i)=>collectionState(i+1));

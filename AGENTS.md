@@ -239,3 +239,33 @@ Lien direct ./tcg-game/ après Cartes Pokémon, booster SVG original intégré, 
 
 PS-ACCUEIL · 2026-12-17 · Suite utilisateur, accueil personnel sur la PR 60, validation visuelle attendue.
 Carte Dresseur, reprise du dernier module ou Pokémon, raccourci virtuel dans la barre fixe, progression sur les données locales, trois objectifs, six badges, région et Pokémon du jour. Préférences locales séparées des collections. Test dashboard.mjs avec données fictives et module-navigation.mjs sur six configurations de 320 à 1440 px, i18n et mobile-update réussis. L’aperçu sans réseau utilise le numéro du compagnon. Les actualités externes, les animations du compagnon et la reprise détaillée de tous les modules restent à traiter. Vérifier CI et validation graphique avant fusion.
+
+PS-ACTU · 2026-12-17 · Demande utilisateur · ps-actualites-auto · en cours sur actualites-automatiques. Audit 50030136982. Collecte des titres officiels, horaires UTC explicites, repli 72 h et tests isolés. Publication du JSON sur feed-public uniquement depuis main après intégration. Contrôler la collecte réelle et le rendu avant fusion.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur · collecte vérifiée sur le run 50034293860 (6 GO, 5 Z-A, 6 UNITE). Accueil personnalisable, filtres, contrôle des liens et retrait des cadeaux expirés. Tests PC/mobile avec annonces fictives. Les événements sont des annonces sans garantie de disponibilité. Vérifier la CI et le rendu. Aucun déploiement.
+
+PS-ACTU · 2026-12-17 · Correction CI 50034507093. Ubuntu 24.04 compatible Chromium et tests visuels limités aux changements sur la branche pour ne pas dépendre de Playwright en exploitation. Vérifier la PR 63.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur. Audit temporaire des liens publics TCG et Pocket sur la branche de test, à retirer après sélection. Suivi prévu via les résultats GitHub Actions existants de Dev Center.
+
+PS-ACTU · 2026-12-17 · Audit 50037384027. Pages JCC sans liens exploitables. Vérifier la salle de presse, les titres Pocket et les diagnostics en cas de panne partielle ou totale.
+
+PS-ACTU · 2026-12-17 · Audit 50037603072. Ajout du calendrier JCC officiel en anglais (sans présumer une sortie française) et des annonces françaises Pocket. Filtre par source. Les erreurs remontent par l’état du workflow suivi par Dev Center, avec publication du repli si une seule source échoue. Vérifier les cinq sources et les six configurations.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur, branche de prévisualisation. Ajout du flux francophone communautaire Pokébip, distinct du calendrier officiel en anglais, avec exclusion Pocket/Live. Bouton Tout afficher et maintien du focus si le contenu ne change pas. Vérifier les liens et captures du flux réel sur six configurations avant validation graphique. Aucune modification des sauvegardes.
+
+PS-ACTU · 2026-12-17 · Relecture des captures 50042671668, 26 liens contrôlés sur six formats. Grille limitée à trois colonnes pour les six cartes, filtres mobiles côte à côte. Masquage des éléments fixes uniquement lors de la capture isolée du bloc. Contrôler à nouveau les aperçus et les tests.
+
+PS-ACTU · 2026-12-17 · Captures 50042958482. Le premier filtre tronquait son libellé à 320 et 390 px. Empilement sous 421 px, contrôle de largeur ajouté. Vérifier les captures isolées.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur, robustesse des actualités. Cache local des seuls titres et métadonnées validés, indépendant des collections, limité à 72 h depuis la collecte. Retour réseau, cadeaux expirés et données corrompues testés avec horloge simulée. Contrôler la CI et le reçu Dev Center avant validation graphique. Pas de publication.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur. Publication isolée de news.json sans changement de branche locale, refus du flux invalide ou entièrement indisponible, contrôle de la référence distante et détection des doublons. Tests Git locaux réussis sur dépôt éphémère. Vérifier la copie réelle en CI sur dépôt temporaire et le reçu Dev Center. La publication sur GitHub reste réservée à main après validation graphique.
+
+PS-ACTU · 2026-12-17 · Suite utilisateur, contrôles après publication. Vérification HTTP anonyme de la même URL que l’accueil, CORS et comparaison exacte avec l’artefact, avec réessais pour la propagation. Surveillance séparée à 02 h 47, 08 h 47, 14 h 47 et 20 h 47 UTC sur main, alerte en cas de panne ou de source sans succès depuis 12 h. Simulations locales réussies, contrôler CI et reçu. La surveillance dépend de GitHub Actions et le premier contrôle peut précéder la première publication. Validation graphique et contrôle en production encore attendus.
+
+PS-ACTU · 2026-12-17 · Premier démarrage. Seul un HTTP 404 avant toute création de feed-public durant les sept premières heures après intégration du collecteur sur main est signalé comme attente. Contrôle après publication inchangé. Vérifier les tests de supervision et le reçu Dev Center. Six captures remises en PDF à la demande de l’utilisateur, validation graphique en attente.
+
+PS-ACTU · 2026-12-17 · Demande utilisateur de couleurs et images. Cartes illustrées par rubrique. Réemploi sans modification de assets/explorer/scenes.webp (atlas interne, SHA-256 9ad1fb4e0ee030f690328f2a6af37ad9436b5a2c77c4f8acd3375c124f897662), pictogrammes SVG originaux intégrés dans index.html. Contrôle du décodage et des icônes dans dashboard.mjs. Vérifier les rendus puis présenter en PDF avant validation, aucune mise en production.
+
+PS-ACTU · 2026-12-17 · L’utilisateur valide les visuels illustrés PC et mobile présentés en PDF (b4910d6, run 50062398744). Première collecte dès intégration sur main puis toutes les six heures. Déclenchement sur les modifications de l’accueil et du collecteur uniquement, aucun déclenchement sur feed-public. Vérifier la publication du flux et le site public.

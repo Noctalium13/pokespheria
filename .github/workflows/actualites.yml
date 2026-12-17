@@ -1,0 +1,84 @@
+name: Sources PokéSpheria
+on:
+  push:
+    branches: [actualites-automatiques, main]
+    paths:
+      - '.github/workflows/actualites.yml'
+      - '.github/workflows/surveillance-actualites.yml'
+      - 'scripts/*news*.py'
+      - 'scripts/*news*.sh'
+      - 'tests/dashboard.mjs'
+      - 'index.html'
+  schedule:
+    - cron: '21 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: pokespheria-news
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      ready: ${{ steps.flux.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test_news.py
+      - run: python3 scripts/test_verify_news.py -v
+      - run: curl -fsSL --max-time 12 https://raw.githubusercontent.com/Noctalium13/pokespheria/feed-public/news.json -o news.json || rm -f news.json
+      - run: python3 scripts/news.py
+      - if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: bash scripts/test_publish_news.sh news.json
+      - if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: npm install --no-save playwright@1.56.1 && npx playwright install chromium
+      - if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: node tests/dashboard.mjs
+        env:
+          PREVIEW: "1"
+          LIVE_FEED: news.json
+      - if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apercus
+          path: "*.png"
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        id: flux
+        with:
+          name: flux
+          path: news.json
+          retention-days: 7
+      - run: |
+          python3 - <<'PY'
+          import json,os
+          data=json.load(open('news.json'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              for k,v in data.items():
+                  print(k,len(v['items']),v['stale'])
+                  print('-',k,len(v['items']),'en secours' if v['stale'] else 'OK',file=f)
+          PY
+      - name: Contrôler les sources pour Dev Center
+        run: python3 scripts/news_health.py
+  publication:
+    needs: audit
+    if: ${{ !cancelled() && needs.audit.outputs.ready != '' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: public
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: flux
+          path: flux
+      - working-directory: public
+        run: bash scripts/publish_news.sh ../flux/news.json
+      - name: Vérifier la copie publique lue par le tableau de bord
+        working-directory: public
+        run: python3 scripts/verify_news.py ../flux/news.json
