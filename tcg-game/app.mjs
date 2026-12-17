@@ -1,7 +1,7 @@
 // Interface du jeu de collection virtuelle. Module autonome : ne charge ni ne modifie les modules TCG existants.
 // Les données (catalogue, définitions de boosters, images) sont chargées à la demande, jamais en bloc au démarrage.
-import { openPack, createRng, expectedRates, ENGINE_VERSION } from './engine/booster-engine.mjs';
-import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, STORAGE_KEY } from './engine/collection-store.mjs';
+import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
+import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { wilson } from './engine/stats.mjs';
 import { packEl, officialPackArts, privateImage, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
@@ -27,9 +27,18 @@ const getJson = path => {
   return cache.get(path);
 };
 const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, '0')).join('');
-const boosterIndex = () => getJson('tcg-game/boosters/index.json');
-const profiles = () => getJson('tcg-game/boosters/era-profiles.json');
-const definition = id => getJson(`tcg-game/boosters/sets/${id}.json`);
+// Deux jeux indépendants : le JCC physique (#/…) et TCG Pocket (#/pocket/…), chacun avec ses données et sa sauvegarde.
+const GAMES = {
+  jcc: { id: 'jcc', key: STORAGE_KEY, prefix: '', index: () => getJson('tcg-game/boosters/index.json'), profiles: () => getJson('tcg-game/boosters/era-profiles.json'), definition: id => getJson(`tcg-game/boosters/sets/${id}.json`), cards: id => jccCards(id) },
+  pocket: { id: 'pocket', key: POCKET_STORAGE_KEY, prefix: '/pocket', index: () => getJson('tcg-game/pocket/index.json'), profiles: () => getJson('tcg-game/pocket/series.json'), definition: id => getJson(`tcg-game/pocket/sets/${id}.json`), cards: id => getJson(`tcg-game/pocket/catalog/${id}.json`) },
+};
+let G = GAMES.jcc;
+const isPocket = () => G.id === 'pocket';
+/** Adresse d'une page dans le jeu courant (#/eras → #/pocket/eras). */
+const href = path => (G.prefix ? (path === '/' ? `#${G.prefix}` : `#${G.prefix}${path}`) : `#${path}`);
+const boosterIndex = () => G.index();
+const profiles = () => G.profiles();
+const definition = id => G.definition(id);
 const catalogSet = id => getJson(`tcg-game/catalog/sets/intl/${id}.json`);
 const localizedSets = () => getJson('tcg-sets.json').catch(() => ({ sets: [] }));
 const packArt = () => getJson('tcg-game/boosters/pack-art.json').catch(() => ({ sets: {} }));
@@ -51,18 +60,24 @@ function asset(url, size = 'low') {
 }
 const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
 
-// --- Sauvegarde locale (clé propre au jeu) ---
-function loadSave() {
-  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (s?.schema) return { ...emptySave(), ...s, settings: { ...emptySave().settings, ...s.settings } }; } catch {}
-  return emptySave();
-}
-let save = loadSave();
-function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); }
-  catch (e) { toast('Sauvegarde locale impossible : exportez votre collection.'); console.error(e); }
+// --- Sauvegardes locales : une par jeu, chacune sous sa propre clé (jamais mélangées) ---
+function loadSave(g) {
+  try { const s = JSON.parse(localStorage.getItem(GAMES[g].key) || 'null'); if (s?.schema && saveGame(s) === g) return { ...emptySave(g), ...s, settings: { ...emptySave(g).settings, ...s.settings } }; } catch {}
+  return emptySave(g);
 }
 const today = () => new Date().toISOString().slice(0, 10);
-if (grantDailyPacks(save, today())) persist();
+const saves = {};
+function getSave(g) {
+  if (!saves[g]) { saves[g] = loadSave(g); if (grantDailyPacks(saves[g], today())) persist(); }
+  return saves[g];
+}
+function persist() {
+  try { for (const [g, s] of Object.entries(saves)) localStorage.setItem(GAMES[g].key, JSON.stringify(s)); }
+  catch (e) { toast('Sauvegarde locale impossible : exportez votre collection.'); console.error(e); }
+}
+let save = getSave('jcc');
+// Préférences communes aux deux jeux (thème, animations) : gardées dans la sauvegarde du JCC, lue aussi par index.html.
+const prefs = () => getSave('jcc').settings;
 
 // Reprise d'une ouverture interrompue : même graine → mêmes cartes, appliquées une seule fois.
 async function resumeInterrupted() {
@@ -77,34 +92,45 @@ async function resumeInterrupted() {
 
 // --- Rendu des cartes ---
 const RARITY_CLASS = r => /Secret|Hyper|Gold|Mega Hyper|Shiny Ultra/i.test(r) ? 'secret' : /Ultra|Special illustration|Illustration|Double|V$|VMAX|VSTAR|LV\.X|LEGEND|PRIME|Radiant|Amazing|ACE/i.test(r) ? 'ultra' : /Holo|Rare/i.test(r) ? 'holo' : '';
-const tierOf = card => RARITY_CLASS(card?.rarity || '');
+// Raretés TCG Pocket (codes de ptcgp-data) : niveau d'effet à la révélation et ordre de tri.
+const POCKET_TIER = { C: '', U: '', R: 'holo', RR: 'holo', AR: 'ultra', SR: 'ultra', SAR: 'ultra', S: 'ultra', SSR: 'ultra', IM: 'secret', UR: 'secret' };
+const POCKET_RANK = Object.fromEntries(Object.keys(POCKET_TIER).map((r, i) => [r, i]));
+const POCKET_STAR = new Set(['AR', 'SR', 'SAR', 'IM', 'S', 'SSR', 'UR']);
+const tierOf = card => POCKET_TIER[card?.rarity] ?? RARITY_CLASS(card?.rarity || '');
 const TIER_RANK = { '': 0, holo: 1, ultra: 2, secret: 3 };
 function cardEl(card, variant, { qty, isNew, missing, onclick, reveal } = {}) {
   const img = card._img ? h('img', { src: asset(card._img), alt: name(card.name), loading: reveal ? 'eager' : 'lazy', decoding: 'async', onerror: e => e.target.remove() }) : null;
   const finish = (variant || '').split(/[~+@#]/)[0];
-  const glow = RARITY_CLASS(card.rarity || '');
-  const el = h('button', { class: `card ${finish === 'holo' ? 'holo' : ''} ${finish === 'reverse' ? 'reverse' : ''} ${missing ? 'missing' : ''} ${reveal ? 'reveal' : ''} ${reveal && glow ? `glow-${glow}` : ''}`, 'aria-label': `${name(card.name)} — ${rarityLabel(card.rarity)} — ${variantLabel(variant)}`, onclick },
+  const glow = tierOf(card);
+  const el = h('button', { class: `card ${finish === 'holo' || finish === 'foil' ? 'holo' : ''} ${finish === 'reverse' ? 'reverse' : ''} ${missing ? 'missing' : ''} ${reveal ? 'reveal' : ''} ${reveal && glow ? `glow-${glow}` : ''}`, 'aria-label': `${name(card.name)} — ${rarityLabel(card.rarity)} — ${variantLabel(variant)}`, onclick },
     h('div', { class: 'ph' }, h('b', {}, name(card.name)), h('small', {}, `${card.localId} · ${rarityLabel(card.rarity)}`), h('small', {}, variantLabel(variant))),
     img, qty ? h('span', { class: 'qty' }, `×${qty}`) : null, isNew ? h('span', { class: 'new' }, 'NOUVEAU') : null);
   el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--hx', `${((e.clientX - r.left) / r.width) * 100}%`); el.style.setProperty('--hy', `${((e.clientY - r.top) / r.height) * 100}%`); el.style.setProperty('--tilt', `${((e.clientX - r.left) / r.width - .5) * 40}deg`); });
   return el;
 }
-const RARITY_FR = { Common: 'Commune', Uncommon: 'Peu commune', Rare: 'Rare', 'Rare Holo': 'Rare holo', 'Holo Rare': 'Rare holo', 'Double rare': 'Double rare', 'Ultra Rare': 'Ultra rare', 'Illustration rare': 'Illustration rare', 'Special illustration rare': 'Illustration spéciale rare', 'Hyper rare': 'Hyper rare', 'Secret Rare': 'Rare secrète', 'ACE SPEC Rare': 'ACE SPEC', 'Shiny rare': 'Chromatique rare', 'Shiny Ultra Rare': 'Chromatique ultra rare', 'Mega Hyper Rare': 'Méga hyper rare', 'Radiant Rare': 'Radieuse', 'Amazing Rare': 'Magnifique', 'Rare PRIME': 'Prime', 'LEGEND': 'LÉGENDE', 'Rare Holo LV.X': 'Niv.X', 'Holo Rare V': 'V', 'Holo Rare VMAX': 'VMAX', 'Holo Rare VSTAR': 'VSTAR' };
+const RARITY_FR = { Common: 'Commune', Uncommon: 'Peu commune', Rare: 'Rare', 'Rare Holo': 'Rare holo', 'Holo Rare': 'Rare holo', 'Double rare': 'Double rare', 'Ultra Rare': 'Ultra rare', 'Illustration rare': 'Illustration rare', 'Special illustration rare': 'Illustration spéciale rare', 'Hyper rare': 'Hyper rare', 'Secret Rare': 'Rare secrète', 'ACE SPEC Rare': 'ACE SPEC', 'Shiny rare': 'Chromatique rare', 'Shiny Ultra Rare': 'Chromatique ultra rare', 'Mega Hyper Rare': 'Méga hyper rare', 'Radiant Rare': 'Radieuse', 'Amazing Rare': 'Magnifique', 'Rare PRIME': 'Prime', 'LEGEND': 'LÉGENDE', 'Rare Holo LV.X': 'Niv.X', 'Holo Rare V': 'V', 'Holo Rare VMAX': 'VMAX', 'Holo Rare VSTAR': 'VSTAR',
+  // TCG Pocket (symboles du jeu : losanges, étoiles, chromatiques, couronne)
+  C: '◆ Commune', U: '◆◆ Peu commune', R: '◆◆◆ Rare', RR: '◆◆◆◆ Double rare', AR: '★ Art rare', SR: '★★ Super rare', SAR: '★★ Art spécial rare', IM: '★★★ Immersive', S: '✦ Chromatique', SSR: '✦✦ Chromatique super rare', UR: '♛ Couronne' };
 const rarityLabel = r => RARITY_FR[r] || r || 'rareté inconnue';
 function variantLabel(v = '') {
   const [base] = v.split(/[~+@#]/);
-  const lbl = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', metal: 'Métal', lenticular: 'Lenticulaire' }[base] || base;
+  const lbl = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', metal: 'Métal', lenticular: 'Lenticulaire', foil: 'Brillante' }[base] || base;
   return lbl + (v.includes('1st-edition') ? ' · 1re édition' : '') + (v.includes('~shadowless') ? ' · sans ombre' : '');
 }
-const RELIABILITY_LABEL = { official: 'Officiel', reconstructed: 'Reconstitué', observed: 'Observé', statistical: 'Estimé statistiquement', market: 'Estimé par le marché', hypothesis: 'Hypothèse de simulation', unknown: 'Inconnu', custom: 'Personnalisé' };
-const badge = rel => h('span', { class: `badge ${rel}` }, RELIABILITY_LABEL[rel] || rel);
+const RELIABILITY_LABEL = { official: 'Officiel', reconstructed: 'Reconstitué', community: 'Taux communautaires', observed: 'Observé', statistical: 'Estimé statistiquement', market: 'Estimé par le marché', hypothesis: 'Hypothèse de simulation', unknown: 'Inconnu', custom: 'Personnalisé' };
+const RELIABILITY_TITLE = { community: 'Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' };
+const badge = rel => h('span', { class: `badge ${rel}`, title: RELIABILITY_TITLE[rel] }, RELIABILITY_LABEL[rel] || rel);
 const pct = (x, d = 2) => `${(x * 100).toFixed(d).replace('.', ',')} %`;
 
-async function cardsWithImages(setId) {
+async function jccCards(setId) {
   const [set, imgs] = await Promise.all([catalogSet(setId), imagesFor(setId)]);
   for (const c of set.cards) c._img ??= imgs.get(c.id) || null;
   return set;
 }
+const cardsWithImages = setId => G.cards(setId);
+// Libellé d'une édition (JCC) ou d'un booster (Pocket : Dracaufeu, Mewtwo, Vol. 1…).
+const edLabel = (def, ed) => (def.editions[ed]?.label ? name(def.editions[ed].label, ed) : ed === 'unlimited' ? 'Illimitée' : '1re édition');
+const VARIANT_FR = { normal: 'Booster normal', plus1: 'Booster +1', rare: 'Booster rare', themed: 'Booster rare à thème' };
 
 async function showCard(setId, key) {
   const [cardId, variant] = key.split('|');
@@ -116,7 +142,7 @@ async function showCard(setId, key) {
   const rows = [];
   if (def) for (const ed of Object.keys(def.editions)) {
     const e = expectedRates(def, { edition: ed }).get(key);
-    if (e) rows.push(h('tr', {}, h('td', {}, ed === 'unlimited' ? 'Illimitée' : '1re édition'), h('td', { class: 'num' }, pct(e.pAtLeastOne, 3)), h('td', { class: 'num' }, e.packsForOne ? Math.round(e.packsForOne).toLocaleString('fr-FR') : '—'), h('td', {}, badge(e.category))));
+    if (e) rows.push(h('tr', {}, h('td', {}, edLabel(def, ed)), h('td', { class: 'num' }, pct(e.pAtLeastOne, 3)), h('td', { class: 'num' }, e.packsForOne ? Math.round(e.packsForOne).toLocaleString('fr-FR') : '—'), h('td', {}, badge(e.category))));
   }
   const owned = save.collection[key]?.qty || 0;
   const fav = !!save.favorites[key];
@@ -125,9 +151,9 @@ async function showCard(setId, key) {
     h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
       h('p', { class: 'note' }, `${name(set.name)} · n° ${card.localId} · ${rarityLabel(card.rarity)} · ${variantLabel(variant)}`),
       card.illustrator ? h('p', { class: 'note' }, `Illustration : ${card.illustrator}`) : null,
-      h('p', {}, owned ? `Possédée en ${owned} exemplaire(s) dans la collection virtuelle.` : 'Pas encore obtenue.'),
-      rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Édition'), h('th', { class: 'num' }, '≥ 1 par booster'), h('th', { class: 'num' }, 'Boosters en moyenne'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)) : h('p', { class: 'note' }, 'Taux inconnu : carte hors des emplacements documentés de ce booster.'),
-      h('p', { class: 'note' }, 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
+      h('p', {}, owned ? `Possédée en ${owned} ${plural(owned, 'exemplaire', 'exemplaires')} dans la collection virtuelle.` : 'Pas encore obtenue.'),
+      rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, isPocket() ? 'Booster' : 'Édition'), h('th', { class: 'num' }, '≥ 1 par booster'), h('th', { class: 'num' }, 'Boosters en moyenne'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)) : h('p', { class: 'note' }, 'Taux inconnu : carte hors des emplacements documentés de ce booster.'),
+      h('p', { class: 'note' }, isPocket() ? 'Probabilités par booster, toutes variantes comprises (normal, +1, rare). Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' : 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
       h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: () => { if (fav) delete save.favorites[key]; else save.favorites[key] = true; persist(); dlg.close(); } }, fav ? '★ Retirer des favoris' : '☆ Favori'), h('button', { class: 'icon-btn', onclick: () => dlg.close() }, 'Fermer')))));
   dlg.showModal();
 }
@@ -145,16 +171,19 @@ route(/^#?\/?$/, async () => {
   const owned = Object.values(save.collection).filter(e => e.qty > 0).length;
   const dupes = Object.values(save.collection).reduce((a, e) => a + Math.max(0, e.qty - 1), 0);
   const last = save.openings.at(-1);
+  const pocket = isPocket();
   return [
-    h('section', { class: 'hero' }, h('h2', {}, 'Ouvrez les boosters du JCC depuis 1999'), h('p', {}, `${idx.sets.length} extensions disponibles. Compositions et probabilités documentées, chaque estimation est signalée.`),
-      h('div', { class: 'row' }, h('a', { class: 'cta', href: '#/eras' }, 'Ouvrir un booster'), last ? h('a', { class: 'cta alt', href: `#/set/${encodeURIComponent(last.setId)}` }, 'Rouvrir la dernière extension') : null)),
+    h('section', { class: 'hero' }, h('h2', {}, pocket ? 'Ouvrez les boosters de TCG Pocket' : 'Ouvrez les boosters du JCC depuis 1999'), h('p', {}, pocket ? `${idx.sets.length} ${plural(idx.sets.length, 'extension disponible', 'extensions disponibles')} et ${plural(idx.sets.reduce((a, s) => a + s.packs.length, 0), 'booster', 'boosters')} des séries A, B et C. Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.` : `${idx.sets.length} ${plural(idx.sets.length, 'extension disponible', 'extensions disponibles')}. Compositions et probabilités documentées, chaque estimation est signalée.`),
+      h('div', { class: 'row' }, h('a', { class: 'cta', href: href('/eras') }, 'Ouvrir un booster'), last ? h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(last.setId)}`) }, 'Rouvrir la dernière extension') : null)),
     h('div', { class: 'stats' },
-      stat(save.stats.packs, 'boosters ouverts'), stat(save.stats.cards, 'cartes obtenues'), stat(owned, 'cartes différentes'), stat(dupes, 'doublons'),
-      save.settings.mode === 'progression' ? stat(save.progression.tokens, 'boosters gratuits disponibles') : null),
-    h('p', { class: 'note' }, 'Collection entièrement virtuelle et séparée de vos collections physique, Pocket et Live. Aucun achat, aucune publicité.'),
+      stat(save.stats.packs, ['booster ouvert', 'boosters ouverts']), stat(save.stats.cards, ['carte obtenue', 'cartes obtenues']), stat(owned, ['carte différente', 'cartes différentes']), stat(dupes, ['doublon', 'doublons']),
+      save.settings.mode === 'progression' ? stat(save.progression.tokens, ['booster gratuit disponible', 'boosters gratuits disponibles']) : null),
+    h('p', { class: 'note' }, pocket ? 'Collection Pocket entièrement virtuelle, séparée de celle du JCC physique et de vos collections réelles Pocket. Aucun achat, aucune publicité.' : 'Collection entièrement virtuelle et séparée de vos collections physique, Pocket et Live. Aucun achat, aucune publicité.'),
   ];
 });
-const stat = (v, l) => h('div', { class: 'stat' }, h('b', {}, Number(v).toLocaleString('fr-FR')), h('span', {}, l));
+/** Accord en nombre à la française : 0 et 1 au singulier (« 1 booster », « 0 doublon »). */
+const plural = (n, one, many) => (Math.abs(Number(n)) < 2 ? one : many);
+const stat = (v, l) => h('div', { class: 'stat' }, h('b', {}, Number(v).toLocaleString('fr-FR')), h('span', {}, Array.isArray(l) ? plural(v, ...l) : l));
 
 route(/^#\/eras$/, async () => {
   const [idx, prof, vis] = await Promise.all([boosterIndex(), profiles(), officialVisuals()]);
@@ -162,10 +191,12 @@ route(/^#\/eras$/, async () => {
     const sets = idx.sets.filter(s => s.profile === pid);
     if (!sets.length) return null;
     const years = sets.map(s => (s.releaseDate || '').slice(0, 4)).filter(Boolean).sort();
-    const logos = (vis.eras[pid]?.logos || []).map((_, i) => privateImage(`logos/era-${pid}-${i + 1}`)).filter(Boolean);
-    return h('a', { class: 'tile tile-era', href: `#/era/${pid}` }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} extensions · ${years[0]}–${years.at(-1)}`), h('div', { class: 'row' }, badge(p.reliability)));
+    const logos = isPocket() ? [] : (vis.eras[pid]?.logos || []).map((_, i) => privateImage(`logos/era-${pid}-${i + 1}`)).filter(Boolean);
+    return h('a', { class: 'tile tile-era', href: href(`/era/${pid}`) }, logos.length ? h('div', { class: 'era-logos' }, logos.map(u => h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.remove() }))) : null, h('strong', {}, p.label), h('small', {}, `${sets.length} ${plural(sets.length, 'extension', 'extensions')}${years.length ? ` · ${years[0]}–${years.at(-1)}` : ''}`), h('div', { class: 'row' }, badge(p.reliability)));
   });
-  return [h('h2', {}, 'Choisir une ère'), h('p', { class: 'lead' }, 'Les ères suivent l’histoire du JCC physique ; la fiabilité indique la qualité des compositions connues.'), h('div', { class: 'grid' }, tiles)];
+  return isPocket()
+    ? [h('h2', {}, 'Choisir une série'), h('p', { class: 'lead' }, 'Les séries suivent l’histoire de TCG Pocket ; les promos regroupent les volumes de cartes promotionnelles. Taux affichés dans le jeu, retranscrits par la communauté.'), h('div', { class: 'grid' }, tiles)]
+    : [h('h2', {}, 'Choisir une ère'), h('p', { class: 'lead' }, 'Les ères suivent l’histoire du JCC physique ; la fiabilité indique la qualité des compositions connues.'), h('div', { class: 'grid' }, tiles)];
 });
 
 route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
@@ -179,11 +210,11 @@ route(/^#\/era\/([\w-]+)$/, async ([, pid]) => {
     const logo = setLogo(s.id, l, vis);
     const ownedSet = ownedCardIds(s.id).size;
     const title = l?.fr?.name || name(s.name, s.id);
-    const a = arts.sets[s.id]?.[0];
-    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize, art: asset(a?.img), artFull: a?.full, size: 'md', tilt: true });
-    officialPackArts(s.id, vis.sets[s.id]?.packs).then(list => { if (list[0] && pk.parentNode) pk.replaceWith(packEl({ setId: s.id, title, logo, profile: s.profile, packSize, official: list[0].url, size: 'md', tilt: true })); });
-    return h('a', { class: 'shelf-item', href: `#/set/${encodeURIComponent(s.id)}`, style: `--d:${Math.min(i, 24)}`, 'aria-label': `Choisir le booster ${title}`, onclick: e => { e.currentTarget.querySelector('.pk').style.viewTransitionName = 'pk-active'; } }, pk,
-      h('strong', {}, title), h('small', {}, `${(s.releaseDate || '').slice(0, 4) || 'date inconnue'} · ${s.coverage.cards} cartes`),
+    const a = isPocket() ? s.packs[0]?.art : arts.sets[s.id]?.[0];
+    const pk = packEl({ setId: s.id, title, logo, profile: s.profile, packSize: s.packSize || packSize, art: asset(a?.img), artFull: a?.full, size: 'md', tilt: true });
+    if (!isPocket()) officialPackArts(s.id, vis.sets[s.id]?.packs).then(list => { if (list[0] && pk.parentNode) pk.replaceWith(packEl({ setId: s.id, title, logo, profile: s.profile, packSize, official: list[0].url, size: 'md', tilt: true })); });
+    return h('a', { class: 'shelf-item', href: href(`/set/${encodeURIComponent(s.id)}`), style: `--d:${Math.min(i, 24)}`, 'aria-label': `Choisir le booster ${title}`, onclick: e => { e.currentTarget.querySelector('.pk').style.viewTransitionName = 'pk-active'; } }, pk,
+      h('strong', {}, title), h('small', {}, `${(s.releaseDate || '').slice(0, 4) || (s.promo ? 'promos' : 'date inconnue')} · ${s.coverage.cards} cartes${s.packs?.length > 1 ? ` · ${s.packs.length} boosters` : ''}`),
       h('span', { class: 'shelf-meta' }, badge(s.observed ? 'observed' : s.reliability), ownedSet ? h('small', {}, `${ownedSet} / ${s.coverage.cards}`) : null));
   }));
   return [h('h2', {}, prof.profiles[pid]?.label || pid), h('p', { class: 'lead' }, 'Touchez un booster pour le choisir.'), shelf];
@@ -200,12 +231,14 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const logo = setLogo(id, l, vis);
   const byId = new Map((set?.cards || []).map(c => [c.id, c]));
   // Visuels : reconstitution avec les Pokémon mis en avant (pack-art.json) ; visuels officiels privés s'ils existent.
-  let arts = (artIdx.sets[id] || []).map(a => ({ key: a.card, label: name(byId.get(a.card)?.name, a.card), art: asset(a.img, 'high'), full: a.full }));
+  // Pocket : chaque booster (Dracaufeu, Mewtwo…) a son propre visuel reconstitué, qui suit le booster choisi.
+  const editionArts = ed => (def.editions[ed]?.art ? [{ key: ed, label: '', art: asset(def.editions[ed].art.img, 'high'), full: def.editions[ed].art.full }] : []);
+  let arts = isPocket() ? editionArts(edition) : (artIdx.sets[id] || []).map(a => ({ key: a.card, label: name(byId.get(a.card)?.name, a.card), art: asset(a.img, 'high'), full: a.full }));
   let art = arts[0]?.key || null;
-  const makePack = () => { const a = arts.find(x => x.key === art); const pk = packEl({ setId: id, title, logo, profile: def.profile, packSize: def.packSize, art: a?.art, artFull: a?.full, official: a?.official, tilt: true }); pk.style.viewTransitionName = 'pk-active'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', hintText()); pk.addEventListener('click', open); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); return pk; };
+  const makePack = () => { const a = arts.find(x => x.key === art); const pk = packEl({ setId: isPocket() ? `${id}/${edition}` : id, title: isPocket() && editions.length > 1 ? `${title} · ${edLabel(def, edition)}` : title, logo, profile: def.profile, packSize: def.normalSize || def.packSize, art: a?.art, artFull: a?.full, official: a?.official, tilt: true }); pk.style.viewTransitionName = 'pk-active'; pk.tabIndex = 0; pk.setAttribute('role', 'button'); pk.setAttribute('aria-label', hintText()); pk.addEventListener('click', open); pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); return pk; };
   const seg = (opts, get, set) => h('div', { class: 'seg', role: 'group' }, opts.map(([v, label]) => h('button', { 'aria-pressed': String(get() === v), onclick: e => { set(v); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, label)));
   const relCounts = {};
-  for (const s of def.editions[edition].slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
+  for (const v of packVariants(def.editions[edition])) for (const s of v.slots) for (const o of s.outcomes) relCounts[o.reliability] = (relCounts[o.reliability] || 0) + 1;
   const mode = save.settings.mode;
   const canOpen = () => mode !== 'progression' || save.progression.tokens >= count;
   const hintText = () => (count === 1 ? 'Touchez le booster pour l’ouvrir' : `Touchez les boosters pour en ouvrir ${count}`);
@@ -219,8 +252,10 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     await startOpening(id, edition, count, title);
     preloadResultImages(id); // les images se chargent pendant la scène : pas de carte vide à la révélation
     const tier = (lastResult.results.flatMap(r => r.pack.cards).map(c => tierOf(byId.get(c.cardId))).sort((x, y) => TIER_RANK[y] - TIER_RANK[x]))[0] || '';
-    await playOpening({ pack, count, skip: save.settings.skipAnimations, tier });
-    location.hash = '#/reveal';
+    const rare = lastResult.results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length;
+    if (rare) toast(rare > 1 ? `${rare} boosters rares !` : 'Booster rare : uniquement des cartes étoilées !');
+    await playOpening({ pack, count, skip: prefs().skipAnimations, tier: rare ? 'secret' : tier });
+    location.hash = href('/reveal');
   }
   let pack = makePack();
   const stack = h('div', { class: 'pk-stack', 'data-count': '1' });
@@ -238,22 +273,30 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     if (!list.length && vis.sets[id]?.packs?.length && pack.parentNode) {
       const st = await privateServerStatus();
       if (st === 'ok') return; // la note fait partie de la page, même si elle n'est pas encore affichée
-      srvNote.replaceChildren(st === 'none' ? 'Booster reconstitué : le vrai visuel s’affiche depuis votre serveur d’images privé, à régler dans ' : 'Booster reconstitué : serveur d’images privé injoignable (Tailscale est-il connecté sur cet appareil ?). Vérifier dans ', h('a', { href: '#/settings' }, 'Paramètres'), '.');
+      srvNote.replaceChildren(st === 'none' ? 'Booster reconstitué : le vrai visuel s’affiche depuis votre serveur d’images privé, à régler dans ' : 'Booster reconstitué : serveur d’images privé injoignable (Tailscale est-il connecté sur cet appareil ?). Vérifier dans ', h('a', { href: href('/settings') }, 'Paramètres'), '.');
       srvNote.hidden = false;
     }
-    if (!list.length || !pack.parentNode) return; arts = list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })); /* les vrais boosters remplacent les reconstitutions */ art = arts[0].key; swapPack(); drawVisuals(); });
+    if (!list.length || !pack.parentNode || isPocket()) return; arts = list.map((o, i) => ({ key: `official-${i + 1}`, label: o.label || (list.length > 1 ? `Officiel ${i + 1}` : 'Officiel'), official: o.url })); /* les vrais boosters remplacent les reconstitutions */ art = arts[0].key; swapPack(); drawVisuals(); });
+  // Pocket : variantes du booster choisi (normal, +1, rare…) avec leur fréquence.
+  const variantNote = h('p', { class: 'note' });
+  const drawVariants = () => { const vs = packVariants(def.editions[edition]); variantNote.hidden = vs.length < 2; variantNote.replaceChildren(...(vs.length < 2 ? [] : ['Variantes : ', vs.map((v, i) => [i ? ' · ' : '', h('b', {}, VARIANT_FR[v.id] || v.id), ` (${v.size} ${plural(v.size, 'carte', 'cartes')}) ${pct(v.weight, v.weight < .01 ? 3 : 2)}`])]).flat(Infinity)); };
+  drawVariants();
+  const sizeText = isPocket() ? `Booster de ${def.normalSize} ${plural(def.normalSize, 'carte', 'cartes')}` : `Booster de ${def.packSize} cartes${def.fillers.length ? ` (+ ${def.fillers.map(f => f === 'code-card' ? 'carte code' : 'Énergie de base').join(' et ')}, non collectionnées)` : ''}`;
   return [
     h('h2', {}, title),
-    h('p', { class: 'lead' }, `Booster de ${def.packSize} cartes${def.fillers.length ? ` (+ ${def.fillers.map(f => f === 'code-card' ? 'carte code' : 'Énergie de base').join(' et ')}, non collectionnées)` : ''}. Sortie : ${def.releaseDate || 'inconnue'}.`),
+    h('p', { class: 'lead' }, `${sizeText}. Sortie : ${def.releaseDate || (def.promo ? 'promos, sans date unique' : 'inconnue')}.`),
     packSlot,
     h('div', { class: 'panel' },
-      editions.length > 1 ? h('div', { class: 'row' }, h('strong', {}, 'Édition'), seg(editions.map(e => [e, e === 'unlimited' ? 'Illimitée' : '1re édition']), () => edition, v => { edition = v; })) : null,
+      editions.length > 1 ? h('div', { class: 'row' }, h('strong', {}, isPocket() ? 'Booster' : 'Édition'), seg(editions.map(e => [e, edLabel(def, e)]), () => edition, v => { edition = v; if (isPocket()) { arts = editionArts(v); art = arts[0]?.key || null; swapPack(); drawVariants(); } })) : null,
       visualRow,
-      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg([[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; stack.dataset.count = String(v); drawStack(); hint.textContent = hintText(); pack.setAttribute('aria-label', hintText()); })),
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; stack.dataset.count = String(v); drawStack(); hint.textContent = hintText(); pack.setAttribute('aria-label', hintText()); })),
+      isPocket() ? variantNote : null,
       h('p', { class: 'note' }, 'Fiabilité des emplacements : ', Object.keys(relCounts).map(r => [badge(r), ' ']), mode === 'custom' ? badge('custom') : null),
-      h('p', { class: 'note' }, 'Visuels officiels des boosters affichés depuis votre serveur d’images privé ; ailleurs, booster reconstitué par PokéSpheria (illustration d’une carte et logo de l’extension). Aucune image n’est chargée depuis un site tiers pour les boosters. Le visuel choisi n’influence pas le contenu du booster.')),
-    h('div', { class: 'row' }, h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(id)}`, style: 'border:1px solid var(--edge)' }, 'Voir la collection')),
-    mode === 'progression' ? h('p', { class: 'note' }, `Mode progression : ${save.progression.tokens} booster(s) gratuit(s) disponible(s).`) : null,
+      h('p', { class: 'note' }, isPocket()
+        ? 'Booster reconstitué par PokéSpheria avec l’illustration d’une carte qu’il contient ; images des cartes : TCGdex, quand elles existent. Taux affichés dans le jeu, retranscrits par la communauté (ptcgp-data) : ce ne sont pas des taux officiels. Le visuel n’influence pas le contenu du booster.'
+        : 'Visuels officiels des boosters affichés depuis votre serveur d’images privé ; ailleurs, booster reconstitué par PokéSpheria (illustration d’une carte et logo de l’extension). Aucune image n’est chargée depuis un site tiers pour les boosters. Le visuel choisi n’influence pas le contenu du booster.')),
+    h('div', { class: 'row' }, h('a', { class: 'cta', href: href(`/collection/${encodeURIComponent(id)}`), style: 'border:1px solid var(--edge)' }, 'Voir la collection')),
+    mode === 'progression' ? h('p', { class: 'note' }, `Mode progression : ${save.progression.tokens} ${plural(save.progression.tokens, 'booster gratuit disponible', 'boosters gratuits disponibles')}.`) : null,
   ];
 });
 
@@ -292,42 +335,43 @@ async function startOpening(setId, edition, count, title = setId) {
   persist();
   unlockAchievements();
   const afterIds = ownedCardIds(setId);
-  lastResult = { setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false };
+  lastResult = { game: G.id, setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false };
 }
 
 route(/^#\/reveal$/, async () => {
-  if (!lastResult) { location.hash = '#/eras'; return []; }
+  if (!lastResult || lastResult.game !== G.id) { location.hash = href('/eras'); return []; }
   const { setId, results } = lastResult;
   const set = await cardsWithImages(setId);
   const byId = new Map(set.cards.map(c => [c.id, c]));
   const order = c => ({ common: 0, uncommon: 1, reverse: 2, 'reverse-or-hit': 3, rare: 4 }[c.slot] ?? 2);
-  if (results.length === 1 && !save.settings.skipAnimations) {
+  if (results.length === 1 && !prefs().skipAnimations) {
     // Révélation : pile face cachée ; un toucher retourne la carte, le suivant la range ; « Tout révéler » pour passer.
     const cards = [...results[0].pack.cards].sort((a, b) => order(a) - order(b));
     const newSet = new Set(results[0].newCards);
-    const summary = () => { location.hash = '#/summary'; };
+    const summary = () => { location.hash = href('/summary'); };
     const stage = revealStack({ onDone: summary, cards: cards.map(c => ({ tier: tierOf(byId.get(c.cardId)), isNew: newSet.has(c.key), el: () => cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key) }) })) });
     return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')), stage];
   }
-  location.hash = '#/summary';
+  location.hash = href('/summary');
   return [];
 });
 
 route(/^#\/summary$/, async () => {
-  if (!lastResult) { location.hash = '#/eras'; return []; }
+  if (!lastResult || lastResult.game !== G.id) { location.hash = href('/eras'); return []; }
   const { setId, results } = lastResult;
   const set = await cardsWithImages(setId);
   const byId = new Map(set.cards.map(c => [c.id, c]));
   const all = results.flatMap(r => r.pack.cards.map(c => ({ ...c, isNew: r.newCards.includes(c.key) })));
   const news = new Set(results.flatMap(r => r.newCards));
-  const hits = all.filter(c => /group:|other-hits|ultra|secret|prime|lvx|legend/.test(c.outcome));
+  const hits = all.filter(c => (isPocket() ? POCKET_STAR.has(c.outcome.split('-')[0]) : /group:|other-hits|ultra|secret|prime|lvx|legend/.test(c.outcome)));
+  const rarePacks = results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length, plusPacks = results.filter(r => r.pack.packVariant === 'plus1').length;
   const basis = [...new Set(results.map(r => r.pack.basis))];
   const res = lastResult;
-  const dock = collectionDock({ title: res.title || name(set.name, setId), href: `#/collection/${encodeURIComponent(setId)}` });
+  const dock = collectionDock({ title: res.title || name(set.name, setId), href: href(`/collection/${encodeURIComponent(setId)}`) });
   // Le classeur ouvre la collection ; tant que les nouvelles cartes n'y sont pas rangées, il lance le rangement animé.
   dock.querySelector('.dock-icon').addEventListener('click', () => { if (!res.placed && res.newIds?.length) pendingPlacement = res; });
   // Une seule animation par ouverture : revenir sur le résumé affiche directement l'état final.
-  const replay = !res.animated && !save.settings.skipAnimations && !reducedMotion(); res.animated = true;
+  const replay = !res.animated && !prefs().skipAnimations && !reducedMotion(); res.animated = true;
   const grid = h('div', { class: `cards${replay ? ' deal' : ''}` }, all.sort((a, b) => Number(b.isNew) - Number(a.isNew)).map((c, i) => { const el = cardEl(byId.get(c.cardId), c.variant, { isNew: c.isNew, qty: save.collection[c.key]?.qty, onclick: () => showCard(setId, c.key) }); el.style.setProperty('--d', Math.min(i, 30)); if (c.isNew) el.classList.add('incoming'); const t = tierOf(byId.get(c.cardId)); if (t && t !== 'holo') el.classList.add(`glow-${t}`); return el; }));
   const placing = h('p', { class: 'note placing-hint', hidden: true }, 'Rangement des nouvelles cartes dans la collection…');
   (async () => {
@@ -335,20 +379,21 @@ route(/^#\/summary$/, async () => {
     if (replay) await new Promise(r => setTimeout(r, Math.min(all.length, 30) * 35 + 250)); // les cartes finissent d'être distribuées
     const played = await animateCollectionAdd({ dock, cards: [...grid.querySelectorAll('.card.incoming')], before: res.before ?? res.after ?? 0, after: res.after ?? 0, total: set.cards.length, skip: !replay });
     // Puis le classeur s'ouvre : les nouvelles cartes vont se ranger à leur emplacement dans la collection.
-    if (played && res.newIds?.length && !res.placed && location.hash === '#/summary') {
+    if (played && res.newIds?.length && !res.placed && location.hash === href('/summary')) {
       placing.hidden = false; dock.classList.add('opening');
       await new Promise(r => setTimeout(r, 900));
-      if (location.hash === '#/summary') { pendingPlacement = res; location.hash = `#/collection/${encodeURIComponent(setId)}`; }
+      if (location.hash === href('/summary')) { pendingPlacement = res; location.hash = href(`/collection/${encodeURIComponent(setId)}`); }
     }
   })();
   return [
     h('h2', {}, results.length > 1 ? `${results.length} boosters ouverts` : 'Résumé de l’ouverture'),
-    h('div', { class: 'stats' }, stat(all.length, 'cartes'), stat(news.size, 'nouvelles cartes'), stat(all.length - all.filter(c => c.isNew).length, 'doublons'), stat(hits.length, 'cartes d’exception')),
-    h('p', { class: 'note' }, 'Base de tirage : ', basis.map(b => [badge(b === 'authentic' ? 'observed' : b === 'custom' ? 'custom' : 'hypothesis'), ' ']), basis.includes('hypothetical') ? 'Certains emplacements reposent sur des hypothèses documentées : ces ouvertures sont comptées à part dans les statistiques.' : ''),
+    h('div', { class: 'stats' }, stat(all.length, ['carte', 'cartes']), stat(news.size, ['nouvelle carte', 'nouvelles cartes']), stat(all.length - all.filter(c => c.isNew).length, ['doublon', 'doublons']), stat(hits.length, ['carte d’exception', 'cartes d’exception'])),
+    rarePacks || plusPacks ? h('p', { class: 'note' }, [rarePacks ? `${plural(rarePacks, 'Booster rare', 'Boosters rares')} : ${rarePacks}. ` : '', plusPacks ? `${plural(plusPacks, 'Booster +1', 'Boosters +1')} (6 cartes) : ${plusPacks}.` : '']) : null,
+    h('p', { class: 'note' }, 'Base de tirage : ', basis.map(b => [badge(b === 'authentic' ? (isPocket() ? 'community' : 'observed') : b === 'custom' ? 'custom' : 'hypothesis'), ' ']), basis.includes('hypothetical') ? 'Certains emplacements reposent sur des hypothèses documentées : ces ouvertures sont comptées à part dans les statistiques.' : ''),
     dock,
     placing,
     grid,
-    h('div', { class: 'row', style: 'margin-top:16px' }, h('a', { class: 'cta alt', href: `#/set/${encodeURIComponent(setId)}` }, 'Ouvrir encore'), h('a', { class: 'cta', href: `#/collection/${encodeURIComponent(setId)}`, style: 'border:1px solid var(--edge)' }, 'Collection de l’extension')),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(setId)}`) }, 'Ouvrir encore'), h('a', { class: 'cta', href: href(`/collection/${encodeURIComponent(setId)}`), style: 'border:1px solid var(--edge)' }, 'Collection de l’extension')),
   ];
 });
 
@@ -357,12 +402,12 @@ route(/^#\/collection$/, async () => {
   const bySet = {};
   for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
   const started = idx.sets.filter(s => bySet[s.id]);
-  return [h('h2', {}, 'Collection virtuelle'), h('p', { class: 'lead' }, 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
+  return [h('h2', {}, isPocket() ? 'Collection virtuelle Pocket' : 'Collection virtuelle'), h('p', { class: 'lead' }, isPocket() ? 'Progression par extension TCG Pocket. Votre collection Pocket réelle n’est jamais modifiée.' : 'Progression par extension (cartes différentes, toutes variantes confondues). Les cartes physiques ne sont jamais modifiées.'),
     started.length ? h('div', { class: 'grid' }, started.map(s => {
       const n = bySet[s.id].size, total = s.coverage.cards;
-      return h('a', { class: 'tile', href: `#/collection/${encodeURIComponent(s.id)}` }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
+      return h('a', { class: 'tile', href: href(`/collection/${encodeURIComponent(s.id)}`) }, h('strong', {}, name(s.name, s.id)), h('small', {}, `${n} / ${total} cartes`), h('div', { class: 'progress' }, h('i', { style: `width:${(100 * n / total).toFixed(1)}%` })));
     })) : h('p', { class: 'empty' }, 'Aucune carte pour l’instant. Ouvrez votre premier booster !'),
-    h('p', { class: 'note' }, h('a', { href: '#/eras' }, 'Parcourir toutes les extensions'))];
+    h('p', { class: 'note' }, h('a', { href: href('/eras') }, 'Parcourir toutes les extensions'))];
 });
 
 route(/^#\/collection\/(.+)$/, async ([, raw]) => {
@@ -370,7 +415,7 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   const set = await cardsWithImages(id);
   const def = await definition(id).catch(() => null);
   const keysByCard = new Map();
-  if (def) for (const e of Object.values(def.editions)) for (const s of e.slots) for (const o of s.outcomes) for (const k of o.pool) { const [c] = k.split('|'); (keysByCard.get(c) || keysByCard.set(c, new Set()).get(c)).add(k); }
+  if (def) for (const e of Object.values(def.editions)) for (const v of packVariants(e)) for (const s of v.slots) for (const o of s.outcomes) for (const k of o.pool) { const [c] = k.split('|'); (keysByCard.get(c) || keysByCard.set(c, new Set()).get(c)).add(k); }
   const ownedQty = c => [...(keysByCard.get(c.id) || [])].reduce((a, k) => a + (save.collection[k]?.qty || 0), 0);
   let filter = 'all', query = '', sort = 'number';
   const grid = h('div', { class: 'cards' });
@@ -378,7 +423,7 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   let list = [], shown = 0;
   const PAGE = 48;
   // Rangement animé : les nouvelles cartes de la dernière ouverture arrivent à leur emplacement (vide au départ).
-  const place = pendingPlacement?.setId === id ? pendingPlacement : null;
+  const place = pendingPlacement?.setId === id && pendingPlacement.game === G.id ? pendingPlacement : null;
   pendingPlacement = null;
   const incoming = new Set(place ? place.newIds : []);
   const more = () => { const slice = list.slice(shown, shown + PAGE); shown += slice.length; grid.append(...slice.map(c => { const q = ownedQty(c); const k = ownedKey(c) || [...(keysByCard.get(c.id) || [`${c.id}|normal`])][0]; const el = cardEl(c, k.split('|')[1], { qty: q, missing: !q, isNew: incoming.has(c.id), onclick: () => showCard(id, ownedKey(c) || k) }); el.dataset.card = c.id; if (incoming.has(c.id)) el.classList.add('missing', 'pending'); return el; })); };
@@ -387,7 +432,7 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
     const q = query.trim().toLowerCase();
     list = set.cards.filter(c => (!q || Object.values(c.name || {}).some(n => String(n).toLowerCase().includes(q)) || c.localId === q) && (filter === 'all' || (filter === 'owned' ? ownedQty(c) > 0 : filter === 'missing' ? ownedQty(c) === 0 : filter === 'dupes' ? ownedQty(c) > 1 : !!ownedKey(c) && Object.keys(save.favorites).some(k => k.startsWith(`${c.id}|`)))));
     if (sort === 'name') list.sort((a, b) => name(a.name).localeCompare(name(b.name), 'fr'));
-    else if (sort === 'rarity') list.sort((a, b) => (a.rarity || '').localeCompare(b.rarity || '') || a.localId.localeCompare(b.localId, 'en', { numeric: true }));
+    else if (sort === 'rarity') list.sort((a, b) => (POCKET_RANK[a.rarity] ?? -1) - (POCKET_RANK[b.rarity] ?? -1) || (a.rarity || '').localeCompare(b.rarity || '') || a.localId.localeCompare(b.localId, 'en', { numeric: true }));
     grid.replaceChildren(); shown = 0; more();
   };
   // Liste longue : rendu par pages déclenché à l'approche de la fin (pas de chargement complet au démarrage).
@@ -408,7 +453,7 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
       h('button', { class: 'icon-btn place-skip' }, 'Passer'));
     (async () => {
       await afterTransition();
-      await placeInCollection({ slots, pileCard, bar: placeBar, before: owned - incoming.size, total, skip: save.settings.skipAnimations });
+      await placeInCollection({ slots, pileCard, bar: placeBar, before: owned - incoming.size, total, skip: prefs().skipAnimations });
       topBar.style.width = `${(100 * owned / Math.max(1, total)).toFixed(1)}%`;
       topNote.textContent = `${owned} / ${total} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`;
       setTimeout(() => placeBar.classList.add('gone'), 2200);
@@ -429,11 +474,46 @@ route(/^#\/binders$/, async () => {
     h('h2', {}, `Favoris (${favs.length})`), favs.length ? h('ul', {}, favs.map(k => h('li', {}, k))) : h('p', { class: 'note' }, 'Ajoutez des favoris depuis la fiche d’une carte.')];
 });
 
+// Pocket : variantes de booster puis raretés, théorie (cartes par booster) contre vos ouvertures, par booster.
+async function pocketStatBlocks() {
+  const byPack = {};
+  for (const o of save.openings) (byPack[`${o.setId}|${o.edition}`] ||= []).push(o);
+  const blocks = [];
+  for (const [k, ops0] of Object.entries(byPack).slice(0, 12)) {
+    const [setId, ed] = k.split('|');
+    const def = await definition(setId).catch(() => null);
+    if (!def?.editions[ed]) continue;
+    const ops = ops0.filter(o => o.mode !== 'custom');
+    const variants = packVariants(def.editions[ed]);
+    const rows = [];
+    for (const v of variants) {
+      if (v.id === 'normal') continue;
+      const k2 = ops.filter(o => o.packVariant === v.id).length;
+      const [lo, hi] = wilson(k2, ops.length);
+      rows.push(h('tr', {}, h('td', {}, VARIANT_FR[v.id] || v.id), h('td', { class: 'num' }, pct(v.weight, 3)), h('td', { class: 'num' }, ops.length ? pct(k2 / ops.length, 3) : '—'), h('td', { class: 'num' }, ops.length ? `${pct(lo, 2)} – ${pct(hi, 2)}` : '—'), h('td', {}, badge('community'))));
+    }
+    // Nombre moyen de cartes de chaque rareté par booster, toutes variantes comprises.
+    const theory = {};
+    for (const v of variants) for (const sl of v.slots) for (const o of sl.outcomes) theory[o.rarity] = (theory[o.rarity] || 0) + v.weight * o.weight * sl.count;
+    const cardsSeen = ops.reduce((a, o) => a + o.cards.length, 0);
+    for (const r of Object.keys(theory).sort((a, b) => POCKET_RANK[a] - POCKET_RANK[b])) {
+      const k2 = ops.reduce((a, o) => a + o.cards.filter(([, , out]) => out.split('-')[0] === r).length, 0);
+      const [lo, hi] = wilson(k2, cardsSeen), per = ops.length ? cardsSeen / ops.length : 0;
+      const fmt = x => x.toLocaleString('fr-FR', { maximumFractionDigits: x < .1 ? 4 : 2 });
+      rows.push(h('tr', {}, h('td', {}, rarityLabel(r)), h('td', { class: 'num' }, fmt(theory[r])), h('td', { class: 'num' }, ops.length ? fmt(k2 / ops.length) : '—'), h('td', { class: 'num' }, ops.length ? `${fmt(lo * per)} – ${fmt(hi * per)}` : '—'), h('td', {}, badge('community'))));
+    }
+    blocks.push(h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, `${name(def.name, setId)} · ${edLabel(def, ed)} — ${ops.length} ${plural(ops.length, 'booster', 'boosters')} (hors mode personnalisé)`),
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Issue'), h('th', { class: 'num' }, 'Théorie'), h('th', { class: 'num' }, 'Vos résultats'), h('th', { class: 'num' }, 'IC 95 %'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)),
+      h('p', { class: 'note' }, 'Variantes : part des boosters. Raretés : nombre moyen de cartes par booster.')));
+  }
+  return blocks;
+}
+
 route(/^#\/stats$/, async () => {
   const bySet = {};
   for (const o of save.openings) (bySet[o.setId] ||= []).push(o);
-  const blocks = [];
-  for (const [setId, ops] of Object.entries(bySet).slice(0, 12)) {
+  const blocks = isPocket() ? await pocketStatBlocks() : [];
+  for (const [setId, ops] of isPocket() ? [] : Object.entries(bySet).slice(0, 12)) {
     const def = await definition(setId).catch(() => null);
     if (!def) continue;
     const auth = ops.filter(o => o.mode !== 'custom');
@@ -445,10 +525,10 @@ route(/^#\/stats$/, async () => {
       const [lo, hi] = wilson(k, n);
       rows.push(h('tr', {}, h('td', {}, o.id.replace('group:', '')), h('td', { class: 'num' }, pct(o.weight)), h('td', { class: 'num' }, n ? pct(k / n) : '—'), h('td', { class: 'num' }, n ? `${pct(lo, 1)} – ${pct(hi, 1)}` : '—'), h('td', {}, badge(o.reliability))));
     }
-    blocks.push(h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, `${name(def.name, setId)} — ${auth.length} boosters (hors mode personnalisé)`), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Issue'), h('th', { class: 'num' }, 'Théorie'), h('th', { class: 'num' }, 'Vos résultats'), h('th', { class: 'num' }, 'IC 95 %'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows))));
+    blocks.push(h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, `${name(def.name, setId)} — ${auth.length} ${plural(auth.length, 'booster', 'boosters')} (hors mode personnalisé)`), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Issue'), h('th', { class: 'num' }, 'Théorie'), h('th', { class: 'num' }, 'Vos résultats'), h('th', { class: 'num' }, 'IC 95 %'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows))));
   }
-  const modes = Object.entries(save.stats.byMode).map(([m, n]) => stat(n, `boosters en mode ${({ authentic: 'authentique', unlimited: 'illimité', progression: 'progression', custom: 'personnalisé' })[m] || m}`));
-  return [h('h2', {}, 'Statistiques'), h('div', { class: 'stats' }, stat(save.stats.packs, 'boosters'), stat(save.stats.cards, 'cartes'), modes), h('p', { class: 'note' }, 'Comparaison entre probabilités théoriques et vos ouvertures, avec intervalle de confiance de Wilson : un écart à l’intérieur de l’intervalle est normal.'), blocks.length ? blocks : h('p', { class: 'empty' }, 'Aucune ouverture pour l’instant.')];
+  const modes = Object.entries(save.stats.byMode).map(([m, n]) => stat(n, `${plural(n, 'booster', 'boosters')} en mode ${({ authentic: 'authentique', unlimited: 'illimité', progression: 'progression', custom: 'personnalisé' })[m] || m}`));
+  return [h('h2', {}, isPocket() ? 'Statistiques Pocket' : 'Statistiques'), h('div', { class: 'stats' }, stat(save.stats.packs, ['booster', 'boosters']), stat(save.stats.cards, ['carte', 'cartes']), modes), h('p', { class: 'note' }, 'Comparaison entre probabilités théoriques et vos ouvertures, avec intervalle de confiance de Wilson : un écart à l’intérieur de l’intervalle est normal.'), blocks.length ? blocks : h('p', { class: 'empty' }, 'Aucune ouverture pour l’instant.')];
 });
 
 // --- Succès (exclusivement virtuels) ---
@@ -463,11 +543,21 @@ const ACHIEVEMENTS = [
   ['sets-5', 'Cinq extensions commencées', s => new Set(Object.values(s.collection).map(e => e.setId)).size >= 5],
   ['cards-500', '500 cartes différentes', s => Object.keys(s.collection).length >= 500],
 ];
+// Succès Pocket : propres à la collection Pocket (sauvegarde séparée).
+const POCKET_ACHIEVEMENTS = [
+  ACHIEVEMENTS[0], ACHIEVEMENTS[1], ACHIEVEMENTS[2], ACHIEVEMENTS[3],
+  ['first-star', 'Première carte étoilée', s => s.openings.some(o => o.cards.some(([, , out]) => POCKET_STAR.has(out.split('-')[0])))],
+  ['first-crown', 'Première carte Couronne', s => s.openings.some(o => o.cards.some(([, , out]) => out.split('-')[0] === 'UR'))],
+  ['plus-one', 'Un booster +1', s => s.openings.some(o => o.packVariant === 'plus1')],
+  ['rare-pack', 'Un booster rare', s => s.openings.some(o => /^(rare|themed)$/.test(o.packVariant || ''))],
+  ACHIEVEMENTS[7], ACHIEVEMENTS[8],
+];
+const achievements = () => (isPocket() ? POCKET_ACHIEVEMENTS : ACHIEVEMENTS);
 function unlockAchievements() {
-  for (const [id, , test] of ACHIEVEMENTS) if (!save.achievements[id] && test(save)) save.achievements[id] = { unlockedAt: new Date().toISOString() };
+  for (const [id, , test] of achievements()) if (!save.achievements[id] && test(save)) save.achievements[id] = { unlockedAt: new Date().toISOString() };
   persist();
 }
-route(/^#\/achievements$/, async () => [h('h2', {}, 'Succès'), h('p', { class: 'lead' }, 'Récompenses exclusivement virtuelles et gratuites.'), h('div', { class: 'grid' }, ACHIEVEMENTS.map(([id, label]) => {
+route(/^#\/achievements$/, async () => [h('h2', {}, isPocket() ? 'Succès Pocket' : 'Succès'), h('p', { class: 'lead' }, 'Récompenses exclusivement virtuelles et gratuites.'), h('div', { class: 'grid' }, achievements().map(([id, label]) => {
   const u = save.achievements[id];
   return h('div', { class: `tile achv ${u ? '' : 'locked'}` }, h('div', { class: 'medal' }, u ? '★' : '?'), h('div', {}, h('strong', {}, label), h('small', { style: 'display:block' }, u ? `Obtenu le ${new Date(u.unlockedAt).toLocaleDateString('fr-FR')}` : 'À débloquer')));
 }))]);
@@ -495,36 +585,66 @@ function serverPanel() {
     status);
 }
 route(/^#\/settings$/, async () => {
-  const set = (k, v) => { save.settings[k] = v; persist(); };
-  const radio = (k, opts) => h('div', { class: 'seg', role: 'radiogroup' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(save.settings[k] === v), onclick: e => { set(k, v); if (k === 'theme') location.reload(); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, l)));
-  const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async e => { try { const restored = await importSave(await e.target.files[0].text()); save = restored; persist(); toast('Collection restaurée et vérifiée.'); render(); } catch (err) { toast(`Restauration refusée : ${err.message}`); } } });
+  // Mode de jeu : propre à chaque collection ; thème et animations : communs aux deux jeux.
+  const COMMON = new Set(['theme', 'skipAnimations']);
+  const target = k => (COMMON.has(k) ? prefs() : save.settings);
+  const set = (k, v) => { target(k)[k] = v; persist(); };
+  const radio = (k, opts) => h('div', { class: 'seg', role: 'radiogroup' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(target(k)[k] === v), onclick: e => { set(k, v); if (k === 'theme') location.reload(); for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target)); } }, l)));
+  const game = G.id;
+  const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async e => { try { const restored = await importSave(await e.target.files[0].text(), { game }); saves[game] = restored; if (G.id === game) save = restored; persist(); toast('Collection restaurée et vérifiée.'); render(); } catch (err) { toast(`Restauration refusée : ${err.message}`); } } });
   const integrity = verifyIntegrity(save);
-  return [h('h2', {}, 'Paramètres'),
+  const hitIds = isPocket() ? [...POCKET_STAR].flatMap(r => [r, ...Array.from({ length: 6 }, (_, i) => `${r}-${i + 1}`)]) : ['group:double-rare', 'group:ultra-rare', 'group:illustration-rare', 'group:special-illustration-rare', 'group:hyper-rare', 'group:mega-hyper-rare', 'group:pokemon-v', 'group:pokemon-vmax', 'group:gold-rare', 'group:rainbow-rare', 'other-hits', 'rare-holo', 'ultra', 'secret', 'lvx', 'legend', 'prime'];
+  return [h('h2', {}, isPocket() ? 'Paramètres · Pocket' : 'Paramètres'),
     h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Mode de jeu'), radio('mode', [['authentic', 'Authentique'], ['unlimited', 'Illimité'], ['progression', 'Progression'], ['custom', 'Personnalisé']]),
       h('p', { class: 'note' }, 'Authentique et illimité utilisent les mêmes probabilités documentées (l’illimité ne compte pas les boosters). Progression : boosters gratuits rechargés chaque jour. Personnalisé : multiplicateurs par issue, sans jamais modifier le référentiel ; ces ouvertures sont séparées dans les statistiques.')),
-    save.settings.mode === 'custom' ? h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Taux personnalisés'), h('label', {}, 'Multiplicateur des cartes d’exception (rare, holo et mieux) ', h('input', { type: 'number', min: 0, max: 50, step: 0.5, value: save.settings.customHitBoost ?? 1, onchange: e => { const v = Math.max(0, Math.min(50, +e.target.value || 1)); save.settings.customHitBoost = v; save.settings.customWeights = Object.fromEntries(['group:double-rare', 'group:ultra-rare', 'group:illustration-rare', 'group:special-illustration-rare', 'group:hyper-rare', 'group:mega-hyper-rare', 'group:pokemon-v', 'group:pokemon-vmax', 'group:gold-rare', 'group:rainbow-rare', 'other-hits', 'rare-holo', 'ultra', 'secret', 'lvx', 'legend', 'prime'].map(k => [k, v])); persist(); } }))) : null,
+    save.settings.mode === 'custom' ? h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Taux personnalisés'), h('label', {}, isPocket() ? 'Multiplicateur des cartes étoilées, chromatiques et Couronne ' : 'Multiplicateur des cartes d’exception (rare, holo et mieux) ', h('input', { type: 'number', min: 0, max: 50, step: 0.5, value: save.settings.customHitBoost ?? 1, onchange: e => { const v = Math.max(0, Math.min(50, +e.target.value || 1)); save.settings.customHitBoost = v; save.settings.customWeights = Object.fromEntries(hitIds.map(k => [k, v])); persist(); } }))) : null,
     h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Affichage'), radio('theme', [['auto', 'Comme PokéSpheria'], ['light', 'Clair'], ['dark', 'Sombre']]),
-      h('p', {}, h('label', {}, h('input', { type: 'checkbox', checked: save.settings.skipAnimations, onchange: e => set('skipAnimations', e.target.checked) }), ' Passer les animations d’ouverture'))),
-    serverPanel(),
-    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde locale automatique après chaque ouverture. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} écart(s)`}. Synchronisation PC/mobile : préparée (Supabase), activée après validation.`),
-      h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput)),
-    h('p', { class: 'note' }, `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];
+      h('p', {}, h('label', {}, h('input', { type: 'checkbox', checked: prefs().skipAnimations, onchange: e => set('skipAnimations', e.target.checked) }), ' Passer les animations d’ouverture')),
+      isPocket() ? h('p', { class: 'note' }, 'Thème et animations sont communs aux collections JCC et Pocket.') : null),
+    isPocket() ? null : serverPanel(),
+    h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, isPocket() ? 'Sauvegarde de la collection Pocket' : 'Sauvegarde'), h('p', { class: 'note' }, `Sauvegarde locale automatique après chaque ouverture. Intégrité de l’historique : ${integrity.ok ? 'vérifiée' : `${integrity.problems.length} ${plural(integrity.problems.length, 'écart', 'écarts')}`}. ${isPocket() ? 'Fichier distinct de celui du JCC physique : chaque collection refuse le fichier de l’autre.' : 'Synchronisation PC/mobile : préparée (Supabase), activée après validation.'}`),
+      h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: async () => { const blob = new Blob([await exportSave(save)], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `pokespheria-collection-virtuelle${isPocket() ? '-pocket' : ''}-${today()}.json` }); a.click(); URL.revokeObjectURL(a.href); } }, 'Exporter'), h('button', { class: 'icon-btn', onclick: () => fileInput.click() }, 'Restaurer…'), fileInput)),
+    h('p', { class: 'note' }, isPocket()
+      ? `Moteur ${ENGINE_VERSION}. Sources : Vociferix/ptcgp-data (MIT, révision eb6ce58 : taux affichés dans le jeu, retranscrits par la communauté, non officiels), TCGdex (MIT) pour les noms français et les images. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`
+      : `Moteur ${ENGINE_VERSION}. Sources : TCGdex (MIT), Poké Life (CC BY 4.0), recherche de composition documentée. Pokémon et les noms associés sont des marques de leurs détenteurs ; projet privé non commercial.`)];
 });
+
+// Bandeau, onglets et dos des cartes du jeu courant (les onglets gardent leur chemin, préfixé par #/pocket en Pocket).
+const SUBTITLE = { jcc: 'Boosters du JCC physique · usage privé, gratuit', pocket: 'Boosters de TCG Pocket · usage privé, gratuit' };
+function updateChrome() {
+  const sub = $('#title .sub');
+  if (sub) sub.textContent = SUBTITLE[G.id];
+  document.title = `PokéSpheria · Collection virtuelle${isPocket() ? ' Pocket' : ''}`;
+  document.documentElement.classList.toggle('game-pocket', isPocket());
+  for (const a of document.querySelectorAll('nav.tabs a')) { a.dataset.path ??= a.getAttribute('href').slice(1) || '/'; a.setAttribute('href', href(a.dataset.path)); }
+  for (const a of document.querySelectorAll('.game-switch a')) if (a.dataset.game === G.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  // Le vrai dos copié sur le serveur privé est celui du JCC physique : Pocket garde le dos reconstitué.
+  if (isPocket()) { document.documentElement.classList.remove('real-back'); document.documentElement.style.removeProperty('--cback-img'); } else applyRealCardBack();
+}
 
 let vtCount = 0;
 async function render() {
-  const hash = location.hash || '#/';
-  for (const a of document.querySelectorAll('nav.tabs a')) a.toggleAttribute('aria-current', hash === a.getAttribute('href') || (a.getAttribute('href') !== '#/' && hash.startsWith(a.getAttribute('href'))));
+  const full = location.hash || '#/';
+  const pm = full.match(/^#\/pocket(?=\/|$)/);
+  const gid = pm ? 'pocket' : 'jcc';
+  if (G.id !== gid || !document.documentElement.dataset.game) {
+    G = GAMES[gid]; save = getSave(gid); document.documentElement.dataset.game = gid;
+    updateChrome();
+    await resumeInterrupted().catch(e => console.error(e));
+  }
+  const hash = pm ? `#${full.slice(pm[0].length) || '/'}` : full;
+  const home = href('/');
+  for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (t !== home && full.startsWith(t))); }
   for (const a of document.querySelectorAll('nav.tabs a[aria-current]')) a.setAttribute('aria-current', 'page');
   for (const [re, fn] of routes) {
     const m = hash.match(re);
     if (!m) continue;
     try {
       const nodes = await fn(m);
-      if (location.hash === hash || (!location.hash && hash === '#/')) {
+      if (location.hash === full || (!location.hash && full === '#/')) {
         const swap = () => { view.replaceChildren(...[nodes].flat(Infinity).filter(Boolean)); window.scrollTo(0, 0); };
         // Transition animée entre les pages (le booster choisi glisse d'une page à l'autre) quand le navigateur le permet.
-        if (document.startViewTransition && view.childElementCount && !save.settings.skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
+        if (document.startViewTransition && view.childElementCount && !prefs().skipAnimations && !reducedMotion() && !document.querySelector('.op-ov')) {
           // Une transition qui en interrompt une autre : la classe reste tant qu'au moins une est en cours.
           vtCount++; document.documentElement.classList.add('vt-running');
           const vt = document.startViewTransition(swap);
@@ -536,9 +656,8 @@ async function render() {
     } catch (e) { console.error(e); view.replaceChildren(h('p', { class: 'empty' }, `Chargement impossible : ${e.message}`)); window.scrollTo(0, 0); }
     return;
   }
-  location.hash = '#/';
+  location.hash = href('/');
 }
-$('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
+$('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = href('/')));
 addEventListener('hashchange', render);
-resumeInterrupted().finally(render);
-applyRealCardBack(); // vrai dos des cartes si le serveur d'images répond
+render(); // choisit le jeu d'après l'adresse, reprend une ouverture interrompue, puis affiche la page
