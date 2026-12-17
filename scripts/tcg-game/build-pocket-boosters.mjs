@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 // Construit les définitions des boosters TCG Pocket du jeu de collection virtuelle (tcg-game).
-// Usage : node scripts/tcg-game/build-pocket-boosters.mjs <copie de Vociferix/ptcgp-data> <cache TCGdex>
+// Usage : node scripts/tcg-game/build-pocket-boosters.mjs <copie de Vociferix/ptcgp-data> <cache TCGdex> <paquet flibustier>
 //
 // Sources :
 // - Vociferix/ptcgp-data (MIT), révision figée ci-dessous : extensions, cartes (rareté, finition), taux par booster.
 //   Ce sont les taux affichés dans le jeu, retranscrits par la communauté (RaenonX) : jamais présentés comme officiels.
 // - TCGdex (MIT), API publique /v2/{fr,en}/sets/{id} mise en cache : noms français et anglais, images des cartes.
 // - data/tcg-cards (dépôt) : noms français déjà validés, utilisés quand l'API ne les donne pas.
+// - pokemon-tcg-pocket-database 2.14.0 (flibustier, npm, MIT pour le code et les données) : dist/cards.json seulement,
+//   pour relier une carte sans image TCGdex à son image `images/cards-by-set/<extension>/<numéro>.webp`. Ces images
+//   (issues de l'application) ne sont ni dans le dépôt ni chargées depuis un site tiers : copie privée servie par le
+//   serveur d'images de l'utilisateur (`/images/tcg/pocket/…`), sur sa décision du 17/12/2026. Lien retenu seulement si
+//   extension, numéro et nom anglais concordent (au suffixe « ex » et à l'apostrophe près).
 // Aucune carte, aucun nom ni aucun taux n'est inventé : une donnée absente reste absente (nom anglais, pas d'image).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -22,8 +27,9 @@ const ART_RANK = { SAR: 9, IM: 8, SR: 7, AR: 6, SSR: 5, S: 4, UR: 3, RR: 2, R: 1
 const FULL_ART = new Set(['AR', 'SR', 'SAR', 'IM', 'S', 'SSR', 'UR']);
 const VARIANT_ORDER = ['normal', 'plus1', 'rare', 'themed'];
 
-const [src, cacheDir] = process.argv.slice(2);
-if (!src || !cacheDir) { console.error('Usage : build-pocket-boosters.mjs <ptcgp-data> <cache TCGdex>'); process.exit(2); }
+export const FLIBUSTIER_VERSION = '2.14.0';
+const [src, cacheDir, flibDir] = process.argv.slice(2);
+if (!src || !cacheDir || !flibDir) { console.error('Usage : build-pocket-boosters.mjs <ptcgp-data> <cache TCGdex> <paquet pokemon-tcg-pocket-database>'); process.exit(2); }
 try {
   const head = execFileSync('git', ['-C', src, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   if (head !== REVISION) { console.error(`Révision ${head} ≠ ${REVISION} : contrôler la nouvelle révision avant de changer REVISION.`); process.exit(1); }
@@ -31,6 +37,12 @@ try {
 
 const D = join(src, 'data');
 const readJson = p => JSON.parse(readFileSync(p, 'utf8'));
+const flibPkg = readJson(join(flibDir, 'package.json'));
+if (flibPkg.name !== 'pokemon-tcg-pocket-database' || flibPkg.version !== FLIBUSTIER_VERSION) { console.error(`Paquet ${flibPkg.name}@${flibPkg.version} ≠ pokemon-tcg-pocket-database@${FLIBUSTIER_VERSION}`); process.exit(1); }
+// Extensions flibustier : promos nommées PROMO-A… au lieu de P-A…
+const FLIB_SET = id => id.replace(/^P-([A-Z])$/, 'PROMO-$1');
+const flib = new Map(readJson(join(flibDir, 'dist', 'cards.json')).map(c => [`${c.set}|${c.number}`, c]));
+const sameName = (a, b) => { const n = x => String(x || '').replace(/[’']/g, "'").replace(/ ex$/, '').trim().toLowerCase(); return !!a && n(a) === n(b); };
 const pad = n => String(n).padStart(3, '0');
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const frac = r => (r ? r.numerator / r.denominator : 0);
@@ -73,13 +85,14 @@ function sourceInfo() {
   return {
     rates: { name: 'Vociferix/ptcgp-data', revision: REVISION, license: 'MIT', origin: 'Taux affichés dans le jeu, retranscrits par la communauté (RaenonX) ; non officiels.' },
     names: { name: 'TCGdex', license: 'MIT', note: 'Noms français quand ils existent ; sinon nom anglais de ptcgp-data.' },
+    privateImages: { name: 'pokemon-tcg-pocket-database (flibustier)', version: FLIBUSTIER_VERSION, note: 'Cartes sans image TCGdex : image de la copie privée du serveur d’images uniquement (usage privé, décision de l’utilisateur du 17/12/2026) ; jamais dans le dépôt ni chargée depuis un site tiers.' },
   };
 }
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'sets'), { recursive: true });
 mkdirSync(join(OUT, 'catalog'), { recursive: true });
-const report = { sets: 0, packs: 0, cards: 0, inPacks: 0, frNames: 0, images: 0, maxSlotDeviation: 0, unreachable: 0 };
+const report = { sets: 0, packs: 0, cards: 0, inPacks: 0, frNames: 0, images: 0, privateImages: 0, privateMismatch: [], maxSlotDeviation: 0, unreachable: 0 };
 
 for (const s of [...sets].reverse()) {
   const id = s.code;
@@ -97,7 +110,14 @@ for (const s of [...sets].reverse()) {
     const img = apiFr.get(local)?.image || repoFr.get(local)?.image?.replace(/\/low\.webp$/, '') || apiEn.get(local)?.image || repoEn.get(local)?.image?.replace(/\/low\.webp$/, '') || null;
     if (fr) report.frNames++;
     if (img) report.images++;
-    return { id: `${id}-${local}`, localId: local, name: fr ? { fr, en } : { en }, rarity: v.rarity, finish: v.is_foil ? 'foil' : 'normal', illustrator: v.illustrator || null, source: v.source, ...(img ? { _img: img } : {}) };
+    // Sans image TCGdex : image flibustier de la copie privée, si la carte concorde.
+    let priv = null;
+    if (!img) {
+      const f = flib.get(`${FLIB_SET(id)}|${v.number}`);
+      if (f && sameName(f.name, en)) { priv = `pocket/${FLIB_SET(id)}/${v.number}`; report.privateImages++; }
+      else report.privateMismatch.push(`${id}-${local}`);
+    }
+    return { id: `${id}-${local}`, localId: local, name: fr ? { fr, en } : { en }, rarity: v.rarity, finish: v.is_foil ? 'foil' : 'normal', illustrator: v.illustrator || null, source: v.source, ...(img ? { _img: img } : {}), ...(priv ? { _priv: priv } : {}) };
   });
   const byNumber = new Map(cards.map(c => [c.localId, c]));
   const keyOf = c => `${c.id}|${c.finish}`;
@@ -150,9 +170,10 @@ for (const s of [...sets].reverse()) {
     // Visuel du booster reconstitué : la carte la plus marquante du booster (de préférence le Pokémon qui lui donne son nom).
     const pool = new Set(variants.flatMap(v => v.slots.flatMap(sl => sl.outcomes.flatMap(o => o.pool.map(k => k.split('|')[0])))));
     const core = d.subtitle.replace(/^Mega /, '').toLowerCase();
-    const cands = cards.filter(c => pool.has(c.id) && c._img).sort((a, b) =>
+    const cands = cards.filter(c => pool.has(c.id) && (c._img || c._priv)).sort((a, b) =>
+      Number(!!b._img) - Number(!!a._img) ||
       Number(b.name.en.toLowerCase().includes(core)) - Number(a.name.en.toLowerCase().includes(core)) || (ART_RANK[b.rarity] || 0) - (ART_RANK[a.rarity] || 0) || a.localId.localeCompare(b.localId));
-    const art = cands[0] ? { card: cands[0].id, img: cands[0]._img, full: FULL_ART.has(cands[0].rarity) } : null;
+    const art = cands[0] ? { card: cands[0].id, ...(cands[0]._img ? { img: cands[0]._img } : { priv: cands[0]._priv }), full: FULL_ART.has(cands[0].rarity) } : null;
     def.editions[key] = { label: { ...(frName ? { fr: frName } : {}), en: d.subtitle }, file: `${id}/${f}`, art, variants };
     report.packs++;
   }
