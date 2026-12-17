@@ -146,3 +146,7 @@ try {
   }
 } finally { await browser.close(); server.kill(); }
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
+// Parcours TCG Pocket (même module, collection séparée) : lancé ici pour être couvert par le workflow existant.
+const { spawnSync } = await import('node:child_process');
+const pocket = spawnSync(process.execPath, [new URL('./pocket-journey.mjs', import.meta.url).pathname, ...process.argv.slice(2)], { stdio: 'inherit', env: process.env });
+if (pocket.status !== 0) process.exit(pocket.status || 1);
