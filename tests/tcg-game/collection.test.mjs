@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { emptySave, applyOpening, verifyIntegrity, mergeSaves, exportSave, importSave, rebuildFromHistory, grantDailyPacks, STORAGE_KEY, POCKET_STORAGE_KEY, saveGame } from '../../tcg-game/engine/collection-store.mjs';
+import { emptySave, applyOpening, verifyIntegrity, mergeSaves, exportSave, importSave, rebuildFromHistory, grantDailyPacks, resetSave, reviveSave, syncMerge, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY, saveGame } from '../../tcg-game/engine/collection-store.mjs';
 import { openPack, createRng } from '../../tcg-game/engine/booster-engine.mjs';
 
 const def = JSON.parse(readFileSync(new URL('../../data/tcg-game/boosters/sets/sv01.json', import.meta.url)));
@@ -77,4 +77,54 @@ test('clés de stockage propres au jeu (aucune collision avec les modules exista
   }
   assert.ok(!html.includes(POCKET_STORAGE_KEY));
   assert.notEqual(STORAGE_KEY, POCKET_STORAGE_KEY);
+});
+
+// Ouverture à une date donnée (synchronisation et réinitialisation).
+const at = (iso, mode = 'authentic') => ({ ...opening(mode), openedAt: iso });
+
+test('synchronisation en ligne : union sans perte, réglages et progression de l’appareil gardés, ouverture en cours gardée', () => {
+  const local = emptySave(), cloud = emptySave();
+  const shared = at('2026-12-17T08:00:00.000Z');
+  applyOpening(local, shared); applyOpening(cloud, shared);
+  applyOpening(local, at('2026-12-17T09:00:00.000Z')); applyOpening(cloud, at('2026-12-17T09:30:00.000Z'));
+  local.settings.mode = 'unlimited'; cloud.settings.mode = 'progression';
+  local.progression.tokens = 2; cloud.progression.tokens = 9;
+  local.inProgress = { opId: 'x' };
+  cloud.achievements.first = { unlockedAt: '2026-12-17T09:30:00.000Z' };
+  const m = syncMerge(local, cloud);
+  assert.equal(m.stats.packs, 3);
+  assert.ok(verifyIntegrity(m).ok);
+  assert.equal(m.settings.mode, 'unlimited');
+  assert.equal(m.progression.tokens, 2);
+  assert.deepEqual(m.inProgress, { opId: 'x' });
+  assert.ok(m.achievements.first);
+  assert.equal(syncSignature(syncMerge(cloud, m)), syncSignature(m), 'une seconde synchronisation ne change plus rien');
+  assert.notEqual(syncSignature(m), syncSignature(cloud));
+});
+
+test('réinitialisation : vide la collection, garde les réglages, et ne revient pas par la synchronisation', () => {
+  const pc = emptySave(), mobile = emptySave();
+  const old = at('2026-12-17T08:00:00.000Z');
+  applyOpening(pc, old); applyOpening(mobile, old);
+  pc.binders.push({ id: 'b1', name: 'Classeur' }); pc.settings.mode = 'custom';
+  const reset = resetSave(pc, '2026-12-17T10:00:00.000Z', 'e1');
+  assert.equal(reset.stats.packs, 0); assert.deepEqual(reset.collection, {}); assert.deepEqual(reset.binders, []);
+  assert.equal(reset.settings.mode, 'custom'); assert.equal(reset.epoch, 'e1');
+  assert.equal(saveGame(resetSave({ ...emptySave('pocket') }, '2026-12-17T10:00:00.000Z', 'p')), 'pocket');
+  // Le cloud reçoit la réinitialisation (génération plus récente) : ses anciennes ouvertures ne reviennent pas.
+  const cloud = syncMerge(reset, pc);
+  assert.equal(cloud.stats.packs, 0); assert.equal(cloud.epoch, 'e1');
+  // Le mobile, resté hors ligne, avait ouvert un booster avant et un après la réinitialisation : seul le second est gardé.
+  applyOpening(mobile, at('2026-12-17T09:00:00.000Z'));
+  const late = at('2026-12-17T11:00:00.000Z'); applyOpening(mobile, late);
+  mobile.progression.tokens = 1;
+  const m = syncMerge(mobile, cloud);
+  assert.equal(m.epoch, 'e1'); assert.equal(m.stats.packs, 1); assert.deepEqual(m.openings.map(o => o.opId), [late.opId]);
+  assert.equal(m.progression.tokens, cloud.progression.tokens, 'progression de la nouvelle génération');
+  assert.ok(verifyIntegrity(m).ok);
+  // Annulation : l'ancienne sauvegarde, plus ce qui a été ouvert depuis, redevient la plus récente et l'emporte à son tour.
+  const back = reviveSave(pc, m, '2026-12-17T12:00:00.000Z', 'e2');
+  const restored = syncMerge(back, m);
+  assert.equal(restored.epoch, 'e2'); assert.equal(restored.stats.packs, 2); assert.equal(restored.binders.length, 1);
+  assert.ok(verifyIntegrity(restored).ok);
 });

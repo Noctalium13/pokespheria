@@ -46,6 +46,7 @@ export function applyOpening(save, opening) {
 export function rebuildFromHistory(save) {
   const fresh = emptySave(saveGame(save));
   fresh.settings = save.settings; fresh.favorites = save.favorites; fresh.binders = save.binders; fresh.achievements = save.achievements; fresh.progression = save.progression;
+  if (save.epoch) { fresh.epoch = save.epoch; fresh.resetAt = save.resetAt; }
   for (const o of [...save.openings].sort((a, b) => a.openedAt.localeCompare(b.openedAt) || a.opId.localeCompare(b.opId))) {
     applyOpening(fresh, { ...o, cards: o.cards.map(([key, slot, outcome]) => ({ key, slot, outcome })) });
   }
@@ -72,6 +73,54 @@ export function mergeSaves(a, b) {
   const binderIds = new Set(merged.binders.map(x => x.id));
   for (const binder of b.binders || []) if (!binderIds.has(binder.id)) merged.binders.push(binder);
   return rebuildFromHistory(merged);
+}
+
+/**
+ * Réinitialise une collection (demande de l'utilisateur) : collection, historique, succès et classeurs vidés,
+ * réglages gardés. La nouvelle « génération » (epoch, resetAt) l'emporte, à la synchronisation, sur les copies
+ * antérieures des autres appareils et du cloud : la réinitialisation ne revient pas par fusion.
+ */
+export function resetSave(save, now = new Date().toISOString(), epoch = newOperationId()) {
+  const fresh = emptySave(saveGame(save));
+  fresh.settings = structuredClone(save.settings || fresh.settings);
+  return { ...fresh, epoch, resetAt: now, updatedAt: now };
+}
+
+/**
+ * Annule une réinitialisation : l'ancienne sauvegarde, plus ce qui a été ouvert depuis (`current`), devient la génération
+ * la plus récente. Les réglages actuels sont gardés.
+ */
+export function reviveSave(backup, current, now = new Date().toISOString(), epoch = newOperationId()) {
+  const merged = mergeSaves(backup, current || emptySave(saveGame(backup)));
+  if (current?.settings) merged.settings = structuredClone(current.settings);
+  return { ...merged, epoch, resetAt: now };
+}
+
+/**
+ * Fusion pour la synchronisation en ligne. Même génération : union des opérations (mergeSaves). Générations
+ * différentes : la plus récente (resetAt) sert de base ; de l'autre, seules les ouvertures faites après cette
+ * réinitialisation sont gardées (appareil resté hors ligne). Les réglages et la progression de `local` sont gardés,
+ * ainsi qu'une ouverture en cours.
+ */
+export function syncMerge(local, cloud) {
+  let merged, progressFrom = local;
+  if ((local.epoch || '') === (cloud.epoch || '')) merged = mergeSaves(local, cloud);
+  else {
+    const localNewer = (local.resetAt || '') > (cloud.resetAt || '');
+    const base = localNewer ? local : cloud, other = localNewer ? cloud : local;
+    const after = (other.openings || []).filter(o => o.openedAt > (base.resetAt || ''));
+    merged = mergeSaves(base, { ...emptySave(saveGame(base)), openings: after });
+    if (!localNewer) progressFrom = cloud;
+  }
+  merged.settings = structuredClone(local.settings || merged.settings);
+  merged.progression = structuredClone(progressFrom.progression || merged.progression);
+  if (local.inProgress) merged.inProgress = local.inProgress;
+  return merged;
+}
+
+/** Empreinte du contenu partagé (sans réglages ni progression, propres à chaque appareil) : envoi seulement s'il change. */
+export function syncSignature(save) {
+  return JSON.stringify([save.epoch || '', save.resetAt || '', (save.openings || []).map(o => o.opId).sort(), save.achievements || {}, save.binders || [], save.favorites || {}]);
 }
 
 async function digest(text) {

@@ -63,4 +63,25 @@ LEFT=$(q "select count(*) from pg_tables where tablename like 'tcg_game_%';")
 [ "$LEFT" = 0 ] || { echo "ÉCHEC annulation ($LEFT tables restantes)"; exit 1; }
 FINAL=$(q "select md5(string_agg(t::text, ',' order by user_id, module)) from public.living_dex_tcg t;")
 [ "$BEFORE" = "$FINAL" ] || { echo "ÉCHEC : données existantes modifiées par l'annulation"; exit 1; }
+# Migration 0002 : sauvegarde en ligne de la collection virtuelle (une ligne par utilisateur et par jeu).
+f "$ROOT/supabase/tcg-game/0002_tcg_game_saves.sql"
+f "$ROOT/supabase/tcg-game/0002_tcg_game_saves.sql" # ré-application : doit rester sans erreur
+U1=11111111-1111-1111-1111-111111111111; U2=22222222-2222-2222-2222-222222222222
+as_user $U1 "insert into public.tcg_game_saves(user_id,game,save) values ('$U1','jcc','{\"schema\":\"pokespheria.tcg-game.save/1\"}'), ('$U1','pocket','{\"game\":\"pocket\"}');" >/dev/null
+[ "$(as_user $U1 "select count(*) from public.tcg_game_saves;")" = 2 ] || { echo "ÉCHEC 0002 : lecture de ses sauvegardes"; exit 1; }
+[ "$(as_user $U2 "select count(*) from public.tcg_game_saves;")" = 0 ] || { echo "ÉCHEC 0002 RLS : autre utilisateur"; exit 1; }
+[ "$(as_user $U2 "update public.tcg_game_saves set save='{}' returning 1;" | grep -c 1)" = 0 ] || { echo "ÉCHEC 0002 RLS : modification par un autre utilisateur"; exit 1; }
+if as_user $U2 "insert into public.tcg_game_saves(user_id,game,save) values ('$U1','live','{}');" >/dev/null 2>&1; then echo "ÉCHEC 0002 : écriture pour un autre utilisateur"; exit 1; fi
+if as_user $U1 "insert into public.tcg_game_saves(user_id,game,save) values ('$U1','live','{}');" >/dev/null 2>&1; then echo "ÉCHEC 0002 : jeu inconnu accepté"; exit 1; fi
+if as_user $U1 "update public.tcg_game_saves set save='[]' where game='jcc';" >/dev/null 2>&1; then echo "ÉCHEC 0002 : sauvegarde non objet acceptée"; exit 1; fi
+if as_user $U1 "delete from public.tcg_game_saves;" >/dev/null 2>&1; then echo "ÉCHEC 0002 : suppression autorisée"; exit 1; fi
+REV=$(as_user $U1 "select revision from public.tcg_game_saves where game='jcc';")
+NEW=$(as_user $U1 "update public.tcg_game_saves set save='{\"a\":1}', revision=gen_random_uuid() where game='jcc' and revision='$REV' returning revision;")
+STALE=$(as_user $U1 "update public.tcg_game_saves set save='{\"a\":2}', revision=gen_random_uuid() where game='jcc' and revision='$REV' returning revision;")
+[ -n "$NEW" ] && [ -z "$STALE" ] || { echo "ÉCHEC 0002 : révision ($NEW/$STALE)"; exit 1; }
+if "${RUN[@]}" "${PSQL[@]}" -tA -c "set role anon; select count(*) from public.tcg_game_saves;" >/dev/null 2>&1; then echo "ÉCHEC 0002 : accès anonyme"; exit 1; fi
+[ "$(q "select md5(string_agg(t::text, ',' order by user_id, module)) from public.living_dex_tcg t;")" = "$BEFORE" ] || { echo "ÉCHEC 0002 : données existantes modifiées"; exit 1; }
+f "$ROOT/supabase/tcg-game/0002_tcg_game_saves.down.sql"
+[ "$(q "select count(*) from pg_tables where tablename='tcg_game_saves';")" = 0 ] || { echo "ÉCHEC annulation 0002"; exit 1; }
+echo "migration 0002 tcg_game_saves : OK (idempotence, RLS lecture/écriture, jeu et format contrôlés, suppression refusée, révision, anonyme refusé, non-régression, annulation)"
 echo "migration tcg_game : OK (idempotence, quantités, RLS, anonyme refusé, écriture directe refusée, validation, atomicité, non-régression, annulation)"
