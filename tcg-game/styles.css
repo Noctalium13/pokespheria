@@ -425,3 +425,12 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
 @media(max-height:500px) and (orientation:landscape){.rv-holder .stage{display:grid;grid-template-columns:40% 1fr;gap:6px}.rv-table{grid-row:1/4;width:43dvh}.rv-head h2{margin:4px}.rv-holder{padding:8px}.rv-mini{width:30px}}
 .club-still *, .club-still *:before,.club-still *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Le mouvement porte sur le sachet et laisse la cible tactile en place. */
+.pk-slot>.pk:not(.picked):not(.nope){animation:none}
+.pk-slot>.pk:not(.picked):not(.nope)>.pk-body{animation:club-idle 4s ease-in-out infinite}
+@keyframes club-idle{50%{translate:0 -4px}}
+.op-stage:not(.torn) .pk-live{animation:none}
+.op-stage:not(.torn) .pk-live>.pk-body{animation:pk-float 2.6s ease-in-out infinite}
+.op-stage:not(.torn) .pk-live.charged>.pk-body{animation:pk-float 2.6s ease-in-out infinite,pk-charge 1.6s ease-in-out infinite}
+.pk-choice .pk-stack .pk-back{transform:translate(calc(var(--i)*2px),calc(var(--i)*-4px)) rotate(calc(var(--i)*1deg))}

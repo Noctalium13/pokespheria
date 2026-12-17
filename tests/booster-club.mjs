@@ -47,8 +47,22 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  await click('.rv-top');await loc('.rv-mini .card').waitFor();await snap('stash');
  await click('.rv-skip');await loc('.dock').waitFor();await snap('results');
  if(record)await page.waitForTimeout(3200);
+ const counts=()=>page.evaluate(()=>['pokespheria.tcgGame.v1','pokespheria.tcgGame.pocket.v1'].map(k=>JSON.parse(localStorage.getItem(k))?.stats.packs||0));
+ assert.deepEqual(await counts(),[0,10]);
  await page.goto(url+'#/collection');await loc('main h2').waitFor();await snap('collection');
  await page.goto(url+'#/eras');await loc('.tile-era').waitFor();await snap('eras');
+ if(width===320 || width===1440){
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(url+'#/set/base1');
+  await click('.pk-slot .pk[role=button]');
+  await loc('.rv-top').waitFor();
+  assert.equal(await page.locator('.op-ov').count(),0);
+  await click('.rv-top');await loc('.rv-face').waitFor();
+  await click('.rv-head button');await loc('.dock').waitFor();
+  await page.reload();await page.goto(url);await loc('.club-set').waitFor();
+  assert.deepEqual(await counts(),[1,10]);
+  assert.match(await loc('.club-copy').innerText(),/Reprendre/);
+ }
  assert.deepEqual(errors,[]);
  }catch(e){console.error(page.url(),(await page.locator('body').innerText()).slice(0,400));await page.screenshot({path:'shots/error.png'});throw e}
  finally{await context.close()}

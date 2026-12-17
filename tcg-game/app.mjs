@@ -292,13 +292,13 @@ route(/^#?\/?$/, async () => {
   };
   const setLink = s => href('/set/'+encodeURIComponent(s.id));
   const recent = last && idx.sets.find(s=>s.id===last.setId);
-  const spotlight = recent || picks[0];
-  const fan = spotlight ? [picks.find(s=>s.id!==spotlight.id),spotlight,picks.filter(s=>s.id!==spotlight.id)[1]].filter(Boolean) : [];
+  const spotlight = recent || (pocket && idx.sets.find(s=>!s.promo && s.packs?.length>=3 && s.packs.every(p=>p.art?.img))) || picks[0];
+  const fan = pocket && spotlight?.packs?.length>=3 ? spotlight.packs.slice(0,3).map(pack=>({...spotlight,packs:[pack]})) : spotlight ? [picks.find(s=>s.id!==spotlight.id),spotlight,picks.filter(s=>s.id!==spotlight.id)[1]].filter(Boolean) : [];
   return [
     h('section',{class:'club-banner'},
       h('div',{class:'club-copy'},
         h('span',{class:'club-kicker'},pocket?'TCG Pocket':'JCC Pokémon','  ·  ',idx.sets.length,' extensions'),
-        h('h2',{},recent?'Reprendre ma collection':'Mon premier booster'),
+        h('h2',{},recent?'Reprendre ma collection':save.stats.packs?'Mon prochain booster':'Mon premier booster'),
         h('p',{},spotlight ? titleOf(spotlight) : 'Choisis une extension pour commencer.'),
         h('div',{class:'club-actions'},
           h('a',{class:'cta',href:spotlight?setLink(spotlight):href('/eras')},recent?'Continuer →':'Choisir mon booster →'),
