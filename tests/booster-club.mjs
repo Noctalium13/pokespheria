@@ -58,11 +58,12 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  await page.goto(url);
  await loc('.club-set').waitFor();
  await page.waitForLoadState('load');
- await snap('jcc');
+ const checkSky=async()=>assert.equal(await loc('nav.tabs a[aria-current=page]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(118, 214, 255)');
+ await snap('jcc');await checkSky();
  await click('[data-game=pocket]');
  await loc('html.game-pocket .club-set').waitFor();
  await page.waitForFunction(()=>document.querySelector('.club-set')?.href.includes('pocket'));
- await snap('pocket');
+ await snap('pocket');await checkSky();
  await page.goto(url+'#/pocket/set/A1');
  await loc('.pk-choice .pk[role=button]').waitFor();
  await page.getByRole('button',{name:'10',exact:true}).click();

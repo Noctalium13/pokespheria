@@ -3721,7 +3721,7 @@ step('generation');
  const sections={statsBlock:'Mes collections',goalsBlock:'Mes objectifs',badgesBlock:'Mes badges',officialBlock:'Actualités et événements',newsBlock:'À découvrir'};
  const regions=['Kanto','Johto','Hoenn','Sinnoh','Unys','Kalos','Alola','Galar','Paldea'];
  const limits=[0,151,251,386,493,649,721,809,905,1025];
- const metrics={dex:['Espèces complètes',1025,'dex','#f45b76'],shiny:['Espèces chromatiques',1025,'dex','#e4a328'],cards:['Cartes physiques',999999,'tcg-physical','#488bf5'],virtual:['Cartes virtuelles différentes',999999,'virtual','#d360c1'],games:['Jeux et consoles',99999,'physical','#8c69ec']};
+ const metrics={dex:['Espèces complètes',1025,'dex','#f45b76'],shiny:['Espèces chromatiques',1025,'dex','#e4a328'],cards:['Cartes physiques',999999,'tcg-physical','#488bf5'],virtual:['Cartes virtuelles différentes',999999,'virtual','#1694e1'],games:['Jeux et consoles',99999,'physical','#8c69ec']};
  regions.forEach((name,i)=>metrics['gen'+i]=['Gén. '+(i+1)+' · '+name,limits[i+1]-limits[i],'dex','#35b58c']);
  const defaultGoals=[['gen0',151],['shiny',10],['cards',100]];
  const themes={auto:'Selon l’heure',blue:'Orbite bleue',pink:'Nébuleuse rose',green:'Aurore boréale'};
@@ -3962,7 +3962,7 @@ step('generation');
   refresh();
  }
  officialNews();
- const booster=`<path d="M34 8h52v78H34z" fill="#ec509b"/><path d="M34 17h52v59H34z" fill="#8251df"/><path d="M36 64 84 26v14L36 74Z" fill="#ff91ce" stroke="none"/><path d="M60 25 66 40 80 46 66 52 60 67 54 52 40 46 54 40Z" fill="#ffdc60"/><path d="M96 10v16m-8-8h16M21 54v12m-6-6h12" stroke="#f4b530"/>`;
+ const booster=`<path d="M34 8h52v78H34z" fill="#53c7ff"/><path d="M34 17h52v59H34z" fill="#086692"/><path d="M36 64 84 26v14L36 74Z" fill="#8ee3ff" stroke="none"/><path d="M60 25 66 40 80 46 66 52 60 67 54 52 40 46 54 40Z" fill="#ffdc60"/><path d="M96 10v16m-8-8h16M21 54v12m-6-6h12" stroke="#f4b530"/>`;
  function counts(){
   const states=Array.from({length:1025},(_,i)=>collectionState(i+1));
   const game=load('pokespheria.tcgGame.v1');
@@ -3989,7 +3989,7 @@ step('generation');
   const items=[
    ['dex','Mon Living Dex',c.dex,'Sur 1 025 · '+fmt(c.shiny)+' shiny','#fa5065',art[0][1]],
    ['cartes','Cartes Pokémon',c.cards,'Physiques · '+fmt(c.pocket)+' Pocket · '+fmt(c.live)+' Live','#4287fc',art[1][1]],
-   ['virtual','Booster Club',c.virtual,fmt(c.packs)+' booster'+(c.packs===1?' ouvert':'s ouverts'),'#ef519e',booster],
+   ['virtual','Booster Club',c.virtual,fmt(c.packs)+' booster'+(c.packs===1?' ouvert':'s ouverts'),'#53c7ff',booster],
    ['physical','Jeux et consoles',c.games,'Références possédées','#9560f1',art[4][1]]
   ];
   get('stats').replaceChildren();
