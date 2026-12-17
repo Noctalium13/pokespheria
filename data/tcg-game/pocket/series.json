@@ -1,0 +1,25 @@
+{
+ "schema": "pokespheria.tcg-game.pocket-series/1",
+ "profiles": {
+  "pocket-A": {
+   "label": "Série A",
+   "packSize": 5,
+   "reliability": "community"
+  },
+  "pocket-B": {
+   "label": "Série B",
+   "packSize": 5,
+   "reliability": "community"
+  },
+  "pocket-C": {
+   "label": "Série C",
+   "packSize": 5,
+   "reliability": "community"
+  },
+  "pocket-P": {
+   "label": "Promos",
+   "packSize": 1,
+   "reliability": "community"
+  }
+ }
+}
