@@ -51,18 +51,22 @@ try {
       await page.waitForSelector('a.shelf-item[href="#/pocket/set/A1"] .pk');
       await snap('3-rayon');
       await press('a.shelf-item[href="#/pocket/set/A1"] .pk');
-      await page.waitForSelector('.pk-slot > .pk');
-      const boosters = await page.$$eval('.panel .seg', segs => segs[0] ? [...segs[0].querySelectorAll('button')].map(b => b.textContent) : []);
-      assert.deepEqual(boosters, ['Mewtwo', 'Dracaufeu', 'Pikachu'], `${tag} choix du booster`);
-      await page.click('.panel .seg button:text-is("Dracaufeu")');
-      await page.waitForFunction(() => document.querySelector('.pk-slot > .pk')?.dataset.set === 'A1/charizard');
+      // Les trois boosters de l'extension sont côte à côte : toucher l'un d'eux l'ouvre (plus de bouton de choix).
+      await page.waitForSelector('.pk-choice .pk-slot > .pk');
+      assert.deepEqual(await page.$$eval('.pk-choice strong', els => els.map(e => e.textContent)), ['Mewtwo', 'Dracaufeu', 'Pikachu'], `${tag} boosters côte à côte`);
+      assert.deepEqual(await page.$$eval('.pk-choice .pk-slot > .pk', els => els.map(e => e.dataset.set)), ['A1/mewtwo', 'A1/charizard', 'A1/pikachu'], `${tag} un booster par visuel`);
+      const tops = await page.$$eval('.pk-choice .pk-slot > .pk', els => els.map(e => Math.round(e.getBoundingClientRect().top / 40)));
+      assert.equal(new Set(tops).size, 1, `${tag} boosters sur une même ligne`);
+      assert.equal(await page.locator('.panel .seg button:text-is("Dracaufeu")').count(), 0, `${tag} plus de bouton de choix du booster`);
       assert.match(await page.textContent('main'), /Booster rare/, `${tag} variantes affichées`);
-      assert.equal(await page.locator('.panel .seg').nth(1).locator('button').count(), 2, `${tag} 1 ou 10 boosters`);
+      assert.equal(await page.locator('.panel .seg').first().locator('button').count(), 2, `${tag} 1 ou 10 boosters`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${tag} pas de débordement horizontal`);
       await snap('4-booster');
-      // Ouverture d'un booster au toucher, avec la scène.
-      await press('.pk-slot > .pk');
+      // Ouverture du booster Dracaufeu au toucher, avec la scène.
+      await press('.pk-choice:nth-child(2) .pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .pk-live');
       assert.equal((await stored(POCKET)).stats.packs, 1, `${tag} tirage Pocket sauvegardé avant la scène`);
+      assert.ok(JSON.stringify((await stored(POCKET)).openings[0]).includes('charizard'), `${tag} booster Dracaufeu ouvert`);
       assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC intacte`);
       await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
       const box = await page.locator('.op-ov .pk-live').boundingBox();
@@ -86,20 +90,28 @@ try {
       await page.waitForSelector('.place-bar.done', { timeout: 20000 });
       assert.equal(await page.locator('.cards .card.pending').count(), 0, `${tag} emplacements remplis`);
       await snap('7-rangement');
-      // Dix boosters d'une autre extension, scène passée.
-      await page.goto(`${base}#/pocket/set/A2`); await page.waitForSelector('.pk-slot > .pk');
+      // Dix boosters d'une autre extension, scène passée : révélation booster par booster (« 1/10 », « 2/10 »…), puis « Passer ».
+      await page.goto(`${base}#/pocket/set/A2`); await page.waitForSelector('.pk-choice .pk-slot > .pk');
       await page.click('.seg button:text-is("10")');
-      await press('.pk-slot > .pk');
+      await press('.pk-choice .pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .op-count');
       await page.click('.op-skip');
+      await page.waitForSelector('.rv-pack');
+      assert.equal(await page.textContent('.rv-pack'), '1/10', `${tag} premier booster sur 10`);
+      assert.match(await page.textContent('.rv-count'), /^Carte 1 \/ [56] /, `${tag} cartes du premier booster`);
+      for (let i = 0; i < 40 && (await page.textContent('.rv-pack')) === '1/10'; i++) { await page.click('.rv-top', { force: true }).catch(() => {}); await page.waitForTimeout(160); }
+      assert.equal(await page.textContent('.rv-pack'), '2/10', `${tag} booster suivant`);
+      await snap('7b-dix-boosters');
+      await page.click('.rv-skip');
       await page.waitForSelector('text=10 boosters ouverts');
-      await page.waitForSelector('.place-bar.done', { timeout: 30000 });
+      await page.waitForSelector('.place-bar.done', { timeout: 120000 });
       assert.equal((await stored(POCKET)).stats.packs, 11, `${tag} 11 boosters Pocket`);
       await page.goto(`${base}#/pocket/stats`); await page.waitForSelector('table');
       assert.match(await page.textContent('main'), /Booster rare/, `${tag} statistiques des variantes`);
       await snap('8-statistiques');
       // Promos : booster d'une carte.
-      await page.goto(`${base}#/pocket/set/P-A`); await page.waitForSelector('.pk-slot > .pk');
+      await page.goto(`${base}#/pocket/set/P-A`); await page.waitForSelector('.pk-choice .pk-slot > .pk');
+      assert.equal(await page.locator('.pk-choice').count(), 13, `${tag} 13 volumes promo côte à côte`);
       assert.match(await page.textContent('.lead'), /^Booster de 1 carte\./, `${tag} promo à 1 carte`);
       // Sauvegarde Pocket : export, puis refus dans la collection JCC.
       await page.goto(`${base}#/pocket/settings`); await page.waitForSelector('text=Sauvegarde de la collection Pocket');
@@ -133,7 +145,7 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
     const SRV = 'https://images.exemple.ts.net', asked = [];
-    await page.route(`${SRV}/**`, route => { const u = new URL(route.request().url()).pathname; asked.push(u); return /\/tcgp\/A1\/002\//.test(u) ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 200, contentType: 'image/png', body: PNG }); });
+    await page.route(`${SRV}/**`, route => { const u = new URL(route.request().url()).pathname; asked.push(u); return /\/tcgp\/A1\/002\/|\/pocket-boosters\/B1\//.test(u) ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 200, contentType: 'image/png', body: PNG }); });
     await page.route('https://assets.tcgdex.net/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
     await page.addInitScript(s => localStorage.setItem('pokespheria.regionalServer.v1', s), SRV);
     try {
@@ -143,16 +155,23 @@ try {
       assert.equal(await src('Bulbizarre'), `${SRV}/images/tcg/tcgdex/fr/tcgp/A1/001/high.webp`, 'image privée');
       await page.waitForFunction(() => document.querySelector('.cards .card[aria-label^="Herbizarre —"] img')?.getAttribute('src').startsWith('https://assets.tcgdex.net/'), null, { timeout: 15000 });
       assert.equal(await src('Herbizarre'), 'https://assets.tcgdex.net/fr/tcgp/A1/002/low.webp', 'repli TCGdex');
-      assert.ok(asked.every(p => p.startsWith('/images/tcg/tcgdex/fr/tcgp/')), `chemins demandés ${asked.slice(0, 3)}`);
+      // Images des cartes, plus le test des visuels français (booster Mewtwo) et le dos des cartes Pocket.
+      assert.ok(asked.every(p => p.startsWith('/images/tcg/tcgdex/fr/tcgp/') || p === '/images/tcg/pocket-boosters/A1/mewtwo.webp' || p === '/images/tcg/backs/pocket.webp'), `chemins demandés ${asked.slice(0, 3)}`);
       // Extension sans image TCGdex : images flibustier de la copie privée, illustration du booster aussi.
       await page.goto(`${base}#/pocket/collection/B3`);
       await page.waitForFunction(s => document.querySelector('.cards .card img:not([hidden])')?.getAttribute('src') === `${s}/images/tcg/pocket/B3/1.webp`, SRV, { timeout: 15000 });
       await page.goto(`${base}#/pocket/set/B3`); await page.waitForSelector('.pk-slot > .pk');
-      assert.match(await page.locator('.pk-slot > .pk').innerHTML(), /\/images\/tcg\/pocket\/B3\/194\.webp/, 'illustration privée du booster B3');
-      // Logos B1 et B2 : copie privée du serveur d'images.
-      await page.goto(`${base}#/pocket/era/pocket-B`); await page.waitForSelector('a.shelf-item[href="#/pocket/set/B1"] .pk');
-      assert.equal(await page.getAttribute('a.shelf-item[href="#/pocket/set/B1"] .pk-logo', 'src'), `${SRV}/images/tcg/tcgdex/en/tcgp/B1/logo.webp`, 'logo privé B1');
-      assert.ok(asked.every(p => /^\/images\/tcg\/(tcgdex\/(fr|en)\/tcgp|pocket\/B[1-4])/.test(p)), `chemins demandés ${asked.slice(-3)}`);
+      // Vrai booster français (copie privée Poképédia), illustration flibustier sous lui en repli.
+      assert.equal(await page.getAttribute('.pk-slot > .pk .pk-official', 'src'), `${SRV}/images/tcg/pocket-boosters/B3/pulsing-aura.webp`, 'vrai booster B3');
+      assert.match(await page.locator('.pk-slot > .pk').innerHTML(), /\/images\/tcg\/pocket\/B3\/194\.webp/, 'illustration privée du booster B3 en repli');
+      // Rayon : vrais boosters ; un booster absent du serveur (B1, simulé) redevient reconstitué avec le logo français.
+      await page.goto(`${base}#/pocket/era/pocket-B`); await page.waitForSelector('a.shelf-item[href="#/pocket/set/B2"] .pk');
+      assert.equal(await page.getAttribute('a.shelf-item[href="#/pocket/set/B2"] .pk-official', 'src'), `${SRV}/images/tcg/pocket-boosters/B2/fantastical-parade.webp`, 'vrai booster B2');
+      await page.waitForSelector('a.shelf-item[href="#/pocket/set/B1"] .pk-logo', { timeout: 15000 });
+      assert.equal(await page.getAttribute('a.shelf-item[href="#/pocket/set/B1"] .pk-logo', 'src'), `${SRV}/images/tcg/pocket-logos/B1.webp`, 'logo français B1');
+      assert.equal(await page.locator('a.shelf-item[href="#/pocket/set/B1"] .pk-official').count(), 0, 'booster B1 manquant remplacé');
+      assert.ok(asked.every(p => /^\/images\/tcg\/(tcgdex\/(fr|en)\/tcgp|pocket\/B[1-4]|pocket-boosters\/|pocket-logos\/|backs\/pocket\.webp$)/.test(p)), `chemins demandés ${asked.slice(-3)}`);
+      assert.ok(asked.includes('/images/tcg/backs/pocket.webp'), 'dos des cartes Pocket demandé');
       await page.goto(`${base}#/pocket/settings`); await page.waitForSelector('text=Images des cartes');
       await page.waitForSelector('.srv-status.ok');
       // JCC : panneau du serveur inchangé.
