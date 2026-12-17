@@ -77,9 +77,11 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
     assert.equal(await page.locator('.pk-back').count(),15);
     await page.getByRole('button',{name:'1',exact:true}).click();
   }
+  await page.mouse.move(1,1);
+  await page.evaluate(()=>window.scrollTo(0,0));
   await page.waitForTimeout(800);
   await snap(id);
-  const rows=await fronts.evaluateAll(els=>new Set(els.map(e=>Math.round(e.getBoundingClientRect().top/20))).size);
+  const rows=await page.locator('.pk-slot').evaluateAll(els=>new Set(els.map(e=>Math.round(e.getBoundingClientRect().top))).size);
   assert.equal(rows,width<=720&&n===4?2:1);
  }
  await click('[data-game=pocket]');

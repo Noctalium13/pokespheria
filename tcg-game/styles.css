@@ -467,7 +467,7 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
 .jcc-row .pk-choice strong{margin-top:12px;line-height:1.25;overflow-wrap:anywhere}
 @media(max-width:720px){
  .pk-row.jcc-row{gap:16px 10px;padding:0 8px}
- .jcc-row.n4{grid-template-columns:repeat(2,minmax(0,1fr));max-width:380px}
+ .jcc-row.n4{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(310px,36svh)}
  .jcc-row:is(.n5,.n6){grid-template-columns:repeat(3,minmax(0,1fr));max-width:540px}
  .jcc-row .pk-choice strong{font-size:clamp(11px,3vw,14px)}
 }

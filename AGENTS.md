@@ -295,3 +295,5 @@ PS-BOOSTER-CLUB · 17/12/2026 · Test 50161658226. Le parcours mobile arrivait d
 PS-BOOSTER-CLUB · 17/12/2026 · JCC passé sur les quatre formats du contrôle 50162792745. Aligner aussi le parcours Pocket sur le bandeau, les paramètres en haut et la mention de fiabilité présente sur le choix du sachet avant ouverture. Synchroniser les assertions sur chaque carte. Aucun changement de production.
 
 PS-BOOSTER-CLUB-JCC-VISUELS · 17/12/2026 · Demande de Mickaël. Afficher les pochettes JCC côte à côte comme Pocket. Un choix par entrée du manifeste Oracle, édition et quantité indépendantes. Éprouver le deuxième visuel, les piles de 10 et 36 et les écrans de 320 à 1440 px. Attendre la validation graphique avant publication.
+
+PS-BOOSTER-CLUB-JCC-VISUELS · 17/12/2026 · Sur le contrôle 50165498354 les 4 boosters sont bien en 2 rangées, mais le survol décale le sachet mesuré. Mesurer les emplacements fixes. Ajuster les deux rangées en hauteur sur mobile.
