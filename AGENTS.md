@@ -243,3 +243,5 @@ Carte Dresseur, reprise du dernier module ou Pokémon, raccourci virtuel dans la
 PS-ACTU · 2026-12-17 · Demande utilisateur · ps-actualites-auto · en cours sur actualites-automatiques. Audit 50030136982. Collecte des titres officiels, horaires UTC explicites, repli 72 h et tests isolés. Publication du JSON sur feed-public uniquement depuis main après intégration. Contrôler la collecte réelle et le rendu avant fusion.
 
 PS-ACTU · 2026-12-17 · Suite utilisateur · collecte vérifiée sur le run 50034293860 (6 GO, 5 Z-A, 6 UNITE). Accueil personnalisable, filtres, contrôle des liens et retrait des cadeaux expirés. Tests PC/mobile avec annonces fictives. Les événements sont des annonces sans garantie de disponibilité. Vérifier la CI et le rendu. Aucun déploiement.
+
+PS-ACTU · 2026-12-17 · Correction CI 50034507093. Ubuntu 24.04 compatible Chromium et tests visuels limités aux changements sur la branche pour ne pas dépendre de Playwright en exploitation. Vérifier la PR 63.
