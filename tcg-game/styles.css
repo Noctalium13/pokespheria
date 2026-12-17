@@ -296,3 +296,13 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 .real-back .rv-back.pre-holo{box-shadow:0 0 22px 6px color-mix(in srgb,var(--r-holo) 70%,transparent)}
 .real-back .rv-back.pre-ultra{box-shadow:0 0 30px 10px color-mix(in srgb,var(--r-ultra) 80%,transparent)}
 .real-back .rv-back.pre-secret{box-shadow:0 0 34px 12px color-mix(in srgb,var(--r-secret) 90%,transparent)}
+
+/* Retour à l'application principale, sauvegarde en ligne et réinitialisation (17/12/2026) */
+.home-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit;font-weight:700;font-size:14px;box-sizing:border-box}
+.home-btn span[aria-hidden]{font-size:19px;line-height:1}
+@media (max-width:700px){.home-btn .lbl{display:none}.home-btn{padding:0}}
+a.icon-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;box-sizing:border-box}
+.cloud-status{margin:10px 0 12px;font-weight:600;color:var(--hint)}
+.cloud-status[data-state=ok]{color:var(--ok)}
+.cloud-status[data-state=error],.cloud-status[data-state=other-account],.cloud-status[data-state=not-ready]{color:var(--warn)}
+.icon-btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--edge))}
