@@ -11,6 +11,7 @@
   (function(){var m='system';try{m=localStorage.getItem('pokespheria.appearance')||'system';var g=JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')||'null');if(g&&g.settings&&g.settings.theme&&g.settings.theme!=='auto')m=g.settings.theme}catch(e){}
   var dark=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.spheriaTheme=dark?'dark':'light';})();
 </script>
+<link rel="stylesheet" href="mysteries.css">
 </head>
 <body>
 <header class="top">
@@ -23,6 +24,7 @@
   <a href="#/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Accueil</a>
   <a href="#/eras"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2H19V22H5ZM5 5H19M5 19H19M12 8L13.5 11 16 12 13.5 13 12 16 10.5 13 8 12 10.5 11Z"/></svg>Ouvrir</a>
   <a href="#/collection"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3H21V18H7ZM3 7V22H17M10 7H18M10 11H15"/></svg>Collection</a>
+  <a href="#/mysteries"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M10 6V14M6 10H14"/></svg>Mystères</a>
   <a href="#/binders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H11V21H3ZM13 4H21V21H13ZM6 8H8M16 8H18M6 17H8M16 17H18"/></svg>Classeurs</a>
   <a href="#/stats"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V12H8V20ZM10 20V4H14V20ZM16 20V8H20V20Z"/></svg>Statistiques</a>
   <a href="#/achievements"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3H18V9C18 18 6 18 6 9ZM6 6H2Q2 12 7 12M18 6H22Q22 12 17 12M12 16V21M7 21H17"/></svg>Succès</a>

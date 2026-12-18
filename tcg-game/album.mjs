@@ -24,6 +24,15 @@ export function albumIndex(def) {
 export function albumRows(cards, index, mode, collection) {
   const byId = index.editions.get(mode) || index.all;
   const rows = [];
+  // Some promo cards have no booster pool. Index only the keys actually owned.
+  const extras = new Map();
+  if (mode === 'all') for (const [key, entry] of Object.entries(collection)) {
+    const id = key.split('|')[0];
+    if (entry.qty > 0 && !byId.has(id)) {
+      if (!extras.has(id)) extras.set(id, []);
+      extras.get(id).push(key);
+    }
+  }
   function add(card, keys) {
     const qty = k => collection[k]?.qty || 0;
     const copies = keys.reduce((n,k) => n + qty(k), 0);
@@ -31,7 +40,7 @@ export function albumRows(cards, index, mode, collection) {
       selected: keys.find(k => qty(k)>1) || keys.find(qty) || keys[0] || card.id+'|normal'});
   }
   for (const card of cards) {
-    const keys = [...(byId.get(card.id) || [])];
+    const keys = [...(byId.get(card.id) || extras.get(card.id) || [])];
     if (mode === 'complete') {
       for (const key of keys) add(card, [key]);
     } else if (keys.length || mode === 'all') add(card, keys);
