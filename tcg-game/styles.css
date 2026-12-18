@@ -498,3 +498,19 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
  .print-counts{font-size:11px}
  .print-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.sheet-card>div{min-width:0}
+.sheet-card table{table-layout:fixed;overflow-wrap:anywhere}
+.sheet-card td,.sheet-card th{padding:7px 3px;font-size:12px}
+.sheet-card .badge{white-space:normal;max-width:100%;font-size:11px;padding:4px 5px}
+.sheet-card td:last-child,.sheet-card th:last-child{width:31%}
+.print-counts b{white-space:nowrap;flex-shrink:0}
+@media(max-width:560px){
+ #cardDialog{padding:12px}
+ .sheet-card{gap:10px}
+ .sheet-card .zoom-btn{width:min(150px,43vw)}
+ .sheet-card h2{margin-bottom:6px}
+ .sheet-card p{font-size:13px;margin:8px 0}
+ .sheet-card .note,.print-picker small{font-size:12px}
+ .sheet-card td,.sheet-card th{font-size:11px;padding:5px 2px}
+ .sheet-card .badge{font-size:10px;border:0;padding:0}
+}

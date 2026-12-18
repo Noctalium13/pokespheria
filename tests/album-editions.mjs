@@ -35,7 +35,16 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[32
  await page.addInitScript(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[STORAGE_KEY,save]);
  if(process.env.OFFLINE)await page.route('https://**',route=>route.abort());
  const snap=async name=>{
-   await page.waitForTimeout(500);
+   if(!process.env.OFFLINE) await page.evaluate(async name=>{
+     const images=Array.from(document.querySelectorAll(name==='detail'?'dialog img':'main img')).filter(i=>i.getBoundingClientRect().top<innerHeight);
+     if(name==='packs')for(const el of document.querySelectorAll('.pk-art')){
+       const i=new Image();
+       i.src=el.style.backgroundImage.split('"')[1];
+       images.push(i);
+     }
+     await Promise.race([Promise.allSettled(images.map(i=>i.decode())),new Promise(r=>setTimeout(r,5000))]);
+   },name);
+   await page.waitForTimeout(750);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
    await page.screenshot({path:'shots/'+width+'-'+colorScheme+'-'+name+'.png'});
  };
@@ -59,6 +68,7 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[32
  await page.locator('.print-picker button').first().waitFor();
  assert.equal(await page.locator('.print-picker .not-owned').count(),1);
  await snap('detail');
+ assert.ok(await page.locator('#cardDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'dialog overflow '+width);
  await page.locator('.print-picker .not-owned').click();
  await page.locator('.print-picker .not-owned[aria-pressed=true]').waitFor();
  await page.locator('#cardDialog').getByText('Fermer',{exact:true}).click();
@@ -75,4 +85,32 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[32
  console.log('OK',width,colorScheme);
  await ctx.close();
 }
+// Simulate verified mappings without connecting to a private server.
+const context=await browser.newContext();
+const page=await context.newPage();
+const origin='https://oracle.fixture.ts.net';
+await page.addInitScript(url=>localStorage.setItem('pokespheria.regionalServer.v1',url),origin);
+await page.route(origin+'/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160"></svg>'}));
+await page.route('**/boosters/pokepedia-visuals.json',r=>{
+  const vis=read('boosters/pokepedia-visuals');
+  vis.sets.base1.packs[0].byEdition={'1st-edition':'boosters/base1/first'};
+  return r.fulfill({json:vis});
+});
+await page.route('**/catalog/sets/intl/base1.json',r=>{
+  const cat=read('catalog/sets/intl/base1');
+  cat.cards[0].variantImages={'holo~shadowless+1st-edition':{priv:'cards/base1/first'}};
+  return r.fulfill({json:cat});
+});
+await page.goto(base+'set/base1');
+const src=()=>page.locator('.pk-slot .pk-official').first().getAttribute('src');
+assert.ok((await src()).endsWith('/base1/1.webp'));
+await page.locator('.edition-control button').first().click();
+assert.ok((await src()).endsWith('/base1/first.webp'));
+await page.goto(base+'collection/base1');
+await page.locator('[data-mode="1st-edition"]').click();
+const first=page.locator('[data-card="base1-1"]');
+assert.ok((await first.locator('img').getAttribute('src')).endsWith('/cards/base1/first.webp'));
+await first.click();
+assert.ok((await page.locator('.zoom-btn img').getAttribute('src')).endsWith('/cards/base1/first.webp'));
+await context.close();
 }finally{await browser.close()}

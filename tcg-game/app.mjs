@@ -76,7 +76,7 @@ const privateCardUrl = obj => privatePocketCard(obj?._img ?? obj?.img) || (obj?.
 function cardImage(card, size, attrs = {}, fallback = null) {
   const pub = asset(card._img, size), priv = privateCardUrl(card);
   if (!pub && !priv) return null;
-  const now = priv && pocketImagesReady() ? priv : pub;
+  const now = priv && (card._printing || pocketImagesReady()) ? priv : pub;
   return h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
     const img = e.target; img.removeAttribute('data-priv');
     if (pub && img.getAttribute('src') !== pub) img.src = pub; else if (fallback) img.replaceWith(fallback()); else img.remove();
@@ -246,7 +246,8 @@ function printingName(key, index, def) {
 // Only use an edition-specific scan if the catalogue links it to this exact printing.
 function printingCard(card, key) {
   const image = card.variantImages?.[key.split('|')[1]];
-  return image ? {...card, _img:image.img || null, _priv:image.priv || null} : card;
+  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true};
+  return image?.img ? {...card,_img:image.img} : card;
 }
 async function showCard(setId, key) {
   const [cardId, variant] = key.split('|');
@@ -271,7 +272,7 @@ async function showCard(setId, key) {
       return h('button',{class:qty?'':'not-owned','aria-pressed':String(k===key),onclick:()=>showCard(setId,k)},
         h('span',{},printingName(k,album,def)),h('b',{},qty?'×'+qty:'Manquante'));
     }),
-    card===baseCard ? h('small',{},'Illustration commune aux versions. La mention d’édition fait foi.') : null) : null;
+    card===baseCard || card._printing ? h('small',{},'L’image peut être commune aux versions. Vérifie l’édition sélectionnée.') : null) : null;
   dlg.append(h('div', { class: 'sheet-card' },
     h('div', {}, (() => { const img = cardImage(card, 'high', { style: 'width:100%;border-radius:10px' }, () => cardEl(card, variant));
       return img ? h('button', { class: 'zoom-btn', type: 'button', 'aria-label': 'Agrandir la carte', title: 'Agrandir la carte', onclick: () => zoomCard(dlg, card, variant) }, img, h('span', { class: 'zoom-ico', 'aria-hidden': 'true' }, '⤢')) : cardEl(card, variant); })()),
@@ -284,6 +285,7 @@ async function showCard(setId, key) {
       h('p', { class: 'note' }, isPocket() ? 'Probabilités par booster, toutes variantes comprises (normal, +1, rare). Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' : 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
       h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: () => { if (fav) delete save.favorites[key]; else save.favorites[key] = true; persist(); dlg.close(); } }, fav ? '★ Retirer des favoris' : '☆ Favori'), h('button', { class: 'icon-btn', onclick: () => dlg.close() }, 'Fermer')))));
   if (!dlg.open) dlg.showModal();
+  else dlg.querySelector('.print-picker [aria-pressed=true]')?.focus({preventScroll:true});
 }
 $('#cardDialog').addEventListener('click', e => { if (e.target.id === 'cardDialog') e.target.close(); });
 
@@ -461,17 +463,19 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
         if (busy) return;
         edition=v;
         choices.forEach((c,i)=>{
+          if (!variants[i].byEdition) return;
           const next=makePack(variants[i],i);
           c.pack.replaceWith(next);
           c.pack=next;
         });
         pack=choices[0].pack;
-        drawStack();
         markEdition();
+        drawStack();
       }))) : null;
   function markEdition(){
     if(!editionControl) return;
-    choices.forEach((c,i)=>{
+    choices.forEach(c=>{
+      c.pack.querySelector('.pack-edition')?.remove();
       const tag=h('span',{class:'pack-edition'},edLabel(def,edition));
       c.pack.append(tag);
       c.pack.setAttribute('aria-description',tag.textContent);
@@ -689,10 +693,11 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
     el.dataset.card=c.id;
     if(incoming.has(c.id)) el.classList.add('missing','pending');
     if(!jcc) return el;
+    const simple=mode==='all' && index.editions.size>1 && keys.length===index.editions.size &&
+      keys.every(x=>index.owners.get(x).size===1 && index.editions.get([...index.owners.get(x)][0]).get(c.id).size===1);
     const lines=keys.map(k=>{
       const qty=save.collection[k]?.qty || 0;
-      const label=mode==='all' && index.editions.size>1 && keys.length===index.editions.size &&
-        keys.every(x=>index.owners.get(x).size===1 && index.editions.get([...index.owners.get(x)][0]).get(c.id).size===1)
+      const label=simple
         ? edLabel(def,[...index.owners.get(k)][0]) : printingName(k,index,def);
       return h('span',{class:qty?'':'not-owned','data-key':k},
         h('span',{},label),h('b',{},'×'+qty));
