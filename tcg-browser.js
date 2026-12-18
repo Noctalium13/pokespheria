@@ -380,7 +380,7 @@ async function editionIndex(id,language){
   if(!r.ok)throw Error('Scans');return r.json();
  }).catch(()=>{scanRequest=null;return null}));
  const index=new Map();
- for(const [key,value] of Object.entries(data?.images||{})){
+ for(const [key,value] of Object.entries({...data?.images,...data?.physicalOnly})){
   const [card,variant]=key.split('|');
   if(value.language!==language||!card.startsWith(id+'-'))continue;
   const mode=/\+1st-edition$/.test(variant)?'first':'unlimited';

@@ -20,7 +20,7 @@ await root.locator('button').getByText('Set de Base',{exact:true}).first().click
 const scan=root.locator('.tcg-scan-bar');
 const pick=(parent,v)=>parent.locator('[data-print="'+v+'"]').click();
 const tile=root.locator('.tcg-tile').filter({hasText:'Magnéton'});
-const {images}=JSON.parse(readFileSync('data/tcg-game/boosters/edition-scans.json'));
+const {images,physicalOnly}=JSON.parse(readFileSync('data/tcg-game/boosters/edition-scans.json'));
 const crop=await page.evaluate(()=>CSS.supports('object-view-box','inset(5%)'));
 const expected=key=>{
  const v=images['base1-9|holo~'+key];
@@ -35,6 +35,12 @@ const check=async (img,src)=>{
 };
 await check(tile.locator('img'),first);
 if(crop)await check(root.locator('.tcg-tile').filter({hasText:'Dracaufeu'}).locator('img'),origin+'/images/tcg/'+images['base1-4|holo~shadowless+1st-edition'].priv+'.webp');
+const pika=physicalOnly['base1-58|normal~yellow-cheek+1st-edition'];
+assert.equal(pika.language,'fr');
+assert.ok(!images['base1-58|normal~shadowless-red-cheek+1st-edition']);
+const pikaImg=root.locator('.tcg-tile').filter({hasText:'Pikachu'}).locator('img');
+await pikaImg.scrollIntoViewIfNeeded();
+await check(pikaImg,origin+'/images/tcg/'+pika.priv+'.webp');
 assert.equal(await root.locator('.tcg-tile').count(),102);
 await tile.click();
 const sheet=page.locator('.tcg-detail:visible');
