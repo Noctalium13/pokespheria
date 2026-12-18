@@ -36,8 +36,11 @@ export function applyOpening(save, opening) {
   save.openings.push({ opId: opening.opId, setId: opening.setId, edition: opening.edition, ...(opening.packVariant ? { packVariant: opening.packVariant } : {}), mode: opening.mode, basis: opening.basis, seed: opening.seed, engine: opening.engine, dataVersion: opening.dataVersion, openedAt: opening.openedAt, cards: opening.cards.map(c => [c.key, c.slot, c.outcome]) });
   save.appliedOps[opening.opId] = opening.openedAt;
   save.pending.push(opening.opId); // file d'attente de synchronisation
-  save.stats.packs += 1; save.stats.cards += opening.cards.length;
-  save.stats.byMode[opening.mode] = (save.stats.byMode[opening.mode] || 0) + 1;
+  save.stats.cards += opening.cards.length;
+  if (opening.mode !== "mystery") {
+    save.stats.packs += 1;
+    save.stats.byMode[opening.mode] = (save.stats.byMode[opening.mode] || 0) + 1;
+  }
   save.updatedAt = opening.openedAt;
   return { applied: true, newCards, duplicates };
 }

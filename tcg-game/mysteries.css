@@ -1,0 +1,84 @@
+nav.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:520px){nav.tabs a{font-size:clamp(8px,2.25vw,11px);padding-inline:0;letter-spacing:-.3px}}
+.mys{max-width:1040px;margin:3vh auto;padding-bottom:24px}
+.mys h2{font-size:clamp(24px,3vw,38px);letter-spacing:-.04em;margin:.22em 0;line-height:1.04}
+.mys p{color:var(--hint);line-height:1.5}
+.mys small,.my-count,.my-link,.my-tile b{color:var(--deep);font-weight:800}
+.mys small{text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.my-heading,.my-help,.my-controls,.my-meter{display:flex;align-items:center;gap:8px}
+.my-heading{justify-content:space-between}
+.my-count{background:var(--panel);padding:10px 14px;border:1px solid var(--edge);border-radius:20px;white-space:nowrap}
+.my-list,.my-play{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+.my-tile,.my-play{border-radius:23px;border:1px solid var(--edge);background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+.my-tile{color:var(--text);display:grid;grid-template-rows:auto auto auto 1fr auto;gap:10px;text-decoration:none;padding:12px 12px 20px}
+.my-tile>:not(.my-sky){margin-inline:8px}
+.my-tile strong{font-size:21px;letter-spacing:-.03em}
+.my-tile span{color:var(--hint);font-size:15px}
+.my-tile b{margin-top:12px}
+.my-tile:hover{border-color:var(--deep)}
+.my-sky,.my-stage{--tone:#1074bc;--lit:#83f5ff;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 115%,var(--tone),#0b2145 85%);color:white}
+.my-sky{height:184px;border-radius:15px;margin-bottom:8px}
+.mys :is(.glyph,.light){--tone:#7044bd;--lit:#e9beff}
+.mys :is(.coin,.balloon){--tone:#057986;--lit:#ffda79}
+.my-sky:before,.my-stage:before{content:"";position:absolute;inset:-25%;transform:rotate(15deg);background:radial-gradient(circle,#fff9 1px,transparent 1.5px) 0 0/54px 60px,radial-gradient(circle,#fff4 1px,transparent 1.5px) 13px 10px/33px 41px;z-index:-1}
+.my-orbit,.my-balloon,.my-back{width:100px;height:100px;display:grid;place-items:center;color:var(--lit);font:bold 58px system-ui;border-radius:50%;border:2px solid;box-shadow:inset 0 0 25px #fff3,0 0 38px #adffff55;text-shadow:0 0 20px;position:relative}
+.my-orbit:after,.my-orbit:before{content:"";position:absolute;inset:30% -42%;border-radius:100%;border:1px solid;transform:rotate(-25deg)}
+.my-orbit:after{inset:-10%;opacity:.4}
+.pulse .my-orbit{font-size:34px}
+.my-play{grid-template-columns:1fr 1fr;padding:12px;gap:12px}
+.my-info{padding:24px;align-self:center;min-width:0}
+.my-stage{min-height:405px;border-radius:16px}
+.my-dim,.my-lit{height:7px;flex:1;background:var(--edge);border-radius:5px}
+.my-lit{background:var(--deep)}
+.my-status{font-size:15px;margin:12px 0;min-height:2.6em}
+.my-controls{flex-wrap:wrap}
+.my-controls input{min-width:0;flex:1;accent-color:var(--deep);height:44px}
+.my-controls button,.my-help button{border:1px solid var(--edge);border-radius:13px;font:inherit;font-weight:bold;min-width:48px;min-height:44px;padding:8px 13px;background:var(--paper);color:var(--text);cursor:pointer}
+.my-controls button:hover,.my-help button:hover{border-color:var(--deep)}
+.my-controls button:disabled{opacity:.55}
+.my-help{margin-top:14px;font-size:14px;color:var(--hint)}
+.my-help[hidden]{display:none}
+.my-foils,.my-lamps,.my-strings{display:flex;gap:8px;justify-content:center;align-items:center;width:92%}
+.my-foil,.my-back{border-radius:12px;border:2px solid #ffffff63;color:white;background:linear-gradient(125deg,#ffffff22,#ffffff08,#ffffff44);width:29%;aspect-ratio:5/7;font-size:36px;cursor:pointer}
+.my-foil.hot,.my-lamp.on{border-color:#ffe69d;color:#ffe69d;box-shadow:0 0 24px #ffd27b99,inset 0 0 18px #ffcf5c55}
+.my-back{width:145px;height:204px;border:5px double var(--lit);font-size:50px}
+.my-face{width:180px}
+.my-face .card{width:100%}
+.my-lamp{display:grid;place-items:center;gap:5px;width:30%;font-size:45px;padding:14px 0;border-radius:16px;border:2px solid #fff3}
+.my-lamp small{color:white;font-size:10px}
+.my-maze{display:grid;grid-template-columns:repeat(3,1fr);width:min(72%,244px);gap:5px}
+.my-cell{display:grid;place-items:center;aspect-ratio:1;border:1px solid #ffffff55;border-radius:13px;background:#ffffff1a;color:var(--lit);font-size:32px}
+.my-cell.block{background:#071f39;border-color:transparent}
+.my-balloon{position:absolute;top:15%;width:92px;height:106px;background:radial-gradient(circle at 30% 30%,#fff,#ffda79 15%,#f38326 75%)}
+.my-strings{position:absolute;top:calc(15% + 104px);height:37%;align-items:start}
+.my-thread{width:3px;height:100%;background:#ffdf92;transform-origin:top}
+.my-thread:first-child{transform:rotate(32deg);height:80%}
+.my-thread:last-child{transform:rotate(-32deg)}
+.my-thread.cut{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.club-still) .my-face,html:not(.club-still) .my-back{animation:my-pop .45s ease-out}
+ html:not(.club-still) .my-orbit{animation:my-drift 4s ease-in-out infinite alternate}
+}
+@keyframes my-pop{from{transform:perspective(500px) rotateY(80deg) translateY(28px);opacity:.2}}
+@keyframes my-drift{to{transform:translateY(-7px) rotate(-6deg)}}
+@media(max-width:760px){
+ .mys{margin-top:5px}.my-count{font-size:12px;padding:7px}
+ .my-list,.my-play{grid-template-columns:1fr;margin-top:12px;gap:10px}
+ .my-tile{grid-template-columns:30% 1fr;grid-template-rows:auto auto 1fr auto;padding:9px;gap:5px}
+ .my-sky{grid-row:1/5;height:100%;min-height:120px;margin:0}
+ .my-orbit{transform:scale(.55);animation:none!important;position:absolute}
+ .my-tile strong{font-size:17px}.my-tile small{font-size:10px}.my-tile b,.my-tile span{font-size:13px;margin-top:0}
+ .my-stage{min-height:212px}.my-info{padding:6px}.my-info p{margin:8px 0;font-size:15px}
+ .my-maze{width:178px}.my-status{margin:8px 0;min-height:1.3em}
+ .my-face{width:135px}.my-controls button{font-size:14px;padding:6px 9px}.my-balloon{top:6%}.my-strings{top:calc(6% + 104px)}
+}
+:root[data-spheria-theme=dark] .mys{--deep:#82daff}
+.my-cell.target{background:#ffdf92;border-color:white;color:navy}
+.my-controls button:focus-visible,.my-foil:focus-visible{outline:3px solid #fc9a16}
+@media(max-height:700px) and (max-width:760px){
+ .my-stage{min-height:164px}.my-maze{width:140px}.my-cell{font-size:23px}
+ .my-help{margin-top:5px}.my-play{gap:4px;padding:8px}.my-status{margin:5px 0}
+ .my-info h2{font-size:21px}.my-info p{line-height:1.26}
+ .my-balloon{width:70px;height:78px}.my-strings{top:calc(6% + 76px)}
+}
+.my-trail{display:block;color:var(--text);background:var(--panel);border:1px solid var(--edge);padding:14px;border-radius:16px;text-decoration:none;margin:12px 0;font-weight:700}
