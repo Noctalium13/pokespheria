@@ -129,6 +129,19 @@ export function officialPackArts(setId, packs = []) {
   return officialCache.get(setId);
 }
 /**
+ * Copie privée d'une image de images.pokemontcg.io (PS-TCG-API-2027, déjà utilisée par le module Cartes) :
+ * même chemin sous /images/tcg/pokemontcg-cdn/ du serveur d'images. Null pour toute autre adresse.
+ */
+const PTCG_PATH = /^\/[a-z0-9]+\/[A-Za-z0-9!_-]+\.png$/;
+export function privateCdnCard(url, base = privateServer()) {
+  if (!base || !url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'images.pokemontcg.io' && !u.search && !u.hash && PTCG_PATH.test(u.pathname)
+      ? `${base}/images/tcg/pokemontcg-cdn${u.pathname}` : null;
+  } catch { return null; }
+}
+/**
  * Copie privée d'une image de carte TCG Pocket publiée par TCGdex : même chemin que sur assets.tcgdex.net,
  * sous /images/tcg/tcgdex/ du serveur d'images, fichier high.webp (seule taille copiée). Null pour toute autre adresse.
  */

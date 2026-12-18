@@ -37,6 +37,10 @@ Même jour, sur téléphone et ordinateur : les cartes et boosters ne se sélect
 
 Signalé par l’utilisateur (Galaxy S25 Ultra, Pocket, Puissance Génétique) : dans la scène d’ouverture de 10 boosters, avant la déchirure, le booster de tête était parfois invisible ou incomplet ; jamais avec un seul booster. Cause mesurée dans Chromium à la densité d’un S25 Ultra (3,5) : chaque booster gardait un rendu 3D permanent (`preserve-3d` et rotation nulle), soit une couche graphique par morceau ; avec la pile de 10, la scène montait à 162 couches et environ 400 Mo, au-delà de ce que Chrome sur Android garde dessiné. Les morceaux d’un booster n’ont aucune profondeur propre : le booster est désormais plat et ne s’incline que pendant le geste. Même image au pixel près hors anticrénelage, et la scène tombe à 14 couches et environ 115 Mo. `pocket-journey.mjs` vérifie que la scène de 10 boosters reste sous 40 couches et 220 Mo.
 
+## Cartes JCC sans image TCGdex (18/12/2026)
+
+TCGdex n’a pas d’image pour 212 cartes de Booster Club (Légendes Brillantes, Majesté des Dragons, holos H d’Aquapolis et de Skyridge, Arceus AR de Vainqueurs Suprêmes, Dedenne GX 195a). Le module Cartes en affichait déjà 202, et Arceus AR1–AR9 sont listées par TCGdex sous Arceus (pl4) : `node scripts/tcg-game/build-card-image-fallbacks.mjs` écrit `data/tcg-game/boosters/card-image-fallbacks.json` à partir des images du module Cartes, sans recopier ses règles. Une image `images.pokemontcg.io` se charge depuis la copie privée (`/images/tcg/pokemontcg-cdn/…`, comme dans Cartes) puis, en cas d’échec, depuis son adresse publique. Les images en anglais ou d’une autre carte à la même illustration sont marquées `language: "en"` ou `sameArt`. Les cartes sans image ailleurs restent dans `unresolved` (aujourd’hui sm10-195a) : aucune image n’est inventée. Test : `tests/tcg-game/card-image-fallbacks.test.mjs`.
+
 ## TCG Pocket
 
 Collection virtuelle Pocket indépendante, aux adresses `#/pocket/…` (bascule JCC / Pocket dans le bandeau), avec sa propre sauvegarde : voir [pocket.md](pocket.md). TCG Live n’est pas proposé (décision de l’utilisateur du 17/12/2026 : mêmes cartes que le JCC physique).
