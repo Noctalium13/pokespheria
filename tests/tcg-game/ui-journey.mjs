@@ -26,7 +26,8 @@ try {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, colorScheme: theme, isMobile: device === 'mobile', hasTouch: device === 'mobile', ignoreHTTPSErrors: false });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
+    page.on('pageerror', e => errors.push(e.stack || e.message));
+    page.on('requestfailed', r => { if (r.resourceType()==='fetch') console.log(tag, new URL(r.url()).pathname, r.failure()?.errorText); });
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
     const external = [];
     page.on('request', r => { if (/pokepedia\.fr/.test(r.url())) external.push(r.url()); });
@@ -107,7 +108,7 @@ try {
       assert.equal(placed.flying, 0, `${tag} aucune carte restée en vol (rangement)`);
       assert.match(placed.label, new RegExp(`^${placed.placed} / ${placed.placed} nouvelles cartes rangées`), `${tag} compteur de rangement`);
       await snap('6c-range');
-      // Ouverture de 10 boosters sans animation pour peupler la collection.
+      // Lot de 10 boosters avec révélation manuelle puis passage volontaire au résumé.
       await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pk-slot > .pk');
       // Logo TCGdex de l'extension : adresse servie par TCGdex (…/logo.webp), jamais …/logo/low.webp (404).
       await page.waitForFunction(() => document.querySelector('.pk-slot .pk-logo, .pk-slot .pk-name'));
@@ -122,6 +123,14 @@ try {
       await page.waitForFunction(()=>{const el=document.querySelector('.op-ov.in .pk-live');if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
       await snap('10-booster-visible');
       await page.click('.op-skip');
+      // Passer la déchirure laisse les cartes du lot à retourner manuellement.
+      await page.waitForSelector('.rv-top .rv-back');
+      assert.equal(await page.textContent('.rv-pack'), '1/10', tag);
+      await press('.rv-top');
+      await page.waitForSelector('.rv-top .rv-face');
+      await press('.rv-top');
+      await page.waitForSelector('.rv-mini .card');
+      await page.click('.rv-skip');
       await page.waitForSelector('text=10 boosters ouverts');
       await page.waitForSelector('.dock.done', { timeout: 15000 });
       await page.waitForSelector('.place-bar.done', { timeout: 30000 });
@@ -136,7 +145,7 @@ try {
       await snap('9-parametres');
       // Reprise après interruption : checkpoint présent mais non appliqué → restauré une seule fois.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.inProgress = { opId: '00000000-0000-4000-8000-000000000001', setId: 'base1', edition: 'unlimited', seed: 'interrupted', mode: 'authentic', startedAt: new Date().toISOString() }; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
-      await page.goto(`${base}#/`); await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
+      await page.goto(`${base}#/`); await page.waitForSelector('.club-banner a[href="#/eras"]'); await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
       await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
       const after = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(after, 12, `${tag} reprise appliquée exactement une fois`);
@@ -149,7 +158,7 @@ try {
       assert.equal(reloaded.inProgress, undefined, `${tag} aucune ouverture en suspens`);
       // « Passer les animations » : ni scène ni envol, état final immédiat.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.settings.skipAnimations = true; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
-      await page.goto(`${base}#/set/sv03`); await page.reload(); await page.waitForSelector('.pk-slot > .pk');
+      await page.goto(`${base}#/set/sv03`); await page.waitForSelector('.pk-slot > .pk[data-set="sv03"]'); await page.reload(); await page.waitForSelector('.pk-slot > .pk');
       await press('.pk-slot > .pk');
       await page.waitForSelector('.dock.done', { timeout: 5000 });
       assert.equal(await page.$('.op-ov'), null, `${tag} pas de scène quand les animations sont passées`);
