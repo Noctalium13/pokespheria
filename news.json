@@ -10,7 +10,7 @@
         "releaseOn": "2027-02-06"
       }
     ],
-    "checked": "2026-12-18T16:11:43.707739+00:00",
+    "checked": "2026-12-18T22:03:02.797713+00:00",
     "stale": false
   },
   "JCC Pokémon": {
@@ -64,7 +64,7 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-18T16:11:43.707739+00:00",
+    "checked": "2026-12-18T22:03:02.797713+00:00",
     "stale": false
   },
   "JCC Pocket": {
@@ -83,11 +83,24 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-18T16:11:43.707739+00:00",
+    "checked": "2026-12-18T22:03:02.797713+00:00",
     "stale": false
   },
   "Pokémon GO": {
     "items": [
+      {
+        "title": "Réunissez vos acolytes pour les débuts de Froussardine lors de l’évènement À la pêche ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/gone-fishing-2027",
+        "kind": "Événement",
+        "publishedAt": "2026-12-18T21:00:05.252000+00:00",
+        "image": "https://lh3.googleusercontent.com/NWr8Iy0Oru3Vh0DSN--snAKL3_rCS5OV15g81-kQk-W2OJeFroCvyXLW78-HHgcmSVj0wavnVqtofEw-6rQoxfyPjY43IZLg32m6g8_1PA=w720",
+        "windows": [
+          [
+            "2027-01-19T10:00:00",
+            "2027-01-25T20:00:00"
+          ]
+        ]
+      },
       {
         "title": "Une présence fantôme glaciale se fait sentir, à l’approche de la Journée de Super Méga-Raids Momartik ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/froslass-super-mega-raid-day-2027",
@@ -250,22 +263,9 @@
             "2027-02-21T20:00:00"
           ]
         ]
-      },
-      {
-        "title": "Le Passe GO : décembre vous attend avec des récompenses œuf-phorisantes ! — Pokémon GO",
-        "url": "https://pokemongo.com/fr/news/go-pass-december-2026",
-        "kind": "Événement",
-        "publishedAt": "2026-11-24T21:00:00+00:00",
-        "image": "https://lh3.googleusercontent.com/mfgxi9NslcfD0zP17URCKOyJwMcOvr4gYcE4wrUcY9x39lAEulq2tk3PmP5y4Y0Eyw3rStlot29OuCgzXE7cp2uLTjWAw3ubXkeV-uianA0=w720",
-        "windows": [
-          [
-            "2026-12-01T10:00:00",
-            "2027-01-05T10:00:00"
-          ]
-        ]
       }
     ],
-    "checked": "2026-12-18T16:11:43.707739+00:00",
+    "checked": "2026-12-18T22:03:02.797713+00:00",
     "stale": false
   },
   "Légendes Z-A": {
@@ -312,7 +312,7 @@
         "publishedAt": "2025-12-09"
       }
     ],
-    "checked": "2026-12-18T16:11:43.707739+00:00",
+    "checked": "2026-12-18T22:03:02.797713+00:00",
     "stale": false
   },
   "Pokémon UNITE": {
@@ -360,7 +360,7 @@
         "image": "https://unite.pokemon.com/images/news/articles/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x/cover.jpg"
       }
     ],
-    "checked": "2026-12-18T16:11:43.707739+00:00",
+    "checked": "2026-12-18T22:03:02.797713+00:00",
     "stale": false
   }
 }
