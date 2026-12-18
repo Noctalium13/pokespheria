@@ -311,3 +311,9 @@ PS-BOOSTER-CLUB-TIRAGE-MANUEL · 18/12/2026 · Contrôle 50271690127. Les quatre
 PS-JCC-SCANS-EDITIONS · 18/12/2026 · Signalement utilisateur sur Magnéton 9. Premier lot partiel de 32 scans, 10 extensions. Métadonnées uniquement dans Git, contrôle visuel par clé, aucun changement des sauvegardes. Retirer la mention sans ombre déduite automatiquement de la première édition. Tests locaux ordinateur et mobile réussis. Vérifier CI, contrôles Oracle et validation graphique avant toute intégration.
 
 PS-JCC-SCANS-EDITIONS · 18/12/2026 · Demande utilisateur sur les contrastes. 8 visuels de 670 px utiles ou plus, vérification du tampon sur chaque exemplaire, cadrage CSS sans modification des originaux et référence antérieure conservée lorsque disponible. Tests locaux sur PC et mobile réussis. Vérifier transfert privé, CI et aperçu comparatif avant intégration.
+
+PS-CARTES-SCANS-EDITIONS · 18/12/2026 · Demande utilisateur. Partager le manifeste entre Cartes et Booster Club. Sélecteur pour le visuel seulement, conservation des quantités et de la langue. 103 nouvelles références Set de Base, dont 8 à améliorer et Pikachu 58 exclu du lot faute de concordance. Tests locaux PC/mobile sur profil isolé. Vérifier CI, transfert Oracle sans écrasement et validation du PDF avant publication.
+
+PS-CARTES-SCANS-EDITIONS · 18/12/2026 · Contrôle du n° 58. 104 nouveaux visuels dont un réservé au module physique. 102 premières éditions sur 102 dans Cartes, 101 sur 102 dans Booster Club. Tests locaux sur deux tailles et contrôle de séparation des variantes. Attendre accord graphique et transfert privé.
+
+PS-CARTES-SCANS-EDITIONS · 18/12/2026 · CI 50303081677, décodage anticipé de Pikachu sur mobile. Attendre la visibilité et le chargement du scan avant de contrôler la vignette et son URL. Relancer le parcours complet.

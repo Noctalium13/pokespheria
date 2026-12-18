@@ -298,6 +298,702 @@
         16.3571,
         9.7619
       ]
+    },
+    "base1-1|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ead1c7ac4e330206a85db09e9377e88e6c7faf74eb03666d820bfcc60f654ed3",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-03196/mkt_ead1c7ac4e330206a85db09e9377e88e6c7faf74eb03666d820bfcc60f654ed3.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-alakazam-1-102-holo-set-de-base-edition-1-nm-cnp-03196/",
+      "inset": [
+        16.3571,
+        9.5238,
+        16.2857,
+        9.7619
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-1-first-ead1c7ac4e33"
+    },
+    "base1-4|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "c9f96ad6ab82c2fcef65e8b57ae2d4a903085884aaffd219506c9145f1ede2f3",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-03192/mkt_c9f96ad6ab82c2fcef65e8b57ae2d4a903085884aaffd219506c9145f1ede2f3.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-dracaufeu-4-102-holo-set-de-base-edition-1-nm-cnp-03192/",
+      "inset": [
+        16.3571,
+        9.6429,
+        16.2857,
+        10.0
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-4-first-c9f96ad6ab82"
+    },
+    "base1-5|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "8d850e84cbc8405554f60805078372eb2a5d8ec959beb4b5413f504b7914aefe",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01780/mkt_8d850e84cbc8405554f60805078372eb2a5d8ec959beb4b5413f504b7914aefe.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-melofee-5-102-holo-set-de-base-edition-1-nm-cnp-01780/",
+      "inset": [
+        16.2857,
+        9.7619,
+        16.3571,
+        9.7619
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-5-first-8d850e84cbc8"
+    },
+    "base1-6|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "0a7fb61903326eb265b0d5b6960ecb1573cf944bb59862e707dd7d5f41df05dd",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-03210/mkt_0a7fb61903326eb265b0d5b6960ecb1573cf944bb59862e707dd7d5f41df05dd.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-leviator-6-102-holo-set-de-base-edition-1-exc-cnp-03210/",
+      "inset": [
+        16.3571,
+        9.7619,
+        16.2857,
+        9.881
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-6-first-0a7fb6190332"
+    },
+    "base1-7|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "3979865d4113f923e5ccf870cb65ae2cbae1c391a99f0ea3d85180d6f9285a06",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01782/mkt_3979865d4113f923e5ccf870cb65ae2cbae1c391a99f0ea3d85180d6f9285a06.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-tygnon-7-102-holo-set-de-base-edition-1-nm-cnp-01782/",
+      "inset": [
+        16.2857,
+        9.6429,
+        16.3571,
+        9.881
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-7-first-3979865d4113"
+    },
+    "base1-11|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "3c205dc76a4a84d2b45f369556937f286be8e433b34922d06640e6f0c4fd76db",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01274/mkt_3c205dc76a4a84d2b45f369556937f286be8e433b34922d06640e6f0c4fd76db.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-nidoking-11-102-holo-set-de-base-edition-1-nm-cnp-01274/",
+      "inset": [
+        16.3571,
+        10.2381,
+        16.2857,
+        9.4048
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-11-first-3c205dc76a4a"
+    },
+    "base1-12|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "58d63ec297a7d02030f095db61bc4f4f5c743daac524c3e5b8aee53f898d656d",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01523/mkt_58d63ec297a7d02030f095db61bc4f4f5c743daac524c3e5b8aee53f898d656d.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-feunard-12-102-holo-set-de-base-edition-1-nm-cnp-01523/",
+      "inset": [
+        16.3571,
+        9.6429,
+        16.2857,
+        9.7619
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-12-first-58d63ec297a7"
+    },
+    "base1-13|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "131cc963e7646e51b0291b2bf504b03fca1ec9365cbaeef45a0d2ef645beda41",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01598/mkt_131cc963e7646e51b0291b2bf504b03fca1ec9365cbaeef45a0d2ef645beda41.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-tartard-13-102-holo-set-de-base-edition-1-lp-cnp-01598/",
+      "inset": [
+        16.3571,
+        9.6429,
+        16.2857,
+        9.881
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-13-first-131cc963e764"
+    },
+    "base1-14|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "bb60785596d17457cec0ca10e616b04eafc19c7bff8c49107a3b3ac63ed0c831",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-04334/mkt_bb60785596d17457cec0ca10e616b04eafc19c7bff8c49107a3b3ac63ed0c831.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-raichu-14-102-holo-set-de-base-edition-1-nm-cnp-04334/",
+      "inset": [
+        16.2857,
+        9.5238,
+        16.2143,
+        9.7619
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-14-first-bb60785596d1"
+    },
+    "base1-16|holo~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "e5f76f90398c8ee4483b688d68f8d697668cece1a06961409d3d95f2c345be71",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-04332/mkt_e5f76f90398c8ee4483b688d68f8d697668cece1a06961409d3d95f2c345be71.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-electhor-16-102-holo-set-de-base-edition-1-nm-cnp-04332/",
+      "inset": [
+        16.2857,
+        9.5238,
+        16.2857,
+        9.881
+      ],
+      "priv": "editions/base1-d023c6a78efb588c/base1-16-first-e5f76f90398c"
+    },
+    "base1-17|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "885c643f206c2aaf5cb0dfe79e5a21ab1a56aa6f3d37b4bc8ed47b272173eda2",
+      "source": "https://assets.tcgdex.net/fr/base/base1/17/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-17-first-885c643f206c"
+    },
+    "base1-18|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "8a26f20b1ae967e565ecc3ff5e2e24d78cbb3d650f28b233fd75cf60962c1da0",
+      "source": "https://assets.tcgdex.net/fr/base/base1/18/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-18-first-8a26f20b1ae9"
+    },
+    "base1-19|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "1829d76548628bafd9354eb426c58e47b699ec08f0d4c916ae8c898684cc242c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/19/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-19-first-1829d7654862"
+    },
+    "base1-20|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "e59f809ad02cea23f24377d82d1250650063033a021e4d46a683292cefa3db8d",
+      "source": "https://assets.tcgdex.net/fr/base/base1/20/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-20-first-e59f809ad02c"
+    },
+    "base1-21|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "bc3b8e5655185cbc7625941a7102bb55cb1be4749119c8356cb003b2dcbf7802",
+      "source": "https://assets.tcgdex.net/fr/base/base1/21/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-21-first-bc3b8e565518"
+    },
+    "base1-22|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "9d41513f4360cdaf633b1e5bfefe741ab63c9f97351fa002fe6b0a9bfaf8c831",
+      "source": "https://assets.tcgdex.net/fr/base/base1/22/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-22-first-9d41513f4360"
+    },
+    "base1-23|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "716f90c8a4f5035cfc9e8e6b11b5938a98f4e583bf711600a66e7d63a8bb4967",
+      "source": "https://assets.tcgdex.net/fr/base/base1/23/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-23-first-716f90c8a4f5"
+    },
+    "base1-24|normal~unlimited": {
+      "language": "fr",
+      "sha256": "e555706b3a2dfcf0d65a2a55a2804fca79f271e5d5eaaf2aea361fda150b74e6",
+      "source": "https://assets.tcgdex.net/fr/base/base1/24/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-24-unlimited-e555706b3a2d"
+    },
+    "base1-25|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "5f6c50b59a524e0df860cc62541e96b70d061f2f243c32fb3d06f608e8663244",
+      "source": "https://assets.tcgdex.net/fr/base/base1/25/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-25-first-5f6c50b59a52"
+    },
+    "base1-26|normal~unlimited": {
+      "language": "fr",
+      "sha256": "1a2cb6fe34e3e9d87f5075eb83888efb39c911a7cfd671ab29944bbdc19c807c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/26/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-26-unlimited-1a2cb6fe34e3"
+    },
+    "base1-27|normal~unlimited": {
+      "language": "fr",
+      "sha256": "eed36840d61445a0f8b607ebd9fe5f85a37cac919c65d015a7421b9cfc481fe4",
+      "source": "https://assets.tcgdex.net/fr/base/base1/27/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-27-unlimited-eed36840d614"
+    },
+    "base1-28|normal~unlimited": {
+      "language": "fr",
+      "sha256": "76a2fa68869a8e8d3ecb17f7590913dd0274ef921bf9262c70839ab34b4c453d",
+      "source": "https://assets.tcgdex.net/fr/base/base1/28/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-28-unlimited-76a2fa68869a"
+    },
+    "base1-29|normal~unlimited": {
+      "language": "fr",
+      "sha256": "d2a4784fa4524cddd5a804b9430b15672b7fc10a13f9ed6c690d9134087df4c5",
+      "source": "https://assets.tcgdex.net/fr/base/base1/29/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-29-unlimited-d2a4784fa452"
+    },
+    "base1-30|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "7d78d2cb59b739cf0567739d5cac764932d9fbe4219acc70ece9455bafce2019",
+      "source": "https://assets.tcgdex.net/fr/base/base1/30/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-30-first-7d78d2cb59b7"
+    },
+    "base1-31|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ef3a437a5cdfd29a4b1075754578f6b1563427bc53926e988ed864ffe4eea7ed",
+      "source": "https://assets.tcgdex.net/fr/base/base1/31/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-31-first-ef3a437a5cdf"
+    },
+    "base1-32|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "004c700333e1b1d049c5a7d5e741f75457a9b7080c3eb08afaacba1a77449a4b",
+      "source": "https://assets.tcgdex.net/fr/base/base1/32/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-32-first-004c700333e1"
+    },
+    "base1-33|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "f8c12a361a52e9942b84cf1470096a5bc4a8f0b3f4a5360cf834082d37c5c7ae",
+      "source": "https://assets.tcgdex.net/fr/base/base1/33/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-33-first-f8c12a361a52"
+    },
+    "base1-34|normal~unlimited": {
+      "language": "fr",
+      "sha256": "f8314b52b8ab686c75d3f09e355a918a85918c282b825b361d92a36dafc949cf",
+      "source": "https://assets.tcgdex.net/fr/base/base1/34/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-34-unlimited-f8314b52b8ab"
+    },
+    "base1-35|normal~unlimited": {
+      "language": "fr",
+      "sha256": "35280c9101d5d52eb4fca8d73c4f8148037968886d9caf37e5481660c15468a1",
+      "source": "https://assets.tcgdex.net/fr/base/base1/35/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-35-unlimited-35280c9101d5"
+    },
+    "base1-36|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "40b271049660e25c07619ecb426c1a5d26a6894749b42b9ad28013c4cd0933e7",
+      "source": "https://assets.tcgdex.net/fr/base/base1/36/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-36-first-40b271049660"
+    },
+    "base1-37|normal~unlimited": {
+      "language": "fr",
+      "sha256": "436a6d11c30099d5941c2c55b9b382ccebe1ffa32b6b2e393e9567ee4cdd04c9",
+      "source": "https://assets.tcgdex.net/fr/base/base1/37/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-37-unlimited-436a6d11c300"
+    },
+    "base1-38|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "c8f12401ffd15f7010a4dcd38e8aef994a818fab3070bb8cee52f86e700a8780",
+      "source": "https://assets.tcgdex.net/fr/base/base1/38/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-38-first-c8f12401ffd1"
+    },
+    "base1-39|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "b3527e7327cda00d8eb1702c5894493190e61e2da2b0b6f3f01c26b554500a1e",
+      "source": "https://assets.tcgdex.net/fr/base/base1/39/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-39-first-b3527e7327cd"
+    },
+    "base1-40|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "e289448cdefbdd0666912f5cf9c3339ea86421fb92e58cb866e7dedb77d3fb08",
+      "source": "https://assets.tcgdex.net/fr/base/base1/40/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-40-first-e289448cdefb"
+    },
+    "base1-41|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ef969eeaa4eb44c81ba8acb0f4b9fbad311d961cfabb480cd1b66c06a9370c2c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/41/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-41-first-ef969eeaa4eb"
+    },
+    "base1-42|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ebda1b34fa0a77cf99140c0676f455d255e6d88d261c45eac5eb83c6a53d4534",
+      "source": "https://assets.tcgdex.net/fr/base/base1/42/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-42-first-ebda1b34fa0a"
+    },
+    "base1-43|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "306fa050b78c9c2e5204e880c9c1484896e0094309d2d1e92e511d512ec90bfe",
+      "source": "https://assets.tcgdex.net/fr/base/base1/43/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-43-first-306fa050b78c"
+    },
+    "base1-44|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "7f8c3ddf8f1f9e1fa1d23291d1e33a1c2335df52f2c8dcb7a33d73165119a49b",
+      "source": "https://assets.tcgdex.net/fr/base/base1/44/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-44-first-7f8c3ddf8f1f"
+    },
+    "base1-45|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "a3f66884ce3e46257b465d23e574d3b9a473e2308ea793958d8cf8497103d3b4",
+      "source": "https://assets.tcgdex.net/fr/base/base1/45/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-45-first-a3f66884ce3e"
+    },
+    "base1-46|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "221df6051066a136b2f2c3d4f9a3aaa6c76149dd3f6238a36b5504cb3e6c89e7",
+      "source": "https://assets.tcgdex.net/fr/base/base1/46/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-46-first-221df6051066"
+    },
+    "base1-47|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "5a35606d15ea972d9d1f6a8d5320d639bcc4966b0316690faf46ac1bc6ae36be",
+      "source": "https://assets.tcgdex.net/fr/base/base1/47/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-47-first-5a35606d15ea"
+    },
+    "base1-48|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "fee94530b2f97502a9576cffc233781a3fa094da846fb2bdd2e5c2c1be3d257c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/48/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-48-first-fee94530b2f9"
+    },
+    "base1-49|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "eb226b010d11f415f3b3ac379ee03e1df86810ab9a2a80ce80486a1252a2ac31",
+      "source": "https://assets.tcgdex.net/fr/base/base1/49/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-49-first-eb226b010d11"
+    },
+    "base1-50|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "941f08ca2182339afea9bb0207a8ad6401c1e07bfddc8478b5c8705bc7ed8778",
+      "source": "https://assets.tcgdex.net/fr/base/base1/50/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-50-first-941f08ca2182"
+    },
+    "base1-51|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "92c3f08bad907f250b16634704f842e437a00fdf1778cf05e4387e13b57c0bb4",
+      "source": "https://assets.tcgdex.net/fr/base/base1/51/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-51-first-92c3f08bad90"
+    },
+    "base1-52|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "2be706b7a6ff704e5e5c5a4811b7d5bff07286753d0904859c846af850fd75ba",
+      "source": "https://assets.tcgdex.net/fr/base/base1/52/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-52-first-2be706b7a6ff"
+    },
+    "base1-53|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ca3d7c9ce2a342672db776aedd86bed67b9265cb17b0a20489f71b567bf77cf5",
+      "source": "https://assets.tcgdex.net/fr/base/base1/53/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-53-first-ca3d7c9ce2a3"
+    },
+    "base1-54|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ba7f8f7f1e1197bbcd43f74884ea3569e88df43010f926f13c691712f5cea3a9",
+      "source": "https://assets.tcgdex.net/fr/base/base1/54/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-54-first-ba7f8f7f1e11"
+    },
+    "base1-55|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "582f49a1861268d4f85f931c10351595b72f617ee005bb5ce078f49aacce1669",
+      "source": "https://assets.tcgdex.net/fr/base/base1/55/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-55-first-582f49a18612"
+    },
+    "base1-56|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "74ea6571c7bca3e9a63f805ff1192e2ec23976851367f735bb5ffcbe6a8a9acb",
+      "source": "https://assets.tcgdex.net/fr/base/base1/56/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-56-first-74ea6571c7bc"
+    },
+    "base1-57|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "25adf43bb25ba3a074d35623c69513d5749c6846c38bb5820140530c64a9d011",
+      "source": "https://assets.tcgdex.net/fr/base/base1/57/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-57-first-25adf43bb25b"
+    },
+    "base1-59|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "75e727fa5d3d46b5d1bbdd9e52f069ca81d1ecb7bae6c4208f5b827927444216",
+      "source": "https://assets.tcgdex.net/fr/base/base1/59/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-59-first-75e727fa5d3d"
+    },
+    "base1-60|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "2150098a750606bcb67be2cb0d562492e19dc9f542ad326389665a1fba697c3c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/60/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-60-first-2150098a7506"
+    },
+    "base1-61|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "4c32f87f73f3097feeac9a2312c74693ce10eac273cde28a72df72a4f6d754ff",
+      "source": "https://assets.tcgdex.net/fr/base/base1/61/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-61-first-4c32f87f73f3"
+    },
+    "base1-62|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "4e70b03eae27fbc322ea2f2c45005c604b632992c8d8b6bc7ac832f83492abc8",
+      "source": "https://assets.tcgdex.net/fr/base/base1/62/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-62-first-4e70b03eae27"
+    },
+    "base1-63|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "0511868d480d95cd50e10344c568040d2229416efdbcd0ddd860c44716c9f346",
+      "source": "https://assets.tcgdex.net/fr/base/base1/63/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-63-first-0511868d480d"
+    },
+    "base1-64|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "06e24af4fa3f735e7eadaf9c88fd626395575d470993e54cf8f6abf528496162",
+      "source": "https://assets.tcgdex.net/fr/base/base1/64/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-64-first-06e24af4fa3f"
+    },
+    "base1-65|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "806212e25c5caf73cacb05b36ff870b6d193cdbc0b35cd1c1c72778b60fd5c12",
+      "source": "https://assets.tcgdex.net/fr/base/base1/65/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-65-first-806212e25c5c"
+    },
+    "base1-66|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "6ef06e30b4380403ba41abdddfe628e27310e4f9f7c2025d3c3af8179ded691d",
+      "source": "https://assets.tcgdex.net/fr/base/base1/66/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-66-first-6ef06e30b438"
+    },
+    "base1-67|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "adfd8552261bc0aafc99577c0c481a1da76304f0eaebadbfd2a0da7d126f314e",
+      "source": "https://assets.tcgdex.net/fr/base/base1/67/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-67-first-adfd8552261b"
+    },
+    "base1-68|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "5e5a629e601be46570719ba22f8239ef6b796d448905474dcf7b1a10c391c4a8",
+      "source": "https://assets.tcgdex.net/fr/base/base1/68/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-68-first-5e5a629e601b"
+    },
+    "base1-69|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "c0dae8f1aa21704884fea2d2cd1ddf5113fbdce7831c81ac2504f68955434281",
+      "source": "https://assets.tcgdex.net/fr/base/base1/69/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-69-first-c0dae8f1aa21"
+    },
+    "base1-70|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "590b3617869f2148de532283e893b3eb39e99373db6e1d007c4fcff8bb017bc1",
+      "source": "https://assets.tcgdex.net/fr/base/base1/70/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-70-first-590b3617869f"
+    },
+    "base1-71|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "b5fd44526c39045a38554f934dfdaa0e8def7bfec401d0c0c93e4b1ed3788a0f",
+      "source": "https://assets.tcgdex.net/fr/base/base1/71/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-71-first-b5fd44526c39"
+    },
+    "base1-72|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "8877501c4666772a59821f9845edf4a6190a15b63a857bd0e6039616db0a4326",
+      "source": "https://assets.tcgdex.net/fr/base/base1/72/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-72-first-8877501c4666"
+    },
+    "base1-73|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "f9de762819cdf9a9634d216544707fb9d1b3c7cb3a0f6bc8b7c57dcf07062b2c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/73/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-73-first-f9de762819cd"
+    },
+    "base1-74|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "2b2c596fa1b2af85a7b64fee277d35cf207f0f250e989b0b1d7189ea7bbac913",
+      "source": "https://assets.tcgdex.net/fr/base/base1/74/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-74-first-2b2c596fa1b2"
+    },
+    "base1-75|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "2cf626ec82291b5dbe3aae3dde7b9391eaa390188c08c018d79e5e01a6e5cb9d",
+      "source": "https://assets.tcgdex.net/fr/base/base1/75/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-75-first-2cf626ec8229"
+    },
+    "base1-76|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "80b79d6494a70d1dacfb9aae61a875682b65f3b4e47f260a58e5ce34ad51908c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/76/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-76-first-80b79d6494a7"
+    },
+    "base1-77|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "29d5ceb9bb22ab158b4ddcb4875cdb450ebed2c046ce4470daacb1b2bd50fe68",
+      "source": "https://assets.tcgdex.net/fr/base/base1/77/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-77-first-29d5ceb9bb22"
+    },
+    "base1-78|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "efd1e0fee03476455beca57dfd6c831e5fa8849d94a91bfb0073236eb2d19a82",
+      "source": "https://assets.tcgdex.net/fr/base/base1/78/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-78-first-efd1e0fee034"
+    },
+    "base1-79|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "8355681d7ee8b9444f7fa11f4ae281f8caf15dbe2d6f3a61d6c0e00aee7595bf",
+      "source": "https://assets.tcgdex.net/fr/base/base1/79/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-79-first-8355681d7ee8"
+    },
+    "base1-80|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "cfea1cddab9cab027d96d2d2ca57acd40b568074029ed1e081e6049f8a8026dc",
+      "source": "https://assets.tcgdex.net/fr/base/base1/80/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-80-first-cfea1cddab9c"
+    },
+    "base1-81|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "89a8e77ac13e100486f19339d0ca749dceca3835afdf405d23f2c07aee72477d",
+      "source": "https://assets.tcgdex.net/fr/base/base1/81/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-81-first-89a8e77ac13e"
+    },
+    "base1-82|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "c26a48750e156b3438ecad4437fc54efe8fb07c20fe041d0b3737f19a5724510",
+      "source": "https://assets.tcgdex.net/fr/base/base1/82/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-82-first-c26a48750e15"
+    },
+    "base1-83|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "764c31c052b50790017e2088388ef6d1eade2677bae0bd156620eadcfb0d604f",
+      "source": "https://assets.tcgdex.net/fr/base/base1/83/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-83-first-764c31c052b5"
+    },
+    "base1-84|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "280885fc1ec932751ae7c741299f299117801e2d86b9f549888a63988fa3594c",
+      "source": "https://assets.tcgdex.net/fr/base/base1/84/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-84-first-280885fc1ec9"
+    },
+    "base1-85|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "41e8b445f02dceb08b103810a9681e6c0221010363ea0795ce3822727e098da5",
+      "source": "https://assets.tcgdex.net/fr/base/base1/85/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-85-first-41e8b445f02d"
+    },
+    "base1-86|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "9908815456f788a71c82f492651fa61817c0a3a305bd17f0ebf61d25c5a4a9c5",
+      "source": "https://assets.tcgdex.net/fr/base/base1/86/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-86-first-9908815456f7"
+    },
+    "base1-87|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "eeb96781bd9741b4d25789cf06086257500af82709d681de665ff9b11b6276f7",
+      "source": "https://assets.tcgdex.net/fr/base/base1/87/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-87-first-eeb96781bd97"
+    },
+    "base1-88|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "21aa44c0de11cf8510fa4e168edb4b832b1a8281f9c5eaf884363fe3cb724d5b",
+      "source": "https://assets.tcgdex.net/fr/base/base1/88/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-88-first-21aa44c0de11"
+    },
+    "base1-89|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "1dda39de1b5f41ccf6aea1e06afd17ab9ed6da0295f91a29e1d30593cf1365d7",
+      "source": "https://assets.tcgdex.net/fr/base/base1/89/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-89-first-1dda39de1b5f"
+    },
+    "base1-90|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "f54445b2e85c6a15855022022d84dfa9a80ab3de49804c51061b708f7c24fd77",
+      "source": "https://assets.tcgdex.net/fr/base/base1/90/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-90-first-f54445b2e85c"
+    },
+    "base1-91|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "5f75b97e59870b63bb25024a70aa3791220e37173b7623ac27b65e2b0cf73bf6",
+      "source": "https://assets.tcgdex.net/fr/base/base1/91/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-91-first-5f75b97e5987"
+    },
+    "base1-92|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "6ff8431361d89fde721db6fa41f9ba7b63ab60cdbef52abb96aa91543a8c0ebd",
+      "source": "https://assets.tcgdex.net/fr/base/base1/92/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-92-first-6ff8431361d8"
+    },
+    "base1-93|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "1a7259917688773b69a07ba26613ed04a1852b20c721885c3f8c3fe04357b5c8",
+      "source": "https://assets.tcgdex.net/fr/base/base1/93/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-93-first-1a7259917688"
+    },
+    "base1-94|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "971b168ad71c65349da14287f5918ac56ddc4cb0131d9a97b5e303a85dcebc85",
+      "source": "https://assets.tcgdex.net/fr/base/base1/94/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-94-first-971b168ad71c"
+    },
+    "base1-95|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "0038b566e80f016abef491cd89f181c621ec7f0c509022e387987afff4372d59",
+      "source": "https://assets.tcgdex.net/fr/base/base1/95/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-95-first-0038b566e80f"
+    },
+    "base1-96|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "c1caf178e79a6ba043039bdc4f32daf54814bdc1106d3884b090da7988ae0bc0",
+      "source": "https://assets.tcgdex.net/fr/base/base1/96/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-96-first-c1caf178e79a"
+    },
+    "base1-97|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "9d67037342e555e6a8488ed3af4abd0b37144c57f6c0b6dbbaf1503cf015c46e",
+      "source": "https://assets.tcgdex.net/fr/base/base1/97/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-97-first-9d67037342e5"
+    },
+    "base1-98|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "00a43e638f83fa76cbc16513f7c29b1ed11e999909d0b4d31c2e20adc6dc05d1",
+      "source": "https://assets.tcgdex.net/fr/base/base1/98/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-98-first-00a43e638f83"
+    },
+    "base1-99|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "ead31a242ad763724f11a274d8d70aaa6e2aa0acedb0d133ebf3f55fc4c0f4fe",
+      "source": "https://assets.tcgdex.net/fr/base/base1/99/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-99-first-ead31a242ad7"
+    },
+    "base1-100|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "d2b8e4fc9129d2202c7cfb3a400d907b3724db00903383601b807765e8838d95",
+      "source": "https://assets.tcgdex.net/fr/base/base1/100/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-100-first-d2b8e4fc9129"
+    },
+    "base1-101|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "e52dc320be3ae94f9ff3b0e84eaca1f71e82ba6c9503555a6c16b22b8bb1d075",
+      "source": "https://assets.tcgdex.net/fr/base/base1/101/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-101-first-e52dc320be3a"
+    },
+    "base1-102|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "05477f94d936e3398c526f782423c1789ebccbbbf31b718c11d2104605c3c84d",
+      "source": "https://assets.tcgdex.net/fr/base/base1/102/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-102-first-05477f94d936"
+    },
+    "base1-24|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "09d81bd664fb128d60b1f62b0b5788f8fe317314f0f9f0b60daa6f5eda7cd741",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/24.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-24-first-09d81bd664fb"
+    },
+    "base1-26|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "d3fd54c2bf033931e4b849fdbd2eaad903b542fb32f88c3f007623c704a9dc12",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/26.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-26-first-d3fd54c2bf03"
+    },
+    "base1-27|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "affc76e51ea7f419482659ba8e2e9dcd3c71ac90eccc4d3d156c919c5a1e6a0b",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/27.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-27-first-affc76e51ea7"
+    },
+    "base1-28|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "b3a9114311ab9111a7d40545f2224c63c9a361cdd04af60717e7a50f1846e231",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/28.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-28-first-b3a9114311ab"
+    },
+    "base1-29|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "1a07b06c93a078c52e43f67846d70ae5bf5b807bf2f12e22eca90a617ff478c6",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/29.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-29-first-1a07b06c93a0"
+    },
+    "base1-34|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "c0647e6bfc5f18d719424f3a6b785da57282a0e693b133fe199f0a3427aa1403",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/34.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-34-first-c0647e6bfc5f"
+    },
+    "base1-35|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "bf3c4c3c1e96a482de32da6256c2ff231e1db3d46977e35f2a0ac41e862367e2",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/35.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-35-first-bf3c4c3c1e96"
+    },
+    "base1-37|normal~shadowless+1st-edition": {
+      "language": "fr",
+      "sha256": "6ec748ec9cb9a23fab537fcb264f0a992c23bcf704ff1b0c86180e466e97335c",
+      "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/37.jpg?class=hd",
+      "priv": "editions/base1-d023c6a78efb588c/base1-37-first-6ec748ec9cb9"
+    }
+  },
+  "physicalOnly": {
+    "base1-58|normal~yellow-cheek+1st-edition": {
+      "language": "fr",
+      "sha256": "5b524bd352be1dc12d981b1fb15eb1d610e1e31c828052d395b58c1a7bd375c3",
+      "source": "https://assets.tcgdex.net/fr/base/base1/58/high.webp",
+      "priv": "editions/base1-d023c6a78efb588c/base1-58-first-5b524bd352be"
     }
   }
 }
