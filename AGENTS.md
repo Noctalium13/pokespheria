@@ -297,3 +297,5 @@ PS-BOOSTER-CLUB · 17/12/2026 · JCC passé sur les quatre formats du contrôle 
 PS-BOOSTER-CLUB-JCC-VISUELS · 17/12/2026 · Demande de Mickaël. Afficher les pochettes JCC côte à côte comme Pocket. Un choix par entrée du manifeste Oracle, édition et quantité indépendantes. Éprouver le deuxième visuel, les piles de 10 et 36 et les écrans de 320 à 1440 px. Attendre la validation graphique avant publication.
 
 PS-BOOSTER-CLUB-JCC-VISUELS · 17/12/2026 · Sur le contrôle 50165498354 les 4 boosters sont bien en 2 rangées, mais le survol décale le sachet mesuré. Mesurer les emplacements fixes. Ajuster les deux rangées en hauteur sur mobile.
+
+PS-BOOSTER-CLUB-JCC-VISUELS · 18/12/2026 · Validation utilisateur PC/mobile, PR #80 publiée (Workers 155013550042). Correction suite au contrôle 50259220764 après fusion : les huit parcours passent mais la restauration involontaire de preserve-3d produit 162 couches pour dix boosters. Rétablir exactement les règles de 95bfb13 pour incliner uniquement pendant le geste, conserver la grille JCC validée. Vérifier le budget graphique sans changer les seuils.
