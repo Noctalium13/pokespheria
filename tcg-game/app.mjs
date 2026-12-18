@@ -471,7 +471,8 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     const tier = (lastResult.results.flatMap(r => r.pack.cards).map(c => tierOf(byId.get(c.cardId))).sort((x, y) => TIER_RANK[y] - TIER_RANK[x]))[0] || '';
     const rare = lastResult.results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length;
     if (rare) toast(rare > 1 ? `${rare} boosters rares !` : 'Booster rare : uniquement des cartes étoilées !');
-    await playOpening({ pack, count, skip: prefs().skipAnimations, tier: rare ? 'secret' : tier });
+    // La scène montre le premier paquet du lot, dont le tirage est déjà sauvegardé.
+    await playOpening({ pack, count, cardCount: lastResult.results[0].pack.cards.length, skip: prefs().skipAnimations, tier: rare ? 'secret' : tier });
     location.hash = href('/reveal');
   }
   const choices = variants.map((v,i)=>({label:v.label,pack:makePack(v,i),stack:h('div',{class:'pk-stack','data-count':'1'})}));
