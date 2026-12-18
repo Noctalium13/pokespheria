@@ -23,7 +23,14 @@ try{
  await shown('.club-fan','/boosters/me06/1.webp');
  await page.goto(url+'#/set/base1');
  await shown('.pk-slot','/boosters/base1/1.webp');
- await page.goto(url+'#/pocket');
+ assert.deepEqual(await page.locator('.jcc-row strong').allTextContents(),['Dracaufeu','Florizarre','Tortank']);
+ await page.getByRole('button',{name:'1re édition',exact:true}).click();
+ await page.getByRole('button',{name:'10',exact:true}).click();
+ await page.locator('.jcc-row .pk-choice:nth-child(2) [role=button]').click();
+ await shown('.op-stage .pk-live','/boosters/base1/2.webp');
+ assert.equal(await page.locator('.op-count').innerText(),'×10');
+ assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).openings.every(o=>o.edition==='1st-edition')));
+ await page.goto(url+'index.html#/pocket');
  await shown('.club-fan','/pocket-boosters/A1/charizard.webp');
  await shown('.club-fan','/pocket-boosters/A1/mewtwo.webp');
  await page.goto(url+'#/pocket/set/A1');
@@ -60,6 +67,23 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  await page.waitForLoadState('load');
  const checkSky=async()=>assert.equal(await loc('nav.tabs a[aria-current=page]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(118, 214, 255)');
  await snap('jcc');await checkSky();
+ for(const [id,n] of [['base1',3],['me06',4],['sv03.5',1]]){
+  await page.goto(url+'#/set/'+id);
+  await page.waitForSelector('.pk[data-set="'+id+'"][role=button]');
+  const fronts=page.locator('.pk-slot>.pk[role=button]');
+  assert.equal(await fronts.count(),n);
+  if(id==='base1'){
+    await page.getByRole('button',{name:'36 (boîte)',exact:true}).click();
+    assert.equal(await page.locator('.pk-back').count(),15);
+    await page.getByRole('button',{name:'1',exact:true}).click();
+  }
+  await page.mouse.move(1,1);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.waitForTimeout(800);
+  await snap(id);
+  const rows=await page.locator('.pk-slot').evaluateAll(els=>new Set(els.map(e=>Math.round(e.getBoundingClientRect().top))).size);
+  assert.equal(rows,width<=720&&n===4?2:1);
+ }
  await click('[data-game=pocket]');
  await loc('html.game-pocket .club-set').waitFor();
  await page.waitForFunction(()=>document.querySelector('.club-set')?.href.includes('pocket'));

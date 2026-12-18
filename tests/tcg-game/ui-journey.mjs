@@ -114,7 +114,7 @@ try {
       assert.ok(logoReqs.includes('https://assets.tcgdex.net/fr/sv/sv01/logo.webp'), `${tag} logo TCGdex sv01 demandé (${logoReqs.slice(-3)})`);
       assert.ok(!logoReqs.some(u => /\/logo\/low\.webp$/.test(u)), `${tag} aucune adresse de logo invalide`);
       await page.click('.seg button:text-is("10")');
-      assert.equal(await page.locator('.pk-stack .pk-back').count(), 3, `${tag} pile de boosters affichée`);
+      assert.equal(await page.locator('.pk-stack .pk-back').count(), 3 * await page.locator('.pk-stack').count(), `${tag} pile de boosters affichée`);
       await press('.pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .op-count');
       assert.equal(await page.textContent('.op-count'), '×10', `${tag} pile de 10 boosters`);

@@ -1,7 +1,7 @@
 name: Aperçus Booster Club
 on:
   push:
-    branches: [refonte-booster-club]
+    branches: [refonte-booster-club, booster-club-jcc-cote-a-cote]
 permissions:
   contents: read
 jobs:
