@@ -1,5 +1,5 @@
-const CACHE='living-dex-shell-v115';
-const SCRIPT='./tcg-browser.js?v=f2731f0a';
+const CACHE='living-dex-shell-v116';
+const SCRIPT='./tcg-browser.js?v=b9ed2730';
 const ASSETS=[SCRIPT,'./tcg-catalog.js','./tcg-sync.js','./assets/explorer/places.json','./assets/explorer/scenes.webp','./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/pokespheria-logo.png','./assets/explorer/categories.svg'];
 const urlFor=path=>new URL(path,self.registration.scope).href;
 const scripts=new Set([SCRIPT,'./tcg-catalog.js','./tcg-sync.js'].map(urlFor));
