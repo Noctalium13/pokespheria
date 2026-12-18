@@ -77,15 +77,22 @@ function cardImage(card, size, attrs = {}, fallback = null) {
   const pub = asset(card._img, size), priv = privateCardUrl(card);
   if (!pub && !priv) return null;
   const now = priv && (card._printing || pocketImagesReady()) ? priv : pub;
-  return h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
+  const element = h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
     const img = e.target; img.removeAttribute('data-priv');
+    img.style.removeProperty('object-view-box'); img.style.removeProperty('aspect-ratio');
     if (pub && img.getAttribute('src') !== pub) img.src = pub; else if (fallback) img.replaceWith(fallback()); else img.remove();
   } });
+  if (card._inset && now === priv) {
+    const [top,right,bottom,left] = card._inset;
+    element.style.setProperty('object-view-box', `inset(${top}% ${right}% ${bottom}% ${left}%)`);
+    element.style.aspectRatio = '63 / 88';
+  }
+  return element;
 }
 function usePrivatePocketImages() {
   checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) { img.src = img.dataset.priv; img.hidden = false; } });
 }
-const cardImageUrl = card => (pocketImagesReady() && privateCardUrl(card)) || asset(card?._img);
+const cardImageUrl = card => ((card?._printing || pocketImagesReady()) && privateCardUrl(card)) || asset(card?._img);
 // Illustration d'un booster reconstitué Pocket : copie privée quand le serveur répond, sinon TCGdex (rien pour `priv` seul).
 const packArtUrl = (a, size) => (pocketImagesReady() && privateCardUrl(a)) || asset(a?.img, size);
 const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
@@ -193,6 +200,7 @@ const POCKET_STAR = new Set(['AR', 'SR', 'SAR', 'IM', 'S', 'SSR', 'UR']);
 const tierOf = card => POCKET_TIER[card?.rarity] ?? RARITY_CLASS(card?.rarity || '');
 const TIER_RANK = { '': 0, holo: 1, ultra: 2, secret: 3 };
 function cardEl(card, variant, { qty, isNew, missing, onclick, reveal } = {}) {
+  if (!isPocket() && variant && !card._printing) card = printingCard(card, card.id+'|'+variant);
   const img = cardImage(card, 'low', { loading: reveal ? 'eager' : 'lazy' });
   const finish = (variant || '').split(/[~+@#]/)[0];
   const glow = tierOf(card);
@@ -209,7 +217,7 @@ const rarityLabel = r => RARITY_FR[r] || r || 'rareté inconnue';
 function variantLabel(v = '') {
   const [base] = v.split(/[~+@#]/);
   const lbl = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', metal: 'Métal', lenticular: 'Lenticulaire', foil: 'Brillante' }[base] || base;
-  return lbl + (v.includes('~unlimited') ? ' · Illimitée' : '') + (v.includes('red-cheek') ? ' · joues rouges' : '') + (v.includes('1st-edition') ? ' · 1re édition' : '') + (v.includes('~shadowless') ? ' · sans ombre' : '');
+  return lbl + (v.includes('~unlimited') ? ' · Illimitée' : '') + (v.includes('red-cheek') ? ' · joues rouges' : '') + (v.includes('1st-edition') ? ' · 1re édition' : '') + (v.includes('~shadowless') && !v.includes('1st-edition') ? ' · sans ombre' : '');
 }
 const RELIABILITY_LABEL = { official: 'Officiel', reconstructed: 'Reconstitué', community: 'Taux communautaires', observed: 'Observé', statistical: 'Estimé statistiquement', market: 'Estimé par le marché', hypothesis: 'Hypothèse de simulation', unknown: 'Inconnu', custom: 'Personnalisé' };
 const RELIABILITY_TITLE = { community: 'Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' };
@@ -217,8 +225,13 @@ const badge = rel => h('span', { class: `badge ${rel}`, title: RELIABILITY_TITLE
 const pct = (x, d = 2) => `${(x * 100).toFixed(d).replace('.', ',')} %`;
 
 async function jccCards(setId) {
-  const [set, imgs] = await Promise.all([catalogSet(setId), imagesFor(setId)]);
-  for (const c of set.cards) c._img ??= imgs.get(c.id) || null;
+  const vintage = /^(base[1235]|gym[12]|neo[1234])$/.test(setId);
+  const [set, imgs, scans] = await Promise.all([catalogSet(setId), imagesFor(setId),
+    vintage ? getJson('tcg-game/boosters/edition-scans.json').catch(() => null) : null]);
+  for (const c of set.cards) {
+    c._img ??= imgs.get(c.id) || null;
+    if (vintage) c._editionScans = scans?.images || {};
+  }
   return set;
 }
 const cardsWithImages = setId => G.cards(setId);
@@ -245,8 +258,10 @@ function printingName(key, index, def) {
 }
 // Only use an edition-specific scan if the catalogue links it to this exact printing.
 function printingCard(card, key) {
-  const image = card.variantImages?.[key.split('|')[1]];
-  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true};
+  const scan = card._editionScans?.[key];
+  const image = card.variantImages?.[key.split('|')[1]] ??
+    (scan?.inset && !CSS.supports('object-view-box', 'inset(5%)') ? scan.legacy : scan);
+  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true,_inset:image.inset};
   return image?.img ? {...card,_img:image.img} : card;
 }
 async function showCard(setId, key) {
@@ -266,15 +281,21 @@ async function showCard(setId, key) {
   const fav = !!save.favorites[key];
   const album = !isPocket() && def ? albumIndex(def) : null;
   const printings = [...(album?.all.get(cardId) || [])];
+  const generic = 'Visuel générique · Le tampon peut différer de l’édition sélectionnée.';
+  const scanNote = h('small', {}, generic);
   const picker = printings.length > 1 ? h('div',{class:'print-picker',role:'group','aria-label':'Versions de la carte'},
     printings.map(k=>{
       const qty=save.collection[k]?.qty || 0;
       return h('button',{class:qty?'':'not-owned','aria-pressed':String(k===key),onclick:()=>showCard(setId,k)},
         h('span',{},printingName(k,album,def)),h('b',{},qty?'×'+qty:'Manquante'));
     }),
-    card===baseCard || card._printing ? h('small',{},'L’image peut être commune aux versions. Vérifie l’édition sélectionnée.') : null) : null;
+    baseCard._editionScans ? scanNote : card===baseCard || card._printing ? h('small',{},'L’image peut être commune aux versions. Vérifie l’édition sélectionnée.') : null) : null;
   dlg.append(h('div', { class: 'sheet-card' },
-    h('div', {}, (() => { const img = cardImage(card, 'high', { style: 'width:100%;border-radius:10px' }, () => cardEl(card, variant));
+    h('div', {}, (() => { const img = cardImage(card, 'high', { style: 'width:100%;border-radius:10px',
+        onload: e => {
+          scanNote.textContent = card._printing && e.target.getAttribute('src') === e.target.dataset.priv
+            ? 'Scan vérifié · ' + (variant.includes('1st-edition') ? 'Tampon Édition 1' : 'Édition illimitée') : generic;
+        } }, () => cardEl(card, variant));
       return img ? h('button', { class: 'zoom-btn', type: 'button', 'aria-label': 'Agrandir la carte', title: 'Agrandir la carte', onclick: () => zoomCard(dlg, card, variant) }, img, h('span', { class: 'zoom-ico', 'aria-hidden': 'true' }, '⤢')) : cardEl(card, variant); })()),
     h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
       h('p', { class: 'note' }, `${name(set.name)} · n° ${card.localId} · ${rarityLabel(card.rarity)} · ${variantLabel(variant)}`),
@@ -533,8 +554,13 @@ let pendingPlacement = null; // ouverture dont les nouvelles cartes doivent êtr
 function preloadResultImages(setId) {
   cardsWithImages(setId).then(set => {
     const byId = new Map(set.cards.map(c => [c.id, c]));
-    const ids = [...new Set((lastResult?.results || []).flatMap(r => r.pack.cards.map(c => c.cardId)))].slice(0, 60);
-    for (const id of ids) { const u = cardImageUrl(byId.get(id)); if (u) { const img = new Image(); img.decoding = 'async'; img.src = u; } }
+    const keys = new Set((lastResult?.results || []).flatMap(r => r.pack.cards.map(c => c.key)));
+    for (const key of [...keys].slice(0, 60)) {
+      const card = byId.get(key.split('|')[0]);
+      if (!card) continue;
+      const u = cardImageUrl(isPocket() ? card : printingCard(card, key));
+      if (u) { const img = new Image(); img.decoding = 'async'; img.src = u; }
+    }
   }).catch(() => {});
 }
 // Cartes différentes (toutes variantes) possédées dans une extension.
@@ -687,7 +713,7 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   function tile({card:c,keys,copies,selected}) {
     const key=filter==='fav'?keys.find(k=>save.favorites[k] && save.collection[k]?.qty) || selected:selected;
     const variant=key.split('|')[1];
-    const el=cardEl(jcc?printingCard(c,key):c,variant,{qty:copies,missing:!copies,isNew:incoming.has(c.id),
+    const el=cardEl(c,variant,{qty:copies,missing:!copies,isNew:incoming.has(c.id),
       onclick:()=>showCard(id,key)});
     el.dataset.card=c.id;
     if(incoming.has(c.id)) el.classList.add('missing','pending');

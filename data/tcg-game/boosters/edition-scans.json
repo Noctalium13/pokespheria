@@ -1,0 +1,303 @@
+{
+  "date": "2026-12-18",
+  "rights": "Consultation privée uniquement. Droits réservés aux titulaires. Aucun scan dans Git.",
+  "validation": "Contrôle visuel du tampon par version. WebP original conservé à l’identique sous originals/tcg et optimized/tcg (priv + .webp).",
+  "images": {
+    "base1-1|holo~unlimited": {
+      "priv": "editions/base1/1-unlimited-4c3867dc25fb",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/1/high.webp",
+      "sha256": "4c3867dc25fb5bab562627b75188683e3833f90141469d9ed250fcc734c442f7"
+    },
+    "base1-2|holo~unlimited": {
+      "priv": "editions/base1/2-unlimited-4c743e2c403c",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/2/high.webp",
+      "sha256": "4c743e2c403c3f7230028ae3715d7351c338808eb5ce1fb0fed4a6a8f8d800ce"
+    },
+    "base1-3|holo~shadowless+1st-edition": {
+      "priv": "editions/base1/3-first-73f92d32b025",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/3/high.webp",
+      "sha256": "73f92d32b0250fb21aac7ad4024a57c29745660fa1024c8156c9df233f5400c8"
+    },
+    "base1-3|holo~unlimited": {
+      "priv": "editions/base1/3-unlimited-3bea2439c719",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-03225/mkt_3bea2439c719fb0cd5e9dfdee49ba473ccd391fae99fd0cd28e7e16bbd4b1d32.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-leveinard-3-102-holo-set-de-base-exc-cnp-03225/",
+      "sha256": "3bea2439c719fb0cd5e9dfdee49ba473ccd391fae99fd0cd28e7e16bbd4b1d32",
+      "inset": [
+        16.4286,
+        9.6429,
+        16.2857,
+        9.881
+      ],
+      "legacy": {
+        "priv": "editions/base1/3-unlimited-0d7f4a858985",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/3.jpg?class=hd",
+        "sha256": "0d7f4a8589858f367a8faa83d9f222e3fe664a1c67a7da7d4b59b07daca3fa26"
+      }
+    },
+    "base1-4|holo~unlimited": {
+      "priv": "editions/base1/4-unlimited-dbd5c97e30d4",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/4/high.webp",
+      "sha256": "dbd5c97e30d458c37e655c173b312465dd8469afda915c0116dc4ecef3edab28"
+    },
+    "base1-5|holo~unlimited": {
+      "priv": "editions/base1/5-unlimited-9b25f6494ef3",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/5/high.webp",
+      "sha256": "9b25f6494ef3abc0d3a32b25331a849a58d09ae5ec8f68aa094957f0a01e83e1"
+    },
+    "base1-6|holo~unlimited": {
+      "priv": "editions/base1/6-unlimited-325219eae646",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/6/high.webp",
+      "sha256": "325219eae646545021f28bd0b13d983f084e495721ec8f980e755f15454de772"
+    },
+    "base1-7|holo~unlimited": {
+      "priv": "editions/base1/7-unlimited-befc24f2ca74",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/7/high.webp",
+      "sha256": "befc24f2ca74f6ae322a9cf732a20f1ba392ccb2d8d98c099414fc23a3d112c3"
+    },
+    "base1-8|holo~shadowless+1st-edition": {
+      "priv": "editions/base1/8-first-a62172ad32eb",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/8/high.webp",
+      "sha256": "a62172ad32eb9b1e32538b61a68b64598cde80432bfb8a0c6969f48f9c73c5c8"
+    },
+    "base1-9|holo~unlimited": {
+      "priv": "editions/base1/9-unlimited-3e015ab255d3",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/9/high.webp",
+      "sha256": "3e015ab255d37b26021e84bc402c986d89621be652ac12756b4e69f8dc31642b"
+    },
+    "base1-9|holo~shadowless+1st-edition": {
+      "priv": "editions/base1/9-first-9168e9cb462c",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01792/mkt_9168e9cb462c2c7a525fb71d54f59432a3ca7e9eef36c932bbe8a7854da63116.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-magneton-9-102-holo-set-de-base-edition-1-nm-cnp-01792/",
+      "sha256": "9168e9cb462c2c7a525fb71d54f59432a3ca7e9eef36c932bbe8a7854da63116",
+      "inset": [
+        16.3571,
+        9.6429,
+        16.3571,
+        9.7619
+      ],
+      "legacy": {
+        "priv": "editions/base1/9-first-80f8f39dd16a",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/9.jpg?class=hd",
+        "sha256": "80f8f39dd16a1a4f338cced823bfa162290fd811d356ce76e54bcf2bd4d3597d"
+      }
+    },
+    "base1-10|holo~shadowless+1st-edition": {
+      "priv": "editions/base1/10-first-31258faa6b1a",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/10/high.webp",
+      "sha256": "31258faa6b1a77b74343c4eba18c922d6152c0626f9abcc0cc99324456526fb8"
+    },
+    "base1-10|holo~unlimited": {
+      "priv": "editions/base1/10-unlimited-9d6e650d8478",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-04354/mkt_9d6e650d84785fc7ea4040993086e6db4d0ab009a2035a9e68b4888ed4659358.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-mewtwo-10-102-holo-set-de-base-nm-cnp-04354/",
+      "sha256": "9d6e650d84785fc7ea4040993086e6db4d0ab009a2035a9e68b4888ed4659358",
+      "inset": [
+        16.2143,
+        9.5238,
+        16.2143,
+        9.6429
+      ],
+      "legacy": {
+        "priv": "editions/base1/10-unlimited-cb9820b25adc",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/10.jpg?class=hd",
+        "sha256": "cb9820b25adc4267ee294e55194fa9ee797de374611e97e1acc4e199af2b1b7d"
+      }
+    },
+    "base1-11|holo~unlimited": {
+      "priv": "editions/base1/11-unlimited-0c8e8c529b52",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/11/high.webp",
+      "sha256": "0c8e8c529b52345c3417fa9248225b1be2d83acd958a50bed4339da4db1477cd"
+    },
+    "base1-12|holo~unlimited": {
+      "priv": "editions/base1/12-unlimited-1f5575cf4317",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/12/high.webp",
+      "sha256": "1f5575cf4317a1007c1db3c33ed067edddb88ce03fc7e6d8be4226dc36e75e24"
+    },
+    "base1-13|holo~unlimited": {
+      "priv": "editions/base1/13-unlimited-00af73234bad",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/13/high.webp",
+      "sha256": "00af73234bad3b1c3dcdc5f86733bace6f6221bec5ec525aca523e477f2ecab4"
+    },
+    "base1-14|holo~unlimited": {
+      "priv": "editions/base1/14-unlimited-8bcf249059bc",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/14/high.webp",
+      "sha256": "8bcf249059bc8e6b154d823a7a1aa9d4ccdf9b766b32c51017b3ff1c64bf157b"
+    },
+    "base1-15|holo~unlimited": {
+      "priv": "editions/base1/15-unlimited-181665cc4b8a",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/15/high.webp",
+      "sha256": "181665cc4b8a3e84ffc15db824c934458c79686b3efa224a7f4d05d02644f260"
+    },
+    "base1-15|holo~shadowless+1st-edition": {
+      "priv": "editions/base1/15-first-36aed84f069c",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-01310/mkt_36aed84f069c4f2e41ef0a0dfd0f20c6a7775336f9c78f2af117622a69311866.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-florizarre-15-102-holo-set-de-base-edition-1-exc-cnp-01310/",
+      "sha256": "36aed84f069c4f2e41ef0a0dfd0f20c6a7775336f9c78f2af117622a69311866",
+      "inset": [
+        16.3571,
+        9.6429,
+        16.2857,
+        9.6429
+      ],
+      "legacy": {
+        "priv": "editions/base1/15-first-a9441a70bd78",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/BS/FR/15.jpg?class=hd",
+        "sha256": "a9441a70bd78009a83e7128ebcc6c2e22c1cfd3eb1d162e5c90134908e9d92b3"
+      }
+    },
+    "base1-16|holo~unlimited": {
+      "priv": "editions/base1/16-unlimited-4bfba2ab42a1",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base1/16/high.webp",
+      "sha256": "4bfba2ab42a161e7180e23a394ec1315e144d20b46283ac1fd381eeb66f01653"
+    },
+    "base2-1|holo+1st-edition": {
+      "priv": "editions/base2/1-first-0d772a420080",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base2/1/high.webp",
+      "sha256": "0d772a4200806bcae80db89d50b49b923a63b93c86be30aef2d9345c93d763b6"
+    },
+    "base2-1|holo": {
+      "priv": "editions/base2/1-unlimited-da8f34c08a3c",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-04362/mkt_da8f34c08a3c84ec6c8e5d76a6f65f9f0e9f76906f2f0cbd0f601bf2c65c4b1e.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-melodelfe-1-64-holo-jungle-exc-cnp-04362/",
+      "sha256": "da8f34c08a3c84ec6c8e5d76a6f65f9f0e9f76906f2f0cbd0f601bf2c65c4b1e",
+      "inset": [
+        16.2857,
+        9.5238,
+        16.2143,
+        9.6429
+      ],
+      "legacy": {
+        "priv": "editions/base2/1-unlimited-e5ec3094da21",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/JU/FR/1.jpg?class=hd",
+        "sha256": "e5ec3094da21539da6514e938955e6a2a5b30c8530038b10f582503ec02f1813"
+      }
+    },
+    "base3-1|holo+1st-edition": {
+      "priv": "editions/base3/1-first-6ba383f17888",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base3/1/high.webp",
+      "sha256": "6ba383f17888b3ede62f1305cffc6385850dec76c150e38fbf36b8aa1afee6bb"
+    },
+    "base5-1|holo+1st-edition": {
+      "priv": "editions/base5/1-first-254464d6644f",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/base/base5/1/high.webp",
+      "sha256": "254464d6644ff9aa9e4b318e74bb3861a304c044a5c6a7574ccd88b2072e4d85"
+    },
+    "base5-1|holo": {
+      "priv": "editions/base5/1-unlimited-32f2d9eddc47",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-03900/mkt_32f2d9eddc474559bc5e979ef42db7248fb44e9945f9640401bd25a3308a7276.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-alakazam-obscur-1-82-holo-team-rocket-exc-cnp-03900/",
+      "sha256": "32f2d9eddc474559bc5e979ef42db7248fb44e9945f9640401bd25a3308a7276",
+      "inset": [
+        16.4286,
+        9.7619,
+        16.3571,
+        10.119
+      ],
+      "legacy": {
+        "priv": "editions/base5/1-unlimited-be245419b05e",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/TR/FR/1.jpg?class=hd",
+        "sha256": "be245419b05e05237d9c6d14044bab5d2545f7eafe8e1ed4dbf897c811544d6a"
+      }
+    },
+    "gym1-1|holo+1st-edition": {
+      "priv": "editions/gym1/1-first-a4f8f3066711",
+      "language": "en",
+      "source": "https://assets.tcgdex.net/en/gym/gym1/1/high.webp",
+      "sha256": "a4f8f306671103ea749a26ae7bb91d9e40cfb6da1a343d19d73d4b009d3dbc17"
+    },
+    "gym2-1|holo+1st-edition": {
+      "priv": "editions/gym2/1-first-edeb5092c24f",
+      "language": "en",
+      "source": "https://assets.tcgdex.net/en/gym/gym2/1/high.webp",
+      "sha256": "edeb5092c24fc1b2bcd6947c4ddd500498989bb6e60ac069ef5ba555e2d793b8"
+    },
+    "neo1-1|holo": {
+      "priv": "editions/neo1/1-unlimited-4558bd7a4191",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/neo/neo1/1/high.webp",
+      "sha256": "4558bd7a419166c78453c03b5a3b3b7c0b89c4b7ce4452b8556b6541a79fa85a"
+    },
+    "neo1-1|holo+1st-edition": {
+      "priv": "editions/neo1/1-first-4ce4342b5431",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-04020/mkt_4ce4342b543147b63ae9f7a9a0e7ee59d68ce01dbebc640f6b08dfece56d276f.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-pharamp-1-111-holo-neo-genesis-edition-1-nm-cnp-04020/",
+      "sha256": "4ce4342b543147b63ae9f7a9a0e7ee59d68ce01dbebc640f6b08dfece56d276f",
+      "inset": [
+        16.4286,
+        10.119,
+        16.4286,
+        10.119
+      ],
+      "legacy": {
+        "priv": "editions/neo1/1-first-f400b3037e19",
+        "language": "fr",
+        "source": "https://pokecardex-scans.b-cdn.net/sets/NG/FR/1.jpg?class=hd",
+        "sha256": "f400b3037e19e75a02a3b01c939dab441059d3381811cf092791d340d2e6fce8"
+      }
+    },
+    "neo2-1|holo": {
+      "priv": "editions/neo2/1-unlimited-75cbf06b83c6",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/neo/neo2/1/high.webp",
+      "sha256": "75cbf06b83c6cd2fe3c2b99494a329cdcc81cc1f3d0791c57d33694732697a6f"
+    },
+    "neo3-1|holo": {
+      "priv": "editions/neo3/1-unlimited-ba856e183329",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/neo/neo3/1/high.webp",
+      "sha256": "ba856e183329f442e1958a34fda3106cb541a96d62ab357bdf3489d23e567c0b"
+    },
+    "neo4-1|holo": {
+      "priv": "editions/neo4/1-unlimited-c63cadae7d56",
+      "language": "fr",
+      "source": "https://assets.tcgdex.net/fr/neo/neo4/1/high.webp",
+      "sha256": "c63cadae7d5654438b08955b59a46b08fb37e547a398edb0e557383749e980b2"
+    },
+    "base1-2|holo~shadowless+1st-edition": {
+      "priv": "editions/base1/2-first-8e77adc081e3",
+      "language": "fr",
+      "source": "https://www.cardsnpacks.com/api/shop/image/CNP-04092/mkt_8e77adc081e3cea01ae1d60b9d2ce835300d7c567e61efbd725aead2d97e33cf.webp",
+      "page": "https://www.cardsnpacks.com/piece/carte-pokemon-tortank-2-102-holo-set-de-base-edition-1-nm-cnp-04092/",
+      "sha256": "8e77adc081e3cea01ae1d60b9d2ce835300d7c567e61efbd725aead2d97e33cf",
+      "inset": [
+        16.3571,
+        9.5238,
+        16.3571,
+        9.7619
+      ]
+    }
+  }
+}
