@@ -1,0 +1,19 @@
+name: Nombre de cartes à l’ouverture
+on:
+  push:
+    branches: [booster-club-animation-promos]
+permissions:
+  contents: read
+jobs:
+  animation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install chromium
+      - name: Tester les promos, les lots et les boosters classiques sur mobile et PC
+        run: |
+          python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/promo.log 2>&1 &
+          node tests/promo-opening.mjs

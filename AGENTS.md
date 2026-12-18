@@ -317,3 +317,5 @@ PS-CARTES-SCANS-EDITIONS · 18/12/2026 · Demande utilisateur. Partager le manif
 PS-CARTES-SCANS-EDITIONS · 18/12/2026 · Contrôle du n° 58. 104 nouveaux visuels dont un réservé au module physique. 102 premières éditions sur 102 dans Cartes, 101 sur 102 dans Booster Club. Tests locaux sur deux tailles et contrôle de séparation des variantes. Attendre accord graphique et transfert privé.
 
 PS-CARTES-SCANS-EDITIONS · 18/12/2026 · CI 50303081677, décodage anticipé de Pikachu sur mobile. Attendre la visibilité et le chargement du scan avant de contrôler la vignette et son URL. Relancer le parcours complet.
+
+PS-BOOSTER-CLUB-PROMOS · 18/12/2026 · Demande utilisateur. Une seule carte centrée pour les promos Pocket, y compris par lot de dix. Adapter aussi les autres tailles sans toucher aux tirages ni aux sauvegardes. Dix parcours locaux validés, Promo-A/B/C, A1 et Set de Base sur PC et mobile. Proposition à discuter pour les 93 promos hors booster. Attendre la CI et la validation graphique avant publication. Le suivi des scans reste à Claude.

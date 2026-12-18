@@ -339,7 +339,7 @@ export function burst(x, y, { count = 24, colors = TIER_COLORS[''], spread = 160
  * `tier` (meilleure rareté obtenue) colore la lumière et fait vibrer le booster pour les cartes d'exception.
  * @returns {Promise<void>}
  */
-export function playOpening({ pack, count = 1, skip = false, tier = '' }) {
+export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '' }) {
   if (skip || reducedMotion()) return Promise.resolve();
   return new Promise(resolve => {
     let done = false, torn = false;
@@ -351,7 +351,12 @@ export function playOpening({ pack, count = 1, skip = false, tier = '' }) {
     attachTilt(big);
     if (tier === 'ultra' || tier === 'secret') big.classList.add('charged');
     const ghosts = Array.from({ length: Math.min(count, 6) - 1 }, (_, i) => { const g = clonePack(pack); g.className = 'pk lg pk-ghost'; g.style.viewTransitionName = 'none'; g.style.setProperty('--i', i + 1); return g; });
-    const cards = h('div', { class: 'op-cards' }, Array.from({ length: 5 }, (_, i) => h('div', { class: 'cback', style: `--i:${i}` })));
+    // L'éventail va de -20° à +20° au maximum. Une carte seule reste verticale.
+    const spacing = Math.min(10, 40 / Math.max(1, cardCount - 1));
+    const cards = h('div', { class: 'op-cards', 'aria-hidden': 'true' }, Array.from({ length: cardCount }, (_, i) => {
+      const angle = (i - (cardCount - 1) / 2) * spacing;
+      return h('div', { class: 'cback', style: `--fan-angle:${angle}deg` });
+    }));
     const glow = h('div', { class: 'op-glow' });
     const stage = h('div', { class: `op-stage tier-${tier || 'base'}` }, h('div', { class: 'op-rays' }), ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big, glow),
       count > 1 ? h('span', { class: 'op-count' }, `×${count}`) : null);
@@ -401,7 +406,7 @@ export function playOpening({ pack, count = 1, skip = false, tier = '' }) {
 export function revealStack({ cards, onDone }) {
   let i = 0, faceUp = false, busy = false;
   const top = h('div', { class: 'rv-top', role: 'button', tabindex: '0', 'aria-label': 'Retourner la carte' });
-  const pile = h('div', { class: 'rv-pile' }, Array.from({ length: Math.min(4, cards.length) }, (_, k) => h('div', { class: 'cback', style: `--i:${k}` })));
+  const pile = h('div', { class: 'rv-pile' }, Array.from({ length: Math.min(4, cards.length - 1) }, (_, k) => h('div', { class: 'cback', style: `--i:${k}` })));
   const spread = h('div', { class: 'rv-spread', 'aria-label': 'Cartes révélées' });
   const counter = h('p', { class: 'note rv-count' });
   const meter = h('progress',{class:'rv-meter',max:cards.length,value:0,'aria-label':'Cartes révélées'});
