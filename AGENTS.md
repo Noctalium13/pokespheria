@@ -305,3 +305,5 @@ PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Demande utilisateur. Progression par �
 PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Contrôle 50265836491. Ajuster la fiche mobile pour tenir dans le dialogue, attendre le décodage des visuels et tester des références par édition sur serveur simulé. Recontrôler le PDF.
 
 PS-BOOSTER-CLUB-TIRAGE-MANUEL · 18/12/2026 · Demande utilisateur. Supprimer le résumé automatique des lots JCC et utiliser la pile de Pocket avec compteur et choix de passer. Préserver la préférence explicite de passage des animations, le tirage et les sauvegardes. Vérifier 10 et 36 sur PC et mobile, puis présenter les aperçus.
+
+PS-BOOSTER-CLUB-TIRAGE-MANUEL · 18/12/2026 · Contrôle 50271690127. Les quatre lots sont passés, erreur de chargement sur le parcours général mobile clair. Attendre la vue avant deux rechargements de préparation et tracer les requêtes échouées. Garder le rechargement pendant la scène et la vérification des erreurs JS.

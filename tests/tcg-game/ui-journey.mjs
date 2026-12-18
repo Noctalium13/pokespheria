@@ -26,7 +26,8 @@ try {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, colorScheme: theme, isMobile: device === 'mobile', hasTouch: device === 'mobile', ignoreHTTPSErrors: false });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
+    page.on('pageerror', e => errors.push(e.stack || e.message));
+    page.on('requestfailed', r => { if (r.resourceType()==='fetch') console.log(tag, new URL(r.url()).pathname, r.failure()?.errorText); });
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
     const external = [];
     page.on('request', r => { if (/pokepedia\.fr/.test(r.url())) external.push(r.url()); });
@@ -144,7 +145,7 @@ try {
       await snap('9-parametres');
       // Reprise après interruption : checkpoint présent mais non appliqué → restauré une seule fois.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.inProgress = { opId: '00000000-0000-4000-8000-000000000001', setId: 'base1', edition: 'unlimited', seed: 'interrupted', mode: 'authentic', startedAt: new Date().toISOString() }; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
-      await page.goto(`${base}#/`); await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
+      await page.goto(`${base}#/`); await page.waitForSelector('.club-banner a[href="#/eras"]'); await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
       await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
       const after = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(after, 12, `${tag} reprise appliquée exactement une fois`);
@@ -157,7 +158,7 @@ try {
       assert.equal(reloaded.inProgress, undefined, `${tag} aucune ouverture en suspens`);
       // « Passer les animations » : ni scène ni envol, état final immédiat.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.settings.skipAnimations = true; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
-      await page.goto(`${base}#/set/sv03`); await page.reload(); await page.waitForSelector('.pk-slot > .pk');
+      await page.goto(`${base}#/set/sv03`); await page.waitForSelector('.pk-slot > .pk[data-set="sv03"]'); await page.reload(); await page.waitForSelector('.pk-slot > .pk');
       await press('.pk-slot > .pk');
       await page.waitForSelector('.dock.done', { timeout: 5000 });
       assert.equal(await page.$('.op-ov'), null, `${tag} pas de scène quand les animations sont passées`);
