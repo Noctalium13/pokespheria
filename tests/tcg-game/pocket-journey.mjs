@@ -39,7 +39,7 @@ try {
       assert.match(await page.textContent('.club-kicker'), /TCG Pocket/, `${tag} accueil Pocket`);
       assert.equal(await page.getAttribute('.game-switch a[aria-current=page]', 'data-game'), 'pocket', `${tag} bascule Pocket active`);
       assert.match(await page.textContent('#title .sub'), /TCG Pocket/, `${tag} bandeau Pocket`);
-      assert.deepEqual(await page.$$eval('nav.tabs a', as => as.map(a => a.getAttribute('href'))), ['#/pocket', '#/pocket/eras', '#/pocket/collection', '#/pocket/binders', '#/pocket/stats', '#/pocket/achievements'], `${tag} onglets Pocket`);
+      assert.deepEqual(await page.$$eval('nav.tabs a', as => as.map(a => a.getAttribute('href'))), ['#/pocket', '#/pocket/eras', '#/pocket/collection', '#/pocket/mysteries', '#/pocket/binders', '#/pocket/stats', '#/pocket/achievements'], `${tag} onglets Pocket`);
       assert.equal(await page.getAttribute('.club-settings','href'),'#/pocket/settings',tag+' paramètres Pocket dans le bandeau');
       await snap('1-accueil');
       // Séries puis rayon de boosters.
@@ -133,7 +133,7 @@ try {
       await page.click('.game-switch a[data-game="jcc"]');
       await page.waitForSelector('.club-banner a[href="#/eras"]');
       assert.match(await page.textContent('.club-kicker'), /JCC Pokémon/, `${tag} retour au JCC`);
-      assert.equal(await page.getAttribute('nav.tabs a:nth-child(2)', 'href'), '#/eras', `${tag} onglets JCC`);
+      assert.deepEqual(await page.$$eval('nav.tabs a', as => as.map(a => a.getAttribute('href'))), ['#/', '#/eras', '#/collection', '#/mysteries', '#/binders', '#/stats', '#/achievements'], `${tag} onglets JCC`);
       await page.goto(`${base}#/settings`); await page.waitForSelector('text=Sauvegarde');
       await page.setInputFiles('input[type=file]', { name: 'pocket.json', mimeType: 'application/json', buffer: readFileSync(file) });
       await page.waitForSelector('#toast:not([hidden])');
