@@ -30,6 +30,8 @@ const first=expected('shadowless+1st-edition'),second=expected('unlimited');
 await pick(scan,'first');
 const check=async (img,src)=>{
  await img.waitFor();
+ await img.scrollIntoViewIfNeeded();
+ await page.waitForFunction(url=>Array.from(document.images).some(i=>i.src===url && i.complete && i.naturalWidth>0),src);
  await img.evaluate(i=>i.decode());
  assert.equal(await img.getAttribute('src'),src);
 };

@@ -315,3 +315,5 @@ PS-JCC-SCANS-EDITIONS · 18/12/2026 · Demande utilisateur sur les contrastes. 8
 PS-CARTES-SCANS-EDITIONS · 18/12/2026 · Demande utilisateur. Partager le manifeste entre Cartes et Booster Club. Sélecteur pour le visuel seulement, conservation des quantités et de la langue. 103 nouvelles références Set de Base, dont 8 à améliorer et Pikachu 58 exclu du lot faute de concordance. Tests locaux PC/mobile sur profil isolé. Vérifier CI, transfert Oracle sans écrasement et validation du PDF avant publication.
 
 PS-CARTES-SCANS-EDITIONS · 18/12/2026 · Contrôle du n° 58. 104 nouveaux visuels dont un réservé au module physique. 102 premières éditions sur 102 dans Cartes, 101 sur 102 dans Booster Club. Tests locaux sur deux tailles et contrôle de séparation des variantes. Attendre accord graphique et transfert privé.
+
+PS-CARTES-SCANS-EDITIONS · 18/12/2026 · CI 50303081677, décodage anticipé de Pikachu sur mobile. Attendre la visibilité et le chargement du scan avant de contrôler la vignette et son URL. Relancer le parcours complet.
