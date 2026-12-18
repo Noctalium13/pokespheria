@@ -307,3 +307,5 @@ PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Contrôle 50265836491. Ajuster la fich
 PS-BOOSTER-CLUB-TIRAGE-MANUEL · 18/12/2026 · Demande utilisateur. Supprimer le résumé automatique des lots JCC et utiliser la pile de Pocket avec compteur et choix de passer. Préserver la préférence explicite de passage des animations, le tirage et les sauvegardes. Vérifier 10 et 36 sur PC et mobile, puis présenter les aperçus.
 
 PS-BOOSTER-CLUB-TIRAGE-MANUEL · 18/12/2026 · Contrôle 50271690127. Les quatre lots sont passés, erreur de chargement sur le parcours général mobile clair. Attendre la vue avant deux rechargements de préparation et tracer les requêtes échouées. Garder le rechargement pendant la scène et la vérification des erreurs JS.
+
+PS-JCC-SCANS-EDITIONS · 18/12/2026 · Signalement utilisateur sur Magnéton 9. Premier lot partiel de 32 scans, 10 extensions. Métadonnées uniquement dans Git, contrôle visuel par clé, aucun changement des sauvegardes. Retirer la mention sans ombre déduite automatiquement de la première édition. Tests locaux ordinateur et mobile réussis. Vérifier CI, contrôles Oracle et validation graphique avant toute intégration.
