@@ -303,3 +303,5 @@ PS-BOOSTER-CLUB-JCC-VISUELS · 18/12/2026 · Validation utilisateur PC/mobile, P
 PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Demande utilisateur. Progression par édition et par variante, quantités et favoris par clé existante. Cartes hors booster signalées. Le catalogue ne garantit pas les scans par édition. Afficher la sélection du tirage et accepter les références privées explicites. Vérifier les tests sur profil temporaire et faire valider les aperçus avant publication.
 
 PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Contrôle 50265836491. Ajuster la fiche mobile pour tenir dans le dialogue, attendre le décodage des visuels et tester des références par édition sur serveur simulé. Recontrôler le PDF.
+
+PS-BOOSTER-CLUB-TIRAGE-MANUEL · 18/12/2026 · Demande utilisateur. Supprimer le résumé automatique des lots JCC et utiliser la pile de Pocket avec compteur et choix de passer. Préserver la préférence explicite de passage des animations, le tirage et les sauvegardes. Vérifier 10 et 36 sur PC et mobile, puis présenter les aperçus.

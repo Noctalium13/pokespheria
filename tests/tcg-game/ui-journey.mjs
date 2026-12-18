@@ -107,7 +107,7 @@ try {
       assert.equal(placed.flying, 0, `${tag} aucune carte restée en vol (rangement)`);
       assert.match(placed.label, new RegExp(`^${placed.placed} / ${placed.placed} nouvelles cartes rangées`), `${tag} compteur de rangement`);
       await snap('6c-range');
-      // Ouverture de 10 boosters sans animation pour peupler la collection.
+      // Lot de 10 boosters avec révélation manuelle puis passage volontaire au résumé.
       await page.goto(`${base}#/set/sv01`); await page.waitForSelector('.pk-slot > .pk');
       // Logo TCGdex de l'extension : adresse servie par TCGdex (…/logo.webp), jamais …/logo/low.webp (404).
       await page.waitForFunction(() => document.querySelector('.pk-slot .pk-logo, .pk-slot .pk-name'));
@@ -122,6 +122,14 @@ try {
       await page.waitForFunction(()=>{const el=document.querySelector('.op-ov.in .pk-live');if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
       await snap('10-booster-visible');
       await page.click('.op-skip');
+      // Passer la déchirure laisse les cartes du lot à retourner manuellement.
+      await page.waitForSelector('.rv-top .rv-back');
+      assert.equal(await page.textContent('.rv-pack'), '1/10', tag);
+      await press('.rv-top');
+      await page.waitForSelector('.rv-top .rv-face');
+      await press('.rv-top');
+      await page.waitForSelector('.rv-mini .card');
+      await page.click('.rv-skip');
       await page.waitForSelector('text=10 boosters ouverts');
       await page.waitForSelector('.dock.done', { timeout: 15000 });
       await page.waitForSelector('.place-bar.done', { timeout: 30000 });

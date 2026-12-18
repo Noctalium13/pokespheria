@@ -1,0 +1,26 @@
+name: Tirage manuel JCC
+on:
+  push:
+    branches: [booster-club-tirage-manuel-jcc]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install chromium
+      - run: |
+          mkdir -p shots
+          python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/club.log 2>&1 &
+          node tests/tcg-game/lots-jcc.mjs --shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: booster-club
+          path: shots/
+          retention-days: 1
+      - run: node tests/tcg-game/ui-journey.mjs

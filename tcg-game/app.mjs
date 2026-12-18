@@ -567,9 +567,8 @@ route(/^#\/reveal$/, async () => {
   const set = await cardsWithImages(setId);
   const byId = new Map(set.cards.map(c => [c.id, c]));
   const order = c => ({ common: 0, uncommon: 1, reverse: 2, 'reverse-or-hit': 3, rare: 4 }[c.slot] ?? 2);
-  // Pocket : plusieurs boosters se révèlent eux aussi carte par carte, booster après booster, avec le numéro du booster
-  // en haut à droite (« 3/10 ») et un bouton discret « Passer » ; le JCC garde le résumé direct pour 10 et 36 boosters.
-  if ((results.length === 1 || isPocket()) && !prefs().skipAnimations) {
+  // JCC et Pocket partagent la même pile interactive, quel que soit le nombre de boosters.
+  if (!prefs().skipAnimations) {
     // Révélation : pile face cachée ; un toucher retourne la carte, le suivant la range ; « Tout révéler » pour passer.
     const summary = () => { if (location.hash === href('/reveal')) location.hash = href('/summary'); };
     const multi = results.length > 1;
