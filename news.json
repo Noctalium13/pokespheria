@@ -10,7 +10,7 @@
         "releaseOn": "2027-02-06"
       }
     ],
-    "checked": "2026-12-18T05:28:46.322880+00:00",
+    "checked": "2026-12-18T12:52:00.395264+00:00",
     "stale": false
   },
   "JCC Pokémon": {
@@ -64,7 +64,7 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-18T05:28:46.322880+00:00",
+    "checked": "2026-12-18T12:52:00.395264+00:00",
     "stale": false
   },
   "JCC Pocket": {
@@ -83,7 +83,7 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-18T05:28:46.322880+00:00",
+    "checked": "2026-12-18T12:52:00.395264+00:00",
     "stale": false
   },
   "Pokémon GO": {
@@ -265,7 +265,7 @@
         ]
       }
     ],
-    "checked": "2026-12-18T05:28:46.322880+00:00",
+    "checked": "2026-12-18T12:52:00.395264+00:00",
     "stale": false
   },
   "Légendes Z-A": {
@@ -312,7 +312,7 @@
         "publishedAt": "2025-12-09"
       }
     ],
-    "checked": "2026-12-18T05:28:46.322880+00:00",
+    "checked": "2026-12-18T12:52:00.395264+00:00",
     "stale": false
   },
   "Pokémon UNITE": {
@@ -360,7 +360,7 @@
         "image": "https://unite.pokemon.com/images/news/articles/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x/cover.jpg"
       }
     ],
-    "checked": "2026-12-18T05:28:46.322880+00:00",
+    "checked": "2026-12-18T12:52:00.395264+00:00",
     "stale": false
   }
 }
