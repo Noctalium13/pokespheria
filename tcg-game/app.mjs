@@ -1,5 +1,6 @@
 // Interface du jeu de collection virtuelle. Module autonome : ne charge ni ne modifie les modules TCG existants.
 // Les données (catalogue, définitions de boosters, images) sont chargées à la demande, jamais en bloc au démarrage.
+import { albumIndex, albumRows } from './album.mjs';
 import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
@@ -208,7 +209,7 @@ const rarityLabel = r => RARITY_FR[r] || r || 'rareté inconnue';
 function variantLabel(v = '') {
   const [base] = v.split(/[~+@#]/);
   const lbl = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', metal: 'Métal', lenticular: 'Lenticulaire', foil: 'Brillante' }[base] || base;
-  return lbl + (v.includes('1st-edition') ? ' · 1re édition' : '') + (v.includes('~shadowless') ? ' · sans ombre' : '');
+  return lbl + (v.includes('~unlimited') ? ' · Illimitée' : '') + (v.includes('red-cheek') ? ' · joues rouges' : '') + (v.includes('1st-edition') ? ' · 1re édition' : '') + (v.includes('~shadowless') ? ' · sans ombre' : '');
 }
 const RELIABILITY_LABEL = { official: 'Officiel', reconstructed: 'Reconstitué', community: 'Taux communautaires', observed: 'Observé', statistical: 'Estimé statistiquement', market: 'Estimé par le marché', hypothesis: 'Hypothèse de simulation', unknown: 'Inconnu', custom: 'Personnalisé' };
 const RELIABILITY_TITLE = { community: 'Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' };
@@ -236,10 +237,22 @@ function zoomCard(dlg, card, variant) {
   dlg.addEventListener('cancel', esc);
   dlg.append(ov); ov.focus();
 }
+function printingName(key, index, def) {
+  const label = variantLabel(key.split('|')[1]);
+  if (index.editions.size < 2) return label;
+  const ed = [...(index.owners.get(key) || [])].map(e=>edLabel(def,e)).join(' / ');
+  return ed && !label.includes(ed) ? ed+' · '+label : label;
+}
+// Only use an edition-specific scan if the catalogue links it to this exact printing.
+function printingCard(card, key) {
+  const image = card.variantImages?.[key.split('|')[1]];
+  return image ? {...card, _img:image.img || null, _priv:image.priv || null} : card;
+}
 async function showCard(setId, key) {
   const [cardId, variant] = key.split('|');
   const set = await cardsWithImages(setId);
-  const card = set.cards.find(c => c.id === cardId);
+  const baseCard = set.cards.find(c => c.id === cardId);
+  const card = isPocket() ? baseCard : printingCard(baseCard,key);
   const def = await definition(setId).catch(() => null);
   const dlg = $('#cardDialog');
   dlg.replaceChildren();
@@ -250,17 +263,27 @@ async function showCard(setId, key) {
   }
   const owned = save.collection[key]?.qty || 0;
   const fav = !!save.favorites[key];
+  const album = !isPocket() && def ? albumIndex(def) : null;
+  const printings = [...(album?.all.get(cardId) || [])];
+  const picker = printings.length > 1 ? h('div',{class:'print-picker',role:'group','aria-label':'Versions de la carte'},
+    printings.map(k=>{
+      const qty=save.collection[k]?.qty || 0;
+      return h('button',{class:qty?'':'not-owned','aria-pressed':String(k===key),onclick:()=>showCard(setId,k)},
+        h('span',{},printingName(k,album,def)),h('b',{},qty?'×'+qty:'Manquante'));
+    }),
+    card===baseCard ? h('small',{},'Illustration commune aux versions. La mention d’édition fait foi.') : null) : null;
   dlg.append(h('div', { class: 'sheet-card' },
     h('div', {}, (() => { const img = cardImage(card, 'high', { style: 'width:100%;border-radius:10px' }, () => cardEl(card, variant));
       return img ? h('button', { class: 'zoom-btn', type: 'button', 'aria-label': 'Agrandir la carte', title: 'Agrandir la carte', onclick: () => zoomCard(dlg, card, variant) }, img, h('span', { class: 'zoom-ico', 'aria-hidden': 'true' }, '⤢')) : cardEl(card, variant); })()),
     h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
       h('p', { class: 'note' }, `${name(set.name)} · n° ${card.localId} · ${rarityLabel(card.rarity)} · ${variantLabel(variant)}`),
+      picker,
       card.illustrator ? h('p', { class: 'note' }, `Illustration : ${card.illustrator}`) : null,
       h('p', {}, owned ? `Possédée en ${owned} ${plural(owned, 'exemplaire', 'exemplaires')} dans la collection virtuelle.` : 'Pas encore obtenue.'),
       rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, isPocket() ? 'Booster' : 'Édition'), h('th', { class: 'num' }, '≥ 1 par booster'), h('th', { class: 'num' }, 'Boosters en moyenne'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)) : h('p', { class: 'note' }, 'Taux inconnu : carte hors des emplacements documentés de ce booster.'),
       h('p', { class: 'note' }, isPocket() ? 'Probabilités par booster, toutes variantes comprises (normal, +1, rare). Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' : 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
       h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: () => { if (fav) delete save.favorites[key]; else save.favorites[key] = true; persist(); dlg.close(); } }, fav ? '★ Retirer des favoris' : '☆ Favori'), h('button', { class: 'icon-btn', onclick: () => dlg.close() }, 'Fermer')))));
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
 }
 $('#cardDialog').addEventListener('click', e => { if (e.target.id === 'cardDialog') e.target.close(); });
 
@@ -385,12 +408,13 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     const key=normalize(label);
     const art=localArts.find(v=>normalize(v.label)===key);
     const card=set?.cards.find(c=>c._img && [c.name?.fr,c.name?.en].some(n=>n && normalize(n)===key));
-    return {label,official:privateImage(`boosters/${id}/${i+1}`),art:art?.art || asset(card?._img,'high'),full:art?.full};
+    return {label,byEdition:cover.byEdition,official:privateImage(`boosters/${id}/${i+1}`),art:art?.art || asset(card?._img,'high'),full:art?.full};
   }) : localArts.length ? localArts : [{label:title}];
   const multi=variants.length>1;
   const makePack=(v,i)=>{
     const pk=packEl({setId:pocket ? id+'/'+v.ed : id,title:multi ? title+' · '+v.label : title,logo,profile:def.profile,
-      packSize:def.normalSize || def.packSize,art:v.art,artFull:v.full,official:v.official,tilt:true});
+      packSize:def.normalSize || def.packSize,art:v.art,artFull:v.full,
+      official:v.byEdition?.[edition] ? privateImage(v.byEdition[edition]) : v.official,tilt:true});
     pk.style.viewTransitionName=i===0?'pk-active':'none';
     pk.tabIndex=0;
     pk.setAttribute('role','button');
@@ -431,6 +455,32 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const hint = h('p', { class: 'pk-hint' }, hintText());
   // Booster reconstitué à la place du vrai : dire pourquoi et comment l'afficher (jamais d'image chargée depuis un site tiers).
   const srvNote = h('p', { class: 'pk-srv', hidden: true });
+  const editionControl = !pocket && editions.length>1 ? h('div',{class:'edition-control'},
+    h('div',{class:'row'},h('strong',{},'Édition du tirage'),
+      seg(editions.map(e=>[e,edLabel(def,e)]),()=>edition,v=>{
+        if (busy) return;
+        edition=v;
+        choices.forEach((c,i)=>{
+          const next=makePack(variants[i],i);
+          c.pack.replaceWith(next);
+          c.pack=next;
+        });
+        pack=choices[0].pack;
+        drawStack();
+        markEdition();
+      }))) : null;
+  function markEdition(){
+    if(!editionControl) return;
+    choices.forEach((c,i)=>{
+      const tag=h('span',{class:'pack-edition'},edLabel(def,edition));
+      c.pack.append(tag);
+      c.pack.setAttribute('aria-description',tag.textContent);
+    });
+    editionControl.querySelector('small')?.remove();
+    if(variants.some(v=>!v.byEdition?.[edition])) editionControl.append(h('small',{},
+      'Pochettes illustratives. L’édition sélectionnée détermine les cartes obtenues.'));
+  }
+  markEdition();
   const packSlot = multi
     ? h('div', { class: 'pk-choices' }, h('div', { class: `pk-row${!pocket ? ' jcc-row n'+choices.length : choices.length > 3 ? ' many' : ''}`, style: `--n:${choices.length}` }, choices.map(c => h('div', { class: 'pk-choice' }, h('div', { class: 'pk-slot' }, c.stack, c.pack), h('strong', {}, c.label)))), hint, srvNote)
     : h('div', { class: 'pk-slot' }, stack, pack, hint, srvNote);
@@ -454,9 +504,9 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   return [
     h('h2', {}, title),
     h('p', { class: 'lead' }, `${sizeText}. Sortie : ${def.releaseDate || (def.promo ? 'promos, sans date unique' : 'inconnue')}.`),
-    packSlot,
+    editionControl, packSlot,
     h('div', { class: 'panel' },
-      !pocket && editions.length>1 ? h('div',{class:'row'},h('strong',{},'Édition'),seg(editions.map(e=>[e,edLabel(def,e)]),()=>edition,v=>{edition=v;})) : null,
+
 
       h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; drawStack(); hint.textContent = hintText(); })),
       isPocket() ? variantNote : null,
@@ -596,56 +646,112 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   const id = decodeURIComponent(raw);
   const set = await cardsWithImages(id);
   const def = await definition(id).catch(() => null);
-  const keysByCard = new Map();
-  if (def) for (const e of Object.values(def.editions)) for (const v of packVariants(e)) for (const s of v.slots) for (const o of s.outcomes) for (const k of o.pool) { const [c] = k.split('|'); (keysByCard.get(c) || keysByCard.set(c, new Set()).get(c)).add(k); }
-  const ownedQty = c => [...(keysByCard.get(c.id) || [])].reduce((a, k) => a + (save.collection[k]?.qty || 0), 0);
-  let filter = 'all', query = '', sort = 'number';
-  const grid = h('div', { class: 'cards' });
-  const sentinel = h('div', { class: 'sentinel' });
-  let list = [], shown = 0;
-  const PAGE = 48;
-  // Rangement animé : les nouvelles cartes de la dernière ouverture arrivent à leur emplacement (vide au départ).
+  const index = albumIndex(def || {editions:{}});
+  const jcc = !isPocket() && !!def;
+  const rowsFor = mode => albumRows(set.cards,index,mode,save.collection);
+  const all = rowsFor('all');
+  const modes = new Map([['all',all]]);
+  if(jcc) {
+    if(index.editions.size>1) for(const ed of index.editions.keys()) modes.set(ed,rowsFor(ed));
+    modes.set('complete',rowsFor('complete'));
+  }
+  const score = rows => rows.filter(r=>r.copies>0).length;
+  let mode='all', filter='all', query='', sort='number';
   const place = pendingPlacement?.setId === id && pendingPlacement.game === G.id ? pendingPlacement : null;
   pendingPlacement = null;
   const incoming = new Set(place ? place.newIds : []);
-  const more = () => { const slice = list.slice(shown, shown + PAGE); shown += slice.length; grid.append(...slice.map(c => { const q = ownedQty(c); const k = ownedKey(c) || [...(keysByCard.get(c.id) || [`${c.id}|normal`])][0]; const el = cardEl(c, k.split('|')[1], { qty: q, missing: !q, isNew: incoming.has(c.id), onclick: () => showCard(id, ownedKey(c) || k) }); el.dataset.card = c.id; if (incoming.has(c.id)) el.classList.add('missing', 'pending'); return el; })); };
-  const ownedKey = c => [...(keysByCard.get(c.id) || [])].find(k => save.collection[k]?.qty);
-  const refresh = () => {
-    const q = query.trim().toLowerCase();
-    list = set.cards.filter(c => (!q || Object.values(c.name || {}).some(n => String(n).toLowerCase().includes(q)) || c.localId === q) && (filter === 'all' || (filter === 'owned' ? ownedQty(c) > 0 : filter === 'missing' ? ownedQty(c) === 0 : filter === 'dupes' ? ownedQty(c) > 1 : !!ownedKey(c) && Object.keys(save.favorites).some(k => k.startsWith(`${c.id}|`)))));
-    if (sort === 'name') list.sort((a, b) => name(a.name).localeCompare(name(b.name), 'fr'));
-    else if (sort === 'rarity') list.sort((a, b) => (POCKET_RANK[a.rarity] ?? -1) - (POCKET_RANK[b.rarity] ?? -1) || (a.rarity || '').localeCompare(b.rarity || '') || a.localId.localeCompare(b.localId, 'en', { numeric: true }));
-    grid.replaceChildren(); shown = 0; more();
+  const grid = h('div', { class: 'cards' });
+  const sentinel = h('div', { class: 'sentinel' });
+  const empty = h('p',{class:'empty',hidden:true},'Aucune carte pour ces critères.');
+  const topBar=h('i');
+  const topNote=h('p',{class:'note','aria-live':'polite'});
+  const progress=()=>{
+    const rows=modes.get(mode);
+    const n=Math.max(0,score(rows)-(mode==='all'?incoming.size:0));
+    topBar.style.width=(100*n/Math.max(1,rows.length)).toFixed(1)+'%';
+    topNote.textContent=n+' / '+rows.length+(mode==='complete'?' variantes obtenues':' cartes différentes')+
+      (mode==='all' && def?.unreachable?.length?' · '+def.unreachable.length+' hors booster':'');
   };
-  // Liste longue : rendu par pages déclenché à l'approche de la fin (pas de chargement complet au démarrage).
-  new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && shown < list.length) more(); }, { rootMargin: '600px' }).observe(sentinel);
-  const owned = set.cards.filter(c => ownedQty(c) > 0).length;
+  const nav=jcc?h('div',{class:'album-nav',role:'group','aria-label':'Vue de la collection'},
+    [...modes].map(([value,rows])=>h('button',{'data-mode':value,'aria-pressed':String(value===mode),
+      onclick:e=>{
+        mode=value;
+        for(const b of nav.children)b.setAttribute('aria-pressed',String(b===e.currentTarget));
+        refresh();
+      }}, h('span',{},value==='all'?'Toutes':value==='complete'?'Collection complète':edLabel(def,value)),
+      h('b',{},score(rows)+' / '+rows.length)))):null;
+  let list=[],shown=0;
+  function tile({card:c,keys,copies,selected}) {
+    const key=filter==='fav'?keys.find(k=>save.favorites[k] && save.collection[k]?.qty) || selected:selected;
+    const variant=key.split('|')[1];
+    const el=cardEl(jcc?printingCard(c,key):c,variant,{qty:copies,missing:!copies,isNew:incoming.has(c.id),
+      onclick:()=>showCard(id,key)});
+    el.dataset.card=c.id;
+    if(incoming.has(c.id)) el.classList.add('missing','pending');
+    if(!jcc) return el;
+    const lines=keys.map(k=>{
+      const qty=save.collection[k]?.qty || 0;
+      const label=mode==='all' && index.editions.size>1 && keys.length===index.editions.size &&
+        keys.every(x=>index.owners.get(x).size===1 && index.editions.get([...index.owners.get(x)][0]).get(c.id).size===1)
+        ? edLabel(def,[...index.owners.get(k)][0]) : printingName(k,index,def);
+      return h('span',{class:qty?'':'not-owned','data-key':k},
+        h('span',{},label),h('b',{},'×'+qty));
+    });
+    const details=h('div',{class:'print-counts'},lines.length?lines:'Hors booster');
+    el.setAttribute('aria-label',[name(c.name),...lines.map(l=>l.textContent)].join(' · '));
+    return h('div',{class:'album-tile'},el,details);
+  }
+  const more=()=>{
+    const slice=list.slice(shown,shown+48);
+    shown+=slice.length;
+    grid.append(...slice.map(tile));
+  };
+  function refresh(){
+    const q=query.trim().toLowerCase();
+    list=modes.get(mode).filter(({card:c,copies,duplicate,keys})=>
+      (!q || Object.values(c.name || {}).some(n=>String(n).toLowerCase().includes(q)) || c.localId===q) &&
+      (filter==='all' || (filter==='owned'?copies>0:filter==='missing'?!copies:filter==='dupes'?
+        (jcc?duplicate:copies>1):keys.some(k=>save.collection[k]?.qty && save.favorites[k]))));
+    if(sort==='name') list.sort(({card:a},{card:b})=>name(a.name).localeCompare(name(b.name),'fr'));
+    else if(sort==='rarity') list.sort(({card:a},{card:b})=>(POCKET_RANK[a.rarity]??-1)-(POCKET_RANK[b.rarity]??-1) ||
+      (a.rarity||'').localeCompare(b.rarity||'') || a.localId.localeCompare(b.localId,'en',{numeric:true}));
+    grid.replaceChildren();
+    shown=0;
+    more();
+    empty.hidden=!!list.length;
+    progress();
+  }
+  const observer=new IntersectionObserver(es=>{
+    if(!sentinel.isConnected) return observer.disconnect();
+    if(es.some(e=>e.isIntersecting) && shown<list.length) more();
+  },{rootMargin:'600px'});
+  observer.observe(sentinel);
+  const owned=score(all),total=set.cards.length;
   refresh();
-  const total = set.cards.length;
-  const topBar = h('i', { style: `width:${(100 * (owned - incoming.size) / Math.max(1, total)).toFixed(1)}%` });
-  const topNote = h('p', { class: 'note' }, `${owned - incoming.size} / ${total} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`);
   let placeBar = null;
   if (place) {
     place.placed = true;
     while (shown < list.length && [...incoming].some(c => !grid.querySelector(`[data-card="${CSS.escape(c)}"]`))) more(); // tous les emplacements visés existent
-    const slots = list.filter(c => incoming.has(c.id)).map(c => ({ card: c, el: grid.querySelector(`[data-card="${CSS.escape(c.id)}"]`), tier: tierOf(c) })).filter(x => x.el);
-    const pileCard = k => { const c = slots[k].card; const k2 = ownedKey(c) || `${c.id}|normal`; const el = cardEl(c, k2.split('|')[1], {}); el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); return el; };
+    const slots = list.map(r=>r.card).filter(c => incoming.has(c.id)).map(c => ({ card: c, el: grid.querySelector(`[data-card="${CSS.escape(c.id)}"]`), tier: tierOf(c) })).filter(x => x.el);
+    const pileCard = k => { const c = slots[k].card; const k2 = all.find(r=>r.card===c)?.selected || `${c.id}|normal`; const el = cardEl(c, k2.split('|')[1], {}); el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); return el; };
     placeBar = h('div', { class: 'place-bar', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'place-pile' }),
       h('div', { class: 'place-info' }, h('strong', {}, 'Rangement dans la collection'), h('div', { class: 'progress' }, h('i')), h('small', { class: 'place-count' })),
       h('button', { class: 'icon-btn place-skip' }, 'Passer'));
     (async () => {
       await afterTransition();
       await placeInCollection({ slots, pileCard, bar: placeBar, before: owned - incoming.size, total, skip: prefs().skipAnimations, steady: isPocket() });
-      topBar.style.width = `${(100 * owned / Math.max(1, total)).toFixed(1)}%`;
-      topNote.textContent = `${owned} / ${total} cartes différentes · cartes hors booster : ${def?.unreachable?.length ?? '?'}`;
+      incoming.clear();
+      progress();
+      controls.inert=false;
       setTimeout(() => placeBar.classList.add('gone'), 2200);
     })();
   }
-  return [h('h2', {}, name(set.name, id)), h('div', { class: 'progress' }, topBar), topNote,
+  const controls=h('div',{inert:!!place},nav,h('div',{class:'progress'},topBar),topNote,
     h('div', { class: 'toolbar' }, h('input', { type: 'search', placeholder: 'Rechercher (nom, numéro)', 'aria-label': 'Rechercher', oninput: e => { query = e.target.value; refresh(); } }),
       h('select', { 'aria-label': 'Filtrer', onchange: e => { filter = e.target.value; refresh(); } }, [['all', 'Toutes'], ['owned', 'Obtenues'], ['missing', 'Manquantes'], ['dupes', 'Doublons'], ['fav', 'Favoris']].map(([v, l]) => h('option', { value: v }, l))),
       h('select', { 'aria-label': 'Trier', onchange: e => { sort = e.target.value; refresh(); } }, [['number', 'Numéro'], ['name', 'Nom'], ['rarity', 'Rareté']].map(([v, l]) => h('option', { value: v }, l)))),
-    grid, sentinel, placeBar];
+  );
+  return [h('h2',{},name(set.name,id)),controls,grid,empty,sentinel,placeBar];
 });
 
 route(/^#\/binders$/, async () => {
