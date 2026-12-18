@@ -13,12 +13,17 @@ for (const [k,v] of Object.entries(images)) {
   assert.ok(albumIndex(read('sets/'+id)).owners.has(k), k);
   assert.match(v.sha256,/^[a-f0-9]{64}$/);
   assert.ok(v.priv.endsWith(v.sha256.slice(0,12)));
+  if (v.inset) {
+    assert.equal(v.inset.length,4);
+    assert.ok(v.inset.every(n=>Number.isFinite(n) && n>=0 && n<30));
+    if (v.legacy) assert.notEqual(v.legacy.priv,v.priv);
+  }
   assert.ok(!paths.has(v.priv));
   paths.add(v.priv);
 }
 const browser = await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {});
 const origin='https://oracle.fixture.ts.net', base='http://127.0.0.1:8123/tcg-game/#/';
-const url = k => origin+'/images/tcg/'+images[k].priv+'.webp';
+const url = (k,crop) => origin+'/images/tcg/'+(images[k].inset && !crop ? images[k].legacy : images[k]).priv+'.webp';
 try {
 for (const [width,height,colorScheme] of [[1440,940,'light'],[390,844,'dark']]) {
   const ctx=await browser.newContext({viewport:{width,height},colorScheme});
@@ -44,7 +49,9 @@ for (const [width,height,colorScheme] of [[1440,940,'light'],[390,844,'dark']]) 
   const check=async (selector,key)=>{
     const img=page.locator(selector).first();
     await img.waitFor();
-    assert.equal(await img.getAttribute('src'),url(key));
+    const crop=await img.evaluate(()=>CSS.supports('object-view-box','inset(5%)'));
+    assert.equal(await img.getAttribute('src'),url(key,crop));
+    assert.equal(await img.evaluate(i=>i.style.getPropertyValue('object-view-box')!==''),Boolean(crop && images[key].inset));
     await img.evaluate(i=>i.decode());
   };
   await page.goto(base+'collection/base1');

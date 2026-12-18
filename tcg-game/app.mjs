@@ -77,10 +77,17 @@ function cardImage(card, size, attrs = {}, fallback = null) {
   const pub = asset(card._img, size), priv = privateCardUrl(card);
   if (!pub && !priv) return null;
   const now = priv && (card._printing || pocketImagesReady()) ? priv : pub;
-  return h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
+  const element = h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
     const img = e.target; img.removeAttribute('data-priv');
+    img.style.removeProperty('object-view-box'); img.style.removeProperty('aspect-ratio');
     if (pub && img.getAttribute('src') !== pub) img.src = pub; else if (fallback) img.replaceWith(fallback()); else img.remove();
   } });
+  if (card._inset && now === priv) {
+    const [top,right,bottom,left] = card._inset;
+    element.style.setProperty('object-view-box', `inset(${top}% ${right}% ${bottom}% ${left}%)`);
+    element.style.aspectRatio = '63 / 88';
+  }
+  return element;
 }
 function usePrivatePocketImages() {
   checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) { img.src = img.dataset.priv; img.hidden = false; } });
@@ -251,8 +258,10 @@ function printingName(key, index, def) {
 }
 // Only use an edition-specific scan if the catalogue links it to this exact printing.
 function printingCard(card, key) {
-  const image = card.variantImages?.[key.split('|')[1]] ?? card._editionScans?.[key];
-  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true};
+  const scan = card._editionScans?.[key];
+  const image = card.variantImages?.[key.split('|')[1]] ??
+    (scan?.inset && !CSS.supports('object-view-box', 'inset(5%)') ? scan.legacy : scan);
+  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true,_inset:image.inset};
   return image?.img ? {...card,_img:image.img} : card;
 }
 async function showCard(setId, key) {
