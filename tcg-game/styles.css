@@ -473,3 +473,44 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
  .jcc-row:is(.n5,.n6){grid-template-columns:repeat(3,minmax(0,1fr));max-width:540px}
  .jcc-row .pk-choice strong{font-size:clamp(11px,3vw,14px)}
 }
+
+/* Album JCC : un numéro par emplacement ou une case par variante. */
+.album-nav,.print-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0}
+.album-nav button,.print-picker button{color:var(--text);background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;font:inherit;font-weight:650;font-size:14px;cursor:pointer}
+.album-nav b{font-size:20px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.album-nav button[aria-pressed=true],.print-picker button[aria-pressed=true]{color:#052942;background:linear-gradient(115deg,#a4e7ff,#69cbff);border-color:#168abe;box-shadow:0 3px 12px #057abd24}
+.album-nav button:hover,.print-picker button:hover{border-color:#189ad8}
+.album-tile{min-width:0;display:flex;flex-direction:column;gap:6px}
+.print-counts{display:grid;gap:3px;font-size:12px;line-height:1.28;color:var(--hint)}
+.print-counts>span{display:flex;align-items:center;justify-content:space-between;gap:3px;background:var(--panel);border:1px solid var(--edge);border-radius:7px;padding:4px 6px;overflow-wrap:anywhere}
+.print-counts b{font-variant-numeric:tabular-nums;color:var(--text)}
+.print-counts .not-owned,.print-picker .not-owned:not([aria-pressed=true]){filter:grayscale(1);color:var(--hint);border-style:dashed;font-weight:400}
+.print-picker small,.edition-control small{color:var(--hint);grid-column:1/-1;font-size:13px}
+.print-picker button{font-size:13px;padding:9px}
+.print-picker b{font-size:14px}
+.edition-control{display:grid;gap:6px;margin:10px 0 16px}
+.pack-edition{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#062940ed;color:white;border:1px solid #89dcff;border-radius:20px;padding:4px 8px;font-size:clamp(10px,10cqw,14px);font-weight:750}
+.pk-back .pack-edition,.pk-live .pack-edition{display:none}
+@media(max-width:720px){
+ .album-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .album-nav button{padding:9px 10px;font-size:13px;gap:4px}
+ .album-nav b{font-size:17px}
+ .print-counts{font-size:11px}
+ .print-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.sheet-card>div{min-width:0}
+.sheet-card table{table-layout:fixed;overflow-wrap:anywhere}
+.sheet-card td,.sheet-card th{padding:7px 3px;font-size:12px}
+.sheet-card .badge{white-space:normal;max-width:100%;font-size:11px;padding:4px 5px}
+.sheet-card td:last-child,.sheet-card th:last-child{width:31%}
+.print-counts b{white-space:nowrap;flex-shrink:0}
+@media(max-width:560px){
+ #cardDialog{padding:12px}
+ .sheet-card{gap:10px}
+ .sheet-card .zoom-btn{width:min(150px,43vw)}
+ .sheet-card h2{margin-bottom:6px}
+ .sheet-card p{font-size:13px;margin:8px 0}
+ .sheet-card .note,.print-picker small{font-size:12px}
+ .sheet-card td,.sheet-card th{font-size:11px;padding:5px 2px}
+ .sheet-card .badge{font-size:10px;border:0;padding:0}
+}

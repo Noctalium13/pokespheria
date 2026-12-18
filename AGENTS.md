@@ -299,3 +299,7 @@ PS-BOOSTER-CLUB-JCC-VISUELS · 17/12/2026 · Demande de Mickaël. Afficher les p
 PS-BOOSTER-CLUB-JCC-VISUELS · 17/12/2026 · Sur le contrôle 50165498354 les 4 boosters sont bien en 2 rangées, mais le survol décale le sachet mesuré. Mesurer les emplacements fixes. Ajuster les deux rangées en hauteur sur mobile.
 
 PS-BOOSTER-CLUB-JCC-VISUELS · 18/12/2026 · Validation utilisateur PC/mobile, PR #80 publiée (Workers 155013550042). Correction suite au contrôle 50259220764 après fusion : les huit parcours passent mais la restauration involontaire de preserve-3d produit 162 couches pour dix boosters. Rétablir exactement les règles de 95bfb13 pour incliner uniquement pendant le geste, conserver la grille JCC validée. Vérifier le budget graphique sans changer les seuils.
+
+PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Demande utilisateur. Progression par édition et par variante, quantités et favoris par clé existante. Cartes hors booster signalées. Le catalogue ne garantit pas les scans par édition. Afficher la sélection du tirage et accepter les références privées explicites. Vérifier les tests sur profil temporaire et faire valider les aperçus avant publication.
+
+PS-BOOSTER-CLUB-EDITIONS · 18/12/2026 · Contrôle 50265836491. Ajuster la fiche mobile pour tenir dans le dialogue, attendre le décodage des visuels et tester des références par édition sur serveur simulé. Recontrôler le PDF.
