@@ -265,7 +265,7 @@ function printingCard(card, key) {
   const scan = card._editionScans?.[key];
   const image = card.variantImages?.[key.split('|')[1]] ??
     (scan?.inset && !CSS.supports('object-view-box', 'inset(5%)') ? scan.legacy : scan);
-  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true,_inset:image.inset};
+  if (image?.priv && privateImage(image.priv)) return {...card,_priv:image.priv,_printing:true,_inset:image.inset,_reconst:!!scan?.reconstitution};
   return image?.img ? {...card,_img:image.img} : card;
 }
 async function showCard(setId, key) {
@@ -298,8 +298,9 @@ async function showCard(setId, key) {
   dlg.append(h('div', { class: 'sheet-card' },
     h('div', {}, (() => { const img = cardImage(card, 'high', { style: 'width:100%;border-radius:10px',
         onload: e => {
+          // Carte reconstituée en français (jamais sortie en France) : pas de mention « Scan vérifié ».
           scanNote.textContent = card._printing && e.target.getAttribute('src') === e.target.dataset.priv
-            ? 'Scan vérifié · ' + (variant.includes('1st-edition') ? 'Tampon Édition 1' : 'Édition illimitée') : generic;
+            ? (card._reconst ? '' : 'Scan vérifié · ') + (variant.includes('1st-edition') ? 'Tampon Édition 1' : 'Édition illimitée') : generic;
         } }, () => cardEl(card, variant));
       return img ? h('button', { class: 'zoom-btn', type: 'button', 'aria-label': 'Agrandir la carte', title: 'Agrandir la carte', onclick: () => zoomCard(dlg, card, variant) }, img, h('span', { class: 'zoom-ico', 'aria-hidden': 'true' }, '⤢')) : cardEl(card, variant); })()),
     h('div', {}, h('h2', { style: 'margin-top:0' }, name(card.name)),
