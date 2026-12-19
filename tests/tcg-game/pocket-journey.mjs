@@ -236,5 +236,22 @@ try {
     } catch (e) { failures.push(`scène 10 boosters: ${e.message}`); console.log(`ÉCHEC scène 10 boosters: ${e.message.split('\n')[0]}`); }
     await ctx.close();
   }
+  // Message temporaire (« Booster rare… », « Plus de boosters gratuits… ») : il disparaît au bout de 3,5 s (19/12/2026,
+  // la règle display:flex de .foot l'emportait sur l'attribut hidden et le message restait affiché).
+  {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 891 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(`${base}#/pocket/set/A1`); await page.waitForSelector('.pk-choice .pk-slot > .pk');
+      // Mode progression sans booster gratuit : toucher un booster affiche un message temporaire.
+      assert.ok(await page.evaluate(k => { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (!v) return false; v.settings.mode = 'progression'; v.progression.tokens = 0; localStorage.setItem(k, JSON.stringify(v)); return true; }, POCKET), 'sauvegarde Pocket créée');
+      await page.reload(); await page.waitForSelector('.pk-choice .pk-slot > .pk');
+      await page.locator('.pk-choice .pk-slot > .pk').first().evaluate(e => e.click());
+      await page.waitForSelector('#toast', { state: 'visible' });
+      await page.waitForSelector('#toast', { state: 'hidden', timeout: 6000 });
+      console.log('OK message temporaire masqué');
+    } catch (e) { failures.push(`message temporaire: ${e.message}`); console.log(`ÉCHEC message temporaire: ${e.message.split('\n')[0]}`); }
+    await ctx.close();
+  }
 } finally { await browser.close(); server.kill(); }
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
