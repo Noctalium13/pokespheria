@@ -69,15 +69,24 @@ try {
       await press('.pk-choice:nth-child(2) .pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .pk-live');
       assert.equal(await page.locator('.op-ov .op-skip').count(), 0, `${tag} pas de Passer sur la scène d'ouverture`);
-      assert.equal((await stored(POCKET)).stats.packs, 1, `${tag} tirage Pocket sauvegardé avant la scène`);
-      assert.ok(JSON.stringify((await stored(POCKET)).openings[0]).includes('charizard'), `${tag} booster Dracaufeu ouvert`);
-      assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC intacte`);
+      // Avant la déchirure : rien d'enregistré et aucun indice du contenu ; « Retour » ramène au choix sans rien ouvrir (19/12/2026).
+      assert.equal((await stored(POCKET))?.stats?.packs ?? 0, 0, `${tag} rien d'enregistré avant la déchirure`);
+      assert.ok(await page.locator('.op-stage').evaluate(s => s.classList.contains('tier-base') && !s.classList.contains('charged') && !s.querySelector('.charged')), `${tag} aucun indice avant la déchirure`);
+      await press('.op-back');
+      await page.waitForSelector('.op-ov', { state: 'detached' });
+      assert.equal(await page.evaluate(() => location.hash), '#/pocket/set/A1', `${tag} Retour : choix du booster`);
+      assert.equal((await stored(POCKET))?.stats?.packs ?? 0, 0, `${tag} Retour : rien d'ouvert`);
+      await press('.pk-choice:nth-child(2) .pk-slot > .pk');
+      await page.waitForSelector('.op-ov.in .pk-live');
       await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
       const box = await page.locator('.op-ov .pk-live').boundingBox();
       if (device === 'mobile') await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       else { await page.mouse.move(box.x + 10, box.y + box.height * .1); await page.mouse.down(); for (let k = 1; k <= 8; k++) await page.mouse.move(box.x + 10 + k * box.width * .1, box.y + box.height * .1); await page.mouse.up(); }
       await page.waitForSelector('.rv-top .cback', { timeout: 10000 });
       assert.equal(await page.evaluate(() => location.hash), '#/pocket/reveal', `${tag} révélation Pocket`);
+      assert.equal((await stored(POCKET)).stats.packs, 1, `${tag} tirage Pocket enregistré à la déchirure`);
+      assert.ok(JSON.stringify((await stored(POCKET)).openings[0]).includes('charizard'), `${tag} booster Dracaufeu ouvert`);
+      assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC intacte`);
       assert.equal(await page.getByRole('button', { name: 'Tout révéler' }).count(), 0, `${tag} première ouverture : pas de Tout révéler`);
       await press('.rv-top'); await page.waitForSelector('.rv-top .card');
       await page.waitForTimeout(600); await snap('5-revelation');
@@ -129,10 +138,11 @@ try {
       await press('.again-row.stick a');
       await page.waitForSelector('.op-ov.in .op-count');
       assert.equal(await page.textContent('.op-ov.in .op-count'), '×10', `${tag} Ouvrir encore : 10 boosters`);
-      assert.equal((await stored(POCKET)).stats.packs, 21, `${tag} Ouvrir encore : tirage sauvegardé`);
+      assert.equal((await stored(POCKET)).stats.packs, 11, `${tag} Ouvrir encore : rien d'enregistré avant la déchirure`);
       await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
       await page.locator('.op-ov .pk-live').click();
       await page.waitForSelector('.rv-pack');
+      assert.equal((await stored(POCKET)).stats.packs, 21, `${tag} Ouvrir encore : tirage enregistré à la déchirure`);
       // L'ouverture précédente a donné de nouvelles cartes : pas de « Passer » à la révélation (le tirage est déjà sauvegardé).
       assert.equal(await page.locator('.rv-skip').count(), 0, `${tag} Passer masqué après de nouvelles cartes`);
       await page.goto(`${base}#/pocket/stats`); await page.waitForSelector('table');
