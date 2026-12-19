@@ -71,8 +71,17 @@ try {
       await page.locator('.dock.done').waitFor();
       assert.equal(await page.locator('.cards .card').count(),n*11);
       assert.deepEqual(await save(),[n,n*11,n]);
+      // « Ouvrir encore » en haut du résumé : relance directement l'ouverture, même nombre de boosters (19/12/2026).
+      const again=page.locator('.again-row a',{hasText:'Ouvrir encore'});
+      assert.ok(await again.evaluate(a=>!!(a.compareDocumentPosition(document.querySelector('.dock'))&Node.DOCUMENT_POSITION_FOLLOWING)),'Ouvrir encore au-dessus du résumé');
+      await press(again);
+      // Scène d'ouverture, ou révélation directe quand les animations sont réduites (comme ici).
+      await page.waitForFunction(()=>document.querySelector('.op-ov.in .op-count') || location.hash.endsWith('/reveal'));
+      if(await page.locator('.op-ov.in .op-count').count()) assert.equal(await page.locator('.op-count').innerText(),'×'+n);
+      else assert.equal(await page.locator('.rv-pack').textContent(),'1/'+n);
+      assert.deepEqual(await save(),[2*n,2*n*11,2*n]);
       assert.deepEqual(errors,[]);
-      console.log('OK',width,n,finish?'intégral':'Passer au deuxième booster');
+      console.log('OK',width,n,finish?'intégral':'Passer au deuxième booster','· Ouvrir encore');
       await ctx.close();
     }
   }

@@ -57,9 +57,11 @@ try {
       assert.deepEqual(await page.$$eval('.pk-choice .pk-slot > .pk', els => els.map(e => e.dataset.set)), ['A1/mewtwo', 'A1/charizard', 'A1/pikachu'], `${tag} un booster par visuel`);
       const tops = await page.$$eval('.pk-choice .pk-slot > .pk', els => els.map(e => Math.round(e.getBoundingClientRect().top / 40)));
       assert.equal(new Set(tops).size, 1, `${tag} boosters sur une même ligne`);
-      assert.equal(await page.locator('.panel .seg button:text-is("Dracaufeu")').count(), 0, `${tag} plus de bouton de choix du booster`);
+      assert.equal(await page.locator('.seg button:text-is("Dracaufeu")').count(), 0, `${tag} plus de bouton de choix du booster`);
       assert.match(await page.textContent('main'), /Booster rare/, `${tag} variantes affichées`);
-      assert.equal(await page.locator('.panel .seg').first().locator('button').count(), 2, `${tag} 1 ou 10 boosters`);
+      // Nombre de boosters en haut de la page, avant les boosters (demande de l'utilisateur du 19/12/2026).
+      assert.equal(await page.locator('.count-control .seg button').count(), 2, `${tag} 1 ou 10 boosters`);
+      assert.ok(await page.locator('.count-control').evaluate(c => !!(c.compareDocumentPosition(document.querySelector('.pk-choices')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${tag} nombre au-dessus des boosters`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${tag} pas de débordement horizontal`);
       assert.match(await page.textContent('main'), /pas des taux officiels/, `${tag} fiabilité annoncée`);
       await snap('4-booster');
@@ -116,6 +118,14 @@ try {
       await page.waitForSelector('text=10 boosters ouverts');
       await page.waitForSelector('.place-bar.done', { timeout: 120000 });
       assert.equal((await stored(POCKET)).stats.packs, 11, `${tag} 11 boosters Pocket`);
+      // « Ouvrir encore » reste en haut de la collection après le rangement et relance directement 10 boosters (19/12/2026).
+      assert.ok(await page.locator('.again-row.stick a').evaluate(a => a.getBoundingClientRect().top < innerHeight / 3), `${tag} Ouvrir encore en haut`);
+      await press('.again-row.stick a');
+      await page.waitForSelector('.op-ov.in .op-count');
+      assert.equal(await page.textContent('.op-ov.in .op-count'), '×10', `${tag} Ouvrir encore : 10 boosters`);
+      assert.equal((await stored(POCKET)).stats.packs, 21, `${tag} Ouvrir encore : tirage sauvegardé`);
+      await page.click('.op-skip'); await page.waitForSelector('.rv-pack'); await page.click('.rv-skip');
+      await page.waitForSelector('text=10 boosters ouverts');
       await page.goto(`${base}#/pocket/stats`); await page.waitForSelector('table');
       assert.match(await page.textContent('main'), /Booster rare/, `${tag} statistiques des variantes`);
       await snap('8-statistiques');
@@ -139,7 +149,7 @@ try {
       await page.waitForSelector('#toast:not([hidden])');
       assert.match(await page.textContent('#toast'), /collection de TCG Pocket/, `${tag} export Pocket refusé par le JCC`);
       assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC toujours intacte`);
-      assert.equal((await stored(POCKET)).stats.packs, 11, `${tag} collection Pocket intacte`);
+      assert.equal((await stored(POCKET)).stats.packs, 21, `${tag} collection Pocket intacte`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, `${tag} débordement horizontal ${overflow}px`);
       assert.deepEqual(errors, [], `${tag} erreurs JS`);

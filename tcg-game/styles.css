@@ -489,6 +489,12 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
 .print-picker button{font-size:13px;padding:9px}
 .print-picker b{font-size:14px}
 .edition-control{display:grid;gap:6px;margin:10px 0 16px}
+/* Nombre de boosters en haut de la page du booster ; « Ouvrir encore » en haut du résumé (19/12/2026). */
+.count-control{margin:10px 0 12px}
+.again-row{margin:4px 0 14px}
+/* Collection ouverte après une ouverture : le rangement fait défiler la page, le bouton reste en haut (comme le classeur du résumé). */
+.again-row.stick{position:sticky;top:64px;z-index:16;width:max-content;max-width:100%}
+.again-row.stick .cta{box-shadow:var(--shadow)}
 .pack-edition{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#062940ed;color:white;border:1px solid #89dcff;border-radius:20px;padding:4px 8px;font-size:clamp(10px,10cqw,14px);font-weight:750}
 .pk-back .pack-edition,.pk-live .pack-edition{display:none}
 @media(max-width:720px){
