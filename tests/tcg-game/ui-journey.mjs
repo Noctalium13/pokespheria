@@ -56,8 +56,9 @@ try {
       await snap('4-booster');
       await press('.pk-slot > .pk'); // ouvrir en touchant le booster
       await page.waitForSelector('.op-ov.in .pk-live');
-      // Les cartes sont tirées et sauvegardées avant la scène.
-      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs), 1, `${tag} tirage sauvegardé avant la scène`);
+      // Les cartes sont tirées avant la scène mais enregistrées seulement à la déchirure ; « Retour » est proposé (19/12/2026).
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1') || '{}').stats?.packs ?? 0), 0, `${tag} rien d'enregistré avant la déchirure`);
+      assert.equal(await page.locator('.op-ov .op-back').innerText(), '← Retour', `${tag} bouton Retour sur la scène`);
       await snap('4b-scene');
       // Attendre que le booster soit arrivé au centre (animations finies) avant de mesurer sa position pour le geste.
       await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true })
@@ -70,8 +71,10 @@ try {
         await page.mouse.up();
       }
       await page.waitForSelector('.op-stage.torn');
+      assert.equal(await page.$('.op-ov .op-back'), null, `${tag} plus de Retour après la déchirure`);
       await page.waitForSelector('.rv-top .cback', { timeout: 10000 });
       assert.equal(await page.$('.op-ov'), null, `${tag} scène fermée`);
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs), 1, `${tag} tirage enregistré à la déchirure`);
       await press('.rv-top'); // retourner la première carte
       await page.waitForSelector('.rv-top .card');
       await page.waitForFunction(() => { const i = document.querySelector('.rv-top .card img'); return !i || i.complete; }, null, { timeout: 10000 }).catch(() => {});
@@ -153,13 +156,19 @@ try {
       await page.reload(); await page.waitForSelector('.club-banner a[href="#/eras"]');
       const after = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs);
       assert.equal(after, 12, `${tag} reprise appliquée exactement une fois`);
-      // Rechargement pendant la scène : le booster est déjà compté, rien n'est perdu ni doublé.
+      // Rechargement pendant la scène, avant la déchirure : rien n'a été montré, rien n'est enregistré ni consommé.
       await page.goto(`${base}#/set/sv02`); await page.waitForSelector('.pk-slot > .pk');
       await press('.pk-slot > .pk'); await page.waitForSelector('.op-ov.in');
       await page.reload(); await page.waitForSelector('.pk-slot > .pk');
       const reloaded = await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')));
-      assert.equal(reloaded.stats.packs, 13, `${tag} booster conservé malgré le rechargement`);
+      assert.equal(reloaded.stats.packs, 12, `${tag} rechargement avant la déchirure : rien d'ouvert`);
       assert.equal(reloaded.inProgress, undefined, `${tag} aucune ouverture en suspens`);
+      // « Retour » sur la scène : retour au choix du booster, rien d'ouvert ; Échap fait de même au clavier.
+      await press('.pk-slot > .pk'); await page.waitForSelector('.op-ov.in .op-back');
+      await press('.op-ov .op-back'); await page.waitForSelector('.op-ov', { state: 'detached' });
+      assert.equal(await page.evaluate(() => location.hash), '#/set/sv02', `${tag} Retour : page du booster`);
+      if (device !== 'mobile') { await press('.pk-slot > .pk'); await page.waitForSelector('.op-ov.in'); await page.keyboard.press('Escape'); await page.waitForSelector('.op-ov', { state: 'detached' }); }
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).stats.packs), 12, `${tag} Retour : rien d'ouvert`);
       // « Passer les animations » : ni scène ni envol, état final immédiat.
       await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')); s.settings.skipAnimations = true; localStorage.setItem('pokespheria.tcgGame.v1', JSON.stringify(s)); });
       await page.goto(`${base}#/set/sv03`); await page.waitForSelector('.pk-slot > .pk[data-set="sv03"]'); await page.reload(); await page.waitForSelector('.pk-slot > .pk');
