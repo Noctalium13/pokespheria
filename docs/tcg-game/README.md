@@ -43,11 +43,25 @@ Demande de l’utilisateur : le choix du nombre de boosters (1, 10, 36) est en h
 
 ## Bouton « Passer » de la révélation (19/12/2026)
 
-Demande de l’utilisateur : la scène d’ouverture n’a plus de bouton « Passer ». Il faut toucher ou cliquer le booster pour le déchirer ; au clavier, Échap referme toujours la scène. Le bouton de la révélation (« Passer » pour un lot, « Tout révéler » pour un booster) n’apparaît qu’après une ouverture du même nombre de boosters sans aucune nouvelle carte. Dès qu’une ouverture, de n’importe quel nombre, donne au moins une nouvelle carte, il disparaît pour toutes les ouvertures suivantes, jusqu’à une nouvelle ouverture sans nouvelle carte de ce nombre.
+Demande de l’utilisateur : la scène d’ouverture n’a plus de bouton « Passer ». Il faut toucher ou cliquer le booster pour le déchirer. Le bouton de la révélation (« Passer » pour un lot, « Tout révéler » pour un booster) n’apparaît qu’après une ouverture du même nombre de boosters sans aucune nouvelle carte. Dès qu’une ouverture, de n’importe quel nombre, donne au moins une nouvelle carte, il disparaît pour toutes les ouvertures suivantes, jusqu’à une nouvelle ouverture sans nouvelle carte de ce nombre.
 
 Exemple : un booster sans nouvelle carte fait apparaître le bouton à la prochaine ouverture d’un booster, mais pas à celle de 10 boosters. Le mémo est gardé sur l’appareil, séparément pour le JCC et Pocket (`pokespheria.tcgGame.revealSkip.v1`), et ne fait pas partie de la sauvegarde de la collection.
 
 Fichiers et tests : la règle est dans `tcg-game/reveal-skip.mjs`, testée par `tests/tcg-game/reveal-skip.test.mjs` avec les exemples de l’utilisateur. Les parcours navigateur vérifient l’absence de « Passer » sur la scène et le bouton de révélation selon l’ouverture précédente.
+
+## « Retour » sur la scène d’ouverture (19/12/2026)
+
+Demande de l’utilisateur : la scène d’ouverture a un bouton « ← Retour », en haut à gauche. Il ramène au choix du booster et du nombre de boosters et **annule l’ouverture**. Au clavier, Échap fait de même avant la déchirure, et mène à la révélation après.
+
+Pour que l’annulation soit propre, le tirage est fait avant la scène mais **enregistré seulement au moment de la déchirure** : collection, statistiques, booster gratuit du mode progression et mémo du bouton « Passer ». Avant la déchirure, rien n’est enregistré, donc rien n’est perdu si la page se ferme : aucune carte n’a encore été montrée. Le point de reprise (`inProgress`) protège toujours l’enregistrement lui-même.
+
+Les indices du contenu n’apparaissent qu’après la déchirure, pour qu’on ne puisse pas revenir en arrière jusqu’à tomber sur un bon booster et fausser les statistiques de tirage :
+
+- la lumière colorée par la meilleure rareté ;
+- la vibration pour une carte ultra ou secrète (désormais le booster ouvert qui vibre) ;
+- le message « Booster rare ».
+
+Sans animation (« Passer les animations » ou animations réduites du système), l’ouverture est enregistrée tout de suite, comme avant. Tests : `ui-journey.mjs`, `pocket-journey.mjs`, `booster-club.mjs`.
 
 ## Cartes JCC sans image TCGdex (18/12/2026)
 
@@ -74,7 +88,7 @@ Collection virtuelle Pocket indépendante, aux adresses `#/pocket/…` (bascule 
 | Moteur | `tcg-game/engine/booster-engine.mjs` | Tirage (sfc32 + graine), sans remise par emplacement, modes personnalisés non destructifs, taux théoriques. |
 | Collection | `tcg-game/engine/collection-store.mjs` | Ouvertures idempotentes (`opId`), reprise après coupure, fusion PC/mobile, export/restauration SHA-256. |
 | Interface | `tcg-game/index.html`, `app.mjs`, `styles.css` | Accueil, ères, extensions, booster, révélation, résumé, collection, classeurs, statistiques, succès, paramètres. |
-| Effets | `tcg-game/fx.mjs` | Booster réaliste (film froissé, soudures crantées, reflet qui suit le pointeur) ou visuel officiel du serveur privé ; rayon de boosters ; choix et ouverture par clic ou toucher sur le booster (Entrée/Espace au clavier), sans bouton ; scène d’ouverture (déchirure, éclats, lumière colorée par la meilleure rareté, sans bouton « Passer » : Échap la referme au clavier) ; révélation carte par carte (pile face cachée, retournement, annonce des cartes d’exception) ; distribution des cartes au résumé, envol vers le classeur, puis rangement animé des nouvelles cartes à leur emplacement dans la collection ; transitions entre pages. Le tirage est sauvegardé avant la scène ; « Passer les animations » et la réduction des animations du système affichent directement l’état final. |
+| Effets | `tcg-game/fx.mjs` | Booster réaliste (film froissé, soudures crantées, reflet qui suit le pointeur) ou visuel officiel du serveur privé ; rayon de boosters ; choix et ouverture par clic ou toucher sur le booster (Entrée/Espace au clavier), sans bouton ; scène d’ouverture (déchirure, éclats, lumière colorée par la meilleure rareté, bouton « Retour » avant la déchirure, sans bouton « Passer ») ; révélation carte par carte (pile face cachée, retournement, annonce des cartes d’exception) ; distribution des cartes au résumé, envol vers le classeur, puis rangement animé des nouvelles cartes à leur emplacement dans la collection ; transitions entre pages. Le tirage est préparé avant la scène et enregistré à la déchirure ; « Passer les animations » et la réduction des animations du système affichent directement l’état final. |
 | Habillage des boosters | `scripts/tcg-game/build-pack-art.mjs` → `data/tcg-game/boosters/pack-art.json` | Pokémon mis en avant sur le booster reconstitué (références TCGdex). Reproductible (test unitaire). |
 | Visuels officiels | `scripts/tcg-game/build-pokepedia-visuals.mjs` → `data/tcg-game/boosters/pokepedia-visuals.json` ; `scripts/tcg-game/fetch-private-visuals.py` | Métadonnées seulement (titre, adresse d’origine, taille, SHA-1) : 519 visuels de boosters pour les 126 extensions, logos de 6 ères et de 2 extensions, dos des cartes du JCC (`cardBack`, servi à `/images/tcg/backs/jcc.webp` et affiché à la révélation ; dos reconstitué sans serveur). Copie privée hors du dépôt, servie par le serveur d’images Tailscale ; voir « Copie privée des visuels ». |
 | Visuels TCG Pocket | `scripts/tcg-game/build-pocket-visuals.mjs` → `data/tcg-game/pocket/pokepedia-visuals.json` ; `fetch-private-visuals.py --pocket` | Métadonnées seulement : 57 boosters, 23 logos français et dos Pocket (Poképédia), copie privée servie à `/images/tcg/pocket-boosters/…`, `/images/tcg/pocket-logos/…` et `/images/tcg/backs/pocket.webp` ; voir [pocket.md](pocket.md). |
