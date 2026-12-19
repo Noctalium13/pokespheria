@@ -6,6 +6,7 @@ import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
 import { wilson } from './engine/stats.mjs';
+import { noteOpening } from './reveal-skip.mjs';
 import { packEl, clonePack, officialPackArts, privateImage, privatePocketCard, privateCdnCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
@@ -609,7 +610,9 @@ async function startOpening(setId, edition, count, title = setId) {
   persist();
   unlockAchievements();
   const afterIds = ownedCardIds(setId);
-  lastResult = { game: G.id, setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false };
+  // Bouton de la révélation : seulement si la dernière ouverture du même nombre n'a donné aucune nouvelle carte.
+  const canSkip = noteOpening(G.id, count, results.some(r => r.newCards.length > 0));
+  lastResult = { game: G.id, setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false, canSkip };
 }
 
 route(/^#\/reveal$/, async () => {
@@ -635,7 +638,9 @@ route(/^#\/reveal$/, async () => {
       holder.replaceChildren(stage);
     };
     showPack(0);
-    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), multi ? h('div', { class: 'rv-right' }, h('button', { class: 'rv-skip', onclick: summary }, 'Passer'), packNo) : h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')), holder];
+    // « Passer » (plusieurs boosters) ou « Tout révéler » (un booster) : seulement si lastResult.canSkip (reveal-skip.mjs).
+    const skipBtn = lastResult.canSkip ? (multi ? h('button', { class: 'rv-skip', onclick: summary }, 'Passer') : h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')) : null;
+    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), multi ? h('div', { class: 'rv-right' }, skipBtn, packNo) : skipBtn), holder];
   }
   location.hash = href('/summary');
   return [];
