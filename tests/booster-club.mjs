@@ -29,7 +29,19 @@ try{
  await page.locator('.jcc-row .pk-choice:nth-child(2) [role=button]').click();
  await shown('.op-stage .pk-live','/boosters/base1/2.webp');
  assert.equal(await page.locator('.op-count').innerText(),'×10');
- assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).openings.every(o=>o.edition==='1st-edition')));
+ // « Retour » sur la scène : retour au choix du booster et du nombre, rien n'est ouvert ni enregistré (19/12/2026).
+ const opened=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')||'{}').openings||[]);
+ assert.equal((await opened()).length,0);
+ await page.locator('.op-back').click();
+ await page.locator('.op-ov').waitFor({state:'detached'});
+ assert.equal((await opened()).length,0);
+ assert.equal(await page.locator('.count-control .seg [aria-pressed=true]').innerText(),'10');
+ await page.locator('.jcc-row .pk-choice:nth-child(2) [role=button]').click();
+ await page.locator('.op-stage .pk-live').click();
+ await page.locator('.rv-top').waitFor();
+ const ops=await opened();
+ assert.equal(ops.length,10);
+ assert.ok(ops.every(o=>o.edition==='1st-edition'));
  await page.goto(url+'index.html#/pocket');
  await shown('.club-fan','/pocket-boosters/A1/charizard.webp');
  await shown('.club-fan','/pocket-boosters/A1/mewtwo.webp');
