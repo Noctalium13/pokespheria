@@ -68,6 +68,7 @@ try {
       // Ouverture du booster Dracaufeu au toucher, avec la scène.
       await press('.pk-choice:nth-child(2) .pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .pk-live');
+      assert.equal(await page.locator('.op-ov .op-skip').count(), 0, `${tag} pas de Passer sur la scène d'ouverture`);
       assert.equal((await stored(POCKET)).stats.packs, 1, `${tag} tirage Pocket sauvegardé avant la scène`);
       assert.ok(JSON.stringify((await stored(POCKET)).openings[0]).includes('charizard'), `${tag} booster Dracaufeu ouvert`);
       assert.equal((await stored(JCC))?.stats?.packs ?? 0, 0, `${tag} collection JCC intacte`);
@@ -77,6 +78,7 @@ try {
       else { await page.mouse.move(box.x + 10, box.y + box.height * .1); await page.mouse.down(); for (let k = 1; k <= 8; k++) await page.mouse.move(box.x + 10 + k * box.width * .1, box.y + box.height * .1); await page.mouse.up(); }
       await page.waitForSelector('.rv-top .cback', { timeout: 10000 });
       assert.equal(await page.evaluate(() => location.hash), '#/pocket/reveal', `${tag} révélation Pocket`);
+      assert.equal(await page.getByRole('button', { name: 'Tout révéler' }).count(), 0, `${tag} première ouverture : pas de Tout révéler`);
       await press('.rv-top'); await page.waitForSelector('.rv-top .card');
       await page.waitForTimeout(600); await snap('5-revelation');
       async function revealPack(firstUp) {
@@ -104,10 +106,14 @@ try {
       // Dix boosters d'une autre extension, scène passée : révélation booster par booster (« 1/10 », « 2/10 »…), puis « Passer ».
       await page.goto(`${base}#/pocket/set/A2`); await page.waitForSelector('.pk-choice .pk-slot > .pk');
       await page.click('.seg button:text-is("10")');
+      // « Passer » de la révélation : seulement après une ouverture sans nouvelle carte du même nombre (état simulé, 19/12/2026).
+      await page.evaluate(() => localStorage.setItem('pokespheria.tcgGame.revealSkip.v1', JSON.stringify({ jcc: { 1: true, 10: true, 36: true }, pocket: { 1: true, 10: true } })));
       await press('.pk-choice .pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .op-count');
-      await page.click('.op-skip');
+      await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+      await page.locator('.op-ov .pk-live').click();
       await page.waitForSelector('.rv-pack');
+      assert.equal(await page.locator('.rv-skip').count(), 1, `${tag} Passer après une ouverture sans nouvelle carte`);
       assert.equal(await page.textContent('.rv-pack'), '1/10', `${tag} premier booster sur 10`);
       assert.match(await page.textContent('.rv-count'), /^Carte 1 \/ [56] /, `${tag} cartes du premier booster`);
       await revealPack(false);
@@ -124,8 +130,11 @@ try {
       await page.waitForSelector('.op-ov.in .op-count');
       assert.equal(await page.textContent('.op-ov.in .op-count'), '×10', `${tag} Ouvrir encore : 10 boosters`);
       assert.equal((await stored(POCKET)).stats.packs, 21, `${tag} Ouvrir encore : tirage sauvegardé`);
-      await page.click('.op-skip'); await page.waitForSelector('.rv-pack'); await page.click('.rv-skip');
-      await page.waitForSelector('text=10 boosters ouverts');
+      await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+      await page.locator('.op-ov .pk-live').click();
+      await page.waitForSelector('.rv-pack');
+      // L'ouverture précédente a donné de nouvelles cartes : pas de « Passer » à la révélation (le tirage est déjà sauvegardé).
+      assert.equal(await page.locator('.rv-skip').count(), 0, `${tag} Passer masqué après de nouvelles cartes`);
       await page.goto(`${base}#/pocket/stats`); await page.waitForSelector('table');
       assert.match(await page.textContent('main'), /Booster rare/, `${tag} statistiques des variantes`);
       await snap('8-statistiques');
