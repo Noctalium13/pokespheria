@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-19",
+ "source": "Scans français choisis à la main pour des cartes sans image TCGdex ni image du module Cartes (Booster Club seulement).",
+ "rights": "Consultation privée. Droits réservés aux titulaires. Aucune image dans Git : copie privée sur le serveur d’images seulement, jamais chargée depuis un site tiers.",
+ "cards": {
+  "sm10-195a": {
+   "language": "fr",
+   "sha256": "82d8807094be08365c406820a908203f30d39252827f041b60c49303515e5d05",
+   "priv": "editions/sm10-fr-77cbde38b16f1881/sm10-195a-fr-82d8807094be",
+   "source": "https://www.pokepedia.fr/images/e/e8/Carte_Soleil_et_Lune_Alliance_Infaillible_195a.png",
+   "page": "https://www.pokepedia.fr/Dedenne-GX_(Soleil_et_Lune_Alliance_Infaillible_195a)",
+   "note": "Carte française du Nécessaire du Dresseur 2020 (Poképédia)."
+  }
+ }
+}
