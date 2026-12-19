@@ -26,13 +26,19 @@ try {
       });
       await page.goto(url);
       await press(page.getByRole('button',{name:n===10?'10':'36 (boîte)',exact:true}));
+      const finish=mobile? n===36 : n===10;
+      // « Passer » de la révélation : seulement si l'ouverture précédente du même nombre n'a donné aucune nouvelle carte (19/12/2026).
+      // Sans historique, il est absent ; l'état « ouverture précédente sans nouvelle carte » est simulé pour tester le saut.
+      if(!finish) await page.evaluate(()=>localStorage.setItem('pokespheria.tcgGame.revealSkip.v1',JSON.stringify({jcc:{1:true,10:true,36:true},pocket:{1:true,10:true}})));
       await press(page.locator('.pk-slot>.pk[role=button]').first());
       await page.locator('.op-ov.in .op-count').waitFor();
       assert.equal(await page.locator('.op-count').innerText(),'×'+n);
-      await press(page.locator(n===10?'.pk-live':'.op-skip'));
+      assert.equal(await page.locator('.op-ov .op-skip').count(),0,'pas de Passer sur la scène');
+      await press(page.locator('.pk-live'));
       const top=page.locator('.rv-top');
       const pack=page.locator('.rv-pack');
       await top.locator('.rv-back').waitFor();
+      assert.equal(await page.locator('.rv-skip').count(),finish?0:1,'Passer selon la dernière ouverture');
       await snap('dos');
       assert.equal(await pack.textContent(),'1/'+n);
       assert.deepEqual(await save(),[n,n*11,n]);
@@ -43,7 +49,6 @@ try {
       await page.getByRole('button',{name:'Retourner la carte 2 sur 11',exact:true}).waitFor();
       // Accélérer les transitions restantes sans désactiver les gestes.
       await page.emulateMedia({reducedMotion:'reduce'});
-      const finish=mobile? n===36 : n===10;
       const end=finish?n:1;
       await page.evaluate(async ({end,n})=>{
         for(let i=1;i<=end;i++){
@@ -79,6 +84,9 @@ try {
       await page.waitForFunction(()=>document.querySelector('.op-ov.in .op-count') || location.hash.endsWith('/reveal'));
       if(await page.locator('.op-ov.in .op-count').count()) assert.equal(await page.locator('.op-count').innerText(),'×'+n);
       else assert.equal(await page.locator('.rv-pack').textContent(),'1/'+n);
+      // L'ouverture précédente a donné de nouvelles cartes : pas de « Passer » à la révélation.
+      await page.locator('.rv-top').waitFor();
+      assert.equal(await page.locator('.rv-skip').count(),0,'Passer masqué après de nouvelles cartes');
       assert.deepEqual(await save(),[2*n,2*n*11,2*n]);
       assert.deepEqual(errors,[]);
       console.log('OK',width,n,finish?'intégral':'Passer au deuxième booster','· Ouvrir encore');
