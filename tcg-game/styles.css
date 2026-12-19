@@ -100,6 +100,8 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 .achv .medal{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--field);color:#fff;font-weight:800}
 .achv.locked .medal{background:var(--edge);color:var(--hint)}
 .foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px;background:color-mix(in srgb,var(--panel) 92%,transparent);border-top:1px solid var(--edge);backdrop-filter:blur(10px)}
+/* Message temporaire (« Booster rare… ») : `display:flex` ci-dessus l'emportait sur l'attribut hidden, le message restait affiché (19/12/2026). */
+.foot[hidden]{display:none}
 /* Booster : film métallisé froissé, soudures crantées, illustration, logo ; ou visuel officiel du serveur privé. */
 .pk{--rx:0deg;--ry:0deg;--mx:30%;--my:22%;position:relative;width:min(260px,62vw);aspect-ratio:9/16;margin:18px auto;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size;filter:drop-shadow(0 22px 26px #0007) drop-shadow(0 4px 6px #0004)}
 .pk.md{width:100%;margin:0;filter:drop-shadow(0 12px 14px #0006)}
