@@ -424,6 +424,9 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const editions = Object.keys(def.editions);
   let edition = editions.includes('unlimited') ? 'unlimited' : editions[0];
   let count = 1;
+  const again = againOpen?.game === G.id && againOpen.setId === id ? againOpen : null;
+  againOpen = null;
+  if (again) { if (editions.includes(again.edition)) edition = again.edition; if ((isPocket() ? [1, 10] : [1, 10, 36]).includes(again.count)) count = again.count; }
   const logo = setLogo(id, l, vis, pv);
   const byId = new Map((set?.cards || []).map(c => [c.id, c]));
   // Pocket : un tirage par booster. JCC : plusieurs emballages, une même édition de tirage.
@@ -473,6 +476,7 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     busy = true; pack.classList.add('picked');
     // Tirage et sauvegarde d'abord (aucune perte si la page se ferme pendant l'animation), puis la scène d'ouverture.
     await startOpening(id, edition, count, title);
+    lastResult.again = { edition, count, variant: Math.max(0, choices.findIndex(c => c.pack === pk)) };
     preloadResultImages(id); // les images se chargent pendant la scène : pas de carte vide à la révélation
     const tier = (lastResult.results.flatMap(r => r.pack.cards).map(c => tierOf(byId.get(c.cardId))).sort((x, y) => TIER_RANK[y] - TIER_RANK[x]))[0] || '';
     const rare = lastResult.results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length;
@@ -536,14 +540,21 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
   const drawVariants = () => { const vs = packVariants(def.editions[edition]); variantNote.hidden = vs.length < 2; variantNote.replaceChildren(...(vs.length < 2 ? [] : ['Variantes : ', vs.map((v, i) => [i ? ' · ' : '', h('b', {}, VARIANT_FR[v.id] || v.id), ` (${v.size} ${plural(v.size, 'carte', 'cartes')}) ${pct(v.weight, v.weight < .01 ? 3 : 2)}`])]).flat(Infinity)); };
   drawVariants();
   const sizeText = isPocket() ? `Booster de ${def.normalSize} ${plural(def.normalSize, 'carte', 'cartes')}` : `Booster de ${def.packSize} cartes${def.fillers.length ? ` (+ ${def.fillers.map(f => f === 'code-card' ? 'carte code' : 'Énergie de base').join(' et ')}, non collectionnées)` : ''}`;
+  // Nombre de boosters en haut de la page (demande de l'utilisateur du 19/12/2026).
+  const countControl = h('div', { class: 'row count-control' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; drawStack(); hint.textContent = hintText(); }));
+  if (again) {
+    drawStack();
+    const c = choices[again.variant] || choices[0], v = variants[choices.indexOf(c)];
+    const here = location.hash;
+    (async () => { await afterTransition(); if (location.hash === here && c.pack.isConnected) open(pocket ? v.ed : edition, c.pack); })();
+  }
   return [
     h('h2', {}, title),
     h('p', { class: 'lead' }, `${sizeText}. Sortie : ${def.releaseDate || (def.promo ? 'promos, sans date unique' : 'inconnue')}.`),
-    editionControl, packSlot,
+    countControl, editionControl, packSlot,
     h('div', { class: 'panel' },
 
 
-      h('div', { class: 'row', style: 'margin-top:10px' }, h('strong', {}, 'Nombre'), seg(isPocket() ? [[1, '1'], [10, '10']] : [[1, '1'], [10, '10'], [36, '36 (boîte)']], () => count, v => { count = v; drawStack(); hint.textContent = hintText(); })),
       isPocket() ? variantNote : null,
       h('p', { class: 'note' }, 'Fiabilité des emplacements : ', Object.keys(relCounts).map(r => [badge(r), ' ']), mode === 'custom' ? badge('custom') : null),
       h('p', { class: 'note' }, isPocket()
@@ -561,6 +572,10 @@ async function afterTransition() {
 }
 let lastResult = null;
 let pendingPlacement = null; // ouverture dont les nouvelles cartes doivent être rangées à l'arrivée sur la collection
+// « Ouvrir encore » (demande de l'utilisateur du 19/12/2026) : relance directement l'ouverture du même booster
+// (même extension, édition, visuel et nombre) ; la page du booster s'affiche seulement le temps de lancer la scène.
+let againOpen = null;
+const againLink = res => res?.again ? h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(res.setId)}`), onclick: () => { againOpen = { game: res.game, setId: res.setId, ...res.again }; } }, 'Ouvrir encore') : null;
 function preloadResultImages(setId) {
   cardsWithImages(setId).then(set => {
     const byId = new Map(set.cards.map(c => [c.id, c]));
@@ -658,6 +673,7 @@ route(/^#\/summary$/, async () => {
   })();
   return [
     h('h2', {}, results.length > 1 ? `${results.length} boosters ouverts` : 'Résumé de l’ouverture'),
+    h('div', { class: 'row again-row' }, againLink(res) || h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(setId)}`) }, 'Ouvrir encore'), h('a', { class: 'cta', href: href(`/collection/${encodeURIComponent(setId)}`), style: 'border:1px solid var(--edge)' }, 'Collection de l’extension')),
     h('div', { class: 'stats' }, stat(all.length, ['carte', 'cartes']), stat(news.size, ['nouvelle carte', 'nouvelles cartes']), stat(all.length - all.filter(c => c.isNew).length, ['doublon', 'doublons']), stat(hits.length, ['carte d’exception', 'cartes d’exception'])),
     rarePacks || plusPacks ? h('p', { class: 'note' }, [rarePacks ? `${plural(rarePacks, 'Booster rare', 'Boosters rares')} : ${rarePacks}. ` : '', plusPacks ? `${plural(plusPacks, 'Booster +1', 'Boosters +1')} (6 cartes) : ${plusPacks}.` : '']) : null,
     h('p', { class: 'note' }, 'Base de tirage : ', basis.map(b => [badge(b === 'authentic' ? (isPocket() ? 'community' : 'observed') : b === 'custom' ? 'custom' : 'hypothesis'), ' ']), basis.includes('hypothetical') ? 'Certains emplacements reposent sur des hypothèses documentées : ces ouvertures sont comptées à part dans les statistiques.' : ''),
@@ -665,7 +681,6 @@ route(/^#\/summary$/, async () => {
     clue && h('a',{class:'my-trail',href:href('/mysteries/'+clue.id)},'✦  '+clue.signal+' Explorer →'),
     placing,
     grid,
-    h('div', { class: 'row', style: 'margin-top:16px' }, h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(setId)}`) }, 'Ouvrir encore'), h('a', { class: 'cta', href: href(`/collection/${encodeURIComponent(setId)}`), style: 'border:1px solid var(--edge)' }, 'Collection de l’extension')),
   ];
 });
 
@@ -833,7 +848,9 @@ route(/^#\/collection\/(.+)$/, async ([, raw]) => {
       h('select', { 'aria-label': 'Filtrer', onchange: e => { filter = e.target.value; refresh(); } }, [['all', 'Toutes'], ['owned', 'Obtenues'], ['missing', 'Manquantes'], ['dupes', 'Doublons'], ['fav', 'Favoris']].map(([v, l]) => h('option', { value: v }, l))),
       h('select', { 'aria-label': 'Trier', onchange: e => { sort = e.target.value; refresh(); } }, [['number', 'Numéro'], ['name', 'Nom'], ['rarity', 'Rareté']].map(([v, l]) => h('option', { value: v }, l)))),
   );
-  return [h('h2',{},name(set.name,id)),controls,grid,empty,sentinel,placeBar];
+  // Arrivée depuis une ouverture (rangement des nouvelles cartes) : « Ouvrir encore » en haut.
+  const again=place && againLink(place);
+  return [h('h2',{},name(set.name,id)),again && h('div',{class:'row again-row stick'},again),controls,grid,empty,sentinel,placeBar];
 });
 
 route(/^#\/binders$/, async () => {
