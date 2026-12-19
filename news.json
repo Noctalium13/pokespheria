@@ -10,7 +10,7 @@
         "releaseOn": "2027-02-06"
       }
     ],
-    "checked": "2026-12-18T22:03:02.797713+00:00",
+    "checked": "2026-12-19T05:17:44.718346+00:00",
     "stale": false
   },
   "JCC Pokémon": {
@@ -64,7 +64,7 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-18T22:03:02.797713+00:00",
+    "checked": "2026-12-19T05:17:44.718346+00:00",
     "stale": false
   },
   "JCC Pocket": {
@@ -83,11 +83,18 @@
         "publishedAt": null
       }
     ],
-    "checked": "2026-12-18T22:03:02.797713+00:00",
+    "checked": "2026-12-19T05:17:44.718346+00:00",
     "stale": false
   },
   "Pokémon GO": {
     "items": [
+      {
+        "title": "Type:0 et Silvallié débarquent dans le jeu à l’occasion du Circuit Pokémon GO : Alola ! — Pokémon GO",
+        "url": "https://pokemongo.com/fr/news/type-null-and-silvally",
+        "kind": "Actualité",
+        "publishedAt": "2026-12-19T00:00:09.061000+00:00",
+        "image": "https://lh3.googleusercontent.com/NCL1kW8htN12kfIOm8fpyJZVWEaScVG1eYlWZa9JIjGvZ2M1a51980HGsodYGV6B3jy7BW-wzrqBnYy4b4WTrnDJ7ZFvqxEqgtZkXCjK3fQ=w720"
+      },
       {
         "title": "Réunissez vos acolytes pour les débuts de Froussardine lors de l’évènement À la pêche ! — Pokémon GO",
         "url": "https://pokemongo.com/fr/news/gone-fishing-2027",
@@ -238,47 +245,13 @@
             "2026-12-07T20:00:00"
           ]
         ]
-      },
-      {
-        "title": "Vivez la saison Destinations de rêves à votre façon avec l’Étude ponctuelle Choisis ton parcours ! — Pokémon GO",
-        "url": "https://pokemongo.com/fr/news/choose-your-path-daydream-destinations-2026",
-        "kind": "Événement",
-        "publishedAt": "2026-11-25T00:00:00+00:00",
-        "image": "https://lh3.googleusercontent.com/FxWwk2TaiBOgUxK6N306DVGMjaVykMUeRbWLiJUZbVLj8AtM-peHHwQXJXkxXX3biiFhJEooI2-sggHgyPsH2pGYKpYGSHkaNROajEIgtkpR=w720",
-        "windows": [
-          [
-            "2026-12-15T10:00:00",
-            "2026-12-21T20:00:00"
-          ],
-          [
-            "2027-01-12T10:00:00",
-            "2027-01-18T20:00:00"
-          ],
-          [
-            "2027-01-26T10:00:00",
-            "2027-02-01T20:00:00"
-          ],
-          [
-            "2027-02-16T10:00:00",
-            "2027-02-21T20:00:00"
-          ]
-        ]
       }
     ],
-    "checked": "2026-12-18T22:03:02.797713+00:00",
+    "checked": "2026-12-19T05:17:44.718346+00:00",
     "stale": false
   },
   "Légendes Z-A": {
     "items": [
-      {
-        "title": "Recevez Pérégrain dans Légendes Pokémon : Z-A",
-        "url": "https://legends.pokemon.com/fr-fr/news/vivillon-challenge",
-        "kind": "Cadeau Mystère",
-        "publishedAt": "2026-10-19",
-        "image": "https://legends.pokemon.com/static-assets/content/images/t/vivillon-thumbnail-fr-596w.png",
-        "start": "2026-10-29T06:00:00+00:00",
-        "end": "2026-11-19T01:59:00+00:00"
-      },
       {
         "title": "Légendes Pokémon : Z-A | Pack bientôt disponible",
         "url": "https://legends.pokemon.com/fr-fr/news/ultraball_bonus",
@@ -312,7 +285,7 @@
         "publishedAt": "2025-12-09"
       }
     ],
-    "checked": "2026-12-18T22:03:02.797713+00:00",
+    "checked": "2026-12-19T05:17:44.718346+00:00",
     "stale": false
   },
   "Pokémon UNITE": {
@@ -360,7 +333,7 @@
         "image": "https://unite.pokemon.com/images/news/articles/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x/cover.jpg"
       }
     ],
-    "checked": "2026-12-18T22:03:02.797713+00:00",
+    "checked": "2026-12-19T05:17:44.718346+00:00",
     "stale": false
   }
 }
