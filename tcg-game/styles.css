@@ -193,6 +193,10 @@ dialog::backdrop{background:#020610b3;backdrop-filter:blur(3px)}
 @keyframes pk-charge{0%,70%,100%{rotate:0deg}75%{rotate:-2deg}80%{rotate:2deg}85%{rotate:-1.5deg}90%{rotate:1.5deg}}
 .pk-ghost{position:absolute!important;inset:0;margin:0!important;transform:translate(calc(var(--i) * 10px),calc(var(--i) * 7px)) rotate(calc(var(--i) * 3deg));filter:brightness(.7) drop-shadow(0 10px 14px #0007)}
 .op-count{position:absolute;right:-8px;top:-10px;z-index:3;background:var(--r-ultra);color:#fff;font-weight:900;border-radius:999px;padding:6px 12px;box-shadow:0 6px 14px #0007}
+.op-back{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));z-index:5;border:1px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.op-back:hover,.op-back:focus-visible{background:#ffffff2e}
+/* Indice « carte d'exception » après la déchirure seulement : le booster ouvert vibre. */
+.op-stage.torn.charged .op-holder{animation:pk-charge .7s ease-in-out 2}
 .op-hint{margin:0;max-width:340px;text-align:center;font-size:14px;opacity:.92;animation:hint-pulse 2.4s ease-in-out infinite}
 .op-cards{position:absolute;left:10%;right:10%;top:14%;height:62%;opacity:0}
 .cback{position:absolute;inset:0;border-radius:6%/4.3%;background:radial-gradient(circle at 50% 50%,#fff 0 9%,#1a1a1a 9% 12%,#0000 12%),linear-gradient(#e5383b 0 48%,#1a1a1a 48% 52%,#f4f4f4 52%);border:5px solid #1f4fbf;box-shadow:inset 0 0 0 3px #e9f1ff,0 6px 16px #0008;transform:translateY(calc(var(--i,0) * -3px)) rotate(calc((var(--i,0) - 2) * 2deg))}
