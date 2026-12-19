@@ -15,11 +15,30 @@ test('le fichier correspond au module Cartes (node scripts/tcg-game/build-card-i
 
 test('adresses HTTPS de TCGdex ou pokemontcg.io seulement', () => {
   for (const [id, e] of Object.entries(file.cards)) {
+    if (e.priv) continue; // copie privée seulement : test suivant
     const u = new URL(e.img);
     assert.equal(u.protocol, 'https:', id);
     assert.ok(['assets.tcgdex.net', 'images.pokemontcg.io'].includes(u.hostname), id + ' ' + u.hostname);
     assert.ok(!u.search && !u.hash, id);
     assert.ok(['fr', 'en'].includes(e.language), id);
+  }
+});
+
+// Scans choisis à la main (19/12/2026) : uniquement depuis le serveur privé, chemin terminé par l'empreinte, source citée.
+test('copies privées choisies à la main (card-image-private.json)', () => {
+  const manual = read('data/tcg-game/boosters/card-image-private.json').cards;
+  for (const [id, e] of Object.entries(file.cards).filter(([, e]) => e.priv)) {
+    assert.ok(manual[id], id + ' absent de card-image-private.json');
+    assert.equal(e.img, undefined, id + ' : jamais d’adresse tierce');
+    assert.equal(e.priv, manual[id].priv, id);
+    assert.ok(['fr', 'en'].includes(e.language), id);
+  }
+  for (const [id, m] of Object.entries(manual)) {
+    assert.match(m.sha256, /^[a-f0-9]{64}$/, id);
+    assert.match(m.priv, /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+){1,2}$/, id);
+    assert.ok(m.priv.endsWith(m.sha256.slice(0, 12)), id);
+    assert.equal(new URL(m.source).protocol, 'https:', id);
+    assert.ok(file.cards[id]?.priv === m.priv, id + ' non repris dans card-image-fallbacks.json');
   }
 });
 
