@@ -14,7 +14,7 @@
 | Variantes identifiées | 31326 | cartes avec variantes |
 | Cartes atteignables par booster | 18354 (99.88 %) | cartes des extensions jouables |
 | Taux individuels officiels / reconstitués / observés | 0 / 0 / 0 | couples carte-variante |
-| Taux estimés statistiquement | 14917 | couples carte-variante |
+| Taux estimés statistiquement | 14919 | couples carte-variante |
 | Taux estimés par le marché | 0 | modèle non encore calibré |
 | Taux inconnus (simulation hypothétique) | 16033 | couples carte-variante |
 | Images présentes (catalogue existant) | 102873 / 128451 (80.09 %) | entrées par langue de data/tcg-cards |

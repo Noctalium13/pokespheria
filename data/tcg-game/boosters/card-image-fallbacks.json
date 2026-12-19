@@ -241,6 +241,10 @@
    "language": "fr",
    "sameCardAs": "pl4-AR9"
   },
+  "sm10-195a": {
+   "priv": "editions/sm10-fr-77cbde38b16f1881/sm10-195a-fr-82d8807094be",
+   "language": "fr"
+  },
   "sm3.5-1": {
    "img": "https://images.pokemontcg.io/sm35/1_hires.png",
    "language": "en"
@@ -866,9 +870,5 @@
    "language": "en"
   }
  },
- "unresolved": {
-  "sm10": [
-   "sm10-195a"
-  ]
- }
+ "unresolved": {}
 }

@@ -3,6 +3,7 @@
 // ce script lui demande, via tcg-catalog.js, l'image qu'il affiche, sans recopier ses règles.
 // Une carte listée par TCGdex sous l'identifiant d'une autre extension (ex. pl3-AR1 = pl4-AR1, même carte)
 // reprend l'image de cette carte. Aucune image n'est inventée : une carte sans image ailleurs reste dans `unresolved`.
+// Scans choisis à la main (card-image-private.json, 19/12/2026, ex. Dedenne GX 195a français) : copie privée seulement (`priv`).
 // Usage : node scripts/tcg-game/build-card-image-fallbacks.mjs [--check]
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,7 @@ import { albumIndex } from '../../tcg-game/album.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const OUT = 'data/tcg-game/boosters/card-image-fallbacks.json';
+const PRIVATE = 'data/tcg-game/boosters/card-image-private.json';
 const json = p => JSON.parse(readFileSync(ROOT + p, 'utf8'));
 const hex = s => Buffer.from(s).toString('hex');
 // Adresse TCGdex sans taille : Booster Club choisit low ou high selon l'affichage.
@@ -25,7 +27,7 @@ function catalog() {
 }
 
 export async function build() {
-  const C = catalog(), cards = {}, unresolved = {};
+  const C = catalog(), cards = {}, unresolved = {}, manual = json(PRIVATE).cards;
   for (const f of readdirSync(ROOT + 'data/tcg-game/boosters/sets').sort()) {
     const set = f.replace(/\.json$/, '');
     let data;
@@ -44,7 +46,8 @@ export async function build() {
     }
     for (const id of missing) {
       const s = shown.get(id), other = byLocal.get(id.slice(set.length + 1));
-      if (s) {
+      if (manual[id]) cards[id] = { priv: manual[id].priv, language: manual[id].language };
+      else if (s) {
         const e = { img: tcgdexBase(s.c.image), language: s.c.imageFallback ? 'en' : s.lang };
         if (s.c.imageBaseCard || s.c.imageOriginCard) e.sameArt = true; // image d'une autre carte à la même illustration
         cards[id] = e;
