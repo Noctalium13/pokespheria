@@ -40,7 +40,8 @@ try{
  await page.getByRole('button',{name:'10',exact:true}).click();
  await page.locator('.pk[data-set="A1/charizard"][role=button]').click();
  await shown('.op-stage .pk-live','/pocket-boosters/A1/charizard.webp');
- await page.locator('.op-skip').click();
+ assert.equal(await page.locator('.op-ov .op-skip').count(),0);
+ await page.locator('.op-stage .pk-live').click();
  await page.locator('.real-back .rv-top').waitFor();
  console.log('Oracle simulé OK • JCC, Pocket, lenteur, image absente, ouverture et dos');
  await ctx.close();
@@ -93,6 +94,8 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  await page.getByRole('button',{name:'10',exact:true}).click();
  await page.evaluate(()=>window.scrollTo(0,0));await snap('packs');
  const pack=loc('.pk-choice .pk[role=button]');
+ // « Passer » de la révélation : seulement après une ouverture sans nouvelle carte (état simulé).
+ await page.evaluate(()=>localStorage.setItem('pokespheria.tcgGame.revealSkip.v1',JSON.stringify({jcc:{1:true,10:true,36:true},pocket:{1:true,10:true}})));
  await pack.click();
  await loc('.op-ov.in').waitFor();
  await snap('open');
