@@ -115,6 +115,8 @@ try {
       assert.ok(logoReqs.includes('https://assets.tcgdex.net/fr/sv/sv01/logo.webp'), `${tag} logo TCGdex sv01 demandé (${logoReqs.slice(-3)})`);
       assert.ok(!logoReqs.some(u => /\/logo\/low\.webp$/.test(u)), `${tag} aucune adresse de logo invalide`);
       await page.click('.seg button:text-is("10")');
+      // « Passer » de la révélation : seulement après une ouverture sans nouvelle carte du même nombre (état simulé, 19/12/2026).
+      await page.evaluate(() => localStorage.setItem('pokespheria.tcgGame.revealSkip.v1', JSON.stringify({ jcc: { 1: true, 10: true, 36: true }, pocket: { 1: true, 10: true } })));
       assert.equal(await page.locator('.pk-stack .pk-back').count(), 3 * await page.locator('.pk-stack').count(), `${tag} pile de boosters affichée`);
       await press('.pk-slot > .pk');
       await page.waitForSelector('.op-ov.in .op-count');
@@ -122,8 +124,10 @@ try {
       await page.waitForSelector('.op-ov.in .pk-live .pk-rest');
       await page.waitForFunction(()=>{const el=document.querySelector('.op-ov.in .pk-live');if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
       await snap('10-booster-visible');
-      await page.click('.op-skip');
-      // Passer la déchirure laisse les cartes du lot à retourner manuellement.
+      assert.equal(await page.locator('.op-ov .op-skip').count(), 0, `${tag} pas de Passer sur la scène d'ouverture`);
+      await page.waitForFunction(() => document.querySelector('.op-ov .pk-live')?.getAnimations({ subtree: true }).every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+      await page.locator('.op-ov .pk-live').click();
+      // La déchirure laisse les cartes du lot à retourner manuellement.
       await page.waitForSelector('.rv-top .rv-back');
       assert.equal(await page.textContent('.rv-pack'), '1/10', tag);
       await press('.rv-top');
