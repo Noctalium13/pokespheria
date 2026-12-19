@@ -66,7 +66,9 @@ async function imagesFor(setId) {
   } catch {}
   // Cartes sans image TCGdex (18/12/2026) : l'image déjà affichée par le module Cartes (build-card-image-fallbacks.mjs).
   const extra = await getJson('tcg-game/boosters/card-image-fallbacks.json').catch(() => null);
-  for (const [id, e] of Object.entries(extra?.cards || {})) if (id.startsWith(setId + '-') && !map.has(id)) map.set(id, e.img);
+  // Scans choisis à la main (19/12/2026, ex. Dedenne GX 195a français) : copie privée seulement (`priv`), jamais un site tiers.
+  map.priv = new Map();
+  for (const [id, e] of Object.entries(extra?.cards || {})) if (id.startsWith(setId + '-') && !map.has(id)) { if (e.priv) map.priv.set(id, e.priv); else map.set(id, e.img); }
   return map;
 }
 function asset(url, size = 'low') {
@@ -80,7 +82,7 @@ const privateCardUrl = obj => privatePocketCard(obj?._img ?? obj?.img) || privat
 function cardImage(card, size, attrs = {}, fallback = null) {
   const pub = asset(card._img, size), priv = privateCardUrl(card);
   if (!pub && !priv) return null;
-  const now = priv && (card._printing || pocketImagesReady() || privateCdnCard(card._img)) ? priv : pub;
+  const now = priv && ((!pub && !isPocket()) || card._printing || pocketImagesReady() || privateCdnCard(card._img)) ? priv : pub;
   const element = h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
     const img = e.target; img.removeAttribute('data-priv');
     img.style.removeProperty('object-view-box'); img.style.removeProperty('aspect-ratio');
@@ -96,7 +98,7 @@ function cardImage(card, size, attrs = {}, fallback = null) {
 function usePrivatePocketImages() {
   checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) { img.src = img.dataset.priv; img.hidden = false; } });
 }
-const cardImageUrl = card => ((card?._printing || pocketImagesReady() || privateCdnCard(card?._img)) && privateCardUrl(card)) || asset(card?._img);
+const cardImageUrl = card => (((!card?._img && !isPocket()) || card?._printing || pocketImagesReady() || privateCdnCard(card?._img)) && privateCardUrl(card)) || asset(card?._img);
 // Illustration d'un booster reconstitué Pocket : copie privée quand le serveur répond, sinon TCGdex (rien pour `priv` seul).
 const packArtUrl = (a, size) => (pocketImagesReady() && privateCardUrl(a)) || asset(a?.img, size);
 const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
@@ -234,6 +236,7 @@ async function jccCards(setId) {
     vintage ? getJson('tcg-game/boosters/edition-scans.json').catch(() => null) : null]);
   for (const c of set.cards) {
     c._img ??= imgs.get(c.id) || null;
+    if (!c._img && imgs.priv?.has(c.id)) c._priv ??= imgs.priv.get(c.id);
     if (vintage) c._editionScans = scans?.images || {};
   }
   return set;
