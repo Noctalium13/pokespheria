@@ -361,8 +361,8 @@ export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '
     const stage = h('div', { class: `op-stage tier-${tier || 'base'}` }, h('div', { class: 'op-rays' }), ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big, glow),
       count > 1 ? h('span', { class: 'op-count' }, `×${count}`) : null);
     const hint = h('p', { class: 'op-hint' }, count > 1 ? `Touchez le booster pour ouvrir les ${count} boosters` : 'Touchez le booster pour le déchirer, ou glissez le long du haut');
-    const skipBtn = h('button', { class: 'op-skip', onclick: () => finish() }, 'Passer');
-    const ov = h('div', { class: 'op-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ouverture du booster' }, stage, hint, skipBtn);
+    // Pas de bouton « Passer » pendant l'animation d'ouverture (demande de l'utilisateur du 19/12/2026) : seul celui de la révélation reste.
+    const ov = h('div', { class: 'op-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ouverture du booster' }, stage, hint);
     document.body.append(ov);
     pack.classList.add('pk-away');
     // Le booster quitte sa place et vient au centre de l'écran (transition FLIP).
