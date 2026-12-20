@@ -7,6 +7,7 @@ import { emptySave, applyOpening, newOperationId, exportSave, importSave, verify
 import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
 import { wilson } from './engine/stats.mjs';
 import { noteOpening } from './reveal-skip.mjs';
+import { flagNew } from './new-flags.mjs';
 import { packEl, clonePack, officialPackArts, privateImage, privatePocketCard, privateCdnCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
@@ -645,8 +646,9 @@ route(/^#\/reveal$/, async () => {
       if (k >= results.length) { summary(); return; }
       if (packNo) { packNo.textContent = `${k + 1}/${results.length}`; packNo.setAttribute('aria-label', `Booster ${k + 1} sur ${results.length}`); }
       const cards = [...results[k].pack.cards].sort((a, b) => order(a) - order(b));
-      const newSet = new Set(results[k].newCards);
-      const stage = revealStack({ onDone: () => showPack(k + 1), cards: cards.map(c => ({ tier: tierOf(byId.get(c.cardId)), isNew: newSet.has(c.key), el: () => cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: newSet.has(c.key) }) })) });
+      // Une nouvelle carte en plusieurs exemplaires : badge « NOUVEAU » sur le premier révélé seulement (new-flags.mjs).
+      const fresh = flagNew(cards, results[k].newCards);
+      const stage = revealStack({ onDone: () => showPack(k + 1), cards: cards.map((c, j) => ({ tier: tierOf(byId.get(c.cardId)), isNew: fresh[j], el: () => cardEl(byId.get(c.cardId), c.variant, { reveal: true, isNew: fresh[j] }) })) });
       if (k) stage.classList.add('rv-next');
       holder.replaceChildren(stage);
     };
@@ -664,7 +666,8 @@ route(/^#\/summary$/, async () => {
   const { setId, results } = lastResult;
   const set = await cardsWithImages(setId);
   const byId = new Map(set.cards.map(c => [c.id, c]));
-  const all = results.flatMap(r => r.pack.cards.map(c => ({ ...c, isNew: r.newCards.includes(c.key) })));
+  // Un seul exemplaire « NOUVEAU » par nouvelle carte ; les autres exemplaires comptent comme doublons.
+  const all = results.flatMap(r => { const fresh = flagNew(r.pack.cards, r.newCards); return r.pack.cards.map((c, j) => ({ ...c, isNew: fresh[j] })); });
   const news = new Set(results.flatMap(r => r.newCards));
   const hits = all.filter(c => (isPocket() ? POCKET_STAR.has(c.outcome.split('-')[0]) : /group:|other-hits|ultra|secret|prime|lvx|legend/.test(c.outcome)));
   const rarePacks = results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length, plusPacks = results.filter(r => r.pack.packVariant === 'plus1').length;
