@@ -3,7 +3,7 @@ import { mysteries, mission, mysteryPage, reward } from './mysteries.mjs';
 // Les données (catalogue, définitions de boosters, images) sont chargées à la demande, jamais en bloc au démarrage.
 import { albumIndex, albumRows } from './album.mjs';
 import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from './engine/booster-engine.mjs';
-import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
+import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, adoptSynced, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
 import { wilson } from './engine/stats.mjs';
 import { noteOpening } from './reveal-skip.mjs';
@@ -141,8 +141,11 @@ async function syncNow() {
         const res = await syncGame(g, () => saves[g]);
         cloud.status = res.status; cloud.email = res.email || '';
         if (res.status !== 'ok') break;
-        if (syncSignature(res.save) !== syncSignature(saves[g])) changed = true;
-        saves[g] = res.save; if (G.id === g) save = res.save;
+        // Une ouverture (ou un autre changement) faite pendant l'échange avec le serveur est gardée, puis envoyée ensuite.
+        const kept = adoptSynced(saves[g], res.save);
+        if (syncSignature(kept.save) !== syncSignature(saves[g])) changed = true;
+        if (kept.again) syncAgain = true;
+        saves[g] = kept.save; if (G.id === g) save = kept.save;
       }
       if (cloud.status === 'ok') { cloud.at = new Date(); cloud.message = ''; persist({ sync: false }); }
     } catch (e) { cloud.status = 'error'; cloud.message = e.message || String(e); console.error(e); }

@@ -75,6 +75,19 @@ Tests :
 - `tests/tcg-game/new-flags.test.mjs` ;
 - `tests/tcg-game/new-duplicates.mjs`, lancé par `ui-journey.mjs`. Il ouvre un booster dont les 11 cartes sont la même carte nouvelle et attend 1 badge, « 1 nouvelle carte » et « 10 doublons ».
 
+## Carte obtenue puis grisée après un lot de 10 boosters (20/12/2026)
+
+Signalé par l’utilisateur : après une ouverture de 10 boosters Pocket avec « Passer », une nouvelle carte portait le badge « NOUVEAU » mais pas « ×1 ». Elle restait ensuite grisée dans la collection.
+
+- Cause : la synchronisation en ligne calcule ce qu’elle envoie avant d’attendre le serveur. Un lot enregistré pendant cette attente était effacé quand la réponse arrivait, car `syncNow` remplaçait la sauvegarde par la version d’avant le lot.
+- Pourquoi ce cas : avec « Passer » puis « Ouvrir encore », le lot suivant est enregistré environ 3 s après le précédent, au moment où l’envoi prévu après chaque changement part.
+- Correction : `adoptSynced` (`tcg-game/engine/collection-store.mjs`) fusionne la réponse avec la sauvegarde actuelle de l’appareil. Il garde en attente les ouvertures pas encore envoyées et relance un envoi.
+- Une carte déjà perdue ainsi ne peut pas être rendue automatiquement : l’ouverture n’existe plus ni sur l’appareil ni en ligne.
+
+Tests :
+- `tests/tcg-game/sync-race.test.mjs` ;
+- scénario 5 de `tests/tcg-game/cloud-journey.mjs`. Avec un faux serveur, il retient l’envoi, ouvre un second booster pendant l’attente, puis vérifie que les deux restent sur l’appareil et partent en ligne.
+
 ## Cartes JCC sans image TCGdex (18/12/2026)
 
 TCGdex n’a pas d’image pour 212 cartes de Booster Club (Légendes Brillantes, Majesté des Dragons, holos H d’Aquapolis et de Skyridge, Arceus AR de Vainqueurs Suprêmes, Dedenne GX 195a). Le module Cartes en affichait déjà 202, et Arceus AR1–AR9 sont listées par TCGdex sous Arceus (pl4) : `node scripts/tcg-game/build-card-image-fallbacks.mjs` écrit `data/tcg-game/boosters/card-image-fallbacks.json` à partir des images du module Cartes, sans recopier ses règles. Une image `images.pokemontcg.io` se charge depuis la copie privée (`/images/tcg/pokemontcg-cdn/…`, comme dans Cartes) puis, en cas d’échec, depuis son adresse publique. Les images en anglais ou d’une autre carte à la même illustration sont marquées `language: "en"` ou `sameArt`. Les cartes sans image ailleurs restent dans `unresolved` : aucune image n’est inventée. Test : `tests/tcg-game/card-image-fallbacks.test.mjs`.

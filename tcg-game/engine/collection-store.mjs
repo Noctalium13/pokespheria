@@ -121,6 +121,19 @@ export function syncMerge(local, cloud) {
   return merged;
 }
 
+/**
+ * Adopte le résultat d'une synchronisation sans perdre ce qui a changé sur l'appareil pendant l'échange avec le serveur
+ * (signalé le 20/12/2026 : un lot de 10 boosters Pocket enregistré pendant une synchronisation disparaissait, ses cartes
+ * redevenaient grisées). `synced` est la sauvegarde envoyée au serveur, calculée avant l'envoi ; `current` est la
+ * sauvegarde de l'appareil maintenant. Retourne la sauvegarde à garder et `again` = il reste des changements à envoyer.
+ */
+export function adoptSynced(current, synced) {
+  const save = syncMerge(current, synced);
+  const sent = new Set((synced.openings || []).map(o => o.opId)), kept = new Set((save.openings || []).map(o => o.opId));
+  save.pending = (current.pending || []).filter(id => kept.has(id) && !sent.has(id)); // une ouverture écartée (réinitialisation) ne reste pas en attente
+  return { save, again: syncSignature(save) !== syncSignature(synced) };
+}
+
 /** Empreinte du contenu partagé (sans réglages ni progression, propres à chaque appareil) : envoi seulement s'il change. */
 export function syncSignature(save) {
   return JSON.stringify([save.epoch || '', save.resetAt || '', (save.openings || []).map(o => o.opId).sort(), save.achievements || {}, save.binders || [], save.favorites || {}]);
