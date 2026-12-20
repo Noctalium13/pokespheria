@@ -63,6 +63,18 @@ Les indices du contenu n’apparaissent qu’après la déchirure, pour qu’on 
 
 Sans animation (« Passer les animations » ou animations réduites du système), l’ouverture est enregistrée tout de suite, comme avant. Tests : `ui-journey.mjs`, `pocket-journey.mjs`, `booster-club.mjs`.
 
+## Badge « NOUVEAU » d’une carte tirée en double (20/12/2026)
+
+Signalé par l’utilisateur : quand une carte jamais obtenue sortait deux fois dans le même booster, les deux exemplaires portaient le badge « NOUVEAU ».
+
+- La sauvegarde était juste : `applyOpening` compte un exemplaire comme nouveau et l’autre comme doublon.
+- Seul l’affichage était faux : la révélation et le résumé marquaient chaque exemplaire de la carte, ce qui faussait aussi le compteur de doublons du résumé.
+- Désormais, seul le premier exemplaire porte le badge (`tcg-game/new-flags.mjs`).
+
+Tests :
+- `tests/tcg-game/new-flags.test.mjs` ;
+- `tests/tcg-game/new-duplicates.mjs`, lancé par `ui-journey.mjs`. Il ouvre un booster dont les 11 cartes sont la même carte nouvelle et attend 1 badge, « 1 nouvelle carte » et « 10 doublons ».
+
 ## Cartes JCC sans image TCGdex (18/12/2026)
 
 TCGdex n’a pas d’image pour 212 cartes de Booster Club (Légendes Brillantes, Majesté des Dragons, holos H d’Aquapolis et de Skyridge, Arceus AR de Vainqueurs Suprêmes, Dedenne GX 195a). Le module Cartes en affichait déjà 202, et Arceus AR1–AR9 sont listées par TCGdex sous Arceus (pl4) : `node scripts/tcg-game/build-card-image-fallbacks.mjs` écrit `data/tcg-game/boosters/card-image-fallbacks.json` à partir des images du module Cartes, sans recopier ses règles. Une image `images.pokemontcg.io` se charge depuis la copie privée (`/images/tcg/pokemontcg-cdn/…`, comme dans Cartes) puis, en cas d’échec, depuis son adresse publique. Les images en anglais ou d’une autre carte à la même illustration sont marquées `language: "en"` ou `sameArt`. Les cartes sans image ailleurs restent dans `unresolved` : aucune image n’est inventée. Test : `tests/tcg-game/card-image-fallbacks.test.mjs`.
