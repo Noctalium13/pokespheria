@@ -1,7 +1,7 @@
 // Sauvegarde en ligne de la collection virtuelle, avec un faux service Supabase (aucune connexion réelle) :
 // sans compte rien n'est chargé ; deux appareils du même compte fusionnent leurs ouvertures sans perte ; l'adresse du
 // serveur d'images est reprise du compte ; une réinitialisation se propage et s'annule ; table absente signalée ;
-// bouton de retour à PokéSpheria.
+// bouton de retour à PokéSpheria ; booster ouvert pendant un envoi en cours.
 // Usage : node tests/tcg-game/cloud-journey.mjs [dossier-captures]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -30,6 +30,8 @@ const withOpenings = k => { const s = emptySave(); for (let i = 0; i < k; i++) a
 // Faux service : base en mémoire (côté Node), partagée par les appareils simulés.
 const db = new Map();
 let meta = { pokespheria_image_server: SRV }, tableReady = true, writes = 0;
+// Envoi retenu (scénario 5) : l'écriture attend que le test la libère, comme un réseau lent.
+let gate = null, held = 0;
 async function dbCall(table, op, f, v) {
   if (table !== 'tcg_game_saves') return { data: null, error: { code: 'X', message: 'table inattendue' } };
   if (!tableReady) return { data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.tcg_game_saves' in the schema cache" } };
@@ -37,6 +39,7 @@ async function dbCall(table, op, f, v) {
   const key = `${f.user_id}|${f.game}`, row = db.get(key);
   if (op === 'select') return { data: row ? structuredClone(row) : null, error: null };
   writes++;
+  if (gate) { held++; await gate; }
   if (op === 'insert') { if (db.has(`${v.user_id}|${v.game}`)) return { data: null, error: { code: '23505' } }; db.set(`${v.user_id}|${v.game}`, { save: v.save, revision: v.revision }); return { data: { revision: v.revision }, error: null }; }
   if (!row || row.revision !== f.revision) return { data: null, error: null };
   db.set(key, { save: v.save, revision: v.revision });
@@ -56,8 +59,8 @@ export function createClient() { return {
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
 const browser = await chromium.launch({ proxy, executablePath: process.env.CHROMIUM_PATH || undefined });
 const failures = [];
-async function device(label, { signedIn = true, local = null, server = '' } = {}) {
-  const ctx = await browser.newContext({ viewport: label === 'mobile' ? { width: 390, height: 844 } : { width: 1280, height: 860 }, deviceScaleFactor: shots ? 2 : 1 });
+async function device(label, { signedIn = true, local = null, server = '', reducedMotion = 'no-preference' } = {}) {
+  const ctx = await browser.newContext({ viewport: label === 'mobile' ? { width: 390, height: 844 } : { width: 1280, height: 860 }, deviceScaleFactor: shots ? 2 : 1, reducedMotion });
   const page = await ctx.newPage();
   const errors = [], sdk = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -158,6 +161,36 @@ try {
       console.log('OK table absente signalée');
     } catch (e) { failures.push(`table absente: ${e.message}`); console.log(`ÉCHEC table absente: ${e.message.split('\n')[0]}`); }
     await ctx.close(); tableReady = true;
+  }
+  // 5. Booster ouvert pendant un envoi en cours (ouvertures enchaînées) : rien n'est perdu, ni sur l'appareil ni en ligne.
+  {
+    const { ctx, page, errors } = await device('mobile', { local: withOpenings(1), server: SRV, reducedMotion: 'reduce' });
+    let release = () => {};
+    try {
+      await settled(page);
+      const before = packsIn(cloudSave());
+      assert.equal(packsIn(await localSave(page)), before);
+      const openOne = async n => {
+        await page.goto(`${base}#/set/sv01`);
+        await page.locator('.pk-choice .pk-slot > .pk').first().click();
+        await page.waitForFunction(n => JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).openings.length === n, n);
+      };
+      gate = new Promise(r => { release = r; }); held = 0;
+      await openOne(before + 1);
+      await new Promise((ok, ko) => { const t0 = Date.now(); const w = () => held ? ok() : Date.now() - t0 > 15000 ? ko(new Error('aucun envoi retenu')) : setTimeout(w, 50); w(); });
+      await openOne(before + 2);
+      assert.equal(packsIn(await localSave(page)), before + 2, 'les deux boosters sont enregistrés');
+      gate = null; release();
+      const t0 = Date.now();
+      while (packsIn(cloudSave()) !== before + 2 && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 200));
+      assert.equal(packsIn(await localSave(page)), before + 2, 'le booster ouvert pendant l’envoi reste sur l’appareil');
+      assert.equal(packsIn(cloudSave()), before + 2, 'puis il est envoyé en ligne');
+      assert.deepEqual((await localSave(page)).pending || [], [], 'plus rien en attente');
+      assert.deepEqual(errors, []);
+      console.log('OK booster ouvert pendant un envoi : rien de perdu');
+    } catch (e) { failures.push(`envoi en cours: ${e.message}`); console.log(`ÉCHEC envoi en cours: ${e.message.split('\n')[0]}`); }
+    gate = null; release();
+    await ctx.close();
   }
 } finally { await browser.close(); server.kill(); }
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
