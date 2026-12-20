@@ -29,7 +29,19 @@ try{
  await page.locator('.jcc-row .pk-choice:nth-child(2) [role=button]').click();
  await shown('.op-stage .pk-live','/boosters/base1/2.webp');
  assert.equal(await page.locator('.op-count').innerText(),'×10');
- assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')).openings.every(o=>o.edition==='1st-edition')));
+ // « Retour » sur la scène : retour au choix du booster et du nombre, rien n'est ouvert ni enregistré (19/12/2026).
+ const opened=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pokespheria.tcgGame.v1')||'{}').openings||[]);
+ assert.equal((await opened()).length,0);
+ await page.locator('.op-back').click();
+ await page.locator('.op-ov').waitFor({state:'detached'});
+ assert.equal((await opened()).length,0);
+ assert.equal(await page.locator('.count-control .seg [aria-pressed=true]').innerText(),'10');
+ await page.locator('.jcc-row .pk-choice:nth-child(2) [role=button]').click();
+ await page.locator('.op-stage .pk-live').click();
+ await page.locator('.rv-top').waitFor();
+ const ops=await opened();
+ assert.equal(ops.length,10);
+ assert.ok(ops.every(o=>o.edition==='1st-edition'));
  await page.goto(url+'index.html#/pocket');
  await shown('.club-fan','/pocket-boosters/A1/charizard.webp');
  await shown('.club-fan','/pocket-boosters/A1/mewtwo.webp');
@@ -40,7 +52,8 @@ try{
  await page.getByRole('button',{name:'10',exact:true}).click();
  await page.locator('.pk[data-set="A1/charizard"][role=button]').click();
  await shown('.op-stage .pk-live','/pocket-boosters/A1/charizard.webp');
- await page.locator('.op-skip').click();
+ assert.equal(await page.locator('.op-ov .op-skip').count(),0);
+ await page.locator('.op-stage .pk-live').click();
  await page.locator('.real-back .rv-top').waitFor();
  console.log('Oracle simulé OK • JCC, Pocket, lenteur, image absente, ouverture et dos');
  await ctx.close();
@@ -93,6 +106,8 @@ for(const [width,height,colorScheme] of [[390,844,'dark'],[1440,940,'light'],[39
  await page.getByRole('button',{name:'10',exact:true}).click();
  await page.evaluate(()=>window.scrollTo(0,0));await snap('packs');
  const pack=loc('.pk-choice .pk[role=button]');
+ // « Passer » de la révélation : seulement après une ouverture sans nouvelle carte (état simulé).
+ await page.evaluate(()=>localStorage.setItem('pokespheria.tcgGame.revealSkip.v1',JSON.stringify({jcc:{1:true,10:true,36:true},pocket:{1:true,10:true}})));
  await pack.click();
  await loc('.op-ov.in').waitFor();
  await snap('open');

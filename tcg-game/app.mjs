@@ -6,6 +6,7 @@ import { openPack, createRng, expectedRates, packVariants, ENGINE_VERSION } from
 import { emptySave, applyOpening, newOperationId, exportSave, importSave, verifyIntegrity, grantDailyPacks, saveGame, resetSave, reviveSave, syncSignature, STORAGE_KEY, POCKET_STORAGE_KEY } from './engine/collection-store.mjs';
 import { hasSession, currentUser, syncGame, accountImageServer, rememberImageServer } from './cloud.mjs';
 import { wilson } from './engine/stats.mjs';
+import { noteOpening } from './reveal-skip.mjs';
 import { packEl, clonePack, officialPackArts, privateImage, privatePocketCard, privateCdnCard, privatePocketLogo, tcgdexLogo, checkPocketImages, pocketImagesReady, checkPocketVisuals, pocketVisualsReady, privateServer, setPrivateServer, privateServerStatus, applyRealCardBack, playOpening, revealStack, animateCollectionAdd, collectionDock, placeInCollection, reducedMotion } from './fx.mjs';
 
 const DATA = '../data';
@@ -474,15 +475,21 @@ route(/^#\/set\/(.+)$/, async ([, raw]) => {
     edition = ed; pack = pk;
     if (!canOpen()) { toast('Plus de boosters gratuits aujourd’hui : ils se rechargent chaque jour.'); pack.classList.remove('nope'); void pack.offsetWidth; pack.classList.add('nope'); return; }
     busy = true; pack.classList.add('picked');
-    // Tirage et sauvegarde d'abord (aucune perte si la page se ferme pendant l'animation), puis la scène d'ouverture.
-    await startOpening(id, edition, count, title);
-    lastResult.again = { edition, count, variant: Math.max(0, choices.findIndex(c => c.pack === pk)) };
-    preloadResultImages(id); // les images se chargent pendant la scène : pas de carte vide à la révélation
-    const tier = (lastResult.results.flatMap(r => r.pack.cards).map(c => tierOf(byId.get(c.cardId))).sort((x, y) => TIER_RANK[y] - TIER_RANK[x]))[0] || '';
-    const rare = lastResult.results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length;
-    if (rare) toast(rare > 1 ? `${rare} boosters rares !` : 'Booster rare : uniquement des cartes étoilées !');
-    // La scène montre le premier paquet du lot, dont le tirage est déjà sauvegardé.
-    await playOpening({ pack, count, cardCount: lastResult.results[0].pack.cards.length, skip: prefs().skipAnimations, tier: rare ? 'secret' : tier });
+    // Tirage préparé avant la scène, mais enregistré seulement à la déchirure : « Retour » sur la scène annule l'ouverture
+    // sans rien enregistrer ni consommer (demande de l'utilisateur du 19/12/2026). Aucun indice du contenu (lumière colorée,
+    // vibration, « Booster rare ») n'apparaît avant la déchirure, pour qu'on ne puisse pas retirer jusqu'à un bon booster.
+    const draw = await drawOpening(id, edition, count);
+    preloadResultImages(id, draw.packs.map(d => d.pack)); // les images se chargent pendant la scène : pas de carte vide à la révélation
+    const tier = (draw.packs.flatMap(d => d.pack.cards).map(c => tierOf(byId.get(c.cardId))).sort((x, y) => TIER_RANK[y] - TIER_RANK[x]))[0] || '';
+    const rare = draw.packs.filter(d => /^(rare|themed)$/.test(d.pack.packVariant || '')).length;
+    const commit = () => {
+      commitOpening(draw, title);
+      lastResult.again = { edition, count, variant: Math.max(0, choices.findIndex(c => c.pack === pk)) };
+      if (rare) toast(rare > 1 ? `${rare} boosters rares !` : 'Booster rare : uniquement des cartes étoilées !');
+    };
+    // La scène montre le premier paquet du lot. Sans animation, l'ouverture est enregistrée tout de suite.
+    const opened = await playOpening({ pack, count, cardCount: draw.packs[0].pack.cards.length, skip: prefs().skipAnimations, tier: rare ? 'secret' : tier, onTear: commit });
+    if (!opened) { busy = false; pack.classList.remove('picked'); pack.focus?.({ preventScroll: true }); return; }
     location.hash = href('/reveal');
   }
   const choices = variants.map((v,i)=>({label:v.label,pack:makePack(v,i),stack:h('div',{class:'pk-stack','data-count':'1'})}));
@@ -576,10 +583,10 @@ let pendingPlacement = null; // ouverture dont les nouvelles cartes doivent êtr
 // (même extension, édition, visuel et nombre) ; la page du booster s'affiche seulement le temps de lancer la scène.
 let againOpen = null;
 const againLink = res => res?.again ? h('a', { class: 'cta alt', href: href(`/set/${encodeURIComponent(res.setId)}`), onclick: () => { againOpen = { game: res.game, setId: res.setId, ...res.again }; } }, 'Ouvrir encore') : null;
-function preloadResultImages(setId) {
+function preloadResultImages(setId, packs) {
   cardsWithImages(setId).then(set => {
     const byId = new Map(set.cards.map(c => [c.id, c]));
-    const keys = new Set((lastResult?.results || []).flatMap(r => r.pack.cards.map(c => c.key)));
+    const keys = new Set(packs.flatMap(p => p.cards.map(c => c.key)));
     for (const key of [...keys].slice(0, 60)) {
       const card = byId.get(key.split('|')[0]);
       if (!card) continue;
@@ -590,17 +597,24 @@ function preloadResultImages(setId) {
 }
 // Cartes différentes (toutes variantes) possédées dans une extension.
 const ownedCardIds = setId => new Set(Object.entries(save.collection).filter(([, e]) => e.setId === setId && e.qty > 0).map(([k]) => k.split('|')[0]));
-async function startOpening(setId, edition, count, title = setId) {
+// Tirage d'un lot, sans rien enregistrer : chaque booster a sa graine (même graine → mêmes cartes).
+async function drawOpening(setId, edition, count) {
   const def = await definition(setId);
-  const beforeIds = ownedCardIds(setId), before = beforeIds.size;
   const custom = save.settings.mode === 'custom' ? save.settings.customWeights || {} : undefined;
+  const packs = Array.from({ length: count }, () => {
+    const opId = newOperationId(), seed = `${opId}`;
+    return { opId, seed, pack: openPack(def, { edition, rng: createRng(seed), custom }) };
+  });
+  return { game: G.id, setId, edition, count, def, custom, packs };
+}
+// Enregistrement du lot tiré (à la déchirure, ou tout de suite sans animation).
+function commitOpening({ game, setId, edition, count, def, custom, packs }, title = setId) {
+  if (game !== G.id) return;
+  const beforeIds = ownedCardIds(setId), before = beforeIds.size;
   const results = [];
-  for (let i = 0; i < count; i++) {
-    const opId = newOperationId();
-    const seed = `${opId}`;
+  for (const { opId, seed, pack } of packs) {
     save.inProgress = { opId, setId, edition, seed, mode: save.settings.mode, custom, startedAt: new Date().toISOString() };
-    persist(); // checkpoint avant tirage : une coupure ne fait ni perdre ni doubler l'ouverture
-    const pack = openPack(def, { edition, rng: createRng(seed), custom });
+    persist(); // checkpoint avant application : une coupure ne fait ni perdre ni doubler l'ouverture (resumeInterrupted)
     const r = applyOpening(save, { ...pack, opId, mode: save.settings.mode, dataVersion: def.profile, openedAt: save.inProgress.startedAt });
     if (save.settings.mode === 'progression') save.progression.tokens -= 1;
     delete save.inProgress;
@@ -609,7 +623,9 @@ async function startOpening(setId, edition, count, title = setId) {
   persist();
   unlockAchievements();
   const afterIds = ownedCardIds(setId);
-  lastResult = { game: G.id, setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false };
+  // Bouton de la révélation : seulement si la dernière ouverture du même nombre n'a donné aucune nouvelle carte.
+  const canSkip = noteOpening(G.id, count, results.some(r => r.newCards.length > 0));
+  lastResult = { game: G.id, setId, edition, results, title, before, after: afterIds.size, newIds: [...afterIds].filter(c => !beforeIds.has(c)), animated: false, placed: false, canSkip };
 }
 
 route(/^#\/reveal$/, async () => {
@@ -635,7 +651,9 @@ route(/^#\/reveal$/, async () => {
       holder.replaceChildren(stage);
     };
     showPack(0);
-    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), multi ? h('div', { class: 'rv-right' }, h('button', { class: 'rv-skip', onclick: summary }, 'Passer'), packNo) : h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')), holder];
+    // « Passer » (plusieurs boosters) ou « Tout révéler » (un booster) : seulement si lastResult.canSkip (reveal-skip.mjs).
+    const skipBtn = lastResult.canSkip ? (multi ? h('button', { class: 'rv-skip', onclick: summary }, 'Passer') : h('button', { class: 'icon-btn', onclick: summary }, 'Tout révéler')) : null;
+    return [h('div', { class: 'rv-head' }, h('h2', {}, 'Ouverture'), multi ? h('div', { class: 'rv-right' }, skipBtn, packNo) : skipBtn), holder];
   }
   location.hash = href('/summary');
   return [];

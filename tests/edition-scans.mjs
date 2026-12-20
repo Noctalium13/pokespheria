@@ -75,8 +75,12 @@ for (const [width,height,colorScheme] of [[1440,940,'light'],[390,844,'dark']]) 
   await page.goto(base+'set/base1');
   await page.getByRole('button',{name:'1re édition',exact:true}).click();
   await page.getByRole('button',{name:'10',exact:true}).click();
+  // « Passer » de la révélation n'apparaît qu'après une ouverture sans nouvelle carte : état simulé (19/12/2026).
+  await page.evaluate(()=>localStorage.setItem('pokespheria.tcgGame.revealSkip.v1',JSON.stringify({jcc:{1:true,10:true,36:true},pocket:{1:true,10:true}})));
   await page.locator('.jcc-row .pk-choice [role=button]').first().click();
-  await page.locator('.op-skip').click();
+  await page.locator('.op-ov.in .pk-live').waitFor();
+  assert.equal(await page.locator('.op-ov .op-skip').count(),0);
+  await page.locator('.pk-live').click();
   await page.locator('.rv-top').click();
   await check('.rv-face img',first);
   await page.locator('.rv-skip').click();

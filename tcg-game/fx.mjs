@@ -335,12 +335,14 @@ export function burst(x, y, { count = 24, colors = TIER_COLORS[''], spread = 160
 
 /**
  * Scène d'ouverture plein écran. Un clic (ou toucher) sur le booster le déchire ; glisser le long du haut aussi.
- * « Passer » ou Échap termine immédiatement. Les cartes sont déjà tirées et sauvegardées avant cette scène.
- * `tier` (meilleure rareté obtenue) colore la lumière et fait vibrer le booster pour les cartes d'exception.
- * @returns {Promise<void>}
+ * Les cartes sont tirées avant la scène ; `onTear` les enregistre au moment de la déchirure (ou tout de suite sans animation).
+ * Avant la déchirure, « Retour » (ou Échap) referme la scène sans rien enregistrer ; après, Échap mène à la révélation.
+ * `tier` (meilleure rareté obtenue) colore la lumière et fait vibrer le booster ouvert pour les cartes d'exception :
+ * ces indices n'apparaissent qu'après la déchirure, jamais avant.
+ * @returns {Promise<boolean>} true si le booster a été ouvert, false si la scène a été quittée par « Retour ».
  */
-export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '' }) {
-  if (skip || reducedMotion()) return Promise.resolve();
+export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '', onTear = () => {} }) {
+  if (skip || reducedMotion()) { onTear(); return Promise.resolve(true); }
   return new Promise(resolve => {
     let done = false, torn = false;
     const fromRect = pack.getBoundingClientRect();
@@ -349,7 +351,6 @@ export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '
     big.style.viewTransitionName = 'none';
     big.tabIndex = 0; big.setAttribute('role', 'button'); big.setAttribute('aria-label', 'Déchirer le booster');
     attachTilt(big);
-    if (tier === 'ultra' || tier === 'secret') big.classList.add('charged');
     const ghosts = Array.from({ length: Math.min(count, 6) - 1 }, (_, i) => { const g = clonePack(pack); g.className = 'pk lg pk-ghost'; g.style.viewTransitionName = 'none'; g.style.setProperty('--i', i + 1); return g; });
     // L'éventail va de -20° à +20° au maximum. Une carte seule reste verticale.
     const spacing = Math.min(10, 40 / Math.max(1, cardCount - 1));
@@ -358,11 +359,13 @@ export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '
       return h('div', { class: 'cback', style: `--fan-angle:${angle}deg` });
     }));
     const glow = h('div', { class: 'op-glow' });
-    const stage = h('div', { class: `op-stage tier-${tier || 'base'}` }, h('div', { class: 'op-rays' }), ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big, glow),
+    const stage = h('div', { class: 'op-stage tier-base' }, h('div', { class: 'op-rays' }), ghosts.reverse(), h('div', { class: 'op-holder' }, cards, big, glow),
       count > 1 ? h('span', { class: 'op-count' }, `×${count}`) : null);
     const hint = h('p', { class: 'op-hint' }, count > 1 ? `Touchez le booster pour ouvrir les ${count} boosters` : 'Touchez le booster pour le déchirer, ou glissez le long du haut');
-    const skipBtn = h('button', { class: 'op-skip', onclick: () => finish() }, 'Passer');
-    const ov = h('div', { class: 'op-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ouverture du booster' }, stage, hint, skipBtn);
+    // Pas de bouton « Passer » pendant l'animation d'ouverture : seul celui de la révélation reste. « Retour » ramène au choix
+    // du booster et du nombre de boosters, sans rien ouvrir (demandes de l'utilisateur du 19/12/2026).
+    const backBtn = h('button', { class: 'op-back', type: 'button', onclick: () => back() }, '← Retour');
+    const ov = h('div', { class: 'op-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ouverture du booster' }, backBtn, stage, hint);
     document.body.append(ov);
     pack.classList.add('pk-away');
     // Le booster quitte sa place et vient au centre de l'écran (transition FLIP).
@@ -370,8 +373,9 @@ export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '
     if (fromRect.width && to.width) big.animate([{ transform: `translate(${fromRect.left - to.left + (fromRect.width - to.width) / 2}px,${fromRect.top - to.top + (fromRect.height - to.height) / 2}px) scale(${fromRect.width / to.width})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
     requestAnimationFrame(() => ov.classList.add('in'));
     big.focus({ preventScroll: true });
-    const finish = () => { if (done) return; done = true; removeEventListener('keydown', onKey); ov.classList.add('out'); setTimeout(() => { ov.remove(); pack.classList.remove('pk-away'); resolve(); }, 240); };
-    const onKey = e => { if (e.key === 'Escape') finish(); else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === big) { e.preventDefault(); tear(); } };
+    const finish = (opened = true) => { if (done) return; done = true; removeEventListener('keydown', onKey); ov.classList.add('out'); setTimeout(() => { ov.remove(); pack.classList.remove('pk-away'); resolve(opened); }, 240); };
+    const back = () => { if (!torn) finish(false); };
+    const onKey = e => { if (e.key === 'Escape') { if (torn) finish(); else back(); } else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === big) { e.preventDefault(); tear(); } };
     addEventListener('keydown', onKey);
     // Geste : glisser horizontalement le long du haut ; la ligne de déchirure suit le doigt. Un simple toucher déchire aussi.
     let start = null;
@@ -381,8 +385,12 @@ export function playOpening({ pack, count = 1, cardCount, skip = false, tier = '
     big.addEventListener('pointercancel', () => { start = null; big.style.setProperty('--tear', '0'); });
     async function tear() {
       if (torn || done) return; torn = true;
+      backBtn.remove();
+      onTear(); // enregistrement du tirage
+      // Indices de rareté, seulement maintenant : lumière colorée et vibration du booster ouvert.
+      stage.classList.replace('tier-base', `tier-${tier || 'base'}`);
+      if (tier === 'ultra' || tier === 'secret') stage.classList.add('charged');
       hint.textContent = count > 1 ? `Ouverture de ${count} boosters…` : 'Ouverture…';
-      big.classList.remove('charged');
       big.style.setProperty('--tear', '1');
       const r = big.getBoundingClientRect();
       stage.classList.add('torn');
