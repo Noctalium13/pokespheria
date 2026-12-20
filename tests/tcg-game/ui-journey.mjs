@@ -191,3 +191,6 @@ if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
 const { spawnSync } = await import('node:child_process');
 const pocket = spawnSync(process.execPath, [new URL('./pocket-journey.mjs', import.meta.url).pathname, ...process.argv.slice(2)], { stdio: 'inherit', env: process.env });
 if (pocket.status !== 0) process.exit(pocket.status || 1);
+// Une nouvelle carte en plusieurs exemplaires dans un booster : un seul badge « NOUVEAU » (20/12/2026).
+const dup = spawnSync(process.execPath, [new URL('./new-duplicates.mjs', import.meta.url).pathname], { stdio: 'inherit', env: process.env });
+if (dup.status !== 0) process.exit(dup.status || 1);
