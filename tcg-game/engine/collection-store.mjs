@@ -33,11 +33,11 @@ export function applyOpening(save, opening) {
     if (entry.qty === 0) newCards.push(c.key); else duplicates.push(c.key);
     entry.qty += 1;
   }
-  save.openings.push({ opId: opening.opId, setId: opening.setId, edition: opening.edition, ...(opening.packVariant ? { packVariant: opening.packVariant } : {}), mode: opening.mode, basis: opening.basis, seed: opening.seed, engine: opening.engine, dataVersion: opening.dataVersion, openedAt: opening.openedAt, cards: opening.cards.map(c => [c.key, c.slot, c.outcome]) });
+  save.openings.push({ opId: opening.opId, setId: opening.setId, edition: opening.edition, ...(opening.packVariant ? { packVariant: opening.packVariant } : {}), mode: opening.mode, ...(opening.mode==="puzzle" ? {durationMs:opening.durationMs} : {}), basis: opening.basis, seed: opening.seed, engine: opening.engine, dataVersion: opening.dataVersion, openedAt: opening.openedAt, cards: opening.cards.map(c => [c.key, c.slot, c.outcome]) });
   save.appliedOps[opening.opId] = opening.openedAt;
   save.pending.push(opening.opId); // file d'attente de synchronisation
   save.stats.cards += opening.cards.length;
-  if (opening.mode !== "mystery") {
+  if (!["mystery","puzzle"].includes(opening.mode)) {
     save.stats.packs += 1;
     save.stats.byMode[opening.mode] = (save.stats.byMode[opening.mode] || 0) + 1;
   }
@@ -52,6 +52,11 @@ export function rebuildFromHistory(save) {
   if (save.epoch) { fresh.epoch = save.epoch; fresh.resetAt = save.resetAt; }
   for (const o of [...save.openings].sort((a, b) => a.openedAt.localeCompare(b.openedAt) || a.opId.localeCompare(b.opId))) {
     applyOpening(fresh, { ...o, cards: o.cards.map(([key, slot, outcome]) => ({ key, slot, outcome })) });
+  }
+  if (save.puzzles) {
+    for (const [id,state] of Object.entries(save.puzzles)) {
+      if (!fresh.appliedOps[["puzzle",saveGame(save),id,state.round].join(":")]) (fresh.puzzles ??= {})[id] = structuredClone(state);
+    }
   }
   fresh.pending = save.pending.filter(id => fresh.appliedOps[id]);
   return fresh;
@@ -75,6 +80,19 @@ export function mergeSaves(a, b) {
   for (const [id, v] of Object.entries(b.achievements || {})) if (!merged.achievements[id] || v.unlockedAt < merged.achievements[id].unlockedAt) merged.achievements[id] = v;
   const binderIds = new Set(merged.binders.map(x => x.id));
   for (const binder of b.binders || []) if (!binderIds.has(binder.id)) merged.binders.push(binder);
+  // A solved round is a permanent unlock. Concurrent devices contribute their
+  // correctly placed pieces. Loose groups and tray order follow the latest move.
+  const puzzles = {};
+  for (const source of [a.puzzles, b.puzzles]) for (const [id, state] of Object.entries(source || {})) {
+    const prev = puzzles[id];
+    if (!prev || state.round > prev.round) puzzles[id] = structuredClone(state);
+    else if (state.round === prev.round) {
+      const latest = state.at > prev.at || (state.at === prev.at && state.move > prev.move) ? state : prev;
+      puzzles[id] = { ...structuredClone(latest), ms: Math.max(state.ms, prev.ms),
+        placed: [...new Set([...state.placed, ...prev.placed])].sort((a,b)=>a-b) };
+    }
+  }
+  if (Object.keys(puzzles).length) merged.puzzles = puzzles;
   return rebuildFromHistory(merged);
 }
 
@@ -136,7 +154,7 @@ export function adoptSynced(current, synced) {
 
 /** Empreinte du contenu partagé (sans réglages ni progression, propres à chaque appareil) : envoi seulement s'il change. */
 export function syncSignature(save) {
-  return JSON.stringify([save.epoch || '', save.resetAt || '', (save.openings || []).map(o => o.opId).sort(), save.achievements || {}, save.binders || [], save.favorites || {}]);
+  return JSON.stringify([save.epoch || '', save.resetAt || '', (save.openings || []).map(o => o.opId).sort(), save.achievements || {}, save.binders || [], save.favorites || {}, Object.entries(save.puzzles || {}).sort(([a],[b])=>a.localeCompare(b))]);
 }
 
 async function digest(text) {
