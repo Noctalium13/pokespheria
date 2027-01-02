@@ -1,4 +1,5 @@
-import { mysteries, mission, mysteryPage, reward } from './mysteries.mjs';
+import { puzzleFor, promoSets, history, finish } from './puzzles.mjs';
+import { atelier } from './atelier.mjs';
 // Interface du jeu de collection virtuelle. Module autonome : ne charge ni ne modifie les modules TCG existants.
 // Les données (catalogue, définitions de boosters, images) sont chargées à la demande, jamais en bloc au démarrage.
 import { albumIndex, albumRows } from './album.mjs';
@@ -84,7 +85,7 @@ const privateCardUrl = obj => privatePocketCard(obj?._img ?? obj?.img) || privat
 function cardImage(card, size, attrs = {}, fallback = null) {
   const pub = asset(card._img, size), priv = privateCardUrl(card);
   if (!pub && !priv) return null;
-  const now = priv && ((!pub && !isPocket()) || card._printing || pocketImagesReady() || privateCdnCard(card._img)) ? priv : pub;
+  const now = priv && (!pub || card._printing || pocketImagesReady() || privateCdnCard(card._img)) ? priv : pub;
   const element = h('img', { ...attrs, src: now, hidden: !now, 'data-priv': priv, alt: name(card.name), decoding: 'async', onerror: e => {
     const img = e.target; img.removeAttribute('data-priv');
     img.style.removeProperty('object-view-box'); img.style.removeProperty('aspect-ratio');
@@ -100,7 +101,7 @@ function cardImage(card, size, attrs = {}, fallback = null) {
 function usePrivatePocketImages() {
   checkPocketImages().then(ok => { if (ok) for (const img of document.querySelectorAll('img[data-priv]')) if (img.getAttribute('src') !== img.dataset.priv) { img.src = img.dataset.priv; img.hidden = false; } });
 }
-const cardImageUrl = card => (((!card?._img && !isPocket()) || card?._printing || pocketImagesReady() || privateCdnCard(card?._img)) && privateCardUrl(card)) || asset(card?._img);
+const cardImageUrl = card => ((!card?._img || card?._printing || pocketImagesReady() || privateCdnCard(card?._img)) && privateCardUrl(card)) || asset(card?._img);
 // Illustration d'un booster reconstitué Pocket : copie privée quand le serveur répond, sinon TCGdex (rien pour `priv` seul).
 const packArtUrl = (a, size) => (pocketImagesReady() && privateCardUrl(a)) || asset(a?.img, size);
 const name = (obj, fallback = '') => obj?.fr || obj?.en || Object.values(obj || {})[0] || fallback;
@@ -281,8 +282,8 @@ async function showCard(setId, key) {
   const set = await cardsWithImages(setId);
   const baseCard = set.cards.find(c => c.id === cardId);
   const card = isPocket() ? baseCard : printingCard(baseCard,key);
-  const mystery=mission(G.id,cardId);
-  const def = mystery && !isPocket() ? null : await definition(setId).catch(() => null);
+  const puzzle=puzzleFor(G.id,cardId);
+  const def = puzzle && !isPocket() ? null : await definition(setId).catch(() => null);
   const dlg = $('#cardDialog');
   dlg.replaceChildren();
   const rows = [];
@@ -316,8 +317,8 @@ async function showCard(setId, key) {
       picker,
       card.illustrator ? h('p', { class: 'note' }, `Illustration : ${card.illustrator}`) : null,
       h('p', {}, owned ? `Possédée en ${owned} ${plural(owned, 'exemplaire', 'exemplaires')} dans la collection virtuelle.` : 'Pas encore obtenue.'),
-      mystery ? h('a',{href:href('/mysteries/'+cardId),onclick:()=>dlg.close()},'Mystère · '+mystery.title) : rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, isPocket() ? 'Booster' : 'Édition'), h('th', { class: 'num' }, '≥ 1 par booster'), h('th', { class: 'num' }, 'Boosters en moyenne'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)) : h('p', { class: 'note' }, 'Taux inconnu : carte hors des emplacements documentés de ce booster.'),
-      !mystery && h('p', { class: 'note' }, isPocket() ? 'Probabilités par booster, toutes variantes comprises (normal, +1, rare). Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' : 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
+      puzzle ? h('a',{href:href('/puzzles/'+cardId),onclick:()=>dlg.close()},'Atelier Puzzle') : rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, isPocket() ? 'Booster' : 'Édition'), h('th', { class: 'num' }, '≥ 1 par booster'), h('th', { class: 'num' }, 'Boosters en moyenne'), h('th', {}, 'Fiabilité'))), h('tbody', {}, rows)) : h('p', { class: 'note' }, 'Taux inconnu : carte hors des emplacements documentés de ce booster.'),
+      !puzzle && h('p', { class: 'note' }, isPocket() ? 'Probabilités par booster, toutes variantes comprises (normal, +1, rare). Taux affichés dans le jeu, retranscrits par la communauté : ce ne sont pas des taux officiels.' : 'Probabilités par booster standard. Une estimation n’est jamais un taux officiel.'),
       h('div', { class: 'row' }, h('button', { class: 'cta alt', onclick: () => { if (fav) delete save.favorites[key]; else save.favorites[key] = true; persist(); dlg.close(); } }, fav ? '★ Retirer des favoris' : '☆ Favori'), h('button', { class: 'icon-btn', onclick: () => dlg.close() }, 'Fermer')))));
   if (!dlg.open) dlg.showModal();
   else dlg.querySelector('.print-picker [aria-pressed=true]')?.focus({preventScroll:true});
@@ -335,7 +336,7 @@ route(/^#?\/?$/, async () => {
   const idx = await boosterIndex();
   const owned = Object.values(save.collection).filter(e => e.qty > 0).length;
   const dupes = Object.values(save.collection).reduce((a, e) => a + Math.max(0, e.qty - 1), 0);
-  const last = save.openings.findLast(o=>o.mode!=='mystery');
+  const last = save.openings.findLast(o=>!['mystery','puzzle'].includes(o.mode));
   const pocket = isPocket();
   const [loc, arts, vis, pv] = await Promise.all([localizedSets(),packArt(),officialVisuals(),pocketVisuals()]);
   const picks = idx.sets.filter(s => !s.promo && s.playable !== false && s.releaseDate)
@@ -676,7 +677,6 @@ route(/^#\/summary$/, async () => {
   const rarePacks = results.filter(r => /^(rare|themed)$/.test(r.pack.packVariant || '')).length, plusPacks = results.filter(r => r.pack.packVariant === 'plus1').length;
   const basis = [...new Set(results.map(r => r.pack.basis))];
   const res = lastResult;
-  const clue=mysteries[G.id].map(([key])=>mission(G.id,key)).find(m=>!save.appliedOps[m.opId]);
   const dock = collectionDock({ title: res.title || name(set.name, setId), href: href(`/collection/${encodeURIComponent(setId)}`) });
   // Le classeur ouvre la collection ; tant que les nouvelles cartes n'y sont pas rangées, il lance le rangement animé.
   dock.querySelector('.dock-icon').addEventListener('click', () => { if (!res.placed && res.newIds?.length) pendingPlacement = res; });
@@ -702,36 +702,24 @@ route(/^#\/summary$/, async () => {
     rarePacks || plusPacks ? h('p', { class: 'note' }, [rarePacks ? `${plural(rarePacks, 'Booster rare', 'Boosters rares')} : ${rarePacks}. ` : '', plusPacks ? `${plural(plusPacks, 'Booster +1', 'Boosters +1')} (6 cartes) : ${plusPacks}.` : '']) : null,
     h('p', { class: 'note' }, 'Base de tirage : ', basis.map(b => [badge(b === 'authentic' ? (isPocket() ? 'community' : 'observed') : b === 'custom' ? 'custom' : 'hypothesis'), ' ']), basis.includes('hypothetical') ? 'Certains emplacements reposent sur des hypothèses documentées : ces ouvertures sont comptées à part dans les statistiques.' : ''),
     dock,
-    clue && h('a',{class:'my-trail',href:href('/mysteries/'+clue.id)},'✦  '+clue.signal+' Explorer →'),
+    h('a',{href:href('/puzzles')},'Atelier Puzzle →'),
     placing,
     grid,
   ];
 });
 
-route(/^#\/mysteries(?:\/([\w-]+))?$/, ([,id])=>{
+route(/^#\/(?:puzzles|mysteries)(?:\/([\w-]+))?$/, ([,id])=>{
   const game=G, epoch=save.epoch;
-  const valid=()=>game===G && epoch===save.epoch;
-  return mysteryPage({h,game:game.id,id,href,
-    owned:m=>!!save.appliedOps[m.opId],
-    read:m=>save.progression.mysteries?.[m.id],
-    write:(m,value)=>{
-      if(!valid())return;
-      (save.progression.mysteries??={})[m.id]=value;
-      persist({sync:false});
-    },
-    show:async m=>{
-      const set=await game.cards(m.setId);
-      const card=set.cards.find(c=>c.id===m.id);
-      if(!card || !valid())throw Error('Carte indisponible');
-      const el=cardEl(card,m.variant,{onclick:()=>showCard(m.setId,m.id+'|'+m.variant)});
-      return el;
-    },
-    claim:m=>{
-      if(!valid())throw Error('Collection modifiée');
+  return atelier({game,id,h,href,read:()=>saves[game.id],
+    image:card=>cardImage(card,'high',{loading:'eager'}),
+    commit:(m,run)=>{
+      if(game!==G || epoch!==save.epoch || history(save,m).round!==run.round)return false;
       const next=structuredClone(save);
-      const {applied}=applyOpening(next,reward(m,new Date().toISOString()));
-      if(!applied)return false;
-      if(next.progression.mysteries)delete next.progression.mysteries[m.id];
+      (next.puzzles??={})[m.id]=run;
+      if(run.placed.length===m.size){
+        if(!finish(next,m,run))return false;
+        delete next.puzzles[m.id];
+      }
       localStorage.setItem(game.key,JSON.stringify(next));
       saves[game.id]=save=next;
       scheduleSync();
@@ -746,8 +734,7 @@ route(/^#\/collection$/, async () => {
   for (const [k, e] of Object.entries(save.collection)) if (e.qty > 0) { const s = (bySet[e.setId] ||= new Set()); s.add(k.split('|')[0]); }
   const started = idx.sets.filter(s => bySet[s.id]);
   if (!isPocket()) {
-    const promoSets = new Set(mysteries.jcc.map(([id])=>mission('jcc',id).setId));
-    for (const id of promoSets) if (bySet[id] && !idx.sets.some(s=>s.id===id)) {
+    for (const id of promoSets.jcc) if (bySet[id] && !idx.sets.some(s=>s.id===id)) {
       const promos = await catalogSet(id);
       started.push({id,name:promos.name,coverage:{cards:promos.cards.length}});
     }
@@ -764,7 +751,7 @@ route(/^#\/collection$/, async () => {
 route(/^#\/collection\/(.+)$/, async ([, raw]) => {
   const id = decodeURIComponent(raw);
   const set = await cardsWithImages(id);
-  const promoOnly = !isPocket() && mysteries.jcc.some(([key])=>mission('jcc',key).setId===id);
+  const promoOnly = !isPocket() && promoSets.jcc.includes(id);
   const def = promoOnly ? null : await definition(id).catch(() => null);
   const index = albumIndex(def || {editions:{}});
   const jcc = !isPocket() && !!def;
@@ -888,7 +875,7 @@ route(/^#\/binders$/, async () => {
 // Pocket : variantes de booster puis raretés, théorie (cartes par booster) contre vos ouvertures, par booster.
 async function pocketStatBlocks() {
   const byPack = {};
-  for (const o of save.openings) if(o.mode!=='mystery') (byPack[`${o.setId}|${o.edition}`] ||= []).push(o);
+  for (const o of save.openings) if(!['mystery','puzzle'].includes(o.mode)) (byPack[`${o.setId}|${o.edition}`] ||= []).push(o);
   const blocks = [];
   for (const [k, ops0] of Object.entries(byPack).slice(0, 12)) {
     const [setId, ed] = k.split('|');
@@ -922,7 +909,7 @@ async function pocketStatBlocks() {
 
 route(/^#\/stats$/, async () => {
   const bySet = {};
-  for (const o of save.openings) if(o.mode!=='mystery') (bySet[o.setId] ||= []).push(o);
+  for (const o of save.openings) if(!['mystery','puzzle'].includes(o.mode)) (bySet[o.setId] ||= []).push(o);
   const blocks = isPocket() ? await pocketStatBlocks() : [];
   for (const [setId, ops] of isPocket() ? [] : Object.entries(bySet).slice(0, 12)) {
     const def = await definition(setId).catch(() => null);
@@ -1093,7 +1080,7 @@ async function render() {
   document.documentElement.classList.toggle('club-still',!!prefs().skipAnimations);
   for (const a of document.querySelectorAll('.game-switch a')) {
     const prefix=GAMES[a.dataset.game].prefix;
-    a.href='#'+(hash.startsWith('#/mysteries')?prefix+'/mysteries':prefix||'/');
+    a.href='#'+(hash.startsWith('#/puzzles')?prefix+'/puzzles':prefix||'/');
   }
   const home = href('/');
   for (const a of document.querySelectorAll('nav.tabs a')) { const t = a.getAttribute('href'); a.toggleAttribute('aria-current', full === t || (a.dataset.path==='/eras' && /^#\/(era|set|summary|reveal)(\/|$)/.test(hash)) || (t !== home && full.startsWith(t))); }
